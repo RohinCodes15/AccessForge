@@ -1,8 +1,9 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
+import type { MultiLineString } from "geojson";
 import type { GeoJSONSource, LineLayerSpecification } from "maplibre-gl";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef } from "react";
 import {
   FIT_PADDING,
   MapOverlay,
@@ -15,13 +16,14 @@ import { MAX_FIT_ZOOM } from "@/lib/basemap";
 import { nodePositions, repairPosition } from "@/lib/city-planning";
 import { repairName, type Network } from "@/lib/planning-api";
 
-/** Node ids of the trip's two ends and of each route; a route is empty when none exists. */
+/** The two points of a trip, A and B on the map; either can still be missing. */
+export type Stops = { readonly start?: LngLat; readonly end?: LngLat };
+/** Street geometry of each route, or null when none exists. */
 export type PlanRoutes = {
-  readonly start?: string;
-  readonly end?: string;
-  readonly before: readonly string[];
-  readonly after: readonly string[];
+  readonly before: MultiLineString | null;
+  readonly after: MultiLineString | null;
 };
+const NO_LINE: MultiLineString = { type: "MultiLineString", coordinates: [] };
 
 // The routes differ by width and dash as well as colour, and both show where they overlap.
 const ROUTES = {
@@ -57,13 +59,20 @@ function pinElement({ label, text, className }: Pin): HTMLElement {
 export function PlanMap({
   network,
   chosenIds,
+  stops,
   routes,
   center,
+  pickLabel,
+  onPick,
 }: {
   readonly network: Network;
   readonly chosenIds: readonly string[];
+  readonly stops: Stops;
   readonly routes: PlanRoutes | null;
   readonly center: LngLat;
+  /** Names the point the next click sets, e.g. "start (A)". */
+  readonly pickLabel: string;
+  readonly onPick: (point: LngLat) => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   // Flat, so 3D buildings never hide a route.
@@ -95,33 +104,38 @@ export function PlanMap({
           ]
         : [{ at, label: `${name}, not chosen`, text: "", className: OTHER_CLASS }];
     });
-    const stops = [
-      ["Start", "A", routes?.start],
-      ["End", "B", routes?.end],
-    ].flatMap(([label = "", text = "", id = ""]): Pin[] => {
-      const at = positions.get(id);
-      return at ? [{ at, label, text, className: STOP_CLASS }] : [];
-    });
-    const markers = [...pins, ...stops].map((pin) =>
+    const ends: readonly Pin[] = [
+      ...(stops.start
+        ? [{ at: stops.start, label: "Start", text: "A", className: STOP_CLASS }]
+        : []),
+      ...(stops.end ? [{ at: stops.end, label: "End", text: "B", className: STOP_CLASS }] : []),
+    ];
+    const markers = [...pins, ...ends].map((pin) =>
       new loaded.MarkerClass({ element: pinElement(pin), anchor: pin.anchor })
         .setLngLat([pin.at.lng, pin.at.lat])
         .addTo(loaded.map),
     );
     return () => markers.forEach((marker) => marker.remove());
-  }, [loaded, network, positions, chosenIds, routes]);
+  }, [loaded, network, positions, chosenIds, stops]);
+
+  const pick = useEffectEvent(({ lng, lat }: LngLat) => onPick({ lng, lat }));
+  useEffect(() => {
+    if (!loaded) return;
+    const choose = (event: { lngLat: LngLat }) => pick(event.lngLat);
+    loaded.map.on("click", choose);
+    return () => {
+      loaded.map.off("click", choose);
+    };
+  }, [loaded]);
 
   useEffect(() => {
     if (!loaded) return;
     for (const kind of ["after", "before"] as const) {
       const { source, paint } = ROUTES[kind];
-      const line = (routes?.[kind] ?? []).flatMap((id) => {
-        const at = positions.get(id);
-        return at ? [[at.lng, at.lat]] : [];
-      });
       const data = {
         type: "Feature",
         properties: {},
-        geometry: { type: "LineString", coordinates: line },
+        geometry: routes?.[kind] ?? NO_LINE,
       } as const;
       const existing = loaded.map.getSource<GeoJSONSource>(source);
       if (existing) existing.setData(data);
@@ -130,33 +144,47 @@ export function PlanMap({
         loaded.map.addLayer({ id: source, type: "line", source, paint });
       }
     }
-  }, [loaded, positions, routes]);
+  }, [loaded, routes]);
 
-  // Frames what the plan changes; with nothing chosen, every repair.
+  // Opens on the trip and what the plan changes; with nothing chosen, on every repair. After that
+  // the camera moves only when part of the trip is out of view, so a click never shifts the map.
+  const framedMapRef = useRef<unknown>(null);
   useEffect(() => {
     if (!loaded) return;
-    const ids = chosenIds.length ? chosenIds : network.repairs.map((repair) => repair.id);
-    const points = [
-      ...ids.flatMap((id) => repairPosition(network, positions, id) ?? []),
-      ...[
-        routes?.start ?? "",
-        routes?.end ?? "",
-        ...(routes?.before ?? []),
-        ...(routes?.after ?? []),
-      ].flatMap((id) => positions.get(id) ?? []),
+    const trip = [
+      ...(stops.start ? [stops.start] : []),
+      ...(stops.end ? [stops.end] : []),
+      ...[routes?.before, routes?.after].flatMap((line) =>
+        (line?.coordinates ?? []).flat().map(([lng, lat]) => ({ lng, lat })),
+      ),
     ];
-    if (points.length)
-      loaded.map.fitBounds(pointBounds(points), {
-        padding: FIT_PADDING,
-        maxZoom: MAX_FIT_ZOOM,
-        animate: !prefersReducedMotion(),
-      });
-  }, [loaded, network, positions, chosenIds, routes]);
+    const view = framedMapRef.current === loaded.map ? loaded.map.getBounds() : null;
+    if (view && trip.every((point) => view.contains(point))) return;
+    const ids = chosenIds.length ? chosenIds : network.repairs.map((repair) => repair.id);
+    const points = [...ids.flatMap((id) => repairPosition(network, positions, id) ?? []), ...trip];
+    if (!points.length) return;
+    framedMapRef.current = loaded.map;
+    loaded.map.fitBounds(pointBounds(points), {
+      padding: FIT_PADDING,
+      maxZoom: MAX_FIT_ZOOM,
+      animate: !prefersReducedMotion(),
+    });
+  }, [loaded, network, positions, chosenIds, stops, routes]);
 
   return (
     <div className="relative h-80 overflow-hidden rounded-2xl border border-line bg-canvas shadow-card sm:h-[32rem]">
-      <div ref={containerRef} className="h-full w-full" />
+      <div ref={containerRef} className="h-full w-full [&_canvas]:cursor-crosshair" />
       {status === "ready" ? null : <MapOverlay status={status} canEnterCoordinates={false} />}
+      {loaded ? (
+        // The keyboard way to pick: move the map with the arrow keys, then press this.
+        <button
+          type="button"
+          className="absolute bottom-3 left-3 min-h-11 rounded-md border border-accent bg-surface px-4 font-medium text-accent shadow"
+          onClick={() => onPick(loaded.map.getCenter())}
+        >
+          Set {pickLabel} at map center
+        </button>
+      ) : null}
       {hasTileError ? (
         <p className="absolute top-3 right-3 left-16 max-w-[16rem] rounded-lg border border-warning bg-warning-soft px-3 py-2 text-sm text-warning shadow-card">
           Some map tiles failed to load. The list still works.

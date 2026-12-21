@@ -46,15 +46,43 @@ const ONE = cityPlan(1, ["r0"], 4);
 const TWO = cityPlan(2, ["r0", "r1"], 10);
 const fetchMock = vi.fn();
 
+// The street bends, so a straight line between nodes would not match it.
+const STREET = [
+  [
+    [-121.98, 37.55],
+    [-121.9795, 37.5501],
+    [-121.979, 37.55],
+  ],
+  [
+    [-121.979, 37.55],
+    [-121.978, 37.55],
+  ],
+];
+/** Like /routing/city-analysis: both repairs open the street, which is blocked until then. */
+function streetRoute(units: number) {
+  const { current, after_repairs: after, affecting_barriers: barriers } = corridorRoute;
+  const blocked = { ...current, geometry: null, barriers_avoided: [] };
+  const open = {
+    ...after,
+    geometry: { type: "MultiLineString", coordinates: STREET },
+    barriers_avoided: barriers.map((item) => ({ ...item, type: "missing_curb_ramp" })),
+  };
+  return {
+    ...corridorRoute,
+    threshold_m: null,
+    origin: { node_id: "a", coordinates: [-121.98, 37.55], snap_distance_m: 12 },
+    destination: { node_id: "c", coordinates: [-121.978, 37.55], snap_distance_m: 0 },
+    recommended_repair_ids: units === 2 ? ["r0", "r1"] : [],
+    current: blocked,
+    after_repairs: units === 2 ? open : blocked,
+  };
+}
+
 function answer(url: string): Response {
   const query = new URL(url, "http://localhost").searchParams;
   const units = Number(query.get("budget"));
   if (url.includes("/routing/")) {
-    const isOpen = units === 2;
-    const route = isOpen
-      ? corridorRoute
-      : { ...corridorRoute, after_repairs: corridorRoute.current };
-    return new Response(JSON.stringify({ data: { ...route, budget: units } }));
+    return new Response(JSON.stringify({ data: streetRoute(units) }));
   }
   return new Response(JSON.stringify({ data: units === 1 ? ONE : TWO }));
 }
@@ -63,7 +91,7 @@ async function renderPlanner() {
   const view = render(<CityPlanner />);
   await waitFor(() => expect(fakeMapControl.instances).toHaveLength(1));
   act(() => fakeMapControl.instances[0].emit("load"));
-  await screen.findByText(/After repairs: modeled route of 50 m/);
+  await screen.findByText(/After repairs: Modeled route found/);
   return view;
 }
 
@@ -107,7 +135,7 @@ describe("CityPlanner", () => {
           "/api/planning/plans?dataset=city%3Aseattle&budget=1",
           "/api/planning/plans?dataset=city%3Aseattle&budget=2",
           expect.stringMatching(
-            /routing\/analysis\?dataset=city%3Aseattle.*snapshot_id=snapshot-1/,
+            /routing\/city-analysis\?dataset=city%3Aseattle.*snapshot_id=snapshot-1/,
           ),
         ]),
       ),
@@ -131,22 +159,70 @@ describe("CityPlanner", () => {
     expect(screen.getByText(/No plan with a known cost fits \$1,000/)).toBeInTheDocument();
   });
 
-  it("draws the route before and after the repairs, and says both in words", async () => {
+  it("draws both routes along the streets, with distance and barriers avoided in a table", async () => {
     await renderPlanner();
 
-    expect(screen.getByText(/Before repairs: no modeled route/)).toBeInTheDocument();
+    expect(screen.getByText(/Before repairs: No modeled route\./)).toBeInTheDocument();
     expect(drawn("af-route-before")).toEqual([]);
-    expect(drawn("af-route-after")).toEqual([
-      [-121.98, 37.55],
-      [-121.979, 37.55],
-      [-121.978, 37.55],
-    ]);
+    expect(drawn("af-route-after")).toEqual(STREET);
     expect(screen.getByRole("img", { name: "Start" })).toHaveTextContent("A");
     expect(screen.getByRole("img", { name: "End" })).toHaveTextContent("B");
+    const cells = (name: string) =>
+      within(screen.getByRole("row", { name: new RegExp(`^${name}`) }))
+        .getAllByRole("cell")
+        .map((cell) => cell.textContent);
+    expect(cells("Distance")).toEqual(["No route", "50 m"]);
+    expect(cells("Barriers avoided")).toEqual([
+      "No route",
+      "2: Missing curb ramp (Repair 1), repaired; Missing curb ramp (Repair 2), repaired",
+    ]);
+    expect(cells("Barriers still on the route")).toEqual(["No route", "None recorded"]);
+    expect(screen.getByText(/12 m from A and 0 m from B/)).toBeInTheDocument();
 
     setBudget(5000);
-    expect(await screen.findByText(/After repairs: no modeled route/)).toBeInTheDocument();
+    expect(await screen.findByText(/After repairs: No modeled route/)).toBeInTheDocument();
     expect(drawn("af-route-after")).toEqual([]);
+  });
+
+  it("routes between two points picked on the map, by click or by map center", async () => {
+    await renderPlanner();
+    const [map] = fakeMapControl.instances;
+    const lastRoute = () =>
+      new URL(
+        fetchMock.mock.calls.map(([url]) => url).findLast((url) => url.includes("/routing/")),
+        "http://localhost",
+      ).searchParams;
+
+    act(() => map.emit("click", { lngLat: { lng: -121.9812, lat: 37.5512 } }));
+    expect(screen.getByRole("radio", { name: "end (B)" })).toBeChecked();
+    await userEvent.click(screen.getByRole("button", { name: "Set end (B) at map center" }));
+
+    const center = map.getCenter();
+    await waitFor(() =>
+      expect(Object.fromEntries(lastRoute())).toMatchObject({
+        origin_lat: "37.5512",
+        origin_lon: "-121.9812",
+        destination_lat: String(center.lat),
+        destination_lon: String(center.lng),
+        profile: "wheelchair",
+        budget: "2",
+      }),
+    );
+    expect(screen.getByLabelText(/listed start/)).toHaveDisplayValue("Point picked on the map");
+
+    await userEvent.selectOptions(screen.getByLabelText(/listed start/), "home");
+    await waitFor(() => expect(lastRoute().get("origin_lon")).toBe("-121.98"));
+  });
+
+  it("explains a point too far from any street, and draws no old route", async () => {
+    await renderPlanner();
+    fetchMock.mockImplementation(() => Promise.resolve(new Response("", { status: 404 })));
+
+    act(() => fakeMapControl.instances[0].emit("click", { lngLat: { lng: -121, lat: 37 } }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/No mapped street is close enough/);
+    expect(drawn("af-route-after")).toEqual([]);
+    expect(screen.queryByRole("table", { name: /Route before and after/ })).not.toBeInTheDocument();
   });
 
   it("says when a city's plans are not ready, and tries again on request", async () => {

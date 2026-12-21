@@ -26,6 +26,7 @@ export class FakeMap {
   readonly easeTo = vi.fn();
   readonly fitBounds = vi.fn();
   readonly setMaxBounds = vi.fn();
+  readonly getBounds = vi.fn(() => ({ contains: () => true }));
   readonly isMoving = vi.fn(() => false);
   readonly streets = { setData: vi.fn() };
   readonly addSource = vi.fn();

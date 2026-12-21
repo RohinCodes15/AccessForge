@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { LngLat } from "@/lib/barriers";
 import { CITIES, type City } from "@/lib/cities";
 import {
   DOLLAR_STEP,
@@ -10,8 +11,8 @@ import {
   nodePositions,
   planWithin,
   repairsCost,
+  placeStops,
   tripPast,
-  type Trip,
 } from "@/lib/city-planning";
 import {
   PILOT_BUDGETS,
@@ -24,7 +25,14 @@ import {
   type Network,
   type Plan,
 } from "@/lib/planning-api";
-import { describeOutcome, fetchRouteAnalysis, type RouteAnalysis } from "@/lib/routing-api";
+import { fetchStreetRoute, type StreetRouteAnalysis } from "@/lib/routing-api";
+import {
+  RouteComparison,
+  STOP_LABELS,
+  StopPicker,
+  type PickedStops,
+  type StopKey,
+} from "./CityRoute";
 import { PlanMap, PlanMapKey } from "./PlanMap";
 import { TD, TH } from "./result-styles";
 
@@ -75,6 +83,7 @@ export function CityPlanner() {
   const { data: plans, error } = useLoaded(`${dataset} ${attempt}`, (signal) =>
     fetchCityPlans(dataset, signal),
   );
+  const reload = () => setAttempt((count) => count + 1);
   return (
     <section aria-labelledby="city-planner-heading" className="space-y-6">
       <h2 id="city-planner-heading" className="af-h2">
@@ -104,13 +113,13 @@ export function CityPlanner() {
           <button
             type="button"
             className="mt-2 min-h-11 font-semibold text-accent underline"
-            onClick={() => setAttempt((count) => count + 1)}
+            onClick={reload}
           >
             Try again
           </button>
         </div>
       ) : plans ? (
-        <CityPlan key={dataset} city={city} dataset={dataset} plans={plans} />
+        <CityPlan key={dataset} city={city} dataset={dataset} plans={plans} onReload={reload} />
       ) : (
         <p role="status" className="text-muted">
           Loading the plans for {city.name}…
@@ -120,33 +129,45 @@ export function CityPlanner() {
   );
 }
 
+/** The trip the largest plan improves, or one that passes its first repair. */
+function suggestedStops(plans: readonly Plan[]): PickedStops {
+  const { network } = plans[0];
+  const largest = recommended(plans[plans.length - 1]);
+  const trip = improvedTrip(largest, PROFILE) ?? tripPast(network, largest.selected_repair_ids[0]);
+  return {
+    start: placeStops(network, network.origins).find((stop) => stop.id === trip?.origin),
+    end: placeStops(network, network.destinations).find((stop) => stop.id === trip?.destination),
+  };
+}
+
 function CityPlan({
   city,
   dataset,
   plans,
+  onReload,
 }: {
   readonly city: City;
   readonly dataset: CityDataset;
   readonly plans: readonly Plan[];
+  readonly onReload: () => void;
 }) {
   const [dollars, setDollars] = useState(MAX_DOLLARS);
-  const [picked, setPicked] = useState<Partial<Trip>>({});
+  const [picked, setPicked] = useState<PickedStops>({});
+  const [active, setActive] = useState<StopKey>("start");
   const plan = planWithin(plans, dollars);
   const { network, snapshot_id: snapshotId } = plans[0];
   const chosenIds = plan ? recommended(plan).selected_repair_ids : NO_REPAIRS;
   // The trip stays put while the slider moves, so before and after compare the same journey.
-  const suggested = useMemo(() => {
-    const largest = recommended(plans[plans.length - 1]);
-    return improvedTrip(largest, PROFILE) ?? tripPast(network, largest.selected_repair_ids[0]);
-  }, [plans, network]);
-  const trip = suggested ? { ...suggested, ...picked } : null;
+  const suggested = useMemo(() => suggestedStops(plans), [plans]);
+  const stops = useMemo(() => ({ ...suggested, ...picked }), [suggested, picked]);
+  const { start, end } = stops;
   const units = plan?.budget ?? 0;
-  const { data: analysis, error } = useLoaded<RouteAnalysis | null>(
-    JSON.stringify([units, trip]),
+  const { data: analysis, error } = useLoaded<StreetRouteAnalysis | null>(
+    JSON.stringify([units, start, end]),
     async (signal) =>
-      trip
-        ? fetchRouteAnalysis(
-            { dataset, ...trip, profile: PROFILE, budget: units, snapshotId },
+      start && end
+        ? fetchStreetRoute(
+            { dataset, start, end, profile: PROFILE, budget: units, snapshotId },
             signal,
           )
         : null,
@@ -154,56 +175,52 @@ function CityPlan({
   const routes = useMemo(
     () =>
       analysis
-        ? {
-            start: network.origins.find((item) => item.id === analysis.origin_id)?.node_id,
-            end: network.destinations.find((item) => item.id === analysis.destination_id)?.node_id,
-            before: analysis.current.node_ids,
-            after: analysis.after_repairs.node_ids,
-          }
+        ? { before: analysis.current.geometry, after: analysis.after_repairs.geometry }
         : null,
-    [analysis, network],
+    [analysis],
   );
-  const hasPositions = nodePositions(network).size > 0;
+
+  function pickOnMap(point: LngLat) {
+    setPicked((previous) => ({ ...previous, [active]: point }));
+    setActive(active === "start" ? "end" : "start");
+  }
 
   return (
     <div className="space-y-6">
       <BudgetSlider dollars={dollars} onChange={setDollars} />
       <PlanSummary plan={plan} plans={plans} dollars={dollars} />
-      {hasPositions ? (
+      {nodePositions(network).size > 0 ? (
         <>
-          <PlanMap network={network} chosenIds={chosenIds} routes={routes} center={city.center} />
+          <StopPicker
+            network={network}
+            stops={stops}
+            active={active}
+            onActiveChange={setActive}
+            onPick={(key, stop) => setPicked((previous) => ({ ...previous, [key]: stop }))}
+          />
+          <PlanMap
+            network={network}
+            chosenIds={chosenIds}
+            stops={stops}
+            routes={routes}
+            center={city.center}
+            pickLabel={STOP_LABELS[active]}
+            onPick={pickOnMap}
+          />
           <PlanMapKey />
+          <RouteComparison
+            network={network}
+            analysis={analysis}
+            error={error}
+            onReload={onReload}
+          />
         </>
       ) : (
         <p className="rounded-lg border border-warning bg-warning-soft p-4 text-ink">
-          The planning service does not send map positions yet, so this plan is shown as a list.
+          The planning service does not send map positions yet, so this plan is shown as a list
+          without routes.
         </p>
       )}
-      {trip ? (
-        <section aria-labelledby="city-routes-heading" className="af-panel space-y-4 p-5">
-          <h3 id="city-routes-heading" className="text-lg font-semibold text-ink">
-            Wheelchair route before and after
-          </h3>
-          <TripPicker network={network} trip={trip} onChange={setPicked} />
-          <div role="status">
-            {analysis ? (
-              <ul className="list-disc space-y-1 pl-5">
-                <li>{describeOutcome(analysis.current, "Before repairs", analysis.threshold_m)}</li>
-                <li>
-                  {describeOutcome(analysis.after_repairs, "After repairs", analysis.threshold_m)}
-                </li>
-              </ul>
-            ) : error ? null : (
-              <p className="text-muted">Checking the route…</p>
-            )}
-          </div>
-          {error ? (
-            <p role="alert" className="font-medium text-warning">
-              {error}
-            </p>
-          ) : null}
-        </section>
-      ) : null}
       <RepairList network={network} chosenIds={chosenIds} />
     </div>
   );
@@ -284,49 +301,6 @@ function PlanSummary({
       Modeled access {formatNumber(plan.accessibility_before)} to{" "}
       {formatNumber(best.accessibility_after)}.
     </p>
-  );
-}
-
-function TripPicker({
-  network,
-  trip,
-  onChange,
-}: {
-  readonly network: Network;
-  readonly trip: Trip;
-  readonly onChange: (trip: Trip) => void;
-}) {
-  return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      <label className="af-label">
-        Start (A)
-        <select
-          className="af-select"
-          value={trip.origin}
-          onChange={(event) => onChange({ ...trip, origin: event.target.value })}
-        >
-          {network.origins.map((origin, index) => (
-            <option key={origin.id} value={origin.id}>
-              Homes {index + 1} (block {origin.id})
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="af-label">
-        End (B)
-        <select
-          className="af-select"
-          value={trip.destination}
-          onChange={(event) => onChange({ ...trip, destination: event.target.value })}
-        >
-          {network.destinations.map((item, index) => (
-            <option key={item.id} value={item.id}>
-              {item.name ?? `Unnamed place ${index + 1}`} ({item.category})
-            </option>
-          ))}
-        </select>
-      </label>
-    </div>
   );
 }
 

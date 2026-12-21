@@ -67,6 +67,21 @@ export function nodePositions(network: Network): Positions {
   );
 }
 
+/** One end of a trip. A listed place has an `id`; a point picked on the map does not. */
+export type Stop = LngLat & { readonly id?: string };
+
+/** The listed homes or destinations that have a map position. */
+export function placeStops(
+  network: Network,
+  places: readonly { readonly id: string; readonly node_id: string }[],
+): readonly (Stop & { readonly id: string })[] {
+  const positions = nodePositions(network);
+  return places.flatMap(({ id, node_id }) => {
+    const at = positions.get(node_id);
+    return at ? [{ ...at, id }] : [];
+  });
+}
+
 /** Where a repair sits: its barrier's node, or the middle of its barrier's segment. */
 export function repairPosition(
   network: Network,
@@ -92,8 +107,8 @@ export function improvedTrip(plan: MethodPlan, profile: string): Trip | null {
 }
 
 /**
- * A trip to show when the plan names none: the start and end whose straight line passes closest to the repair,
- * within walking range. Only a starting guess; the route itself comes from the service.
+ * A trip to show when the plan names none: the start and end whose straight line passes closest to
+ * the repair, within walking range. Only a starting guess; the route itself comes from the service.
  */
 export function tripPast(network: Network, repairId: string | undefined): Trip | null {
   const [firstOrigin] = network.origins;

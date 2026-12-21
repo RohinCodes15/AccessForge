@@ -57,7 +57,7 @@ def compute_snapshot(engine: Engine) -> PilotSnapshot | None:
         for budget in PILOT_BUDGETS
     }
     located = {
-        budget: _with_lng_lat(plan, pilot.lng_lat) for budget, plan in plans.items()
+        budget: _with_lng_lat(plan, pilot.coordinates) for budget, plan in plans.items()
     }
     return PilotSnapshot(pilot, MappingProxyType(located))
 
