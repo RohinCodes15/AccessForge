@@ -4,7 +4,7 @@ from accessforge_engine.optimization import ENGINE_VERSION
 
 from .pilot_plans import pilot_plan, pilot_snapshot
 from .planning_adapter import demo_network, network_snapshot_id, run_plan
-from .planning_schemas import PlanningDataset, PlanningMethod
+from .planning_schemas import MethodPlanView, PlanningDataset, PlanningMethod, PlanView
 from .routing_core import RouteQuery, compare_routes
 from .routing_schemas import RouteAnalysisView, TripImpactView
 
@@ -42,14 +42,12 @@ def analyze_demo_route(
         raise StaleSnapshotError(snapshot_id)
     if planned.snapshot_id != snapshot_id:
         raise StaleSnapshotError(snapshot_id)
-    plan = next(
-        (item for item in planned.plans if item.method == PlanningMethod.exhaustive),
-        planned.plans[0],
-    )
+    plan = recommended_plan(planned)
     comparison = compare_routes(
         network.instance,
         RouteQuery(origin_id, destination_id, profile_id),
         plan.selected_repair_ids,
+        city=dataset.is_city,
     )
     return RouteAnalysisView(
         **comparison.model_dump(),
@@ -73,4 +71,11 @@ def analyze_demo_route(
             if (impact.profile_id, impact.origin_id, impact.destination_id)
             == (profile_id, origin_id, destination_id)
         ),
+    )
+
+
+def recommended_plan(planned: PlanView) -> MethodPlanView:
+    return next(
+        (item for item in planned.plans if item.method == PlanningMethod.exhaustive),
+        planned.plans[0],
     )

@@ -5,7 +5,7 @@ dollars: no per-ramp cost data for Fremont exists yet (docs/DATA_CATALOG.md).
 """
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from accessforge_engine.contract import (
@@ -52,12 +52,12 @@ PROFILES = (
 
 _ROUTABLE = "SELECT from_node FROM network_edge UNION SELECT to_node FROM network_edge"
 _NODES = f"""
-    SELECT n.id::text, ST_X(p), ST_Y(p)
+    SELECT n.id::text, ST_X(p), ST_Y(p), ST_X(n.geom), ST_Y(n.geom)
     FROM network_node n, ST_Transform(n.geom, :metric_srid) p
     WHERE n.id IN ({_ROUTABLE}) ORDER BY n.id
 """
 _EDGES = """
-    SELECT id::text, from_node::text, to_node::text, length_m, kind
+    SELECT id::text, from_node::text, to_node::text, length_m, kind, ST_AsGeoJSON(geom, 9)
     FROM network_edge ORDER BY id
 """
 _BARRIERS = f"""
@@ -86,6 +86,8 @@ def _rows(
 class PilotNetwork:
     network: SyntheticNetwork
     destination_names: Mapping[str, str | None]
+    coordinates: Mapping[str, tuple[float, float]] = field(default_factory=dict)
+    edge_geojson: Mapping[str, str] = field(default_factory=dict)
 
 
 def load_pilot_network(
@@ -93,7 +95,9 @@ def load_pilot_network(
 ) -> PilotNetwork | None:
     """None when no pilot network is loaded. Reads the database on every call (no cache), so
     each plan refresh sees the latest reports and reviews."""
-    with engine.connect() as connection:
+    with engine.connect().execution_options(
+        isolation_level="REPEATABLE READ"
+    ) as connection:
         nodes = _rows(connection, _NODES, {"metric_srid": metric_srid})
         if not nodes:
             return None
@@ -112,11 +116,11 @@ def load_pilot_network(
     # Steps block wheelchair users and have no repair in this model.
     steps = tuple(
         Barrier(f"steps:{id}", id, None, STEPS_TYPE, STEPS_SEVERITY, 1.0)
-        for id, _, _, _, kind in edges
+        for id, _, _, _, kind, _ in edges
         if kind == STEPS_TYPE
     )
     instance = ProblemInstance(
-        edges=tuple(Edge(id, u, v, length, {"kind": kind}) for id, u, v, length, kind in edges),
+        edges=tuple(Edge(id, u, v, length, {"kind": kind}) for id, u, v, length, kind, _ in edges),
         barriers=barriers + steps,
         repairs=tuple(
             Repair(f"repair:{b.id}", (b.id,), REPAIR_UNIT_COST, REPAIR_UNIT_COST, REPAIR_UNIT_COST)
@@ -131,13 +135,15 @@ def load_pilot_network(
             Destination(id, node_id, category, weight)
             for id, node_id, category, weight, _ in destinations
         ),
-        nodes=tuple(Node(id) for id, _, _ in nodes),
+        nodes=tuple(Node(id) for id, *_ in nodes),
     )  # fmt: skip
     # Metres from the area's south-west corner, so diagrams need no projection maths.
-    min_x = min(x for _, x, _ in nodes)
-    min_y = min(y for _, _, y in nodes)
-    positions = {id: (x - min_x, y - min_y) for id, x, y in nodes}
+    min_x = min(x for _, x, *_ in nodes)
+    min_y = min(y for _, _, y, *_ in nodes)
+    positions = {id: (x - min_x, y - min_y) for id, x, y, *_ in nodes}
     return PilotNetwork(
         SyntheticNetwork(instance, positions),
         {id: name for id, _, _, _, name in destinations},
+        {id: (lon, lat) for id, _, _, lon, lat in nodes},
+        {id: shape for id, _, _, _, _, shape in edges},
     )

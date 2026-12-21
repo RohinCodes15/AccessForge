@@ -1,6 +1,7 @@
-"""Route-analysis contracts; every route is a modeled path on a fictional network."""
+"""Route-analysis contracts; every route is a modeled path."""
 
 from enum import Enum
+from typing import Literal
 
 from .planning_schemas import RouteImpactView
 from .schemas import FrozenInput
@@ -43,7 +44,7 @@ class RouteOutcome(FrozenInput):
 
 
 class RouteComparison(FrozenInput):
-    threshold_m: float
+    threshold_m: float | None
     current: RouteOutcome
     after_repairs: RouteOutcome
     # Barriers on the unobstructed shortest path: the ones that can cut this trip.
@@ -68,3 +69,36 @@ class RouteAnalysisView(RouteComparison):
     recommended_repair_ids: tuple[str, ...]
     recommended_cost: float
     route_impacts: tuple[TripImpactView, ...] = ()
+
+
+class SnappedPoint(FrozenInput):
+    node_id: str
+    coordinates: tuple[float, float]  # longitude, latitude
+    snap_distance_m: float
+
+
+class StreetGeometry(FrozenInput):
+    type: Literal["MultiLineString"] = "MultiLineString"
+    coordinates: tuple[tuple[tuple[float, float], ...], ...]
+
+
+class StreetRouteOutcome(RouteOutcome):
+    geometry: StreetGeometry | None
+    # Blocking barriers on the unobstructed shortest path that this route bypasses
+    # or crosses after a modeled repair.
+    barriers_avoided: tuple[RouteBarrierView, ...]
+
+
+class StreetRouteAnalysisView(RouteComparison):
+    dataset: str
+    synthetic: Literal[False] = False
+    budget: float
+    engine_version: str
+    snapshot_id: str
+    profile_id: str
+    origin: SnappedPoint
+    destination: SnappedPoint
+    recommended_repair_ids: tuple[str, ...]
+    recommended_cost: float
+    current: StreetRouteOutcome
+    after_repairs: StreetRouteOutcome

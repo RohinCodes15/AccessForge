@@ -21,8 +21,9 @@ from .routing_schemas import (
     RouteStatus,
 )
 
+SYNTHETIC_LIMITATION = "Synthetic demonstration network. Streets, barriers and destinations are generated, not Fremont data."
+CITY_LIMITATION = "Routes start and end at snapped street vertices. Distances exclude the connections from the requested points."
 LIMITATIONS = (
-    "Synthetic demonstration network. Streets, barriers and destinations are generated, not Fremont data.",
     "A route is a modeled path over the edges and barriers in this model. It was not checked on site.",
     "An accessible route is not a guarantee of safety or step-free travel.",
     "Only recorded barriers are modeled. An unrecorded barrier can block any route.",
@@ -38,6 +39,13 @@ UNVERIFIED_LIMITATION = (
 class RouteQuery:
     origin_id: str
     destination_id: str
+    profile_id: str
+
+
+@dataclass(frozen=True)
+class NodeRouteQuery:
+    origin_node: str
+    destination_node: str
     profile_id: str
 
 
@@ -69,17 +77,20 @@ def _shortest(
     instance: ProblemInstance,
     profile: Profile,
     present: frozenset[str],
-    query: RouteQuery,
+    query: NodeRouteQuery,
+    cutoff: float | None,
 ) -> _Route | None:
-    """Dijkstra over the engine's profile graph; the threshold cutoff matches engine reach."""
+    """Dijkstra over the engine profile graph with an optional planning cutoff."""
     graph = build_graph(
         instance, profile.id, directed=False, present_barrier_ids=present
     )
-    origin = _lookup(instance.origins, query.origin_id).node_id
-    destination = _lookup(instance.destinations, query.destination_id).node_id
     try:
         cost, nodes = nx.single_source_dijkstra(
-            graph, origin, destination, cutoff=profile.threshold_m, weight="weight"
+            graph,
+            query.origin_node,
+            query.destination_node,
+            cutoff=cutoff,
+            weight="weight",
         )
     except nx.NetworkXNoPath:
         return None
@@ -158,18 +169,19 @@ def _touches_unverified(
 def _outcome(
     instance: ProblemInstance,
     profile: Profile,
-    query: RouteQuery,
+    query: NodeRouteQuery,
     possible: frozenset[str],
     certain: frozenset[str],
     unobstructed: _Route | None,
+    cutoff: float | None,
 ) -> RouteOutcome:
     """Accessible only when no unverified barrier lies on the route; otherwise the ladder continues."""
-    route = _shortest(instance, profile, possible, query)
+    route = _shortest(instance, profile, possible, query, cutoff)
     if route is not None and not _touches_unverified(
         instance, route, possible, profile
     ):
         return _found(RouteStatus.accessible, route, instance, profile, possible)
-    route = _shortest(instance, profile, certain, query)
+    route = _shortest(instance, profile, certain, query, cutoff)
     if route is not None:
         # Listing uses the possible set so unverified barriers on the route stay visible.
         return _found(RouteStatus.uncertain, route, instance, profile, possible)
@@ -212,16 +224,36 @@ def compare_routes(
     instance: ProblemInstance,
     query: RouteQuery,
     selected_repair_ids: tuple[str, ...],
+    *,
+    city: bool = False,
 ) -> RouteComparison:
     """Current route versus the route after the selected repairs, on the same profile.
 
     Raises LookupError for an unknown origin, destination, profile or repair ID.
     """
+    origin = _lookup(instance.origins, query.origin_id)
+    destination = _lookup(instance.destinations, query.destination_id)
+    return compare_node_routes(
+        instance,
+        NodeRouteQuery(origin.node_id, destination.node_id, query.profile_id),
+        selected_repair_ids,
+        limit_to_profile_threshold=True,
+        city=city,
+    )
+
+
+def compare_node_routes(
+    instance: ProblemInstance,
+    query: NodeRouteQuery,
+    selected_repair_ids: tuple[str, ...],
+    *,
+    limit_to_profile_threshold: bool = False,
+    city: bool = True,
+) -> RouteComparison:
     profile = _lookup(instance.profiles, query.profile_id)
-    _lookup(instance.origins, query.origin_id)
-    _lookup(instance.destinations, query.destination_id)
+    cutoff = profile.threshold_m if limit_to_profile_threshold else None
     removed = _removed_barriers(instance, selected_repair_ids)
-    unobstructed = _shortest(instance, profile, frozenset(), query)
+    unobstructed = _shortest(instance, profile, frozenset(), query, cutoff)
     affecting = (
         ()
         if unobstructed is None
@@ -229,7 +261,7 @@ def compare_routes(
     )
     has_unverified = any(0 < b.presence_prob < 1 for b in instance.barriers)
     return RouteComparison(
-        threshold_m=profile.threshold_m,
+        threshold_m=cutoff,
         current=_outcome(
             instance,
             profile,
@@ -237,6 +269,7 @@ def compare_routes(
             _possible_ids(instance),
             _verified_ids(instance),
             unobstructed,
+            cutoff,
         ),
         after_repairs=_outcome(
             instance,
@@ -245,7 +278,10 @@ def compare_routes(
             _possible_ids(instance) - removed,
             _verified_ids(instance) - removed,
             unobstructed,
+            cutoff,
         ),
         affecting_barriers=affecting,
-        limitations=LIMITATIONS + ((UNVERIFIED_LIMITATION,) if has_unverified else ()),
+        limitations=((CITY_LIMITATION,) if city else (SYNTHETIC_LIMITATION,))
+        + LIMITATIONS
+        + ((UNVERIFIED_LIMITATION,) if has_unverified else ()),
     )
