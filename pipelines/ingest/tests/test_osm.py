@@ -2,7 +2,7 @@ from dataclasses import replace
 from typing import Any
 
 import pytest
-from conftest import AREA
+from conftest import AREA, node
 
 from accessforge_ingest import osm
 from accessforge_ingest.areas import CANDIDATES, BBox, box_around
@@ -157,3 +157,20 @@ def test_bbox_validation_and_box_size() -> None:
     assert box.north - box.south == pytest.approx(1600 / 111_320)
     assert box.contains(37.5, -122.0) and not box.contains(37.6, -122.0)
     assert "fremont_bart" in CANDIDATES
+
+
+def test_osm_equity_anchors_include_only_priority_services() -> None:
+    nodes = [
+        node(1, 37.001, -121.999, healthcare="clinic"),
+        node(2, 37.001, -121.998, public_transport="platform"),
+        node(3, 37.001, -121.997, amenity="school"),
+        node(4, 37.001, -121.996, amenity="library"),
+    ]
+    network = osm.parse(nodes, AREA)
+
+    assert [(d.category, d.equity_anchor) for d in network.destinations] == [
+        ("healthcare", True),
+        ("transit", True),
+        ("education", True),
+        ("education", False),
+    ]

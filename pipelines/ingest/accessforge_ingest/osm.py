@@ -3,12 +3,14 @@
 from collections import Counter
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
+from math import ceil
 from typing import Any
 
 from .areas import BBox
 from .http import get_json
 
 OSM_MAP_URL = "https://api.openstreetmap.org/api/0.6/map.json"
+MAX_TILE_DEGREES = 0.01
 TILE_ROWS = TILE_COLS = 2  # keeps each request under the API's 50k-node limit
 
 STREET_HIGHWAYS = frozenset({
@@ -26,7 +28,9 @@ DESTINATION_TAGS: tuple[tuple[str, frozenset[str], str], ...] = (
     ("shop", frozenset({"supermarket", "grocery", "greengrocer"}), "grocery"),
     ("amenity", frozenset({"hospital", "clinic", "doctors", "dentist", "pharmacy"}), "healthcare"),
     ("healthcare", frozenset({"hospital", "clinic", "doctor", "pharmacy", "dentist"}), "healthcare"),
-    ("railway", frozenset({"station"}), "transit"),
+    ("railway", frozenset({"station", "halt", "tram_stop"}), "transit"),
+    ("public_transport", frozenset({"station", "platform", "stop_position"}), "transit"),
+    ("amenity", frozenset({"bus_station"}), "transit"),
     ("highway", frozenset({"bus_stop"}), "transit"),
     ("amenity", frozenset({"school", "college", "library", "kindergarten"}), "education"),
     ("amenity", frozenset({"townhall", "post_office", "community_centre", "social_facility"}), "civic"),
@@ -59,6 +63,7 @@ class Destination:
     lon: float
     category: str
     name: str | None
+    equity_anchor: bool = False
 
 
 @dataclass(frozen=True)
@@ -72,7 +77,9 @@ class Network:
 def fetch(bbox: BBox) -> list[dict[str, Any]]:
     """Download all tiles; elements repeat across tiles, so merge by (type, id)."""
     merged: dict[tuple[str, int], dict[str, Any]] = {}
-    for tile in bbox.tiles(TILE_ROWS, TILE_COLS):
+    rows = max(TILE_ROWS, ceil((bbox.north - bbox.south) / MAX_TILE_DEGREES))
+    cols = max(TILE_COLS, ceil((bbox.east - bbox.west) / MAX_TILE_DEGREES))
+    for tile in bbox.tiles(rows, cols):
         query = {"bbox": f"{tile.west},{tile.south},{tile.east},{tile.north}"}
         data = get_json(OSM_MAP_URL, query)
         for element in data.get("elements", []):
@@ -112,6 +119,17 @@ def destination_category(tags: Mapping[str, str]) -> str | None:
         if tags.get(key) in values:
             return category
     return None
+
+
+def _equity_anchor(tags: Mapping[str, str], category: str) -> bool:
+    return (
+        category == "transit"
+        or (category == "education" and tags.get("amenity") == "school")
+        or (
+            category == "healthcare"
+            and (tags.get("amenity") == "clinic" or tags.get("healthcare") == "clinic")
+        )
+    )
 
 
 def parse(elements: Iterable[Mapping[str, Any]], bbox: BBox) -> Network:
@@ -232,7 +250,12 @@ def _destinations(
         if bbox.contains(lat, lon):
             found.append(
                 Destination(
-                    f"{e['type']}/{e['id']}", lat, lon, category, tags.get("name")
+                    f"{e['type']}/{e['id']}",
+                    lat,
+                    lon,
+                    category,
+                    tags.get("name"),
+                    _equity_anchor(tags, category),
                 )
             )
     return tuple(found)

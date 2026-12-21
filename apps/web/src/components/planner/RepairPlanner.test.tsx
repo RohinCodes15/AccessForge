@@ -198,3 +198,19 @@ it("compares repair choices, cost and modeled trips only on matching network sna
   expect(await screen.findByText(/run both budgets on the same network snapshot/i)).toBeVisible();
   expect(screen.queryByRole("region", { name: "Budget changes" })).toBeNull();
 });
+
+it("defaults to equity weighting and sends the city toggle when disabled", async () => {
+  const user = userEvent.setup();
+  render(<RepairPlanner defaultDataset="city:seattle" />);
+
+  const toggle = screen.getByRole("checkbox", { name: /prioritize repairs near clinics/i });
+  expect(toggle).toBeChecked();
+  expect(fetchMock.mock.calls[0][0]).toBe("/api/planning/plans?dataset=city%3Aseattle&budget=2");
+  await screen.findByText("20 of 20");
+  await user.click(toggle);
+  await user.click(screen.getByRole("button", { name: "Run plan" }));
+
+  expect(fetchMock.mock.calls[1][0]).toBe(
+    "/api/planning/plans?dataset=city%3Aseattle&budget=2&equity_weighting=false",
+  );
+});

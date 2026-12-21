@@ -17,6 +17,7 @@ MAX_EXHAUSTIVE_REPAIRS = 20
 COST_PERTURBATION_FRACTION = 0.30
 EXHAUSTIVE_METHOD = "exhaustive"
 GREEDY_METHODS = frozenset({"B3", "greedy"})
+PRIORITY_REPAIR_MULTIPLIER = 2
 
 
 @dataclass(frozen=True)
@@ -84,7 +85,10 @@ def _greedy(run: _Run) -> tuple[str, ...]:
 
 
 def greedy_with_deadline(
-    instance: ProblemInstance, params: SolveParams
+    instance: ProblemInstance,
+    params: SolveParams,
+    *,
+    priority_repair_ids: frozenset[str] = frozenset(),
 ) -> tuple[tuple[str, ...], EvaluationMetrics]:
     """Return the best evaluated greedy portfolio by the deadline."""
     run = _Run(
@@ -94,16 +98,22 @@ def greedy_with_deadline(
         monotonic() + params.time_limit_s,
         check_during_evaluation=True,
     )
-    return _greedy_search(run, bounded=True)
+    return _greedy_search(run, bounded=True, priority_repair_ids=priority_repair_ids)
 
 
 def _greedy_search(
-    run: _Run, *, bounded: bool = False
+    run: _Run,
+    *,
+    bounded: bool = False,
+    priority_repair_ids: frozenset[str] = frozenset(),
 ) -> tuple[tuple[str, ...], EvaluationMetrics]:
     selected: tuple[str, ...] = ()
     current = run.evaluate(selected)
     costs = {repair.id: repair.cost for repair in run.instance.repairs}
-    repairs = sorted(run.instance.repairs, key=lambda repair: repair.id)
+    repairs = sorted(
+        run.instance.repairs,
+        key=lambda repair: (repair.id not in priority_repair_ids, repair.id),
+    )
     while True:
         best: tuple[str, ...] | None = None
         best_priority: tuple[bool, Fraction] | None = None
@@ -142,6 +152,8 @@ def _greedy_search(
                 if repair.cost
                 else Fraction(gain)
             )
+            if repair.id in priority_repair_ids:
+                ratio *= PRIORITY_REPAIR_MULTIPLIER
             priority = repair.cost == 0, ratio
             if best_priority is None or priority > best_priority:
                 best, best_priority, best_metrics = candidate, priority, metrics

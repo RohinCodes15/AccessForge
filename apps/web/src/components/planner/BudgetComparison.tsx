@@ -27,10 +27,16 @@ export function BudgetComparison({ current, saved }: { current: Plan; saved: rea
     (p) =>
       !!current.snapshot_id &&
       p.snapshot_id === current.snapshot_id &&
-      p.engine_version === current.engine_version,
+      p.engine_version === current.engine_version &&
+      p.equity_weighting === current.equity_weighting,
   );
   if (!comparable.length)
-    return <p>To compare budget changes, run both budgets on the same network snapshot.</p>;
+    return (
+      <p>
+        To compare budget changes, run both budgets on the same network snapshot with the same
+        equity setting.
+      </p>
+    );
   const baseline = comparable.find((p) => String(p.budget) === chosen) ?? comparable[0];
   const a = recommended(baseline),
     b = recommended(current);

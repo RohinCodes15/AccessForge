@@ -35,6 +35,7 @@ def get_route_analysis(
     snapshot_id: Annotated[
         str | None, Query(min_length=1, max_length=ID_MAX_LENGTH)
     ] = None,
+    equity_weighting: bool = True,
 ) -> Envelope[RouteAnalysisView]:
     """Modeled routes on fictional networks, never a safe-route determination."""
     with _route_errors():
@@ -45,6 +46,7 @@ def get_route_analysis(
             profile,
             budget,
             expected_snapshot_id=snapshot_id,
+            equity_weighting=equity_weighting,
         )
     return Envelope(data=view)
 
@@ -65,6 +67,7 @@ def get_street_route_analysis(
     snapshot_id: Annotated[
         str | None, Query(min_length=1, max_length=SNAPSHOT_ID_MAX_LENGTH)
     ] = None,
+    equity_weighting: bool = True,
 ) -> Envelope[StreetRouteAnalysisView]:
     """Compare modeled street routes before and after the city's recommended repairs."""
     with _route_errors():
@@ -75,6 +78,7 @@ def get_street_route_analysis(
             profile,
             budget,
             snapshot_id,
+            equity_weighting=equity_weighting,
         )
     return Envelope(data=view)
 

@@ -9,7 +9,7 @@ new ones are ready, and a failed refresh keeps the last good plans.
 import logging
 import threading
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from types import MappingProxyType
 
@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 # Repair-unit budgets offered by the city planner.
 PILOT_BUDGETS = (0.0, 1.0, 2.0)
-PILOT_TIME_LIMIT_S = 5.0
+PILOT_TIME_LIMIT_S = 4.0
 CITY_METRIC_SRIDS = {
     PlanningDataset.city_dc: 32618,
     PlanningDataset.city_seattle: 32610,
@@ -40,6 +40,7 @@ class PilotSnapshot:
 
     network: PilotNetwork
     plans: Mapping[float, PlanView]
+    unweighted_plans: Mapping[float, PlanView] = field(default_factory=dict)
 
 
 def compute_snapshot(
@@ -66,7 +67,23 @@ def compute_snapshot(
         ).model_copy(update={"barriers_as_of": barriers_as_of})
         for budget in PILOT_BUDGETS
     }
-    return PilotSnapshot(pilot, MappingProxyType(plans))
+    weighted = dict(plans)
+    if pilot.priority_repair_ids:
+        weighted.update(
+            {
+                budget: build_plan(
+                    pilot.network,
+                    dataset,
+                    budget,
+                    PILOT_TIME_LIMIT_S,
+                    pilot.destination_names,
+                    priority_repair_ids=pilot.priority_repair_ids,
+                ).model_copy(update={"barriers_as_of": barriers_as_of})
+                for budget in PILOT_BUDGETS
+                if budget > 0
+            }
+        )
+    return PilotSnapshot(pilot, MappingProxyType(weighted), MappingProxyType(plans))
 
 
 class _Refresher:
@@ -172,13 +189,17 @@ def pilot_plan(
     snapshot: PilotSnapshot | None = None,
     *,
     dataset: PlanningDataset = PlanningDataset.fremont_pilot,
+    equity_weighting: bool = True,
 ) -> PlanView:
     """Raises ValueError for a budget that is not precomputed, PlanNotReadyError before it is."""
     if budget not in PILOT_BUDGETS:
         raise ValueError(f"budget must be one of {PILOT_BUDGETS} repair units")
-    plan = (snapshot or pilot_snapshot(dataset)).plans[budget]
-    return (
-        plan
-        if plan.dataset == dataset
-        else plan.model_copy(update={"dataset": dataset})
+    snapshot = snapshot or pilot_snapshot(dataset)
+    plans = (
+        snapshot.plans
+        if equity_weighting
+        else snapshot.unweighted_plans or snapshot.plans
+    )
+    return plans[budget].model_copy(
+        update={"dataset": dataset, "equity_weighting": equity_weighting}
     )

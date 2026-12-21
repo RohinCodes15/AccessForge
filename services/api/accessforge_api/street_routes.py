@@ -77,11 +77,15 @@ def analyze_street_route(
     profile_id: str,
     budget: float,
     expected_snapshot_id: str | None,
+    *,
+    equity_weighting: bool = True,
 ) -> StreetRouteAnalysisView:
     if not dataset.is_city:
         raise ValueError("Coordinate routing requires a city dataset.")
     snapshot = pilot_snapshot(dataset)
-    planned = pilot_plan(budget, snapshot, dataset=dataset)
+    planned = pilot_plan(
+        budget, snapshot, dataset=dataset, equity_weighting=equity_weighting
+    )
     if expected_snapshot_id not in (None, planned.snapshot_id):
         raise StaleSnapshotError(planned.snapshot_id)
     network = snapshot.network

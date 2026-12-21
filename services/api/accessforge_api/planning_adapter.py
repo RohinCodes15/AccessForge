@@ -195,13 +195,18 @@ def run_plan(dataset: PlanningDataset, budget: float) -> PlanView:
 
 
 def _city_greedy_plan(
-    network: SyntheticNetwork, budget: float, time_limit_s: float
+    network: SyntheticNetwork,
+    budget: float,
+    time_limit_s: float,
+    priority_repair_ids: frozenset[str],
 ) -> tuple[MethodPlanView, EvaluationMetrics]:
     method = PlanningMethod.greedy
     params = SolveParams(
         budget, method.value, DEMO_SCENARIOS, DEMO_SEED, None, time_limit_s
     )
-    selected, metrics = greedy_with_deadline(network.instance, params)
+    selected, metrics = greedy_with_deadline(
+        network.instance, params, priority_repair_ids=priority_repair_ids
+    )
     return MethodPlanView(
         method=method,
         selected_repair_ids=selected,
@@ -221,9 +226,12 @@ def build_plan(
     budget: float,
     time_limit_s: float,
     destination_names: Mapping[str, str | None],
+    *,
+    priority_repair_ids: frozenset[str] = frozenset(),
 ) -> PlanView:
     if (
-        len(network.instance.repairs) <= SMALL_PLAN_MAX_REPAIRS
+        not priority_repair_ids
+        and len(network.instance.repairs) <= SMALL_PLAN_MAX_REPAIRS
         and len(network.instance.edges) <= SMALL_PLAN_MAX_EDGES
     ):
         results = tuple(
@@ -231,7 +239,9 @@ def build_plan(
             for method in PlanningMethod
         )
     else:
-        results = (_city_greedy_plan(network, budget, time_limit_s),)
+        results = (
+            _city_greedy_plan(network, budget, time_limit_s, priority_repair_ids),
+        )
     return PlanView(
         dataset=dataset,
         synthetic=not dataset.is_city,

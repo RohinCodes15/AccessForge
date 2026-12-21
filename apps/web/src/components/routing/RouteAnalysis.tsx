@@ -5,6 +5,7 @@ import {
   DATASETS,
   DATASET_LABELS,
   PILOT_DATASET,
+  isCityDataset,
   budgetProblem,
   defaultBudget,
   parseBudget,
@@ -187,7 +188,9 @@ export function RouteAnalysis({
         <h2 id="route-synthetic-heading" className="font-semibold">
           {dataset === PILOT_DATASET
             ? "Real Fremont streets, unverified barriers"
-            : "Synthetic demonstration, not Fremont data"}
+            : isCityDataset(dataset)
+              ? DATASET_LABELS[dataset]
+              : "Synthetic demonstration, not Fremont data"}
         </h2>
         <p className="mt-1">Modeled path. Not checked on site and not a safe route.</p>
         {/* Full provenance stays one click away; the visible line keeps the key caveats. */}
@@ -196,7 +199,7 @@ export function RouteAnalysis({
             Data details
           </summary>
           <p className="mt-1">
-            {dataset === PILOT_DATASET
+            {isCityDataset(dataset)
               ? "Streets and destinations come from OpenStreetMap, homes from the 2020 Census. The raised curbs are mapped in OpenStreetMap and not checked on site."
               : "Streets, barriers and destinations here are generated."}{" "}
             A route is a modeled path over this network. It is not checked on site and is not a

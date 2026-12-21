@@ -132,6 +132,7 @@ class MethodPlanView(FrozenInput):
 
 class PlanView(FrozenInput):
     dataset: PlanningDataset
+    equity_weighting: bool = False
     synthetic: bool
     budget: float
     total_repair_cost: float

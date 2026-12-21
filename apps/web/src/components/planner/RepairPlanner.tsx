@@ -13,6 +13,7 @@ import {
   exportNotice,
   fetchPlan,
   formatNumber,
+  isCityDataset,
   parseBudget,
   planCsv,
   recommended,
@@ -32,7 +33,12 @@ const BUDGET_ERROR_ID = "budget-error";
 const BUTTON =
   "inline-flex min-h-11 items-center rounded-md border px-4 font-semibold disabled:opacity-60";
 
-type Run = { readonly dataset: Dataset; readonly budget: number; readonly attempt: number };
+type Run = {
+  readonly dataset: Dataset;
+  readonly budget: number;
+  readonly attempt: number;
+  readonly equityWeighting: boolean;
+};
 
 export function RepairPlanner({
   defaultDataset = DEFAULT_DATASET,
@@ -41,11 +47,13 @@ export function RepairPlanner({
 }) {
   const [dataset, setDataset] = useState<Dataset>(defaultDataset);
   const [budgetText, setBudgetText] = useState(String(defaultBudget(defaultDataset)));
+  const [equityWeighting, setEquityWeighting] = useState(true);
   const [budgetError, setBudgetError] = useState("");
   const [run, setRun] = useState<Run>({
     dataset: defaultDataset,
     budget: defaultBudget(defaultDataset),
     attempt: 0,
+    equityWeighting: true,
   });
   const [plan, setPlan] = useState<Plan | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -54,7 +62,7 @@ export function RepairPlanner({
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchPlan(run.dataset, run.budget, controller.signal)
+    fetchPlan(run.dataset, run.budget, controller.signal, run.equityWeighting)
       .then((result) => {
         if (controller.signal.aborted) return;
         setPlan(result);
@@ -85,7 +93,7 @@ export function RepairPlanner({
     setBudgetError("");
     setError("");
     setIsLoading(true);
-    setRun((previous) => ({ dataset, budget, attempt: previous.attempt + 1 }));
+    setRun((previous) => ({ dataset, budget, equityWeighting, attempt: previous.attempt + 1 }));
   }
 
   const isSaved =
@@ -94,6 +102,7 @@ export function RepairPlanner({
       (item) =>
         item.dataset === plan.dataset &&
         item.budget === plan.budget &&
+        item.equity_weighting === plan.equity_weighting &&
         item.snapshot_id === plan.snapshot_id,
     );
 
@@ -103,16 +112,19 @@ export function RepairPlanner({
         aria-labelledby="synthetic-heading"
         className="rounded-lg border border-warning bg-warning-soft p-4 text-ink"
       >
-        {dataset === PILOT_DATASET ? (
+        {isCityDataset(dataset) ? (
           <>
             <h2 id="synthetic-heading" className="font-semibold">
-              Real Fremont streets, unverified barriers
+              {dataset === PILOT_DATASET
+                ? "Real Fremont streets, unverified barriers"
+                : DATASET_LABELS[dataset]}
             </h2>
             <p className="mt-1">Modeled estimates. Budget is in repair units, not dollars.</p>
-            {plan?.dataset === PILOT_DATASET && barriersAsOfText(plan) ? (
+            {plan?.dataset === dataset && barriersAsOfText(plan) ? (
               <p className="mt-1">
-                {barriersAsOfText(plan)} New reports and review decisions are added automatically;
-                the plan can take a few minutes to update.
+                {barriersAsOfText(plan)}
+                {(dataset === PILOT_DATASET || dataset === "city:fremont") &&
+                  " New reports and review decisions are added automatically; the plan can take a few minutes to update."}
               </p>
             ) : null}
             {/* Full provenance stays one click away; the visible line keeps the key caveats. */}
@@ -197,6 +209,16 @@ export function RepairPlanner({
         >
           Run plan
         </ParticleButton>
+        {isCityDataset(dataset) && (
+          <label className="flex min-h-11 items-center gap-3 sm:col-span-3">
+            <input
+              type="checkbox"
+              checked={equityWeighting}
+              onChange={(event) => setEquityWeighting(event.target.checked)}
+            />
+            <span>Prioritize repairs near clinics, transit stops, and schools</span>
+          </label>
+        )}
         <p id="dataset-note" className="text-muted sm:col-span-3">
           {DATASET_NOTES[dataset]}
         </p>
@@ -225,6 +247,9 @@ export function RepairPlanner({
 
       {plan ? (
         <>
+          {isCityDataset(plan.dataset) && plan.equity_weighting !== undefined && (
+            <p>Equity weighting {plan.equity_weighting ? "on" : "off"} for this plan.</p>
+          )}
           <PlanResults plan={plan} />
 
           <section aria-labelledby="save-heading">
@@ -234,7 +259,7 @@ export function RepairPlanner({
             <div className="mt-4 flex flex-wrap gap-3 print:hidden">
               <ParticleButton
                 // A new plan starts the button fresh, so it never says "saved" for the old one.
-                key={`${plan.dataset}-${plan.budget}-${plan.snapshot_id}`}
+                key={`${plan.dataset}-${plan.budget}-${plan.snapshot_id}-${plan.equity_weighting}`}
                 variant="secondary"
                 disabled={isSaved || saved.length >= MAX_SAVED}
                 successLabel="Scenario saved"
@@ -305,9 +330,14 @@ export function RepairPlanner({
                       const best = recommended(item);
                       const name = `${DATASET_LABELS[item.dataset]} at budget ${formatNumber(item.budget)}`;
                       return (
-                        <tr key={`${item.dataset}-${item.budget}-${item.snapshot_id ?? ""}`}>
+                        <tr
+                          key={`${item.dataset}-${item.budget}-${item.snapshot_id ?? ""}-${item.equity_weighting}`}
+                        >
                           <th scope="row" className={`${TD} text-left font-semibold text-ink`}>
                             {DATASET_LABELS[item.dataset]}
+                            {isCityDataset(item.dataset) && item.equity_weighting !== undefined
+                              ? ` (equity ${item.equity_weighting ? "on" : "off"})`
+                              : ""}
                           </th>
                           <td className={TD}>{formatNumber(item.budget)}</td>
                           <td className={TD}>{formatNumber(best.total_cost)}</td>
@@ -356,7 +386,7 @@ export function RepairPlanner({
               </li>
               <li>
                 “Best” means best for this simplified model. Exhaustive search only works for small
-                networks; city-scale planning needs methods that are not built yet.
+                networks. Larger plans use a time-limited greedy method.
               </li>
               <li>
                 Access counts weighted destinations within a fixed travel distance for{" "}

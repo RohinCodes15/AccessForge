@@ -15,12 +15,16 @@ SNAPSHOT_ID_MAX_LENGTH = 64
 PLAN_NOT_READY_RETRY_S = "30"
 
 
-def resolve_plan(dataset: PlanningDataset, budget: float) -> PlanView:
+def resolve_plan(
+    dataset: PlanningDataset, budget: float, equity_weighting: bool = True
+) -> PlanView:
     """Raises HTTPException for an unknown pilot budget, a pilot plan still computing, or a
     timeout."""
     try:
         if dataset.is_city:
-            return pilot_plan(budget, dataset=dataset)
+            return pilot_plan(
+                budget, dataset=dataset, equity_weighting=equity_weighting
+            )
         return run_plan(dataset, budget)
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
@@ -46,9 +50,10 @@ def get_plan(
     snapshot_id: Annotated[
         str | None, Query(min_length=1, max_length=SNAPSHOT_ID_MAX_LENGTH)
     ] = None,
+    equity_weighting: bool = True,
 ) -> Envelope[PlanView]:
     """Modeled estimates, never an inspection or safe route."""
-    plan = resolve_plan(dataset, budget)
+    plan = resolve_plan(dataset, budget, equity_weighting)
     if snapshot_id not in (None, plan.snapshot_id):
         # The caller's snapshot predates the current network; rerun the plan.
         raise HTTPException(409, "snapshot_id is stale")

@@ -157,3 +157,88 @@ def test_city_plan_uses_only_greedy_above_exhaustive_edge_limit() -> None:
     assert method.method == PlanningMethod.greedy
     assert method.optimality_proven is False
     assert method.total_cost == 0
+
+
+def test_equity_toggle_defaults_on_and_changes_the_repair(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from accessforge_engine.contract import (
+        Barrier,
+        Destination,
+        Edge,
+        Node,
+        Origin,
+        ProblemInstance,
+        Profile,
+        Repair,
+    )
+    from accessforge_engine.synthetic import SyntheticNetwork
+
+    from accessforge_api.planning_adapter import build_plan
+    from accessforge_api.routing_adapter import recommended_plan
+
+    instance = ProblemInstance(
+        edges=(Edge("left", "a", "b", 50, {}), Edge("right", "a", "c", 50, {})),
+        barriers=(
+            Barrier("left", "left", None, "step", 3, 1),
+            Barrier("right", "right", None, "step", 3, 1),
+        ),
+        repairs=(Repair("a", ("left",), 1, 1, 1), Repair("b", ("right",), 1, 1, 1)),
+        profiles=(Profile("wheelchair", 1, None, frozenset({"step"}), {}, 50),),
+        origins=(Origin("home", "a", 1, "all"),),
+        destinations=(
+            Destination("regular", "b", "grocery", 3),
+            Destination("school", "c", "education", 2),
+        ),
+        nodes=tuple(Node(key) for key in "abc"),
+    )
+    network = SyntheticNetwork(instance, {"a": (0, 0), "b": (50, 0), "c": (0, 50)})
+    priority = frozenset({"b"})
+    pilot = pilot_plans.PilotNetwork(network, {}, priority_repair_ids=priority)
+    city = PlanningDataset.city_seattle
+    plain = build_plan(network, city, 1, 4, {})
+    weighted = build_plan(network, city, 1, 4, {}, priority_repair_ids=priority)
+    snapshot = pilot_plans.PilotSnapshot(pilot, {1: weighted}, {1: plain})
+    monkeypatch.setattr(pilot_plans._seattle_refresher, "snapshot", lambda: snapshot)
+
+    with TestClient(application()) as client:
+        params = {"dataset": city.value, "budget": 1}
+        default_response = client.get("/planning/plans", params=params)
+        unweighted_response = client.get(
+            "/planning/plans", params={**params, "equity_weighting": False}
+        )
+
+    assert default_response.status_code == unweighted_response.status_code == 200
+    from accessforge_api.planning_schemas import PlanView
+
+    default = PlanView.model_validate(default_response.json()["data"])
+    unweighted = PlanView.model_validate(unweighted_response.json()["data"])
+    assert default.equity_weighting is True
+    assert unweighted.equity_weighting is False
+    assert recommended_plan(default).selected_repair_ids == ("b",)
+    assert recommended_plan(default).delta_a == 2
+    assert recommended_plan(unweighted).selected_repair_ids == ("a",)
+    assert recommended_plan(unweighted).delta_a == 3
+
+
+@pytest.mark.integration
+def test_city_prioritizes_only_repairs_within_the_anchor_radius(
+    tiny_pilot: Engine,
+) -> None:
+    with tiny_pilot.begin() as connection:
+        connection.execute(text("UPDATE destination SET equity_anchor = true"))
+    nearby = load_pilot_network(tiny_pilot)
+
+    with tiny_pilot.begin() as connection:
+        connection.execute(
+            text(
+                "UPDATE destination SET geom = ST_SetSRID(ST_MakePoint(-121.95, 37.55), 4326)"
+            )
+        )
+    distant = load_pilot_network(tiny_pilot)
+
+    assert nearby is not None and distant is not None
+    assert nearby.priority_repair_ids == frozenset(
+        {nearby.network.instance.repairs[0].id}
+    )
+    assert distant.priority_repair_ids == frozenset()

@@ -13,3 +13,14 @@ DATABASE_URL=postgresql+psycopg://... uv run accessforge-ingest fremont_bart
 - On a brand-new database, create the PostGIS extension as a superuser before migrating. The API engine's 2 s statement timeout can cancel `CREATE EXTENSION postgis`.
 
 Tests: `TEST_DATABASE_URL=postgresql+psycopg://...@127.0.0.1:55432/accessforge_test uv run pytest`. Without it, the PostGIS tests are skipped.
+
+For a city dataset, pass the import area explicitly. For example, use
+`accessforge-ingest city:seattle --bbox SOUTH WEST NORTH EAST` with numeric WGS84 bounds.
+Supported selectors are `city:fremont`, `city:dc`, and `city:seattle`. They use
+`DATABASE_URL`, `DC_DATABASE_URL`, and `SEATTLE_DATABASE_URL` respectively. Migrate
+each target database and re-ingest it to populate the new OSM equity markers.
+
+The planner doubles positive marginal gains for ranking repairs within 200 m of a
+linked OSM clinic, transit stop, or school. Reported modeled accessibility uses the
+original weights. Pass `equity_weighting=false` to the planning or route-analysis
+endpoint to use the unweighted selection.

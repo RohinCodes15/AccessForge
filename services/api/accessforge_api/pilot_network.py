@@ -28,6 +28,7 @@ METRIC_SRID = 32610
 REPAIR_UNIT_COST = 1.0
 # A barrier attaches to the nearest routable vertex within this distance, else it is left out.
 MAX_BARRIER_LINK_M = 15.0
+EQUITY_RADIUS_M = 200.0
 # About a 10-minute walk. An assumption of the model, not a measured travel tolerance.
 WALK_THRESHOLD_M = 800.0
 # A planned repair has not happened yet, so the barrier still blocks the route
@@ -61,7 +62,12 @@ _EDGES = """
     FROM network_edge ORDER BY id
 """
 _BARRIERS = f"""
-    SELECT b.id::text, b.type, b.severity, b.presence_prob, near.id::text
+    SELECT b.id::text, b.type, b.severity, b.presence_prob, near.id::text,
+           EXISTS (
+               SELECT 1 FROM destination d
+               WHERE d.equity_anchor
+                 AND ST_DWithin(d.geom::geography, l.geom::geography, :equity_radius)
+           )
     FROM barrier b JOIN location l ON l.id = b.location_id
     CROSS JOIN LATERAL (
         SELECT n.id, n.geom FROM network_node n WHERE n.id IN ({_ROUTABLE})
@@ -88,6 +94,7 @@ class PilotNetwork:
     destination_names: Mapping[str, str | None]
     coordinates: Mapping[str, tuple[float, float]] = field(default_factory=dict)
     edge_geojson: Mapping[str, str] = field(default_factory=dict)
+    priority_repair_ids: frozenset[str] = frozenset()
 
 
 def load_pilot_network(
@@ -105,13 +112,17 @@ def load_pilot_network(
         barrier_rows = _rows(
             connection,
             _BARRIERS,
-            {"states": list(ACTIVE_STATES), "min_severity": BLOCKING_SEVERITY},
+            {
+                "states": list(ACTIVE_STATES),
+                "min_severity": BLOCKING_SEVERITY,
+                "equity_radius": EQUITY_RADIUS_M,
+            },
         )
         origins = _rows(connection, _ORIGINS)
         destinations = _rows(connection, _DESTINATIONS)
     barriers = tuple(
         Barrier(id, None, node_id, kind, severity, prob)
-        for id, kind, severity, prob, node_id in barrier_rows
+        for id, kind, severity, prob, node_id, _ in barrier_rows
     )
     # Steps block wheelchair users and have no repair in this model.
     steps = tuple(
@@ -146,4 +157,7 @@ def load_pilot_network(
         {id: name for id, _, _, _, name in destinations},
         {id: (lon, lat) for id, _, _, lon, lat in nodes},
         {id: shape for id, _, _, _, _, shape in edges},
+        frozenset(
+            f"repair:{id}" for id, _, _, _, _, priority in barrier_rows if priority
+        ),
     )

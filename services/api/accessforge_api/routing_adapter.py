@@ -24,6 +24,8 @@ def analyze_demo_route(
     profile_id: str,
     budget: float,
     expected_snapshot_id: str | None = None,
+    *,
+    equity_weighting: bool = True,
 ) -> RouteAnalysisView:
     """Raises LookupError for an origin, destination or profile the demo network lacks.
 
@@ -32,7 +34,9 @@ def analyze_demo_route(
     if dataset.is_city:
         # One snapshot, so a refresh mid-request cannot pair a plan with a newer network.
         snapshot = pilot_snapshot(dataset)
-        planned = pilot_plan(budget, snapshot, dataset=dataset)
+        planned = pilot_plan(
+            budget, snapshot, dataset=dataset, equity_weighting=equity_weighting
+        )
         network = snapshot.network.network
     else:
         planned = run_plan(dataset, budget)

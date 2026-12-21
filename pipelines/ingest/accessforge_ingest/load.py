@@ -172,14 +172,14 @@ def _insert_edges(
 
 def _insert_destinations(connection: Connection, network: Network, source: str) -> None:
     _execute_many(connection, f"""
-        INSERT INTO destination(geom, category, name, node_id, source_id, source_ref)
-        SELECT p.g, :category, :name, l.node_id, :source, :ref
+        INSERT INTO destination(geom, category, name, node_id, source_id, source_ref, equity_anchor)
+        SELECT p.g, :category, :name, l.node_id, :source, :ref, :equity_anchor
         FROM (SELECT {_POINT} AS g) p
         CROSS JOIN LATERAL (SELECT {_LINKED_NODE.format(p="p.g")} AS node_id) l
         WHERE l.node_id IS NOT NULL
     """, [
         {"lon": d.lon, "lat": d.lat, "category": d.category, "name": d.name,
-         "source": source, "ref": d.osm_ref}
+         "source": source, "ref": d.osm_ref, "equity_anchor": d.equity_anchor}
         for d in network.destinations
     ])  # fmt: skip
 
