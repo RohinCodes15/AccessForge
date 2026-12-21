@@ -5,7 +5,13 @@ from alembic import command
 from alembic.config import Config
 from conftest import UNIT_DATABASE_URL
 
-from accessforge_api.models import Barrier, EvidenceProvenance, Location, Report
+from accessforge_api.models import (
+    Barrier,
+    EvidenceProvenance,
+    Location,
+    Report,
+    ReportPhoto,
+)
 
 
 def test_offline_migration_contains_spatial_constraints_and_safe_rollback(
@@ -27,6 +33,8 @@ def test_offline_migration_contains_spatial_constraints_and_safe_rollback(
     assert "ix_report_created_at_id" in sql
     assert "CREATE TABLE report_review" in sql
     assert "BEFORE UPDATE OR DELETE OR TRUNCATE" in sql
+    assert "CREATE TABLE report_photo" in sql
+    assert "ck_report_photo_suggested_confidence" in sql
     output.seek(0)
     output.truncate()
     command.downgrade(migration_config, "0003_report_reviews:base", sql=True)
@@ -46,11 +54,13 @@ def test_schema_has_required_foreign_keys_and_no_reporter_identity_fields() -> N
     assert len(Barrier.__table__.foreign_keys) == 1
     assert len(EvidenceProvenance.__table__.foreign_keys) == 1
     assert len(Report.__table__.foreign_keys) == 1
+    assert len(ReportPhoto.__table__.foreign_keys) == 1
     for table in (
         Location.__table__,
         Barrier.__table__,
         EvidenceProvenance.__table__,
         Report.__table__,
+        ReportPhoto.__table__,
     ):
         assert not {"reporter_name", "reporter_email", "disability", "photo"} & set(
             table.c.keys()
