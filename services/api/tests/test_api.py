@@ -40,6 +40,7 @@ def test_readiness_fails_safely_when_database_is_unavailable() -> None:
 def test_only_documented_routes_exist() -> None:
     app = application()
     assert set(app.openapi()["paths"]) == {
+        "/cities/{slug}/barriers",
         "/feedback",
         "/health/live",
         "/health/ready",
