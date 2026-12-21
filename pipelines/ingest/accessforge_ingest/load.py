@@ -13,6 +13,7 @@ from typing import Any
 from accessforge_api.report_repository import UNVERIFIED_PRESENCE_PROBABILITY
 from sqlalchemy import Connection, text
 
+from .areas import BBox
 from .census import Origin
 from .osm import Network, validate
 
@@ -75,6 +76,8 @@ def load(
     osm_source: str,
     population_source: str,
     disability_source: str,
+    *,
+    bbox: BBox,
 ) -> LoadSummary:
     validate(network)  # before the first write, so a bad extract changes nothing
     # The API's 2 s request timeout is too short for replacing the whole network; LOCAL ends
@@ -84,7 +87,7 @@ def load(
     for table in ("origin", "destination", "network_edge", "network_node"):
         connection.execute(text(f"DELETE FROM {table}"))  # fixed table names only
     _insert_nodes(connection, network, osm_source)
-    _insert_edges(connection, network, osm_source)
+    _insert_edges(connection, network, osm_source, _utm_srid(bbox))
     _insert_destinations(connection, network, osm_source)
     _insert_origins(connection, origins, population_source, disability_source)
     added = _add_kerb_barriers(connection, network, osm_source)
@@ -135,12 +138,15 @@ def _insert_nodes(connection: Connection, network: Network, source: str) -> None
     ])  # fmt: skip
 
 
-def _utm_srid(lon: float) -> int:
-    zone = UTM_ZONE_AT_GREENWICH + floor(lon / UTM_ZONE_WIDTH_DEG)
+def _utm_srid(bbox: BBox) -> int:
+    center_lon = (bbox.west + bbox.east) / 2
+    zone = UTM_ZONE_AT_GREENWICH + floor(center_lon / UTM_ZONE_WIDTH_DEG)
     return UTM_NORTH_SRID_BASE + min(zone, UTM_LAST_ZONE)
 
 
-def _insert_edges(connection: Connection, network: Network, source: str) -> None:
+def _insert_edges(
+    connection: Connection, network: Network, source: str, metric_srid: int
+) -> None:
     rows, seen = [], dict[int, int]()
     for edge in network.edges:
         part = seen.get(edge.osm_way_id, 0)
@@ -152,7 +158,7 @@ def _insert_edges(connection: Connection, network: Network, source: str) -> None
             "wkt": f"LINESTRING({coords})", "kind": edge.kind, "surface": edge.surface,
             "source": source, "ref": f"way/{edge.osm_way_id}:{part}",
             "from_ref": f"node/{edge.node_ids[0]}", "to_ref": f"node/{edge.node_ids[-1]}",
-            "metric_srid": _utm_srid(network.nodes[edge.node_ids[0]].lon),
+            "metric_srid": metric_srid,
         })  # fmt: skip
     _execute_many(connection, """
         INSERT INTO network_edge(from_node, to_node, geom, length_m, kind, surface, source_id, source_ref)

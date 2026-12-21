@@ -48,7 +48,7 @@ def run(area: str) -> dict[str, object]:
         with engine.begin() as connection:
             summary = load.load(
                 connection, sources(now), network, origins,
-                OSM_SOURCE, BLOCKS_SOURCE, PLACES_SOURCE,
+                OSM_SOURCE, BLOCKS_SOURCE, PLACES_SOURCE, bbox=bbox,
             )  # fmt: skip
     finally:
         engine.dispose()

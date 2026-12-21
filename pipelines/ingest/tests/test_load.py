@@ -8,6 +8,7 @@ from conftest import AREA, node, way
 from sqlalchemy import Engine, text
 
 from accessforge_ingest import cli, load, osm
+from accessforge_ingest.areas import BBox
 from accessforge_ingest.census import Origin
 from accessforge_ingest.connectivity import largest_component
 
@@ -19,17 +20,19 @@ ORIGINS = (
 
 
 @pytest.mark.parametrize(
-    ("lon", "expected_srid"),
+    ("west", "east", "expected_srid"),
     [
-        (-180.0, 32601),
-        (-121.99, 32610),
-        (-120.0, 32611),
-        (-118.24, 32611),
-        (180.0, 32660),
+        (-180.0, -179.0, 32601),
+        (-122.0, -121.98, 32610),
+        (-121.0, -119.0, 32611),
+        (-120.5, -118.5, 32611),
+        (179.0, 180.0, 32660),
     ],
 )
-def test_utm_srid_uses_longitude(lon: float, expected_srid: int) -> None:
-    assert load._utm_srid(lon) == expected_srid
+def test_utm_srid_uses_bbox_center_longitude(
+    west: float, east: float, expected_srid: int
+) -> None:
+    assert load._utm_srid(BBox(37.0, west, 37.01, east)) == expected_srid
 
 
 def _load(engine: Engine, elements: list[dict[str, Any]]) -> load.LoadSummary:
@@ -37,7 +40,7 @@ def _load(engine: Engine, elements: list[dict[str, Any]]) -> load.LoadSummary:
     with engine.begin() as connection:
         return load.load(
             connection, cli.sources(datetime(2026, 11, 17, tzinfo=UTC)), network, ORIGINS,
-            cli.OSM_SOURCE, cli.BLOCKS_SOURCE, cli.PLACES_SOURCE,
+            cli.OSM_SOURCE, cli.BLOCKS_SOURCE, cli.PLACES_SOURCE, bbox=AREA,
         )  # fmt: skip
 
 
@@ -62,6 +65,35 @@ def test_load_writes_network_with_metric_lengths_and_snapped_points(
         assert c.scalar(
             text("SELECT license FROM data_source WHERE id='osm'")
         ).startswith("ODbL")
+
+
+@pytest.mark.integration
+def test_load_uses_one_utm_zone_for_edges_on_both_sides_of_boundary(
+    postgis_engine: Engine,
+) -> None:
+    bbox = BBox(37.0, -120.01, 37.01, -119.97)
+    network = osm.parse(
+        [
+            node(1, 37.005, -120.002),
+            node(2, 37.005, -119.998),
+            node(3, 37.005, -119.996),
+            way(10, [1, 2], highway="footway"),
+            way(11, [2, 3], highway="footway"),
+        ],
+        bbox,
+    )
+
+    with postgis_engine.begin() as connection:
+        summary = load.load(
+            connection, cli.sources(datetime(2026, 11, 17, tzinfo=UTC)), network, (),
+            cli.OSM_SOURCE, cli.BLOCKS_SOURCE, cli.PLACES_SOURCE, bbox=bbox,
+        )  # fmt: skip
+        errors = connection.scalars(text(
+            "SELECT length_m - ST_Length(ST_Transform(geom, 32611)) FROM network_edge"
+        )).all()  # fmt: skip
+
+    assert summary.edges == 2
+    assert errors == pytest.approx([0.0, 0.0], abs=1e-9)
 
 
 @pytest.mark.integration
@@ -104,7 +136,7 @@ def test_trip_endpoints_skip_shape_points_and_private_footways(
     with postgis_engine.begin() as connection:
         load.load(
             connection, cli.sources(datetime(2026, 11, 17, tzinfo=UTC)), network,
-            shape_side, cli.OSM_SOURCE, cli.BLOCKS_SOURCE, cli.PLACES_SOURCE,
+            shape_side, cli.OSM_SOURCE, cli.BLOCKS_SOURCE, cli.PLACES_SOURCE, bbox=AREA,
         )  # fmt: skip
     with postgis_engine.connect() as c:
         ref = c.scalar(text(
