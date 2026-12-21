@@ -5,6 +5,8 @@ import type { RouteImpact } from "./routing-api";
 
 export const DATASETS = ["fremont_pilot", "corridor", "grid_scattered", "grid_clustered"] as const;
 export type Dataset = (typeof DATASETS)[number];
+/** Real city networks, planned from the map; `slug` is a city page slug. */
+export type CityDataset = `city:${string}`;
 export const PILOT_DATASET: Dataset = "fremont_pilot";
 /** Repair units the API precomputes for the pilot; exhaustive search is too slow beyond 2. */
 export const PILOT_BUDGETS: readonly number[] = [0, 1, 2];
@@ -62,7 +64,14 @@ export type MethodPlan = {
   readonly explanations: readonly Explanation[];
 };
 export type Network = {
-  readonly nodes: readonly { id: string; x_m: number; y_m: number }[];
+  readonly nodes: readonly {
+    id: string;
+    x_m: number;
+    y_m: number;
+    /** WGS84 position; only real networks have one. */
+    lng?: number | null;
+    lat?: number | null;
+  }[];
   readonly edges: readonly { id: string; u: string; v: string; length_m: number }[];
   readonly barriers: readonly {
     id: string;
@@ -133,7 +142,7 @@ export function parseBudget(text: string): number | null {
 }
 
 export async function fetchPlan(
-  dataset: Dataset,
+  dataset: Dataset | CityDataset,
   budget: number,
   signal: AbortSignal,
 ): Promise<Plan> {
@@ -149,6 +158,8 @@ export async function fetchPlan(
     if (signal.aborted) throw error;
     throw new Error("Cannot reach the planning service. Please try again.");
   }
+  if (response.status === SERVICE_UNAVAILABLE && dataset.startsWith("city:"))
+    throw new Error("The plans for this city are not ready yet. Try again shortly.");
   if (response.status === TOO_MANY_REQUESTS)
     throw new Error("Too many planning runs. Wait a minute before trying again.");
   if (response.status === SERVICE_UNAVAILABLE && dataset === PILOT_DATASET)
@@ -165,7 +176,9 @@ export async function fetchPlan(
 }
 
 export function recommended(plan: Plan): MethodPlan {
-  const best = plan.plans.find((item) => item.method === RECOMMENDED_METHOD);
+  const best =
+    plan.plans.find((item) => item.method === RECOMMENDED_METHOD) ??
+    plan.plans.find((item) => item.method === "B3");
   if (!best) throw new Error("Planning result is missing the recommended method.");
   return best;
 }

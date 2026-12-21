@@ -56,7 +56,23 @@ def compute_snapshot(engine: Engine) -> PilotSnapshot | None:
         ).model_copy(update={"barriers_as_of": barriers_as_of})
         for budget in PILOT_BUDGETS
     }
-    return PilotSnapshot(pilot, MappingProxyType(plans))
+    located = {
+        budget: _with_lng_lat(plan, pilot.lng_lat) for budget, plan in plans.items()
+    }
+    return PilotSnapshot(pilot, MappingProxyType(located))
+
+
+def _with_lng_lat(
+    plan: PlanView, lng_lat: Mapping[str, tuple[float, float]]
+) -> PlanView:
+    nodes = tuple(
+        node.model_copy(update=dict(zip(("lng", "lat"), lng_lat[node.id], strict=True)))
+        if node.id in lng_lat
+        else node
+        for node in plan.network.nodes
+    )
+    network = plan.network.model_copy(update={"nodes": nodes})
+    return plan.model_copy(update={"network": network})
 
 
 class _Refresher:

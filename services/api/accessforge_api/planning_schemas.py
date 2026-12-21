@@ -33,6 +33,9 @@ class NodeView(FrozenInput):
     id: str
     x_m: float
     y_m: float
+    # WGS84 position, so a real network can be drawn on a map; fictional networks have none.
+    lng: float | None = None
+    lat: float | None = None
 
 
 class EdgeView(FrozenInput):

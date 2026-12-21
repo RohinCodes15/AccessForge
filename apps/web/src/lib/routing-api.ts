@@ -1,6 +1,12 @@
 // Mirrors FastAPI's RouteAnalysisView (services/api/accessforge_api/routing_schemas.py).
 // Every route is a modeled path on the Fremont pilot or a synthetic network, never a safe-route determination.
-import { fetchPlan, formatNumber, type Dataset, type Network } from "./planning-api";
+import {
+  fetchPlan,
+  formatNumber,
+  type CityDataset,
+  type Dataset,
+  type Network,
+} from "./planning-api";
 
 export type RouteStatus = "accessible" | "uncertain" | "no_route";
 export type RouteReason = "barrier" | "distance_or_disconnected";
@@ -56,7 +62,7 @@ export type RouteAnalysis = {
 };
 
 export type RouteQuery = {
-  readonly dataset: Dataset;
+  readonly dataset: Dataset | CityDataset;
   readonly origin: string;
   readonly destination: string;
   readonly profile: string;
@@ -199,7 +205,7 @@ export function describeOutcome(outcome: RouteOutcome, label: string, thresholdM
     return `${label}: ${route}, ${barrierCount(outcome)}. Not checked on site.`;
   }
   if (outcome.status === "uncertain")
-    return `${label}: a modeled route exists only if unverified barriers are absent. ${barrierCount(outcome)} among verified barriers. Not checked on site.`;
+    return `${label}: a modeled route exists only if unverified barriers are absent. ${barrierCount(outcome)}. Not checked on site.`;
   if (outcome.reason === "barrier")
     return `${label}: no modeled route. Recorded barriers block every path.`;
   return `${label}: no modeled route within ${formatNumber(thresholdM)} m.`;

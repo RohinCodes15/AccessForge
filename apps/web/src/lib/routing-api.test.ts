@@ -64,7 +64,7 @@ describe("describeOutcome", () => {
   it("says uncertainty depends on unverified barriers", () => {
     const outcome = { ...NO_ROUTE_BARRIER, status: "uncertain" as const, reason: null };
     expect(describeOutcome(outcome, "Current", 100)).toBe(
-      "Current: a modeled route exists only if unverified barriers are absent. 0 barriers on the route among verified barriers. Not checked on site.",
+      "Current: a modeled route exists only if unverified barriers are absent. 0 barriers on the route. Not checked on site.",
     );
   });
 });

@@ -55,7 +55,7 @@ type BarrierMapProps = {
 const MAP_TITLE = "Accessibility barrier map";
 const BASEMAP = basemap(process.env.NEXT_PUBLIC_MAPTILER_KEY);
 // Extra room at the bottom keeps markers clear of the legend and attribution.
-const FIT_PADDING = { top: 64, right: 64, bottom: 112, left: 64 };
+export const FIT_PADDING = { top: 64, right: 64, bottom: 112, left: 64 };
 
 // Fill colour follows the status tone; the symbol inside still carries the meaning (WCAG 1.4.1).
 const MARKER_TONE_CLASSES: Record<BadgeTone, string> = {
@@ -119,11 +119,11 @@ function createMarkerElement(barrier: Barrier, index: number): HTMLButtonElement
   return button;
 }
 
-function prefersReducedMotion(): boolean {
+export function prefersReducedMotion(): boolean {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 }
 
-function pointBounds(points: readonly LngLat[]): [[number, number], [number, number]] {
+export function pointBounds(points: readonly LngLat[]): [[number, number], [number, number]] {
   const longitudes = points.map((point) => point.lng);
   const latitudes = points.map((point) => point.lat);
   return [
@@ -134,7 +134,7 @@ function pointBounds(points: readonly LngLat[]): [[number, number], [number, num
 
 type LoadedMap = { readonly map: MapLibreMap; readonly MarkerClass: typeof Marker };
 
-function useMapInstance(
+export function useMapInstance(
   containerRef: RefObject<HTMLDivElement | null>,
   isFlyover: boolean,
   isTilted: boolean,
@@ -455,7 +455,7 @@ function PlaceTag({
   );
 }
 
-function MapOverlay({
+export function MapOverlay({
   status,
   canEnterCoordinates,
 }: {

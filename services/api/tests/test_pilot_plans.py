@@ -1,6 +1,7 @@
 """The Fremont pilot dataset: built from real PostGIS rows and served only once precomputed."""
 
 from collections.abc import Iterator
+from typing import cast
 from unittest.mock import patch
 
 import pytest
@@ -9,8 +10,13 @@ from sqlalchemy import Engine, text
 from test_api import application
 
 from accessforge_api import pilot_plans
-from accessforge_api.pilot_network import REPAIR_UNIT_COST, load_pilot_network
+from accessforge_api.pilot_network import (
+    REPAIR_UNIT_COST,
+    PilotNetwork,
+    load_pilot_network,
+)
 from accessforge_api.planning import PLAN_NOT_READY_RETRY_S
+from accessforge_api.planning_adapter import demo_network, network_snapshot_id
 from accessforge_api.planning_schemas import PlanningDataset, PlanningMethod
 
 N1, N2, N3 = (f"00000000-0000-4000-8000-00000000000{i}" for i in (1, 2, 3))
@@ -80,6 +86,26 @@ def test_precomputed_plan_repairs_the_curb_that_blocks_the_only_path(
     assert best.selected_repair_ids == (plan.network.repairs[0].id,)
     assert best.delta_a > 0
     assert plan.network.destinations[0].name == "Clinic"
+    assert {n.id: (n.lng, n.lat) for n in plan.network.nodes} == {
+        N1: (-121.980, 37.55),
+        N2: (-121.979, 37.55),
+        N3: (-121.978, 37.55),
+    }
+
+
+def test_plans_carry_the_map_position_of_every_node() -> None:
+    network = demo_network(PlanningDataset.corridor)
+    lng_lat = {id: (-122.0 + i, 37.5) for i, id in enumerate(network.positions)}
+    pilot = PilotNetwork(network, {}, lng_lat)
+
+    with patch.object(pilot_plans, "load_pilot_network", return_value=pilot):
+        snapshot = pilot_plans.compute_snapshot(cast(Engine, object()))
+
+    assert snapshot is not None
+    for plan in snapshot.plans.values():
+        assert {n.id: (n.lng, n.lat) for n in plan.network.nodes} == lng_lat
+        # Positions are display data: the snapshot still names the same network.
+        assert plan.snapshot_id == network_snapshot_id(network)
 
 
 def test_pilot_budget_outside_the_precomputed_set_is_rejected() -> None:

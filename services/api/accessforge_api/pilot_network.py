@@ -5,7 +5,7 @@ dollars: no per-ramp cost data for Fremont exists yet (docs/DATA_CATALOG.md).
 """
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from accessforge_engine.contract import (
@@ -75,6 +75,8 @@ _BARRIERS = f"""
 _ORIGINS = "SELECT id, node_id::text, population FROM origin ORDER BY id"
 _DESTINATIONS = "SELECT id::text, node_id::text, category, weight, name FROM destination ORDER BY id"
 
+_LNG_LAT = "SELECT id::text, ST_X(geom), ST_Y(geom) FROM network_node"
+
 
 def _rows(
     connection: Connection, sql: str, params: Mapping[str, object] | None = None
@@ -86,6 +88,8 @@ def _rows(
 class PilotNetwork:
     network: SyntheticNetwork
     destination_names: Mapping[str, str | None]
+    # WGS84 (lng, lat) by node; kept beside the instance so it never changes the snapshot id.
+    lng_lat: Mapping[str, tuple[float, float]] = field(default_factory=dict)
 
 
 def load_pilot_network(engine: Engine) -> PilotNetwork | None:
@@ -103,6 +107,7 @@ def load_pilot_network(engine: Engine) -> PilotNetwork | None:
         )
         origins = _rows(connection, _ORIGINS)
         destinations = _rows(connection, _DESTINATIONS)
+        lng_lat = {id: (lng, lat) for id, lng, lat in _rows(connection, _LNG_LAT)}
     barriers = tuple(
         Barrier(id, None, node_id, kind, severity, prob)
         for id, kind, severity, prob, node_id in barrier_rows
@@ -138,4 +143,5 @@ def load_pilot_network(engine: Engine) -> PilotNetwork | None:
     return PilotNetwork(
         SyntheticNetwork(instance, positions),
         {id: name for id, _, _, _, name in destinations},
+        lng_lat,
     )
