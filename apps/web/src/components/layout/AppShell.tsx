@@ -61,6 +61,14 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
                 <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">
                   Fremont pilot. Results are modeled estimates, not official inspections.
                 </p>
+                <p className="mt-4 text-sm">
+                  <Link
+                    href="/whats-new"
+                    className="font-semibold text-accent underline underline-offset-4 hover:text-ink"
+                  >
+                    What&apos;s new
+                  </Link>
+                </p>
               </div>
               <div>
                 <h2 className="af-eyebrow">Important notes</h2>
