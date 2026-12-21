@@ -30,10 +30,14 @@ class TestCostModel(unittest.TestCase):
     def test_map_barrier_to_repair_type_by_type_and_severity(self) -> None:
         self.assertEqual(map_barrier_to_repair_type("NoCurbRamp", 1), "curb_ramp")
         self.assertEqual(map_barrier_to_repair_type("NoCurbRamp", None), "curb_ramp")
+        self.assertEqual(map_barrier_to_repair_type("missing_curb_ramp", 3), "curb_ramp")
+        self.assertIsNone(map_barrier_to_repair_type("CurbRamp", None))
+        self.assertIsNone(map_barrier_to_repair_type("CurbRamp", 1))
         self.assertEqual(map_barrier_to_repair_type("CurbRamp", 4), "curb_ramp")
         self.assertEqual(map_barrier_to_repair_type("CurbRamp", 2), "trip_hazard_fix")
         self.assertEqual(map_barrier_to_repair_type("SurfaceProblem", 2), "trip_hazard_fix")
         self.assertEqual(map_barrier_to_repair_type("SurfaceProblem", 4), "sidewalk_panel")
+        self.assertEqual(map_barrier_to_repair_type("surface_problem", 4), "sidewalk_panel")
         self.assertEqual(map_barrier_to_repair_type("NoSidewalk", 3), "sidewalk_panel")
         self.assertEqual(map_barrier_to_repair_type("Obstacle", 3), "trip_hazard_fix")
         self.assertEqual(map_barrier_to_repair_type("Obstacle", 5), "sidewalk_panel")
@@ -45,7 +49,9 @@ class TestCostModel(unittest.TestCase):
             map_barrier_to_repair_type("SurfaceProblem", 6)
 
     def test_estimate_barrier_cost_returns_verified_values_and_source(self) -> None:
+        self.assertIsNone(estimate_barrier_cost("CurbRamp", 1, costs=self.costs))
         estimate = estimate_barrier_cost("NoCurbRamp", 5, costs=self.costs)
+        assert estimate is not None
         self.assertTrue(estimate.modeled)
         self.assertEqual(estimate.repair_type, "curb_ramp")
         self.assertEqual(estimate.low_usd, 2200.0)
@@ -53,7 +59,7 @@ class TestCostModel(unittest.TestCase):
         self.assertEqual(estimate.high_usd, 25000.0)
         self.assertIn("San Diego", estimate.source_name)
         self.assertTrue(estimate.source_url.startswith("https://"))
-        self.assertGreaterEqual(len(estimate.additional_sources), 1)
+        self.assertGreaterEqual(len(estimate.additional_sources), 2)
 
     def test_estimate_feature_collection_costs_on_dc_barriers(self) -> None:
         dc_path = Path(__file__).resolve().parents[3] / "data" / "barriers" / "dc_barriers.geojson"
@@ -61,10 +67,16 @@ class TestCostModel(unittest.TestCase):
         summary = estimate_feature_collection_costs(collection, costs=self.costs)
 
         self.assertTrue(summary["modeled"])
-        self.assertEqual(summary["barrier_count"], len(collection["features"]))
+        self.assertGreater(summary["barrier_count"], 0)
+        self.assertGreater(summary["skipped_non_barrier"], 0)
+        self.assertEqual(
+            summary["barrier_count"] + summary["skipped_non_barrier"] + summary["skipped_rejected"],
+            len(collection["features"]),
+        )
         self.assertLessEqual(summary["low_usd"], summary["typical_usd"])
         self.assertLessEqual(summary["typical_usd"], summary["high_usd"])
-        self.assertGreater(len(summary["sources"]), 0)
+        tiers = {src["tier"] for src in summary["sources"]}
+        self.assertEqual(tiers, {"low", "typical", "high"})
         for src in summary["sources"]:
             self.assertTrue(src["name"])
             self.assertTrue(src["url"].startswith("https://"))

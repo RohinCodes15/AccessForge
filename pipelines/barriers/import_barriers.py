@@ -36,6 +36,10 @@ class BoundingBox:
         """Return GeoJSON RFC 7946 bbox array."""
         return [self.min_lng, self.min_lat, self.max_lng, self.max_lat]
 
+    def contains(self, lng: float, lat: float) -> bool:
+        """Return True if (lng, lat) lies within this bounding box (inclusive)."""
+        return self.min_lng <= lng <= self.max_lng and self.min_lat <= lat <= self.max_lat
+
 
 @dataclass(frozen=True)
 class BarrierImportConfig:
@@ -91,6 +95,26 @@ def normalize_feature_collection(
         if not isinstance(raw_props, dict):
             raise ValueError(f"Feature missing properties dict in {config.name}")
 
+        geometry = feature.get("geometry")
+        if not isinstance(geometry, dict) or geometry.get("type") != "Point":
+            raise ValueError(f"Feature missing Point geometry in {config.name}")
+        coords = geometry.get("coordinates")
+        if (
+            not isinstance(coords, list)
+            or len(coords) != 2
+            or not all(isinstance(c, (int, float)) for c in coords)
+        ):
+            raise ValueError(f"Feature has invalid Point coordinates in {config.name}")
+        lng, lat = float(coords[0]), float(coords[1])
+        if not (-180.0 <= lng <= 180.0 and -90.0 <= lat <= 90.0):
+            raise ValueError(f"Feature coordinates out of WGS84 range in {config.name}")
+
+        # Exclude points outside the requested bounding box and validator-rejected labels.
+        if not config.bbox.contains(lng, lat):
+            continue
+        if raw_props.get("correct") is False:
+            continue
+
         cleaned_props = {
             k: v for k, v in raw_props.items() if k not in STRIPPED_PROPERTY_KEYS
         }
@@ -102,7 +126,7 @@ def normalize_feature_collection(
         normalized_features.append(
             {
                 "type": "Feature",
-                "geometry": feature.get("geometry"),
+                "geometry": geometry,
                 "properties": cleaned_props,
             }
         )

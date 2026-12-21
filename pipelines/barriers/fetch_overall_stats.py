@@ -14,6 +14,8 @@ DEFAULT_TIMEOUT_SECONDS = 30.0
 DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent / "data"
 USER_AGENT = "AccessForge-AI/0.1 (Project Sidewalk overallStats check)"
 REQUIRED_STAT_KEYS: tuple[str, ...] = ("launch_date", "km_explored", "labels")
+LICENSE_SPDX = "CC0-1.0"
+LICENSE_URL = "https://creativecommons.org/publicdomain/zero/1.0/"
 
 
 @dataclass(frozen=True)
@@ -66,10 +68,17 @@ def save_city_stats(
     stats: Mapping[str, Any],
     output_dir: Path,
 ) -> Path:
-    """Save validated overallStats JSON for a city to output_dir."""
+    """Save validated overallStats JSON with source and CC0 license provenance."""
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path = output_dir / f"{city.slug}_overall_stats.json"
-    serialized = json.dumps(stats, indent=2, sort_keys=True) + "\n"
+    enriched = {
+        **dict(stats),
+        "source": f"Project Sidewalk ({city.name})",
+        "source_url": city.url,
+        "license": LICENSE_SPDX,
+        "license_url": LICENSE_URL,
+    }
+    serialized = json.dumps(enriched, indent=2, sort_keys=True) + "\n"
     output_path.write_text(serialized, encoding="utf-8")
     return output_path
 

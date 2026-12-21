@@ -56,7 +56,11 @@ class TestFetchOverallStats(unittest.TestCase):
             output_path = save_city_stats(city, SAMPLE_STATS, Path(tmp))
             self.assertEqual(output_path.name, "dc_overall_stats.json")
             loaded = json.loads(output_path.read_text(encoding="utf-8"))
-            self.assertEqual(loaded, SAMPLE_STATS)
+            self.assertEqual(loaded["launch_date"], SAMPLE_STATS["launch_date"])
+            self.assertEqual(loaded["km_explored"], SAMPLE_STATS["km_explored"])
+            self.assertEqual(loaded["source"], f"Project Sidewalk ({city.name})")
+            self.assertEqual(loaded["source_url"], city.url)
+            self.assertEqual(loaded["license"], "CC0-1.0")
 
     def test_run_saves_all_configured_cities(self) -> None:
         mock_response = MagicMock()

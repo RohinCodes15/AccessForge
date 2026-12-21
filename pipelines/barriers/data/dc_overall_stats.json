@@ -163,6 +163,10 @@
     "stddev_label_timestamp": "275 days"
   },
   "launch_date": "2015-10-17",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "Project Sidewalk (Washington, DC)",
+  "source_url": "https://sidewalk-dc.cs.washington.edu/v3/api/overallStats?filetype=json",
   "user_counts": {
     "all_users": 1369,
     "anonymous": 865,

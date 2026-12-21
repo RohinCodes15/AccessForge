@@ -163,6 +163,10 @@
     "stddev_label_timestamp": "733 days"
   },
   "launch_date": "2019-03-12",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "Project Sidewalk (Seattle)",
+  "source_url": "https://sidewalk-sea.cs.washington.edu/v3/api/overallStats?filetype=json",
   "user_counts": {
     "all_users": 5848,
     "anonymous": 4362,

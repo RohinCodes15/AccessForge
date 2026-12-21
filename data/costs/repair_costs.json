@@ -3,6 +3,7 @@
   "currency": "USD",
   "region": "US",
   "last_updated": "2026-12-21",
+  "license": "Public-record municipal unit-cost facts; see linked agency sources for each tier.",
   "notes": "Planning-level US municipal cost benchmarks. Every listed cost is verified directly against its linked public source. Actual project costs vary by region, prevailing wage requirements, mobilization minimums, drainage or utility conflicts, and contract volume.",
   "items": {
     "curb_ramp": {

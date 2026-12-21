@@ -1,4 +1,4 @@
-"""Modeled repair cost estimation for Project Sidewalk barriers."""
+"""Modeled repair cost estimation for Project Sidewalk and AccessForge barriers."""
 
 from __future__ import annotations
 
@@ -11,8 +11,18 @@ from typing import Any
 DEFAULT_COSTS_PATH = Path(__file__).resolve().parents[2] / "data" / "costs" / "repair_costs.json"
 MIN_SEVERITY = 1
 MAX_SEVERITY = 5
+CURB_RAMP_REPAIR_MIN_SEVERITY = 2
 CURB_RAMP_REBUILD_MIN_SEVERITY = 3
 PANEL_REPLACEMENT_MIN_SEVERITY = 4
+REQUIRED_ADDITIONAL_TIERS: frozenset[str] = frozenset({"low", "high"})
+
+CANONICAL_BARRIER_ALIASES: dict[str, str] = {
+    "missing_curb_ramp": "NoCurbRamp",
+    "surface_problem": "SurfaceProblem",
+    "obstruction": "Obstacle",
+    "no_sidewalk": "NoSidewalk",
+    "steep_slope": "SurfaceProblem",
+}
 
 
 @dataclass(frozen=True)
@@ -42,7 +52,7 @@ class RepairCostEntry:
 
 @dataclass(frozen=True)
 class BarrierCostEstimate:
-    """Modeled low/typical/high repair cost for a barrier, preserving its source."""
+    """Modeled low/typical/high repair cost for a barrier, preserving all tier sources."""
 
     barrier_type: str
     severity: int | None
@@ -57,6 +67,13 @@ class BarrierCostEstimate:
     source_url: str
     additional_sources: tuple[CostSource, ...]
     modeled: bool = True
+
+
+def _validate_url(url: str, label: str) -> str:
+    cleaned = url.strip()
+    if not cleaned.startswith(("https://", "http://")):
+        raise ValueError(f"Invalid source URL for {label}: {url!r}")
+    return cleaned
 
 
 def load_repair_costs(path: Path = DEFAULT_COSTS_PATH) -> dict[str, RepairCostEntry]:
@@ -79,18 +96,25 @@ def load_repair_costs(path: Path = DEFAULT_COSTS_PATH) -> dict[str, RepairCostEn
             raise ValueError(f"Invalid cost ordering for {repair_type}: {low}, {typical}, {high}")
 
         source_name = str(item.get("source_name", "")).strip()
-        source_url = str(item.get("source_url", "")).strip()
-        if not source_name or not source_url:
-            raise ValueError(f"Cost item {repair_type} is missing required source metadata")
+        source_url = _validate_url(str(item.get("source_url", "")), f"{repair_type}.typical")
+        if not source_name:
+            raise ValueError(f"Cost item {repair_type} is missing required source_name")
 
-        additional = tuple(
-            CostSource(
-                tier=str(src["tier"]),
-                name=str(src["name"]),
-                url=str(src["url"]),
+        additional_list: list[CostSource] = []
+        for src in item.get("additional_sources", ()):
+            tier = str(src.get("tier", "")).strip()
+            name = str(src.get("name", "")).strip()
+            url = _validate_url(str(src.get("url", "")), f"{repair_type}.{tier}")
+            if not tier or not name:
+                raise ValueError(f"Incomplete additional source for {repair_type}")
+            additional_list.append(CostSource(tier=tier, name=name, url=url))
+
+        covered_tiers = {src.tier for src in additional_list}
+        missing_tiers = REQUIRED_ADDITIONAL_TIERS - covered_tiers
+        if missing_tiers:
+            raise ValueError(
+                f"Cost item {repair_type} is missing sources for tiers: {', '.join(sorted(missing_tiers))}"
             )
-            for src in item.get("additional_sources", ())
-        )
 
         entries[repair_type] = RepairCostEntry(
             repair_type=repair_type,
@@ -102,24 +126,29 @@ def load_repair_costs(path: Path = DEFAULT_COSTS_PATH) -> dict[str, RepairCostEn
             currency=currency,
             source_name=source_name,
             source_url=source_url,
-            additional_sources=additional,
+            additional_sources=tuple(additional_list),
         )
 
     return entries
 
 
-def map_barrier_to_repair_type(barrier_type: str, severity: int | None = None) -> str:
-    """Map a Project Sidewalk barrier type and optional severity (1-5) to a repair type."""
+def map_barrier_to_repair_type(barrier_type: str, severity: int | None = None) -> str | None:
+    """Map a barrier type and optional severity (1-5) to a repair type, or None if not a barrier."""
     if not barrier_type or not isinstance(barrier_type, str):
         raise ValueError("barrier_type must be a non-empty string")
     if severity is not None and not (MIN_SEVERITY <= severity <= MAX_SEVERITY):
         raise ValueError(f"severity must be between {MIN_SEVERITY} and {MAX_SEVERITY}, got {severity}")
 
-    normalized = barrier_type.strip()
+    raw_name = barrier_type.strip()
+    normalized = CANONICAL_BARRIER_ALIASES.get(raw_name, raw_name)
+
     if normalized == "NoCurbRamp":
         return "curb_ramp"
     if normalized == "CurbRamp":
-        if severity is None or severity >= CURB_RAMP_REBUILD_MIN_SEVERITY:
+        # An existing CurbRamp with no severity or severity 1 is passable, not a barrier.
+        if severity is None or severity < CURB_RAMP_REPAIR_MIN_SEVERITY:
+            return None
+        if severity >= CURB_RAMP_REBUILD_MIN_SEVERITY:
             return "curb_ramp"
         return "trip_hazard_fix"
     if normalized == "NoSidewalk":
@@ -138,10 +167,15 @@ def estimate_barrier_cost(
     barrier_type: str,
     severity: int | None = None,
     costs: Mapping[str, RepairCostEntry] | None = None,
-) -> BarrierCostEstimate:
-    """Estimate modeled low, typical, and high repair cost for a single barrier."""
+) -> BarrierCostEstimate | None:
+    """Estimate modeled low, typical, and high repair cost for a single barrier.
+
+    Returns None when the feature is not a repairable barrier (e.g. a passable CurbRamp).
+    """
     cost_table = costs if costs is not None else load_repair_costs()
     repair_type = map_barrier_to_repair_type(barrier_type, severity)
+    if repair_type is None:
+        return None
     if repair_type not in cost_table:
         raise KeyError(f"Repair type {repair_type!r} not found in repair_costs.json")
 
@@ -167,7 +201,11 @@ def estimate_feature_collection_costs(
     feature_collection: Mapping[str, Any],
     costs: Mapping[str, RepairCostEntry] | None = None,
 ) -> dict[str, Any]:
-    """Aggregate modeled repair costs for a GeoJSON FeatureCollection of barriers."""
+    """Aggregate modeled repair costs for a GeoJSON FeatureCollection of barriers.
+
+    Excludes validator-rejected features (`correct is False`) and non-barrier features
+    (such as passable existing `CurbRamp` labels), and preserves all low/typical/high sources.
+    """
     cost_table = costs if costs is not None else load_repair_costs()
     features = feature_collection.get("features", [])
     if not isinstance(features, list):
@@ -176,29 +214,48 @@ def estimate_feature_collection_costs(
     total_low = 0.0
     total_typical = 0.0
     total_high = 0.0
+    priced_count = 0
+    skipped_rejected = 0
+    skipped_non_barrier = 0
     by_repair_type: dict[str, int] = {}
-    sources_by_url: dict[str, str] = {}
+    sources_by_key: dict[tuple[str, str], str] = {}
 
     for feature in features:
         props = feature.get("properties", {})
+        if props.get("correct") is False:
+            skipped_rejected += 1
+            continue
+
         barrier_type = str(props.get("label_type") or "Other")
         raw_severity = props.get("severity")
         severity = int(raw_severity) if raw_severity is not None else None
 
         estimate = estimate_barrier_cost(barrier_type, severity, costs=cost_table)
+        if estimate is None:
+            skipped_non_barrier += 1
+            continue
+
+        priced_count += 1
         total_low += estimate.low_usd
         total_typical += estimate.typical_usd
         total_high += estimate.high_usd
         by_repair_type[estimate.repair_type] = by_repair_type.get(estimate.repair_type, 0) + 1
-        sources_by_url[estimate.source_url] = estimate.source_name
+        sources_by_key[("typical", estimate.source_url)] = estimate.source_name
+        for extra in estimate.additional_sources:
+            sources_by_key[(extra.tier, extra.url)] = extra.name
 
     return {
         "modeled": True,
         "currency": "USD",
-        "barrier_count": len(features),
+        "barrier_count": priced_count,
+        "skipped_rejected": skipped_rejected,
+        "skipped_non_barrier": skipped_non_barrier,
         "low_usd": round(total_low, 2),
         "typical_usd": round(total_typical, 2),
         "high_usd": round(total_high, 2),
         "by_repair_type": by_repair_type,
-        "sources": [{"name": name, "url": url} for url, name in sorted(sources_by_url.items())],
+        "sources": [
+            {"tier": tier, "name": name, "url": url}
+            for (tier, url), name in sorted(sources_by_key.items())
+        ],
     }
