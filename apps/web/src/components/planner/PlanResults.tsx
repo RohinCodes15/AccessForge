@@ -197,7 +197,7 @@ export function PlanResults({ plan }: { readonly plan: Plan }) {
         </div>
       </section>
 
-      <MethodComparison plan={plan} style={reveal(3)} />
+      {plan.plans.length > 1 && <MethodComparison plan={plan} style={reveal(3)} />}
 
       <section aria-labelledby="who-heading" className="af-rise" style={reveal(4)}>
         <h2 id="who-heading" className="af-h2">

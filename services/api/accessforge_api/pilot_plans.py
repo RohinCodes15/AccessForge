@@ -1,8 +1,7 @@
 """Fremont pilot plans, kept in memory and refreshed whenever barriers change.
 
-Exhaustive search on the real network takes about 40 s at a budget of 2 repair units and does not
-finish at 3 (measured 2026-11-18), far past a web request. Plans are computed in one background
-thread: at startup, and again after each new report or review decision. Requests that arrive
+Plans are computed in a background thread per city at startup. Fremont also refreshes
+after each new report or review decision. Requests that arrive
 while a refresh runs collapse into one more run. The previous plans keep being served until the
 new ones are ready, and a failed refresh keeps the last good plans.
 """
@@ -22,10 +21,13 @@ from .planning_schemas import PlanningDataset, PlanView
 
 logger = logging.getLogger(__name__)
 
-# Repair units. Larger budgets are out of reach of exhaustive search on this network.
+# Repair-unit budgets offered by the city planner.
 PILOT_BUDGETS = (0.0, 1.0, 2.0)
-PILOT_TIME_LIMIT_S = 180.0
-DC_METRIC_SRID = 32618  # UTM 18N
+PILOT_TIME_LIMIT_S = 5.0
+CITY_METRIC_SRIDS = {
+    PlanningDataset.city_dc: 32618,
+    PlanningDataset.city_seattle: 32610,
+}
 
 
 class PlanNotReadyError(Exception):
@@ -46,9 +48,10 @@ def compute_snapshot(
     """Reads the current barriers and plans every pilot budget. None when no network is loaded."""
     # Taken before the read, so the plans include every barrier recorded up to this moment.
     barriers_as_of = datetime.now(UTC)
+    srid = CITY_METRIC_SRIDS.get(dataset)
     pilot = (
-        load_pilot_network(engine, DC_METRIC_SRID)
-        if dataset == PlanningDataset.city_dc
+        load_pilot_network(engine, srid)
+        if srid is not None
         else load_pilot_network(engine)
     )
     if pilot is None:
@@ -131,8 +134,17 @@ _dc_refresher = _Refresher(
 )
 
 
+_seattle_refresher = _Refresher(
+    lambda engine: compute_snapshot(engine, PlanningDataset.city_seattle)
+)
+
+
 def start_dc_precompute(engine: Engine) -> None:
     _dc_refresher.start(engine)
+
+
+def start_seattle_precompute(engine: Engine) -> None:
+    _seattle_refresher.start(engine)
 
 
 def start_precompute(engine: Engine) -> None:
@@ -148,9 +160,11 @@ def pilot_snapshot(
     dataset: PlanningDataset = PlanningDataset.city_fremont,
 ) -> PilotSnapshot:
     """Raises PlanNotReadyError before the first snapshot is ready."""
-    return (
-        _dc_refresher if dataset == PlanningDataset.city_dc else _refresher
-    ).snapshot()
+    if dataset == PlanningDataset.city_dc:
+        return _dc_refresher.snapshot()
+    if dataset == PlanningDataset.city_seattle:
+        return _seattle_refresher.snapshot()
+    return _refresher.snapshot()
 
 
 def pilot_plan(

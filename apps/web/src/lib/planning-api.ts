@@ -153,7 +153,7 @@ export async function fetchPlan(
     throw new Error("Too many planning runs. Wait a minute before trying again.");
   if (response.status === SERVICE_UNAVAILABLE && dataset === PILOT_DATASET)
     throw new Error(
-      "The Fremont plans are still being prepared. This takes about two minutes after the service starts. Try again shortly.",
+      "The Fremont plans are still being prepared. Try again shortly.",
     );
   if (!response.ok)
     throw new Error("The planning service could not complete this run. Please try again.");
@@ -165,7 +165,9 @@ export async function fetchPlan(
 }
 
 export function recommended(plan: Plan): MethodPlan {
-  const best = plan.plans.find((item) => item.method === RECOMMENDED_METHOD);
+  const best =
+    plan.plans.find((item) => item.method === RECOMMENDED_METHOD) ??
+    plan.plans.find((item) => item.method === "B3");
   if (!best) throw new Error("Planning result is missing the recommended method.");
   return best;
 }

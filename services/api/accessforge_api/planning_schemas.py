@@ -19,6 +19,7 @@ class PlanningDataset(str, Enum):
     fremont_pilot = "fremont_pilot"
     city_fremont = "city:fremont"
     city_dc = "city:dc"
+    city_seattle = "city:seattle"
     corridor = "corridor"
     grid_scattered = "grid_scattered"
     grid_clustered = "grid_clustered"

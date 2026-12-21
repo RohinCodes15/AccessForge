@@ -14,7 +14,11 @@ from math import fsum
 from accessforge_engine import EvaluationMetrics, SolveParams, evaluate, solve
 from accessforge_engine.baselines import BASELINE_METHODS, select_baseline
 from accessforge_engine.evaluation import evaluate_route_impacts
-from accessforge_engine.optimization import COST_PERTURBATION_FRACTION, ENGINE_VERSION
+from accessforge_engine.optimization import (
+    COST_PERTURBATION_FRACTION,
+    ENGINE_VERSION,
+    greedy_with_deadline,
+)
 from accessforge_engine.synthetic import (
     SyntheticConfig,
     SyntheticNetwork,
@@ -48,6 +52,8 @@ GRID_HEIGHT = 3
 # Exhaustive search stays well inside the engine's 20-repair limit.
 GRID_BARRIERS = 8
 PLAN_CACHE_SIZE = 256
+SMALL_PLAN_MAX_REPAIRS = 8
+SMALL_PLAN_MAX_EDGES = 100
 
 
 @lru_cache(maxsize=len(PlanningDataset))
@@ -188,6 +194,27 @@ def run_plan(dataset: PlanningDataset, budget: float) -> PlanView:
     return build_plan(demo_network(dataset), dataset, budget, PLAN_TIME_LIMIT_S, {})
 
 
+def _city_greedy_plan(
+    network: SyntheticNetwork, budget: float, time_limit_s: float
+) -> tuple[MethodPlanView, EvaluationMetrics]:
+    method = PlanningMethod.greedy
+    params = SolveParams(
+        budget, method.value, DEMO_SCENARIOS, DEMO_SEED, None, time_limit_s
+    )
+    selected, metrics = greedy_with_deadline(network.instance, params)
+    return MethodPlanView(
+        method=method,
+        selected_repair_ids=selected,
+        total_cost=metrics.total_cost,
+        accessibility_after=metrics.after.total,
+        delta_a=metrics.delta_a_expected,
+        delta_a_by_profile=dict(metrics.delta_a_by_profile),
+        delta_a_by_group=dict(metrics.delta_a_by_group),
+        optimality_proven=False,
+        explanations=(),
+    ), metrics
+
+
 def build_plan(
     network: SyntheticNetwork,
     dataset: PlanningDataset,
@@ -195,9 +222,16 @@ def build_plan(
     time_limit_s: float,
     destination_names: Mapping[str, str | None],
 ) -> PlanView:
-    results = tuple(
-        _method_plan(network, method, budget, time_limit_s) for method in PlanningMethod
-    )
+    if (
+        len(network.instance.repairs) <= SMALL_PLAN_MAX_REPAIRS
+        and len(network.instance.edges) <= SMALL_PLAN_MAX_EDGES
+    ):
+        results = tuple(
+            _method_plan(network, method, budget, time_limit_s)
+            for method in PlanningMethod
+        )
+    else:
+        results = (_city_greedy_plan(network, budget, time_limit_s),)
     return PlanView(
         dataset=dataset,
         synthetic=not dataset.is_city,

@@ -141,3 +141,19 @@ def test_planning_serves_the_requested_city_snapshot(
     assert response.status_code == 200
     assert response.json()["data"]["dataset"] == dataset.value
     assert response.json()["data"]["synthetic"] is False
+
+
+def test_city_plan_uses_only_greedy_above_exhaustive_edge_limit() -> None:
+    from accessforge_engine.synthetic import SyntheticConfig, generate_network
+
+    from accessforge_api.planning_adapter import build_plan
+
+    network = generate_network(
+        SyntheticConfig(width=12, height=8, barrier_count=2), seed=1
+    )
+    plan = build_plan(network, PlanningDataset.city_seattle, 0, 5, {})
+
+    (method,) = plan.plans
+    assert method.method == PlanningMethod.greedy
+    assert method.optimality_proven is False
+    assert method.total_cost == 0

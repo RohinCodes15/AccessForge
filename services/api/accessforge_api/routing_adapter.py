@@ -43,7 +43,8 @@ def analyze_demo_route(
     if planned.snapshot_id != snapshot_id:
         raise StaleSnapshotError(snapshot_id)
     plan = next(
-        item for item in planned.plans if item.method == PlanningMethod.exhaustive
+        (item for item in planned.plans if item.method == PlanningMethod.exhaustive),
+        planned.plans[0],
     )
     comparison = compare_routes(
         network.instance,
