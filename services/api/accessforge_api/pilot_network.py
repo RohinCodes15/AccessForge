@@ -53,7 +53,7 @@ PROFILES = (
 _ROUTABLE = "SELECT from_node FROM network_edge UNION SELECT to_node FROM network_edge"
 _NODES = f"""
     SELECT n.id::text, ST_X(p), ST_Y(p)
-    FROM network_node n, ST_Transform(n.geom, {METRIC_SRID}) p
+    FROM network_node n, ST_Transform(n.geom, :metric_srid) p
     WHERE n.id IN ({_ROUTABLE}) ORDER BY n.id
 """
 _EDGES = """
@@ -88,11 +88,13 @@ class PilotNetwork:
     destination_names: Mapping[str, str | None]
 
 
-def load_pilot_network(engine: Engine) -> PilotNetwork | None:
+def load_pilot_network(
+    engine: Engine, metric_srid: int = METRIC_SRID
+) -> PilotNetwork | None:
     """None when no pilot network is loaded. Reads the database on every call (no cache), so
     each plan refresh sees the latest reports and reviews."""
     with engine.connect() as connection:
-        nodes = _rows(connection, _NODES)
+        nodes = _rows(connection, _NODES, {"metric_srid": metric_srid})
         if not nodes:
             return None
         edges = _rows(connection, _EDGES)

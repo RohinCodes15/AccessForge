@@ -25,6 +25,7 @@ logger = logging.getLogger(__name__)
 # Repair units. Larger budgets are out of reach of exhaustive search on this network.
 PILOT_BUDGETS = (0.0, 1.0, 2.0)
 PILOT_TIME_LIMIT_S = 180.0
+DC_METRIC_SRID = 32618  # UTM 18N
 
 
 class PlanNotReadyError(Exception):
@@ -39,17 +40,23 @@ class PilotSnapshot:
     plans: Mapping[float, PlanView]
 
 
-def compute_snapshot(engine: Engine) -> PilotSnapshot | None:
+def compute_snapshot(
+    engine: Engine, dataset: PlanningDataset = PlanningDataset.city_fremont
+) -> PilotSnapshot | None:
     """Reads the current barriers and plans every pilot budget. None when no network is loaded."""
     # Taken before the read, so the plans include every barrier recorded up to this moment.
     barriers_as_of = datetime.now(UTC)
-    pilot = load_pilot_network(engine)
+    pilot = (
+        load_pilot_network(engine, DC_METRIC_SRID)
+        if dataset == PlanningDataset.city_dc
+        else load_pilot_network(engine)
+    )
     if pilot is None:
         return None
     plans = {
         budget: build_plan(
             pilot.network,
-            PlanningDataset.fremont_pilot,
+            dataset,
             budget,
             PILOT_TIME_LIMIT_S,
             pilot.destination_names,
@@ -108,19 +115,24 @@ class _Refresher:
             snapshot = self._compute(engine)
         except Exception:
             # A failed refresh must not stop the API or the worker; the last good plans stay.
-            logger.exception(
-                "Fremont pilot plan refresh failed; serving the previous plans"
-            )
+            logger.exception("City plan refresh failed; serving the previous plans")
             return
         if snapshot is None:
-            logger.info("no Fremont pilot network loaded; pilot plans disabled")
+            logger.info("no city network loaded; plans unavailable")
             return
         with self._lock:
             self._snapshot = snapshot
-        logger.info("Fremont pilot plans refreshed")
+        logger.info("City plans refreshed")
 
 
 _refresher = _Refresher(compute_snapshot)
+_dc_refresher = _Refresher(
+    lambda engine: compute_snapshot(engine, PlanningDataset.city_dc)
+)
+
+
+def start_dc_precompute(engine: Engine) -> None:
+    _dc_refresher.start(engine)
 
 
 def start_precompute(engine: Engine) -> None:
@@ -132,13 +144,27 @@ def request_refresh() -> None:
     _refresher.request()
 
 
-def pilot_snapshot() -> PilotSnapshot:
+def pilot_snapshot(
+    dataset: PlanningDataset = PlanningDataset.city_fremont,
+) -> PilotSnapshot:
     """Raises PlanNotReadyError before the first snapshot is ready."""
-    return _refresher.snapshot()
+    return (
+        _dc_refresher if dataset == PlanningDataset.city_dc else _refresher
+    ).snapshot()
 
 
-def pilot_plan(budget: float, snapshot: PilotSnapshot | None = None) -> PlanView:
+def pilot_plan(
+    budget: float,
+    snapshot: PilotSnapshot | None = None,
+    *,
+    dataset: PlanningDataset = PlanningDataset.fremont_pilot,
+) -> PlanView:
     """Raises ValueError for a budget that is not precomputed, PlanNotReadyError before it is."""
     if budget not in PILOT_BUDGETS:
         raise ValueError(f"budget must be one of {PILOT_BUDGETS} repair units")
-    return (snapshot or pilot_snapshot()).plans[budget]
+    plan = (snapshot or pilot_snapshot(dataset)).plans[budget]
+    return (
+        plan
+        if plan.dataset == dataset
+        else plan.model_copy(update={"dataset": dataset})
+    )

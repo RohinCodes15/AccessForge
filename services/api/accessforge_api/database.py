@@ -3,6 +3,7 @@
 from collections.abc import Iterator
 
 from fastapi import Request
+from pydantic import SecretStr
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session
 
@@ -16,9 +17,9 @@ class Base(DeclarativeBase):
     pass
 
 
-def make_engine(settings: Settings) -> Engine:
+def make_engine(settings: Settings, *, database_url: SecretStr | None = None) -> Engine:
     return create_engine(
-        settings.database_url.get_secret_value(),
+        (database_url or settings.database_url).get_secret_value(),
         pool_pre_ping=True,
         hide_parameters=True,
         connect_args={

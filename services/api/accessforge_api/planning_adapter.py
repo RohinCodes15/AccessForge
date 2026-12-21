@@ -183,8 +183,8 @@ def _canonical(value: object) -> object:
 @lru_cache(maxsize=PLAN_CACHE_SIZE)
 def run_plan(dataset: PlanningDataset, budget: float) -> PlanView:
     """Fictional networks only. Deterministic for a dataset and budget, so runs are cached."""
-    if dataset == PlanningDataset.fremont_pilot:
-        raise ValueError("the Fremont pilot plans come from pilot_plans, not run_plan")
+    if dataset.is_city:
+        raise ValueError("city plans come from pilot_plans")
     return build_plan(demo_network(dataset), dataset, budget, PLAN_TIME_LIMIT_S, {})
 
 
@@ -200,7 +200,7 @@ def build_plan(
     )
     return PlanView(
         dataset=dataset,
-        synthetic=dataset != PlanningDataset.fremont_pilot,
+        synthetic=not dataset.is_city,
         budget=budget,
         total_repair_cost=fsum(r.cost for r in network.instance.repairs),
         accessibility_before=results[0][1].before.total,

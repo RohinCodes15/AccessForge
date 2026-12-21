@@ -29,10 +29,10 @@ def analyze_demo_route(
 
     Raises StaleSnapshotError when expected_snapshot_id names a different snapshot.
     """
-    if dataset == PlanningDataset.fremont_pilot:
+    if dataset.is_city:
         # One snapshot, so a refresh mid-request cannot pair a plan with a newer network.
-        snapshot = pilot_snapshot()
-        planned = pilot_plan(budget, snapshot)
+        snapshot = pilot_snapshot(dataset)
+        planned = pilot_plan(budget, snapshot, dataset=dataset)
         network = snapshot.network.network
     else:
         planned = run_plan(dataset, budget)

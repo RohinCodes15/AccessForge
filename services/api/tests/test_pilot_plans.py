@@ -103,3 +103,41 @@ def test_pilot_plan_still_computing_answers_503_with_retry_after() -> None:
         )
     assert response.status_code == 503
     assert response.headers["Retry-After"] == PLAN_NOT_READY_RETRY_S
+
+
+@pytest.mark.parametrize(
+    ("dataset", "refresher"),
+    [
+        (PlanningDataset.city_dc, "_dc_refresher"),
+        (PlanningDataset.city_fremont, "_refresher"),
+        (PlanningDataset.fremont_pilot, "_refresher"),
+    ],
+)
+def test_planning_serves_the_requested_city_snapshot(
+    dataset: PlanningDataset, refresher: str
+) -> None:
+    from accessforge_api.planning_adapter import build_plan, demo_network
+
+    network = demo_network(PlanningDataset.corridor)
+    canonical = (
+        PlanningDataset.city_dc
+        if refresher == "_dc_refresher"
+        else PlanningDataset.city_fremont
+    )
+    plan = build_plan(network, canonical, 0, 5, {})
+    snapshot = pilot_plans.PilotSnapshot(
+        pilot_plans.PilotNetwork(network, {}), {0: plan}
+    )
+    with (
+        patch.object(
+            getattr(pilot_plans, refresher), "snapshot", return_value=snapshot
+        ),
+        TestClient(application()) as client,
+    ):
+        response = client.get(
+            "/planning/plans", params={"dataset": dataset.value, "budget": 0}
+        )
+
+    assert response.status_code == 200
+    assert response.json()["data"]["dataset"] == dataset.value
+    assert response.json()["data"]["synthetic"] is False

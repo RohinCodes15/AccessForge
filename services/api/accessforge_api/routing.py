@@ -52,7 +52,7 @@ def get_route_analysis(
     except PlanNotReadyError as error:
         raise HTTPException(
             503,
-            "The Fremont pilot plans are still being computed. Try again shortly.",
+            "The city plans are unavailable or still being computed.",
             headers={"Retry-After": PLAN_NOT_READY_RETRY_S},
         ) from error
     except TimeoutError as error:

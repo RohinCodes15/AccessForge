@@ -14,7 +14,7 @@ from .feedback import router as feedback_router
 from .health import router
 from .logging import configure_logging
 from .network import router as network_router
-from .pilot_plans import start_precompute
+from .pilot_plans import start_dc_precompute, start_precompute
 from .planning import router as planning_router
 from .report_limits import (
     FEEDBACK_PER_WINDOW,
@@ -41,10 +41,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.reviewer_cookie_secure = config.reviewer_cookie_secure
         app.state.trusted_proxies = parse_proxy_ips(config.trusted_proxy_ips)
         start_precompute(engine)
+        dc_engine = None
         try:
+            if config.dc_database_url is not None:
+                dc_engine = make_engine(config, database_url=config.dc_database_url)
+                start_dc_precompute(dc_engine)
             yield
         finally:
             engine.dispose()
+            if dc_engine is not None:
+                dc_engine.dispose()
 
     # The API is public: no interactive docs or schema routes advertising every endpoint.
     app = FastAPI(

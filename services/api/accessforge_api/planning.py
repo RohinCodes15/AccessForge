@@ -19,15 +19,15 @@ def resolve_plan(dataset: PlanningDataset, budget: float) -> PlanView:
     """Raises HTTPException for an unknown pilot budget, a pilot plan still computing, or a
     timeout."""
     try:
-        if dataset == PlanningDataset.fremont_pilot:
-            return pilot_plan(budget)
+        if dataset.is_city:
+            return pilot_plan(budget, dataset=dataset)
         return run_plan(dataset, budget)
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
     except PlanNotReadyError as error:
         raise HTTPException(
             503,
-            "The Fremont pilot plans are still being computed. Try again shortly.",
+            "The city plans are unavailable or still being computed.",
             headers={"Retry-After": PLAN_NOT_READY_RETRY_S},
         ) from error
     except TimeoutError as error:
