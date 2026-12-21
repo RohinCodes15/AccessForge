@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "currency": "USD",
+  "region": "US",
+  "last_updated": "2026-12-21",
+  "notes": "Planning-level US municipal cost benchmarks. Every listed cost is verified directly against its linked public source. Actual project costs vary by region, prevailing wage requirements, mobilization minimums, drainage or utility conflicts, and contract volume.",
+  "items": {
+    "curb_ramp": {
+      "label": "ADA Curb Ramp",
+      "unit": "per_ramp",
+      "unit_basis": "Single ADA-compliant concrete curb ramp with detectable warning surface",
+      "low": 2200,
+      "typical": 4436,
+      "high": 25000,
+      "cost_drivers": "Low reflects state DOT planning unit estimates without utility conflicts; typical reflects urban municipal contract unit costs (San Diego Type A: $4,435.84; Type B: $3,518.81; Type C1: $5,879.60); high reflects full active-transportation capital project planning estimates ($25,000–$50,000/ramp).",
+      "source_url": "https://www.sandiego.gov/sites/default/files/accessibility_advisory_board_-_downtown_curb_ramp_presentation_5-11-22.pdf",
+      "source_name": "City of San Diego Engineering & Capital Projects — Curb Ramp Improvement Group 1701 (2022, Type A: $4,435.84/ramp)",
+      "additional_sources": [
+        {"tier": "low", "name": "Louisiana DOTD — 2023 Safe Routes to Public Places Estimated Unit Prices ($2,200.00/each)", "url": "https://dotd.la.gov/media/hnugdhwk/2023-srtppp-construction-item-average-price.pdf"},
+        {"tier": "high", "name": "City of Sacramento — Streets for People Plan, Appendix 8 Project Costs ($25,000–$50,000/ramp, 2024 dollars)", "url": "https://www.cityofsacramento.gov/content/dam/portal/pw/mas/transportation-planning/streets-for-people/streets-for-people-public-draft-plan_appendices/Appendix%208%20-%20Project%20Costs.pdf"}
+      ]
+    },
+    "sidewalk_panel": {
+      "label": "Sidewalk Panel Replacement",
+      "unit": "per_panel",
+      "unit_basis": "Standard 5 ft x 5 ft (25 sq ft), 4-inch thick concrete sidewalk panel (removal and replacement)",
+      "low": 250,
+      "typical": 417,
+      "high": 711,
+      "per_sq_ft_usd": {"low": 10.0, "typical": 16.68, "high": 28.42},
+      "cost_drivers": "Calculated from verified public municipal per-square-foot rates multiplied by a standard 25 sq ft panel (rounded to the nearest dollar). High end includes demolition, disposal, and basic soil/seeding restoration from a 3-year municipal bid average.",
+      "source_url": "https://www.southingtonct.gov/departments/engineering_department/sidewalks.php",
+      "source_name": "Town of Southington, CT Engineering Department — FY 2026–2027 Sidewalk Reimbursement Unit Rates ($16.68/sq ft)",
+      "additional_sources": [
+        {"tier": "low", "name": "Village of Penn Yan, NY — 2026 Sidewalk Improvement Program ($10.00/sq ft commercial rate)", "url": "https://www.villageofpennyan.gov/uploads/1/2/3/8/123892065/sidewalk-improvement-2026.pdf"},
+        {"tier": "high", "name": "City of Brookings, SD — Resolution 26-064 3-Year Bid Average ($28.42/sq ft remove & install 4-in concrete sidewalk)", "url": "https://www.cityofbrookings-sd.gov/m/newsflash/Home/Detail/5713"}
+      ]
+    },
+    "trip_hazard_fix": {
+      "label": "Trip Hazard Fix (Precision Concrete Cutting)",
+      "unit": "per_location",
+      "unit_basis": "Single sidewalk joint vertical offset (1/4 in to 2.5 in) beveled to ADA-compliant slope via precision saw cutting",
+      "low": 86,
+      "typical": 99,
+      "high": 162,
+      "cost_drivers": "Derived from verified municipal Precision Concrete Cutting proposals: $123,515 for 1,431 hazards (~$86/hazard), $220,301.46 for 2,216 lifts ($99/lift), and $20,553.91 for 127 repairs (~$162/location). Offsets over 2.5 in typically require full panel replacement.",
+      "source_url": "https://www.sierramadreca.gov/media/sukcrel1/8-2022-sidewalk-assessment-project-staff-report-combinedpdf.pdf",
+      "source_name": "City of Sierra Madre, CA — 2022 Sidewalk Assessment Staff Report ($220,301.46 for 2,216 lifts; $99/lift)",
+      "additional_sources": [
+        {"tier": "low", "name": "City of Lakeside Park, KY — Dec 2023 Monthly Project Status Report & PCC Proposal ($123,515 for 1,431 hazards, ~$86/location)", "url": "https://lakesideparkky.gov/wp-content/uploads/2024/02/December-2023.pdf"},
+        {"tier": "high", "name": "City of Brentwood, TN — Sidewalk Repair Project Proposal ($20,553.91 for 127 repairs, ~$162/location)", "url": "https://cobaq.brentwoodtn.gov/docs/2022/CC/20220822_1241/6933_PCC_City_of_Brentwood_Sidewalk_Repair_Project%5B99%5D.pdf"}
+      ]
+    }
+  }
+}

@@ -8,6 +8,7 @@ new ones are ready, and a failed refresh keeps the last good plans.
 
 import logging
 import threading
+from collections import OrderedDict
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -21,9 +22,10 @@ from .planning_schemas import PlanningDataset, PlanView
 
 logger = logging.getLogger(__name__)
 
-# Repair-unit budgets offered by the city planner.
-PILOT_BUDGETS = (0.0, 1.0, 2.0)
+# Common USD budgets precomputed on refresh.
+PILOT_BUDGETS = (0.0, 5_000.0, 10_000.0)
 PILOT_TIME_LIMIT_S = 4.0
+CUSTOM_BUDGET_CACHE_SIZE = 32
 CITY_METRIC_SRIDS = {
     PlanningDataset.city_dc: 32618,
     PlanningDataset.city_seattle: 32610,
@@ -41,6 +43,10 @@ class PilotSnapshot:
     network: PilotNetwork
     plans: Mapping[float, PlanView]
     unweighted_plans: Mapping[float, PlanView] = field(default_factory=dict)
+    custom_plans: OrderedDict[tuple[bool, float], PlanView] = field(
+        default_factory=OrderedDict
+    )
+    custom_lock: threading.Lock = field(default_factory=threading.Lock)
 
 
 def compute_snapshot(
@@ -64,6 +70,7 @@ def compute_snapshot(
             budget,
             PILOT_TIME_LIMIT_S,
             pilot.destination_names,
+            cost_sources=pilot.cost_sources,
         ).model_copy(update={"barriers_as_of": barriers_as_of})
         for budget in PILOT_BUDGETS
     }
@@ -78,6 +85,7 @@ def compute_snapshot(
                     PILOT_TIME_LIMIT_S,
                     pilot.destination_names,
                     priority_repair_ids=pilot.priority_repair_ids,
+                    cost_sources=pilot.cost_sources,
                 ).model_copy(update={"barriers_as_of": barriers_as_of})
                 for budget in PILOT_BUDGETS
                 if budget > 0
@@ -191,15 +199,35 @@ def pilot_plan(
     dataset: PlanningDataset = PlanningDataset.fremont_pilot,
     equity_weighting: bool = True,
 ) -> PlanView:
-    """Raises ValueError for a budget that is not precomputed, PlanNotReadyError before it is."""
-    if budget not in PILOT_BUDGETS:
-        raise ValueError(f"budget must be one of {PILOT_BUDGETS} repair units")
+    """Return a precomputed or cached custom USD-budget plan on one city snapshot."""
     snapshot = snapshot or pilot_snapshot(dataset)
     plans = (
         snapshot.plans
         if equity_weighting
         else snapshot.unweighted_plans or snapshot.plans
     )
-    return plans[budget].model_copy(
+    key = (equity_weighting, budget)
+    with snapshot.custom_lock:
+        plan = plans.get(budget) or snapshot.custom_plans.get(key)
+    if plan is None:
+        pilot = snapshot.network
+        plan = build_plan(
+            pilot.network,
+            dataset,
+            budget,
+            PILOT_TIME_LIMIT_S,
+            pilot.destination_names,
+            priority_repair_ids=pilot.priority_repair_ids
+            if equity_weighting
+            else frozenset(),
+            cost_sources=pilot.cost_sources,
+        ).model_copy(
+            update={"barriers_as_of": next(iter(plans.values())).barriers_as_of}
+        )
+        with snapshot.custom_lock:
+            plan = snapshot.custom_plans.setdefault(key, plan)
+            if len(snapshot.custom_plans) > CUSTOM_BUDGET_CACHE_SIZE:
+                snapshot.custom_plans.popitem(last=False)
+    return plan.model_copy(
         update={"dataset": dataset, "equity_weighting": equity_weighting}
     )

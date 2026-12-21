@@ -134,7 +134,7 @@ def test_city_routes_read_geometry_and_barriers_from_postgis(
     with TestClient(application()) as client:
         response = client.get(
             "/routing/city-analysis",
-            params={**QUERY, "dataset": "city:fremont", "budget": 1},
+            params={**QUERY, "dataset": "city:fremont", "budget": 4436},
         )
     assert response.status_code == 200
     data = response.json()["data"]

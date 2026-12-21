@@ -2,7 +2,7 @@
 
 from datetime import datetime
 from enum import Enum
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field
 
@@ -57,10 +57,20 @@ class BarrierView(FrozenInput):
     severity: int
 
 
+class CostSourceView(FrozenInput):
+    tier: str
+    name: str
+    url: str
+
+
 class RepairView(FrozenInput):
     id: str
     barrier_ids: tuple[str, ...]
     cost: float
+    cost_low: float | None = None
+    cost_high: float | None = None
+    cost_sources: tuple[CostSourceView, ...] = ()
+    cost_explanation: str | None = None
 
 
 class OriginView(FrozenInput):
@@ -133,6 +143,7 @@ class MethodPlanView(FrozenInput):
 class PlanView(FrozenInput):
     dataset: PlanningDataset
     equity_weighting: bool = False
+    currency: Literal["USD"] | None = None
     synthetic: bool
     budget: float
     total_repair_cost: float

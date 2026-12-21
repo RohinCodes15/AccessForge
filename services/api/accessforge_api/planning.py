@@ -18,7 +18,7 @@ PLAN_NOT_READY_RETRY_S = "30"
 def resolve_plan(
     dataset: PlanningDataset, budget: float, equity_weighting: bool = True
 ) -> PlanView:
-    """Raises HTTPException for an unknown pilot budget, a pilot plan still computing, or a
+    """Raises HTTPException for an invalid budget, a city plan still computing, or a
     timeout."""
     try:
         if dataset.is_city:

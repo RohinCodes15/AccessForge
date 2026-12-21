@@ -15,8 +15,6 @@ export type Dataset = (typeof DATASETS)[number] | "city:fremont";
 export const isCityDataset = (dataset: Dataset) =>
   dataset === "fremont_pilot" || dataset.startsWith("city:");
 export const PILOT_DATASET: Dataset = "fremont_pilot";
-/** Repair units the API precomputes for the pilot; exhaustive search is too slow beyond 2. */
-export const PILOT_BUDGETS: readonly number[] = [0, 1, 2];
 
 export const DATASET_LABELS: Record<Dataset, string> = {
   fremont_pilot: "Fremont pilot, real streets (OpenStreetMap)",
@@ -29,11 +27,10 @@ export const DATASET_LABELS: Record<Dataset, string> = {
 };
 export const DATASET_NOTES: Record<Dataset, string> = {
   fremont_pilot:
-    "The walking network, homes (2020 census blocks), and destinations around Fremont BART. Barriers are raised curbs mapped in OpenStreetMap plus community reports of severity 3 or higher, verified or not. Budget is in repair units, one per barrier, not dollars: choose 0, 1, or 2.",
-  "city:fremont": "Modeled plans for the ingested Fremont network. Choose 0, 1, or 2 repair units.",
-  "city:dc":
-    "Modeled plans for the ingested Washington, DC network. Choose 0, 1, or 2 repair units.",
-  "city:seattle": "Modeled plans for the ingested Seattle network. Choose 0, 1, or 2 repair units.",
+    "The walking network, homes (2020 census blocks), and destinations around Fremont BART. Barriers are raised curbs mapped in OpenStreetMap plus community reports of severity 3 or higher, verified or not. Budget is in USD.",
+  "city:fremont": "Modeled plans for the ingested Fremont network. Enter a budget in USD.",
+  "city:dc": "Modeled plans for the ingested Washington, DC network. Enter a budget in USD.",
+  "city:seattle": "Modeled plans for the ingested Seattle network. Enter a budget in USD.",
   corridor:
     "One home, one clinic, and two step barriers in a row. Fixing only one of them opens nothing for a wheelchair user.",
   grid_scattered: "A 4 by 3 block grid with eight barriers placed at random.",
@@ -87,7 +84,13 @@ export type Network = {
     type: string;
     severity: number;
   }[];
-  readonly repairs: readonly { id: string; barrier_ids: readonly string[]; cost: number }[];
+  readonly repairs: readonly {
+    id: string;
+    barrier_ids: readonly string[];
+    cost: number;
+    cost_explanation?: string | null;
+    cost_sources?: readonly { tier: string; name: string; url: string }[];
+  }[];
   readonly origins: readonly { id: string; node_id: string; weight: number; group: string }[];
   readonly destinations: readonly {
     id: string;
@@ -105,6 +108,7 @@ export type Network = {
 };
 export type Plan = {
   readonly equity_weighting?: boolean;
+  readonly currency?: "USD" | null;
   readonly snapshot_id?: string;
   /** Fremont pilot only: the plan includes every barrier recorded before this time (ISO 8601). */
   readonly barriers_as_of?: string | null;
@@ -124,9 +128,9 @@ const REQUEST_TIMEOUT_MS = 30_000;
 const TOO_MANY_REQUESTS = 429;
 const SERVICE_UNAVAILABLE = 503;
 
-// Two repair units buy the pair of Fremont curbs that only help together; 20 buys both corridor
+// City budgets are in USD; 20 buys both fictional corridor
 // repairs. Each default makes the first run show a pair.
-const PILOT_DEFAULT_BUDGET = 2;
+const PILOT_DEFAULT_BUDGET = 10_000;
 const SYNTHETIC_DEFAULT_BUDGET = 20;
 
 export function defaultBudget(dataset: Dataset): number {
@@ -134,10 +138,8 @@ export function defaultBudget(dataset: Dataset): number {
 }
 
 /** Empty when the budget is usable for the dataset, otherwise the message to show. */
-export function budgetProblem(dataset: Dataset, budget: number | null): string {
+export function budgetProblem(_dataset: Dataset, budget: number | null): string {
   if (budget === null) return `Enter a budget between 0 and ${formatNumber(MAX_BUDGET)}.`;
-  if (isCityDataset(dataset) && !PILOT_BUDGETS.includes(budget))
-    return `For ${dataset === PILOT_DATASET ? "the Fremont pilot" : "city plans"}, enter ${PILOT_BUDGETS.join(", ")} repair units.`;
   return "";
 }
 
@@ -275,15 +277,10 @@ export function planCsv(plan: Plan, generatedAt: Date = new Date()): string {
         : `AccessForge repair planner, ${DATASET_LABELS[plan.dataset]}: OpenStreetMap (ODbL), 2020 Census blocks`,
     ],
     ["methodology", PLAN_METHODOLOGY],
-    [
-      "cost_units",
-      plan.synthetic
-        ? "Relative synthetic units, not dollars"
-        : "Repair units, one per barrier, not dollars",
-    ],
+    ["cost_units", plan.synthetic ? "Relative synthetic units, not dollars" : "Modeled USD"],
     ["dataset", plan.dataset],
     ["engine_version", plan.engine_version],
-    ["budget_cost_units", plan.budget],
+    [plan.synthetic ? "budget_cost_units" : "budget_usd", plan.budget],
     ...(!plan.synthetic && plan.equity_weighting !== undefined
       ? [["equity_weighting", plan.equity_weighting]]
       : []),

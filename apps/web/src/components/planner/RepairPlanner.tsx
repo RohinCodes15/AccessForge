@@ -119,7 +119,7 @@ export function RepairPlanner({
                 ? "Real Fremont streets, unverified barriers"
                 : DATASET_LABELS[dataset]}
             </h2>
-            <p className="mt-1">Modeled estimates. Budget is in repair units, not dollars.</p>
+            <p className="mt-1">Modeled repair cost estimates in USD.</p>
             {plan?.dataset === dataset && barriersAsOfText(plan) ? (
               <p className="mt-1">
                 {barriersAsOfText(plan)}
@@ -138,8 +138,8 @@ export function RepairPlanner({
                 has checked on site, and community reports. A reported barrier with severity 3 or
                 higher, of any type, is treated as blocking wheelchair users; milder reports stay on
                 the map but do not change routes. A barrier more than 15 m from the mapped walking
-                network is left out. Budget is in repair units, one per barrier, not dollars.
-                Results are modeled estimates, not inspections, compliance findings, or safe routes.
+                network is left out. Budgets use typical modeled repair costs in USD. Results are
+                modeled estimates, not inspections, compliance findings, or safe routes.
               </p>
             </details>
           </>
@@ -187,7 +187,7 @@ export function RepairPlanner({
         </div>
         <div>
           <label htmlFor="budget" className="block font-medium text-ink">
-            Budget (cost units)
+            {isCityDataset(dataset) ? "Budget (USD)" : "Budget (cost units)"}
           </label>
           <input
             id="budget"

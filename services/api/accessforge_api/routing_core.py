@@ -28,7 +28,6 @@ LIMITATIONS = (
     "An accessible route is not a guarantee of safety or step-free travel.",
     "Only recorded barriers are modeled. An unrecorded barrier can block any route.",
     "Repair effects are modeled for the recommended combination. Real repairs are unverified until checked on site.",
-    "Costs are abstract cost units, not dollars.",
 )
 UNVERIFIED_LIMITATION = (
     "Some barriers are unverified. An uncertain route assumes they may be present."
@@ -281,7 +280,11 @@ def compare_node_routes(
             cutoff,
         ),
         affecting_barriers=affecting,
-        limitations=((CITY_LIMITATION,) if city else (SYNTHETIC_LIMITATION,))
+        limitations=(
+            (CITY_LIMITATION, "Repair costs are modeled USD estimates.")
+            if city
+            else (SYNTHETIC_LIMITATION, "Costs are synthetic units.")
+        )
         + LIMITATIONS
         + ((UNVERIFIED_LIMITATION,) if has_unverified else ()),
     )

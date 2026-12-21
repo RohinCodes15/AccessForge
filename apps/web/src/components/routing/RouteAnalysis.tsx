@@ -286,7 +286,7 @@ export function RouteAnalysis({
         </div>
         <div>
           <label htmlFor="route-budget" className="block font-medium text-ink">
-            Repair budget (cost units)
+            {isCityDataset(dataset) ? "Repair budget (USD)" : "Repair budget (cost units)"}
           </label>
           <input
             id="route-budget"

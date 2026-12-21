@@ -96,12 +96,12 @@ describe("plan helpers", () => {
 });
 
 describe("Fremont pilot exports", () => {
-  it("label the real network, unverified barriers, and repair units", () => {
+  it("label the real network, unverified barriers, and USD", () => {
     const pilot = { ...plan, dataset: "fremont_pilot", synthetic: false } as Plan;
     const csv = planCsv(pilot);
     expect(exportNotice(pilot)).toContain("Fremont pilot network from OpenStreetMap");
     expect(exportNotice(pilot)).toContain("unverified barriers");
-    expect(csv).toContain('cost_units,"Repair units, one per barrier, not dollars"');
+    expect(csv).toContain("cost_units,Modeled USD");
     expect(csv).not.toContain("synthetic");
   });
 });

@@ -1,7 +1,6 @@
 """Builds an engine instance from the ingested Fremont pilot network; no selection logic here.
 
-Every number this produces is modeled. Repairs are priced in repair units (one per barrier), not
-dollars: no per-ramp cost data for Fremont exists yet (docs/DATA_CATALOG.md).
+Repair costs are modeled USD benchmarks with source provenance.
 """
 
 from collections.abc import Mapping
@@ -16,8 +15,8 @@ from accessforge_engine.contract import (
     Origin,
     ProblemInstance,
     Profile,
-    Repair,
 )
+from accessforge_engine.repair_pricing import CostSource, price_repair
 from accessforge_engine.synthetic import SyntheticNetwork
 from sqlalchemy import Connection, Engine, text
 
@@ -25,7 +24,6 @@ from .schemas import BarrierType
 
 # Metric projection for Fremont (AGENTS.md: compute lengths in EPSG:32610).
 METRIC_SRID = 32610
-REPAIR_UNIT_COST = 1.0
 # A barrier attaches to the nearest routable vertex within this distance, else it is left out.
 MAX_BARRIER_LINK_M = 15.0
 EQUITY_RADIUS_M = 200.0
@@ -95,6 +93,7 @@ class PilotNetwork:
     coordinates: Mapping[str, tuple[float, float]] = field(default_factory=dict)
     edge_geojson: Mapping[str, str] = field(default_factory=dict)
     priority_repair_ids: frozenset[str] = frozenset()
+    cost_sources: Mapping[str, tuple[CostSource, ...]] = field(default_factory=dict)
 
 
 def load_pilot_network(
@@ -130,13 +129,11 @@ def load_pilot_network(
         for id, _, _, _, kind, _ in edges
         if kind == STEPS_TYPE
     )
+    prices = tuple(price_repair(barrier) for barrier in barriers)
     instance = ProblemInstance(
         edges=tuple(Edge(id, u, v, length, {"kind": kind}) for id, u, v, length, kind, _ in edges),
         barriers=barriers + steps,
-        repairs=tuple(
-            Repair(f"repair:{b.id}", (b.id,), REPAIR_UNIT_COST, REPAIR_UNIT_COST, REPAIR_UNIT_COST)
-            for b in barriers
-        ),
+        repairs=tuple(price.repair for price in prices),
         profiles=PROFILES,
         origins=tuple(
             Origin(id, node_id, float(population), ORIGIN_GROUP)
@@ -160,4 +157,5 @@ def load_pilot_network(
         frozenset(
             f"repair:{id}" for id, _, _, _, _, priority in barrier_rows if priority
         ),
+        {price.repair.id: price.sources for price in prices},
     )

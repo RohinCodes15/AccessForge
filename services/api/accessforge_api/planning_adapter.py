@@ -19,6 +19,7 @@ from accessforge_engine.optimization import (
     ENGINE_VERSION,
     greedy_with_deadline,
 )
+from accessforge_engine.repair_pricing import CostSource
 from accessforge_engine.synthetic import (
     SyntheticConfig,
     SyntheticNetwork,
@@ -28,6 +29,7 @@ from accessforge_engine.synthetic import (
 
 from .planning_schemas import (
     BarrierView,
+    CostSourceView,
     DestinationView,
     EdgeView,
     ExplanationView,
@@ -71,7 +73,9 @@ def demo_network(dataset: PlanningDataset) -> SyntheticNetwork:
 
 
 def _network_view(
-    network: SyntheticNetwork, names: Mapping[str, str | None]
+    network: SyntheticNetwork,
+    names: Mapping[str, str | None],
+    cost_sources: Mapping[str, tuple[CostSource, ...]],
 ) -> NetworkView:
     instance = network.instance
     return NetworkView(
@@ -92,7 +96,23 @@ def _network_view(
             for b in instance.barriers
         ),
         repairs=tuple(
-            RepairView(id=r.id, barrier_ids=r.barrier_ids, cost=r.cost)
+            RepairView(
+                id=r.id,
+                barrier_ids=r.barrier_ids,
+                cost=r.cost,
+                cost_low=r.cost_low if r.id in cost_sources else None,
+                cost_high=r.cost_high if r.id in cost_sources else None,
+                cost_sources=tuple(
+                    CostSourceView.model_validate(source, from_attributes=True)
+                    for source in cost_sources.get(r.id, ())
+                ),
+                cost_explanation=(
+                    f"Modeled repair cost: ${r.cost:,.0f} typical "
+                    f"(${r.cost_low:,.0f}–${r.cost_high:,.0f})."
+                    if r.id in cost_sources
+                    else None
+                ),
+            )
             for r in instance.repairs
         ),
         origins=tuple(
@@ -228,6 +248,7 @@ def build_plan(
     destination_names: Mapping[str, str | None],
     *,
     priority_repair_ids: frozenset[str] = frozenset(),
+    cost_sources: Mapping[str, tuple[CostSource, ...]] | None = None,
 ) -> PlanView:
     if (
         not priority_repair_ids
@@ -245,12 +266,13 @@ def build_plan(
     return PlanView(
         dataset=dataset,
         synthetic=not dataset.is_city,
+        currency="USD" if dataset.is_city else None,
         budget=budget,
         total_repair_cost=fsum(r.cost for r in network.instance.repairs),
         accessibility_before=results[0][1].before.total,
         cost_perturbation_fraction=COST_PERTURBATION_FRACTION,
         engine_version=ENGINE_VERSION,
         snapshot_id=network_snapshot_id(network),
-        network=_network_view(network, destination_names),
+        network=_network_view(network, destination_names, cost_sources or {}),
         plans=tuple(plan for plan, _ in results),
     )

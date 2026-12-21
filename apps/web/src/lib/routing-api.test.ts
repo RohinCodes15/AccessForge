@@ -74,7 +74,7 @@ describe("routeSummary", () => {
     expect(routeSummary(route)).toEqual([
       "Current network: no modeled route. Recorded barriers block every path.",
       "Simulation with recommended repairs: modeled route of 50 m, 0 barriers on the route. Not checked on site.",
-      "Within the budget of 20 cost units, the recommended repairs are r0, r1, costing 20 units.",
+      "Within the budget of 20 cost units, the recommended repairs are r0, r1, costing 20 cost units.",
       "Barriers on the direct path: 2. 2 block this profile.",
     ]);
   });

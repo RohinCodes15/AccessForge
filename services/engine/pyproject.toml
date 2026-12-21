@@ -25,3 +25,6 @@ strict = true
 
 [tool.ruff]
 line-length = 88
+
+[tool.setuptools.package-data]
+accessforge_engine = ["repair_costs.json"]
