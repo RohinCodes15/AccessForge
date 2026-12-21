@@ -18,6 +18,20 @@ ORIGINS = (
 )
 
 
+@pytest.mark.parametrize(
+    ("lon", "expected_srid"),
+    [
+        (-180.0, 32601),
+        (-121.99, 32610),
+        (-120.0, 32611),
+        (-118.24, 32611),
+        (180.0, 32660),
+    ],
+)
+def test_utm_srid_uses_longitude(lon: float, expected_srid: int) -> None:
+    assert load._utm_srid(lon) == expected_srid
+
+
 def _load(engine: Engine, elements: list[dict[str, Any]]) -> load.LoadSummary:
     network, _ = largest_component(osm.parse(elements, AREA))
     with engine.begin() as connection:

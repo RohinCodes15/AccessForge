@@ -7,6 +7,7 @@ ever added: a barrier already recorded from the same OSM node keeps its row and 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
+from math import floor
 from typing import Any
 
 from accessforge_api.report_repository import UNVERIFIED_PRESENCE_PROBABILITY
@@ -19,7 +20,10 @@ RAISED_KERB_SEVERITY = 4  # assumption: blocks wheelchair users at that crossing
 RAISED_KERB_DESCRIPTION = (
     "OpenStreetMap tags this kerb as raised (kerb=raised). Not field-verified."
 )
-METRIC_SRID = 32610  # UTM 10N, for lengths in Fremont
+UTM_NORTH_SRID_BASE = 32600
+UTM_ZONE_AT_GREENWICH = 31
+UTM_ZONE_WIDTH_DEG = 6
+UTM_LAST_ZONE = 60
 
 
 @dataclass(frozen=True)
@@ -131,6 +135,11 @@ def _insert_nodes(connection: Connection, network: Network, source: str) -> None
     ])  # fmt: skip
 
 
+def _utm_srid(lon: float) -> int:
+    zone = UTM_ZONE_AT_GREENWICH + floor(lon / UTM_ZONE_WIDTH_DEG)
+    return UTM_NORTH_SRID_BASE + min(zone, UTM_LAST_ZONE)
+
+
 def _insert_edges(connection: Connection, network: Network, source: str) -> None:
     rows, seen = [], dict[int, int]()
     for edge in network.edges:
@@ -143,10 +152,11 @@ def _insert_edges(connection: Connection, network: Network, source: str) -> None
             "wkt": f"LINESTRING({coords})", "kind": edge.kind, "surface": edge.surface,
             "source": source, "ref": f"way/{edge.osm_way_id}:{part}",
             "from_ref": f"node/{edge.node_ids[0]}", "to_ref": f"node/{edge.node_ids[-1]}",
+            "metric_srid": _utm_srid(network.nodes[edge.node_ids[0]].lon),
         })  # fmt: skip
-    _execute_many(connection, f"""
+    _execute_many(connection, """
         INSERT INTO network_edge(from_node, to_node, geom, length_m, kind, surface, source_id, source_ref)
-        SELECT f.id, t.id, g.geom, ST_Length(ST_Transform(g.geom, {METRIC_SRID})),
+        SELECT f.id, t.id, g.geom, ST_Length(ST_Transform(g.geom, :metric_srid)),
                :kind, :surface, :source, :ref
         FROM (SELECT ST_GeomFromText(:wkt, 4326) AS geom) g
         JOIN network_node f ON f.source_id = :source AND f.source_ref = :from_ref
