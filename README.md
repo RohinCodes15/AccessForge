@@ -19,7 +19,7 @@ A route is usable only if every piece of it is. Repair lists that rank barriers 
 | Pilot dashboard: counts by status and type, CSV, anonymous feedback form | Working |
 | Fremont network, destinations, population (OSM, Census, CDC PLACES) | Ingested for the pilot area; the planner and route analysis use it by default |
 | Repair tracking: reviewers move verified barriers through repair planned → repair completed → resolved, each step in the append-only audit log; pilot dashboard counts repairs | Working. Statuses are reviewer records, not City records |
-| Real repair costs, photos, equity-targeted planning | Not built |
+| Real repair costs, equity-targeted planning | Not built |
 | Deployment | **Not deployed.** Runs locally; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 | Community participation and real-world outcomes | **None yet.** See [docs/DISCOVERY.md](docs/DISCOVERY.md) |
 

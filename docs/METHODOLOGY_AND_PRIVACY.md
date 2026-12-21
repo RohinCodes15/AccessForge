@@ -16,7 +16,7 @@ A report becomes **verified** or **rejected** only when a signed-in reviewer dec
 4. Load the pilot area's pedestrian network and destinations, with each source's license and date recorded. Only then run the planner on real data.
 5. Report results with their limits, including anything that did not work.
 
-Steps 2 to 5 are not possible yet: the audit protocol is only a draft (`AUDIT_PROTOCOL.md`), there is no photo evidence, and the network loader (`pipelines/ingest`) has run only against a local test database, not a deployment.
+Steps 2 to 5 are not possible yet: the audit protocol is only a draft (`AUDIT_PROTOCOL.md`), photos sent with reports are not reviewed as evidence yet, and the network loader (`pipelines/ingest`) has run only against a local test database, not a deployment.
 
 ## 3. Stakeholder feedback plan
 
@@ -27,9 +27,9 @@ Steps 2 to 5 are not possible yet: the audit protocol is only a draft (`AUDIT_PR
 
 ## 4. Privacy
 
-**Stored:** barrier type, description, severity, coordinates, timestamps, verification status. For reviews: the reviewer's UUID, the reason, and the time. For feedback: the topic, the message, and the time, and nothing that identifies the sender.
+**Stored:** barrier type, description, severity, coordinates, timestamps, verification status, and, if the reporter adds one, a photo with the suggested type, severity and confidence sent with it. For reviews: the reviewer's UUID, the reason, and the time. For feedback: the topic, the message, and the time, and nothing that identifies the sender.
 
-**Not stored:** names, email addresses, phone numbers, IP addresses, disability status, photos, or accounts for people who report.
+**Not stored:** names, email addresses, phone numbers, IP addresses, disability status, photo metadata such as location, or accounts for people who report.
 
 **Public:** every report's type, severity, exact coordinates, status, and timestamps. The **description becomes public only after a reviewer confirms the report**; until then, and if it is rejected, only signed-in reviewers can read it. Reviewer IDs and reasons are visible only to signed-in reviewers.
 
@@ -37,7 +37,8 @@ Things to know before a launch:
 
 - The **description is free text**. Nothing stops someone typing a name, a phone number, or an accusation into it, so it is hidden from the public until a reviewer confirms the report. Reviewers must reject, not verify, a report whose text contains personal information. A confirmed report's text cannot be hidden again without database access.
 - **Exact coordinates are public.** A report made outside someone's home shows that location. Rounding coordinates for public display has not been implemented.
-- The report form lets you choose a photo, but it only previews on your device and is **never uploaded**. Photo upload is deliberately not built: it needs private storage, removal of location metadata, moderation, and alt text.
+- An optional **photo is uploaded with the report**. The browser redraws it at up to 1280 pixels, which leaves out location and all other metadata, and the server does the same again. Only signed-in reviewers can open it. Nothing blurs faces or number plates, and photos have no deletion route.
+- On request, an image model suggests a type and severity **on the reporter's device**. It downloads from this site, not from a third party. It is often wrong (`apps/web/public/models/README.md`). If the reporter did not use it, the API still requires a suggestion, so the form repeats the reporter's own choices with confidence 0.
 - Rate limiting keeps recent network addresses in memory for about a minute. Behind the web app, addresses come from the edge proxy only when `TRUSTED_PROXY_IPS` is set (`docs/DEPLOYMENT.md` §3). They are not written to the database or to logs.
 
 ## 5. Retention and deletion

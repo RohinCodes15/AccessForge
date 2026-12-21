@@ -18,5 +18,5 @@ Draft written 2026-11-17. **No audit has been carried out.** This is what a team
 ## Recording
 
 - Enter findings as field verification evidence: the reviewer's reason names the date, the auditor pair and what was seen.
-- Until photo upload with location-metadata removal is built (see `METHODOLOGY_AND_PRIVACY.md` §4), keep photos in the team's private storage. Record only a reference to each photo.
+- The report form can send one photo with a report, with its location data removed (see `METHODOLOGY_AND_PRIVACY.md` §4). Keep every other photo in the team's private storage, and record only a reference to it.
 - Report every checked location, including "no barrier found". Silence must never be read as "accessible".

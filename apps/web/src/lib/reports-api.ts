@@ -1,5 +1,6 @@
 import { verificationDisplay, verificationState } from "./barriers";
 import type { Barrier, BarrierFilter, EvidenceProvenance, BarrierType, Severity } from "./barriers";
+import type { PhotoSuggestion } from "./photo-model";
 import type { ReportDraft } from "./report";
 
 // Public fields from FastAPI's ReportView and Envelope; no identity or photo fields.
@@ -15,15 +16,23 @@ export type Report = {
   readonly created_at: string;
 };
 type Envelope<T> = { data: T; meta: { page: number; limit: number; total: number } };
+const PHOTO_PATH = "/photo";
 export const PAGE_SIZE = 20;
 export const HIDDEN_DESCRIPTION =
   "Description hidden until a reviewer confirms this report, to keep unchecked text private.";
 const REQUEST_TIMEOUT_MS = 15_000;
+const UPLOAD_TIMEOUT_MS = 60_000;
+// Not deployed, too large, or not a readable photo: the report itself can still be sent without it.
+const PHOTO_REFUSED = [404, 405, 413, 422];
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<Envelope<T>> {
+async function request<T>(
+  path: string,
+  options: RequestInit = {},
+  timeoutMs = REQUEST_TIMEOUT_MS,
+): Promise<Envelope<T>> {
   let response: Response;
   try {
-    const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+    const timeout = AbortSignal.timeout(timeoutMs);
     const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
     response = await fetch(`/api/reports${path}`, { ...options, signal, cache: "no-store" });
   } catch (error) {
@@ -31,6 +40,10 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<Enve
     throw new Error("Cannot reach the reports service. Please try again.");
   }
   if (!response.ok) {
+    if (path === PHOTO_PATH && PHOTO_REFUSED.includes(response.status))
+      throw new Error(
+        "The service could not take this photo report. Remove the photo to send the report without it.",
+      );
     if (response.status === 404) throw new Error("Report not found.");
     if (response.status === 429)
       throw new Error("Too many submissions. Wait a minute before trying again.");
@@ -90,6 +103,28 @@ export function submitReport(draft: ReportDraft, severity: number) {
       location: { longitude: Number(draft.longitude), latitude: Number(draft.latitude) },
     }),
   });
+}
+/** Sends an already cleaned photo with the report; only reviewers can open it. */
+export function submitPhotoReport(
+  draft: ReportDraft,
+  severity: number,
+  photo: Blob,
+  suggestion: PhotoSuggestion | null,
+) {
+  // shortcut: the API requires a suggestion, so without one this repeats the reporter's own choice
+  // at confidence 0, which the model never returns. Send nothing once the API makes it optional.
+  const suggested = suggestion ?? { type: draft.type, severity, confidence: 0 };
+  const body = new FormData();
+  body.set("photo", photo, "photo.jpg");
+  body.set("type", draft.type);
+  body.set("description", draft.description.trim());
+  body.set("severity", String(severity));
+  body.set("longitude", draft.longitude.trim());
+  body.set("latitude", draft.latitude.trim());
+  body.set("suggested_type", suggested.type);
+  body.set("suggested_severity", String(suggested.severity));
+  body.set("suggested_confidence", String(suggested.confidence));
+  return request<Report>(PHOTO_PATH, { method: "POST", body }, UPLOAD_TIMEOUT_MS);
 }
 export function reportBarrier(report: Report): Barrier {
   return {

@@ -17,8 +17,10 @@ import {
   type ReportDraft,
   type ReportErrors,
 } from "@/lib/report";
-import { isReportId, reportStatusLabel, submitReport } from "@/lib/reports-api";
+import type { PhotoSuggestion } from "@/lib/photo-model";
+import { isReportId, reportStatusLabel, submitPhotoReport, submitReport } from "@/lib/reports-api";
 import { PhotoField } from "./PhotoField";
+import { PhotoSuggest } from "./PhotoSuggest";
 import { FieldError, INPUT_CLASS } from "./ReportField";
 import { ReportLocation } from "./ReportLocation";
 import { ReportProgress, type ProgressItem } from "./ReportProgress";
@@ -120,11 +122,13 @@ function ReportDescription({
   );
 }
 
+type Receipt = { readonly id: string; readonly status: string; readonly hasPhoto: boolean };
+
 function Confirmation({
   receipt,
   confirmationRef,
 }: {
-  readonly receipt: { readonly id: string; readonly status: string };
+  readonly receipt: Receipt;
   readonly confirmationRef: Ref<HTMLHeadingElement>;
 }) {
   const reduceMotion = usePrefersReducedMotion();
@@ -162,7 +166,7 @@ function Confirmation({
           {receipt.status === "Status unavailable"
             ? "Your report was saved. Status unavailable."
             : `Your report was saved with status ${receipt.status}.`}{" "}
-          Any photo preview stayed on this device.
+          {receipt.hasPhoto ? "Only reviewers can open your photo." : ""}
         </p>
         <p className="break-all">Report ID: {receipt.id}</p>
         <Link
@@ -206,9 +210,11 @@ export function ReportForm() {
   const [draft, setDraft] = useState<ReportDraft>(EMPTY_DRAFT);
   const [errors, setErrors] = useState<ReportErrors>({});
   const [photoProblem, setPhotoProblem] = useState<string | undefined>();
-  const [hasPhoto, setHasPhoto] = useState(false);
+  const [photo, setPhoto] = useState<Blob | null>(null);
+  const [isPreparing, setIsPreparing] = useState(false);
+  const [suggestion, setSuggestion] = useState<PhotoSuggestion | null>(null);
   const [attempts, setAttempts] = useState(0);
-  const [receipt, setReceipt] = useState<{ id: string; status: string } | null>(null);
+  const [receipt, setReceipt] = useState<Receipt | null>(null);
   const confirmed = receipt !== null;
   const summaryRef = useRef<HTMLDivElement>(null);
   const confirmationRef = useRef<HTMLHeadingElement>(null);
@@ -217,7 +223,7 @@ export function ReportForm() {
   const [submitErrors, setSubmitErrors] = useState<ReportErrors>({});
   const toaster = usePromiseToast();
   const reduceMotion = usePrefersReducedMotion();
-  const items = progressItems(draft, severity, hasPhoto);
+  const items = progressItems(draft, severity, photo !== null);
   const checks = stepChecks(submitErrors, items, photoProblem);
   useEffect(() => {
     if (attempts) (confirmed ? confirmationRef : summaryRef).current?.focus();
@@ -255,12 +261,29 @@ export function ReportForm() {
     });
     setReceipt(null);
   }
+  function chooseSeverity(value: string) {
+    setSeverity(value);
+    setErrors((previous) => ({ ...previous, severity: undefined }));
+  }
+  function applySuggestion(next: PhotoSuggestion) {
+    edit("type", next.type);
+    chooseSeverity(String(next.severity));
+  }
+  function receiveSuggestion(next: PhotoSuggestion | null) {
+    setSuggestion(next);
+    if (!next) return;
+    // Only empty fields are filled; the reporter's own choices stay, even ones made meanwhile.
+    setDraft((previous) => (previous.type ? previous : { ...previous, type: next.type }));
+    setSeverity((previous) => previous || String(next.severity));
+    setErrors((previous) => ({ ...previous, type: undefined, severity: undefined }));
+  }
   async function check(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (locked.current || confirmed) return;
     const problems = {
       ...validateReport(draft),
       ...(photoProblem ? { photo: photoProblem } : {}),
+      ...(isPreparing ? { photo: "Wait until the photo is ready, then submit again." } : {}),
       ...(!severity ? { severity: "Choose a severity from 1 to 5." } : {}),
     };
     setErrors(problems);
@@ -291,10 +314,16 @@ export function ReportForm() {
   }
   async function save() {
     try {
-      const response = await submitReport(draft, Number(severity));
+      const response = await (photo
+        ? submitPhotoReport(draft, Number(severity), photo, suggestion)
+        : submitReport(draft, Number(severity)));
       if (!isReportId(response?.data?.id))
         throw new Error("The service returned no valid report ID.");
-      setReceipt({ id: response.data.id, status: reportStatusLabel(response.data.state) });
+      setReceipt({
+        id: response.data.id,
+        status: reportStatusLabel(response.data.state),
+        hasPhoto: photo !== null,
+      });
     } catch (error) {
       setFailure(
         `${error instanceof Error ? error.message : "Submission failed."} Your report may have arrived if the connection was lost.`,
@@ -314,9 +343,9 @@ export function ReportForm() {
         {checks.length > 0 ? <ValidationAlert checks={checks} alertRef={summaryRef} /> : null}
         {receipt ? <Confirmation receipt={receipt} confirmationRef={confirmationRef} /> : null}
         <p className="text-sm text-muted">
-          All fields except the local photo preview are required. Submitting saves a real, pending
-          report. The description is shown publicly only after a reviewer confirms it. Do not
-          include personal information.
+          All fields except the photo are required. Submitting saves a real, pending report. The
+          description is shown publicly only after a reviewer confirms it. Do not include personal
+          information.
         </p>
         {failure ? (
           <p ref={summaryRef} tabIndex={-1} role="alert" className="text-ink">
@@ -328,17 +357,32 @@ export function ReportForm() {
           </p>
         ) : null}
         <fieldset disabled={sending || confirmed} className="min-w-0 space-y-8">
+          {/* First, so a suggestion fills in the fields that follow. */}
+          <PhotoField
+            error={photoProblem}
+            onError={changePhoto}
+            onPhotoChange={(next) => {
+              setPhoto(next);
+              setSuggestion(null);
+            }}
+            onPreparing={setIsPreparing}
+          >
+            {photo ? (
+              <PhotoSuggest
+                photo={photo}
+                suggestion={suggestion}
+                isDifferent={
+                  suggestion !== null &&
+                  (draft.type !== suggestion.type || severity !== String(suggestion.severity))
+                }
+                onSuggestion={receiveSuggestion}
+                onUse={applySuggestion}
+              />
+            ) : null}
+          </PhotoField>
           <ReportDescription draft={draft} errors={errors} onEdit={edit} />
           <ReportLocation draft={draft} errors={errors} onEdit={edit} onSelect={chooseLocation} />
-          <SeverityScale
-            value={severity}
-            error={errors.severity}
-            onChange={(value) => {
-              setSeverity(value);
-              setErrors((previous) => ({ ...previous, severity: undefined }));
-            }}
-          />
-          <PhotoField error={photoProblem} onError={changePhoto} onPhotoChange={setHasPhoto} />
+          <SeverityScale value={severity} error={errors.severity} onChange={chooseSeverity} />
           {confirmed ? null : <StepStatus items={items} />}
           <button type="submit" className="af-button-primary min-w-44">
             {sending ? (

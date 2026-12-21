@@ -5,18 +5,19 @@ import { BASEMAP_ORIGINS } from "./basemap";
 // same-origin only, except connect-src: MapLibre fetches the basemap's style, vector tiles,
 // glyphs, and sprites from the basemap providers. Fonts are self-hosted by next/font.
 // React's development build uses eval() to rebuild call stacks for its error overlay; the
-// production build never does, so only `next dev` gets 'unsafe-eval'.
+// production build never does, so only `next dev` gets 'unsafe-eval'. 'wasm-unsafe-eval' allows
+// WebAssembly only, never eval(): the on-device photo model needs it.
 export function contentSecurityPolicy(isDevelopment: boolean): string {
   return [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDevelopment ? " 'unsafe-eval'" : ""}`,
     ...SHARED_DIRECTIVES,
   ].join("; ");
 }
 
 const SHARED_DIRECTIVES = [
   "style-src 'self' 'unsafe-inline'",
-  // Device-only photo previews use object URLs.
+  // Photo previews use object URLs.
   "img-src 'self' data: blob:",
   "font-src 'self'",
   `connect-src 'self' ${BASEMAP_ORIGINS.join(" ")}`,

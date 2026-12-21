@@ -12,7 +12,7 @@ AccessForge is an independent project, not a City of Fremont service. Nothing he
 
 **What happens next:** the type, severity, and location appear on the barrier map straight away, marked **Pending**. Your description stays hidden until a trained volunteer reviewer confirms the report. A reviewer may also reject it, for example if the barrier cannot be found. You can follow a report's status on the barrier map and list (`/barriers`), using the status filter.
 
-Photos: the form can preview a photo on your device, but it is never uploaded.
+Photos: you can take or choose one. Your device shrinks it and removes its location data before sending, and only reviewers can open it. **Suggest type and severity** runs a small image model on your device; it is often wrong, so check what it fills in.
 
 ## Everyone: explore barriers
 
