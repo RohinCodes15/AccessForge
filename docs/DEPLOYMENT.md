@@ -1,6 +1,6 @@
 # Running and deploying AccessForge
 
-Status on 2026-11-17: the application runs locally and has not been deployed anywhere. Nothing in this document has been exercised on a hosting provider. Treat the production section as a checklist, not a tested runbook.
+Status on 2026-12-21: the web app is live at `https://accessforge-zeta.vercel.app` (Vercel project `accessforge`), with the API at `https://accessforge-api.vercel.app` (project `accessforge-api`, Neon Postgres). The live web build dates from 2026-11-24. The production section below is still a checklist, not a tested runbook.
 
 ## 1. What you need
 
@@ -123,6 +123,28 @@ It checks web → API → database, the pilot and synthetic labels, security hea
 3. On a fresh production database `/pilot` shows 0 reports. Never point production at a database used for demos or tests.
 
 **Error monitoring:** none is built in. Minimum for a pilot: alert when the readiness check fails, and on any `internal_error` log line (both are visible to any log-based alerting your host offers).
+
+### Map and reports stuck on "Loading" (investigated 2026-12-21)
+
+**Cause.** Pages are prerendered, so the HTML itself contains "Loading map…" and "Loading reports…". Only JavaScript in the browser replaces that text. If the scripts do not run (JavaScript off, blocked scripts, or a tool that reads the raw HTML, such as `curl` or an AI page reader), both stay on "Loading" forever. This was reproduced on the live site by turning JavaScript off.
+
+**A second cause, map only.** MapLibre reports "load" only after every basemap tile has settled, and the page had no time limit. Reproduced on the live site by stalling requests to `tiles.openfreemap.org`: the map stayed on "Loading map…" for as long as it was watched (27 seconds) while reports loaded.
+
+**Not the cause.** On the same day the API answered `/health/ready` and `/reports` with 200, and the web proxy returned 200 for `/api/reports`, `/api/reports/summary`, `/api/network/streets`, and `/api/trips`. The database held 0 reports, so an empty list is the correct result. With JavaScript on, reports and the map loaded in Chromium and WebKit. The original visitor's browser was not available to inspect, so which of the two causes they hit is not confirmed.
+
+**Fix, both in the web app.**
+
+- Every page now says, when JavaScript is off, that maps and reports need it.
+- The map waits at most 20 seconds (`MAP_LOAD_TIMEOUT_MS` in `BarrierMap.tsx`). It then shows what has arrived with a missing-tiles notice, or the "could not be loaded" message if the basemap style never came. Report requests already stopped after 15 seconds.
+
+**The fix is not live until the web app is redeployed to production.** Pushing a branch does not do that: recent preview builds of the `accessforge` project all failed. The latest log says `No Next.js version detected`, because the project's Root Directory is `.` while the app is in `apps/web`. Set Root Directory to `apps/web` in the Vercel project settings, then deploy.
+
+**To check it again:**
+
+```sh
+curl -s https://accessforge-zeta.vercel.app/barriers | grep -o 'Loading[^<]*'             # always present: prerendered text
+curl -s 'https://accessforge-zeta.vercel.app/api/reports?page=1&limit=20'                 # expect JSON with "error":null
+```
 
 ## 7. Demonstration data versus real data
 

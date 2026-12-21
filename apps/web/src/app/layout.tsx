@@ -32,6 +32,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </noscript>
       </head>
       <body className="h-full">
+        {/* The prerendered "Loading…" text is only ever replaced by JavaScript. */}
+        <noscript>
+          <p className="border-b border-warning bg-warning-soft p-4 font-semibold text-warning">
+            Maps, reports, and planning tools need JavaScript. Without it they stay on “Loading”.
+            Turn on JavaScript and reload this page.
+          </p>
+        </noscript>
         <AppShell>{children}</AppShell>
       </body>
     </html>

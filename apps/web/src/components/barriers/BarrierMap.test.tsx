@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FREMONT_CENTER, OPENFREEMAP_STYLE_URL } from "@/lib/basemap";
 import { SAMPLE_BARRIERS } from "@/lib/sample-barriers";
 import { fakeMapControl, resetFakeMaplibre } from "@/test/fake-maplibre";
-import { BarrierMap } from "./BarrierMap";
+import { BarrierMap, MAP_LOAD_TIMEOUT_MS } from "./BarrierMap";
 
 vi.mock("maplibre-gl", () => import("@/test/fake-maplibre"));
 
@@ -279,6 +279,61 @@ describe("BarrierMap", () => {
     act(() => map.emit("moveend"));
     await waitFor(() => expect(map.setMaxBounds).toHaveBeenCalled());
     expect(map.fitBounds).not.toHaveBeenCalled();
+  });
+});
+
+describe("BarrierMap when the basemap stalls", () => {
+  afterEach(() => vi.useRealTimers());
+
+  async function renderStalled() {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    render(<BarrierMap barriers={SAMPLE_BARRIERS} selectedId={null} onSelect={() => {}} />);
+    return createdMap();
+  }
+
+  it("shows the fallback message when the style never arrives", async () => {
+    // Arrange
+    const map = await renderStalled();
+
+    // Act
+    act(() => vi.advanceTimersByTime(MAP_LOAD_TIMEOUT_MS));
+
+    // Assert
+    expect(screen.getByRole("alert")).toHaveTextContent("The map could not be loaded.");
+    expect(map.isRemoved).toBe(true);
+  });
+
+  it("shows the map and markers when only some tiles never arrive", async () => {
+    // Arrange
+    const map = await renderStalled();
+    act(() => map.emit("style.load"));
+
+    // Act
+    act(() => vi.advanceTimersByTime(MAP_LOAD_TIMEOUT_MS));
+
+    // Assert
+    expect(screen.queryByText("Loading map…")).not.toBeInTheDocument();
+    expect(screen.getByText(/Some map tiles failed to load/)).toBeInTheDocument();
+    expect(markerButtons()).toHaveLength(SAMPLE_BARRIERS.length);
+
+    // Act: a stalled tile finally fails.
+    act(() => map.emit("error", { error: new Error("tile timeout") }));
+
+    // Assert
+    expect(map.isRemoved).toBe(false);
+  });
+
+  it("keeps waiting in a background tab, where browsers pause map drawing", async () => {
+    // Arrange
+    const map = await renderStalled();
+    vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+
+    // Act
+    act(() => vi.advanceTimersByTime(MAP_LOAD_TIMEOUT_MS));
+
+    // Assert
+    expect(screen.getByText("Loading map…")).toBeInTheDocument();
+    expect(map.isRemoved).toBe(false);
   });
 });
 

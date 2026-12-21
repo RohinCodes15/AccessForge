@@ -79,6 +79,8 @@ const DROP_STAGGER_MS = 60;
 const DROP_MAX_PINS = 12;
 const MAX_PIXEL_RATIO = 2;
 const TILE_CACHE_ZOOM_LEVELS = 8;
+/** MapLibre's "load" waits for every tile, so one stalled request would hide the map for good. */
+export const MAP_LOAD_TIMEOUT_MS = 20_000;
 
 function styleMarker(element: HTMLElement, barrier: Barrier, isSelected: boolean): void {
   const tone = MARKER_TONE_CLASSES[verificationDisplay(barrier.state).tone];
@@ -136,10 +138,12 @@ function useMapInstance(
   useEffect(() => {
     let isCancelled = false;
     let instance: MapLibreMap | null = null;
+    let deadline: ReturnType<typeof setTimeout> | undefined;
     const reduceMotion = prefersReducedMotion();
 
     function fail(error: unknown): void {
       console.error("Barrier map failed to load", error);
+      clearTimeout(deadline);
       instance?.remove();
       instance = null;
       if (!isCancelled) {
@@ -178,28 +182,44 @@ function useMapInstance(
         scrollZoom: !isWheelZoomOff,
       });
       instance = map;
+      let hasStyle = false;
+      let isShown = false;
       map.addControl(new maplibre.NavigationControl({ visualizePitch: false }), "top-left");
       map.on("error", (event) => {
         // Before load the style itself failed; afterwards only some tiles did.
-        if (!map.loaded()) fail(event.error);
+        if (!isShown && !map.loaded()) fail(event.error);
         else if (!isCancelled) setHasTileError(true);
       });
+      function show(): void {
+        clearTimeout(deadline);
+        if (isCancelled || isShown) return;
+        isShown = true;
+        if (isFlyover) playFlyover(map, reduceMotion);
+        setLoaded({ map, MarkerClass: maplibre.Marker });
+        setStatus("ready");
+      }
+      function stopWaiting(): void {
+        // A background tab pauses drawing, so the map cannot finish there; wait until it is seen.
+        if (document.hidden) deadline = setTimeout(stopWaiting, MAP_LOAD_TIMEOUT_MS);
+        else if (hasStyle) {
+          setHasTileError(true);
+          show();
+        } else fail(new Error("The basemap style did not arrive in time."));
+      }
+      deadline = setTimeout(stopWaiting, MAP_LOAD_TIMEOUT_MS);
       map.once("style.load", () => {
+        hasStyle = true;
         addCityscape(map);
         addInteractionLayers(map);
         addDestinationLayers(map);
       });
-      map.once("load", () => {
-        if (isCancelled) return;
-        if (isFlyover) playFlyover(map, reduceMotion);
-        setLoaded({ map, MarkerClass: maplibre.Marker });
-        setStatus("ready");
-      });
+      map.once("load", show);
     }
 
     if (containerRef.current) initialise(containerRef.current).catch(fail);
     return () => {
       isCancelled = true;
+      clearTimeout(deadline);
       instance?.remove();
     };
   }, [containerRef, isFlyover, isTilted, isWheelZoomOff]);
