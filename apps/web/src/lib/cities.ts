@@ -1,4 +1,5 @@
 import type { LngLat } from "./barriers";
+import { CITY_BARRIERS } from "./city-barriers";
 import demoPlaces from "./demo-places.json";
 
 export type DemoPlace = (typeof demoPlaces.cities)["fremont"]["places"][number];
@@ -6,7 +7,7 @@ export type City = {
   readonly slug: string;
   readonly name: string;
   readonly places: readonly DemoPlace[];
-  /** Middle of the city's demo places, where its map lands. */
+  /** Where the city's map lands: the middle of its barriers, or of its places without any. */
   readonly center: LngLat;
 };
 
@@ -14,13 +15,16 @@ const mean = (values: readonly number[]) =>
   values.reduce((sum, value) => sum + value, 0) / values.length;
 
 function city(slug: string, { city: name, places }: { city: string; places: DemoPlace[] }): City {
+  const points =
+    CITY_BARRIERS[slug]?.map(({ location }) => location) ??
+    places.map(({ longitude, latitude }) => ({ lng: longitude, lat: latitude }));
   return {
     slug,
     name,
     places,
     center: {
-      lng: mean(places.map((place) => place.longitude)),
-      lat: mean(places.map((place) => place.latitude)),
+      lng: mean(points.map(({ lng }) => lng)),
+      lat: mean(points.map(({ lat }) => lat)),
     },
   };
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CityMap } from "@/components/city/CityMap";
+import { CityBarrierMap } from "@/components/barriers/CityBarrierMap";
 import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { CITIES, findCity } from "@/lib/cities";
@@ -30,8 +30,8 @@ export default async function Page({ params }: Props) {
   return (
     <>
       <PageHeader title={city.name} eyebrow="Demo city">
-        Four public places people travel to. These are demo places: AccessForge has not checked how
-        accessible they are.
+        Sidewalk barriers where we have data, and four public places people travel to. AccessForge
+        has not checked the barriers or how accessible the places are.
       </PageHeader>
       <nav aria-label="Choose a city" className="mb-6">
         <ul className="flex flex-wrap gap-3">
@@ -50,7 +50,7 @@ export default async function Page({ params }: Props) {
       </nav>
       <div className="space-y-5">
         {/* Keyed, so each city opens its own map and flies in. */}
-        <CityMap key={slug} center={city.center} />
+        <CityBarrierMap key={slug} slug={slug} center={city.center} />
         <Card title={`Places in ${city.name}`}>
           <ul className="space-y-4">
             {city.places.map((place) => (

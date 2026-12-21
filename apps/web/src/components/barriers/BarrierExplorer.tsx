@@ -3,16 +3,19 @@
 import { useMemo, useState, type ReactNode } from "react";
 import {
   NO_FILTER,
+  BARRIER_SOURCES,
   STATE_DISPLAY,
   VERIFICATION_STATES,
   filterBarriers,
   type Barrier,
   type BarrierFilter,
+  type LngLat,
 } from "@/lib/barriers";
 import { BarrierDetails } from "./BarrierDetails";
 import { BarrierFilters } from "./BarrierFilters";
 import { BarrierList } from "./BarrierList";
 import { BarrierMap } from "./BarrierMap";
+import { SourceBadge } from "./SourceBadge";
 
 const FILTERS_ID = "barrier-filters";
 
@@ -33,6 +36,8 @@ export function BarrierExplorer({
   remote,
   header,
   footer,
+  noun = "sample barriers.",
+  center,
 }: {
   readonly barriers: readonly Barrier[];
   readonly remote?: Remote;
@@ -40,6 +45,9 @@ export function BarrierExplorer({
   readonly header?: ReactNode;
   /** Pagination or other controls under the results. */
   readonly footer?: ReactNode;
+  /** What `barriers` are, ending the "Showing x of y" line. */
+  readonly noun?: string;
+  readonly center?: LngLat;
 }) {
   const [localFilter, setFilter] = useState<BarrierFilter>(NO_FILTER);
   const filter = remote?.filter ?? localFilter;
@@ -73,6 +81,7 @@ export function BarrierExplorer({
           onSelect={select}
           className="h-[60svh] min-h-80 lg:h-auto lg:min-h-[24rem] lg:flex-1"
           isFlyover
+          center={center}
         >
           <MapLegend />
         </BarrierMap>
@@ -84,7 +93,7 @@ export function BarrierExplorer({
         </BarrierDetails>
       </section>
       <ResultsPanel
-        summary={`Showing ${visible.length} of ${barriers.length} ${remote ? "reports on this page." : "sample barriers."}`}
+        summary={`Showing ${visible.length} of ${barriers.length} ${remote ? "reports on this page." : noun}`}
         filters={<BarrierFilters filter={filter} onChange={remote?.onFilter ?? setFilter} />}
         footer={footer}
       >
@@ -168,6 +177,14 @@ function MapLegend() {
                 <span className="font-semibold text-ink">{STATE_DISPLAY[state].label}.</span>{" "}
                 {STATE_DISPLAY[state].explanation}
               </span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 font-semibold text-ink">Source code on each marker</p>
+        <ul className="mt-1 space-y-1">
+          {BARRIER_SOURCES.map((source) => (
+            <li key={source}>
+              <SourceBadge source={source} />
             </li>
           ))}
         </ul>

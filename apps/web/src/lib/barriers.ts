@@ -26,6 +26,7 @@ export const BARRIER_SOURCES = [
   "city_record",
   "field_verification",
   "open_map_data",
+  "project_sidewalk",
 ] as const;
 export type BarrierSource = (typeof BARRIER_SOURCES)[number];
 
@@ -45,11 +46,13 @@ export type EvidenceProvenance = {
 
 export type Barrier = {
   readonly evidence?: readonly EvidenceProvenance[];
-  readonly dataKind?: "report";
+  /** Missing means a fictional sample. */
+  readonly dataKind?: "report" | "imported";
   readonly id: string;
   readonly name: string;
   readonly type: BarrierType;
-  readonly severity: Severity;
+  /** null: not rated on our scale. */
+  readonly severity: Severity | null;
   readonly state: VerificationState | "unknown";
   readonly source: BarrierSource;
   readonly location: LngLat;
@@ -67,10 +70,20 @@ export const BARRIER_TYPE_LABELS: Record<BarrierType, string> = {
 };
 
 export const SOURCE_LABELS: Record<BarrierSource, string> = {
-  community_report: "Community report",
-  city_record: "City record",
+  community_report: "Community",
+  city_record: "City data",
   field_verification: "Field verification",
-  open_map_data: "OpenStreetMap",
+  open_map_data: "OSM inferred",
+  project_sidewalk: "Project Sidewalk",
+};
+
+/** Short codes on map markers, so a barrier's source is never shown by colour. */
+export const SOURCE_CODES: Record<BarrierSource, string> = {
+  community_report: "C",
+  city_record: "CD",
+  field_verification: "FV",
+  open_map_data: "OSM",
+  project_sidewalk: "PS",
 };
 
 type StateDisplay = {
@@ -158,10 +171,11 @@ export function filterBarriers(
   );
 }
 
-export function severityLabel(severity: Severity): string {
+export function severityLabel(severity: Severity | null): string {
+  if (severity === null) return "Severity not rated";
   return `Severity ${severity} of ${MAX_SEVERITY}`;
 }
 
 export function barrierSummary(barrier: Barrier): string {
-  return `${barrier.name}. ${BARRIER_TYPE_LABELS[barrier.type]}. Status: ${verificationDisplay(barrier.state).label}.`;
+  return `${barrier.name}. ${BARRIER_TYPE_LABELS[barrier.type]}. Status: ${verificationDisplay(barrier.state).label}. Source: ${SOURCE_CODES[barrier.source]}, ${SOURCE_LABELS[barrier.source]}.`;
 }

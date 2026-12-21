@@ -4,7 +4,13 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { BadgeTone } from "@/components/ui/Badge";
-import { verificationDisplay, barrierSummary, type Barrier, type LngLat } from "@/lib/barriers";
+import {
+  SOURCE_CODES,
+  verificationDisplay,
+  barrierSummary,
+  type Barrier,
+  type LngLat,
+} from "@/lib/barriers";
 import { FREMONT_CENTER, FREMONT_ZOOM, MAX_FIT_ZOOM, basemap } from "@/lib/basemap";
 import { fetchStreets, lockBounds, streetBounds } from "@/lib/network-api";
 
@@ -61,6 +67,10 @@ const MARKER_TONE_CLASSES: Record<BadgeTone, string> = {
 };
 const MARKER_BASE_CLASS =
   "af-drop flex cursor-pointer items-center justify-center rounded-full border-[3px] text-base font-bold shadow-lift outline-offset-4 transition-[width,height] duration-200";
+// Drawn from an attribute so the status symbol and the source code do not read as one word.
+// The marker's accessible name carries the code as well (WCAG 2.5.3).
+const MARKER_SOURCE_CLASS =
+  "before:content-[attr(data-code)] absolute -right-2.5 -bottom-2.5 rounded border border-ink bg-surface px-1 text-[0.625rem] leading-4 text-ink";
 // Size, not `scale`: the scale property would also scale MapLibre's positioning transform
 // and push the pin off its location.
 const MARKER_SIZE_CLASS = "size-10";
@@ -101,7 +111,11 @@ function createMarkerElement(barrier: Barrier, index: number): HTMLButtonElement
   const symbol = document.createElement("span");
   symbol.setAttribute("aria-hidden", "true");
   symbol.textContent = verificationDisplay(barrier.state).symbol;
-  button.append(symbol);
+  const source = document.createElement("span");
+  source.setAttribute("aria-hidden", "true");
+  source.className = MARKER_SOURCE_CLASS;
+  source.dataset.code = SOURCE_CODES[barrier.source];
+  button.append(symbol, source);
   return button;
 }
 
@@ -385,11 +399,7 @@ export function BarrierMap({
         {status === "ready" ? (
           children
         ) : (
-          <MapOverlay
-            status={status}
-            canEnterCoordinates={!!onLocationSelect}
-            listed={isPilotMap ? "barrier" : "place"}
-          />
+          <MapOverlay status={status} canEnterCoordinates={!!onLocationSelect} />
         )}
         {hover ? <PlaceTag hover={hover} nearestBarrierM={nearestBarrierM} /> : null}
         {hasTileError ? (
@@ -448,11 +458,9 @@ function PlaceTag({
 function MapOverlay({
   status,
   canEnterCoordinates,
-  listed,
 }: {
   readonly status: "loading" | "error";
   readonly canEnterCoordinates: boolean;
-  readonly listed: "barrier" | "place";
 }) {
   if (status === "loading") {
     return (
@@ -473,7 +481,7 @@ function MapOverlay({
     >
       {canEnterCoordinates
         ? "The map could not be loaded. Enter coordinates using the fields instead."
-        : `The map could not be loaded. Every ${listed} is still available in the list.`}
+        : "The map could not be loaded. Every barrier is still available in the list."}
     </div>
   );
 }

@@ -17,8 +17,8 @@ beforeEach(resetFakeMaplibre);
 
 describe("City page", () => {
   it.each([
-    ["dc", "Washington, DC", "Washington Union Station", [-77.03, 38.9]],
-    ["seattle", "Seattle, WA", "Harborview Medical Center", [-122.32, 47.6]],
+    ["dc", "Washington, DC", "Washington Union Station", [-77.04, 38.91]],
+    ["seattle", "Seattle, WA", "Harborview Medical Center", [-122.33, 47.61]],
     ["fremont", "Fremont, CA", "Fremont Main Library", [-121.98, 37.55]],
   ])("/city/%s lists its places and flies the map there", async (slug, name, place, [lng, lat]) => {
     // Arrange
