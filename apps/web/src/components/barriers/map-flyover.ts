@@ -4,14 +4,12 @@ import type {
   Map as MapLibreMap,
   SkySpecification,
 } from "maplibre-gl";
-import { FREMONT_CENTER } from "@/lib/basemap";
+import type { LngLat } from "@/lib/barriers";
 
-// The home page's opening shot: from a high overview down to a tilted street-level view of
-// Fremont at dawn, with buildings rising out of the haze. Everything here finishes within 5 s
+// The opening shot: from a high overview down to a tilted street-level view of the city at dawn, with buildings rising out of the haze. Everything here finishes within 5 s
 // and any drag or zoom interrupts the camera (WCAG 2.2.2).
-const CENTER: [number, number] = [FREMONT_CENTER.lng, FREMONT_CENTER.lat];
-const START_VIEW = { center: CENTER, zoom: 11.5, pitch: 0, bearing: 0 } as const;
-const END_VIEW = { center: CENTER, zoom: 15.6, pitch: 70, bearing: -28 } as const;
+const START_VIEW = { zoom: 11.5, pitch: 0, bearing: 0 } as const;
+const END_VIEW = { zoom: 15.6, pitch: 70, bearing: -28 } as const;
 /** Past MapLibre's default 60° cap, so the horizon and its haze come into view. */
 export const FLYOVER_MAX_PITCH = 72;
 const CAMERA_MS = 4500;
@@ -210,6 +208,7 @@ export function addCityscape(map: MapLibreMap): void {
 }
 
 /** Plays the opening camera move once. Under reduced motion the map already opened there. */
-export function playFlyover(map: MapLibreMap, reduceMotion: boolean): void {
-  if (!reduceMotion) map.flyTo({ ...END_VIEW, duration: CAMERA_MS });
+export function playFlyover(map: MapLibreMap, center: LngLat, reduceMotion: boolean): void {
+  if (!reduceMotion)
+    map.flyTo({ ...END_VIEW, center: [center.lng, center.lat], duration: CAMERA_MS });
 }

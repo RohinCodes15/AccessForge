@@ -5,14 +5,7 @@ import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { BadgeTone } from "@/components/ui/Badge";
 import { verificationDisplay, barrierSummary, type Barrier, type LngLat } from "@/lib/barriers";
-import {
-  CALIFORNIA_BOUNDS,
-  FREMONT_CENTER,
-  FREMONT_ZOOM,
-  MAX_FIT_ZOOM,
-  basemap,
-  clampToCalifornia,
-} from "@/lib/basemap";
+import { FREMONT_CENTER, FREMONT_ZOOM, MAX_FIT_ZOOM, basemap } from "@/lib/basemap";
 import { fetchStreets, lockBounds, streetBounds } from "@/lib/network-api";
 
 import { MapLocationSelection } from "./MapLocationSelection";
@@ -43,8 +36,10 @@ type BarrierMapProps = {
   readonly className?: string;
   /** Overlays drawn on the map, such as the legend. */
   readonly children?: ReactNode;
-  /** Opens with a 3D camera flyover of Fremont instead of framing the markers. */
+  /** Opens with a 3D camera flyover instead of framing the markers. */
   readonly isFlyover?: boolean;
+  /** City to open on. Without it the map opens on Fremont and locks to the pilot streets. */
+  readonly center?: LngLat;
   /** Selecting a marker leaves the map, so no selection highlight is drawn or keyed. */
   readonly isPreview?: boolean;
   /** Leaves the mouse wheel to the page, for maps inside a scroll-driven story. */
@@ -130,6 +125,7 @@ function useMapInstance(
   isFlyover: boolean,
   isTilted: boolean,
   isWheelZoomOff: boolean,
+  { lng, lat }: LngLat,
 ) {
   const [loaded, setLoaded] = useState<LoadedMap | null>(null);
   const [status, setStatus] = useState<MapStatus>("loading");
@@ -163,15 +159,14 @@ function useMapInstance(
       const view = isFlyover
         ? { ...flyoverStartView(reduceMotion), maxPitch: FLYOVER_MAX_PITCH }
         : {
-            center: [FREMONT_CENTER.lng, FREMONT_CENTER.lat] as [number, number],
             zoom: FREMONT_ZOOM,
             ...(isTilted ? BROWSE_TILT : {}),
           };
       const map = new maplibre.Map({
         container,
         style: BASEMAP.styleUrl,
+        center: [lng, lat],
         ...view,
-        maxBounds: CALIFORNIA_BOUNDS,
         locale: { "Map.Title": MAP_TITLE },
         // Expanded attribution is plain inline text, so it needs no small toggle button.
         attributionControl: { compact: false },
@@ -194,7 +189,7 @@ function useMapInstance(
         clearTimeout(deadline);
         if (isCancelled || isShown) return;
         isShown = true;
-        if (isFlyover) playFlyover(map, reduceMotion);
+        if (isFlyover) playFlyover(map, { lng, lat }, reduceMotion);
         setLoaded({ map, MarkerClass: maplibre.Marker });
         setStatus("ready");
       }
@@ -222,7 +217,7 @@ function useMapInstance(
       clearTimeout(deadline);
       instance?.remove();
     };
-  }, [containerRef, isFlyover, isTilted, isWheelZoomOff]);
+  }, [containerRef, isFlyover, isTilted, isWheelZoomOff, lng, lat]);
 
   return { loaded, status, hasTileError };
 }
@@ -238,6 +233,7 @@ export function BarrierMap({
   isFlyover = false,
   isPreview = false,
   isWheelZoomOff = false,
+  center,
 }: BarrierMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const markersRef = useRef<ReadonlyMap<string, Marker>>(new Map());
@@ -247,7 +243,9 @@ export function BarrierMap({
     isFlyover,
     onLocationSelect === undefined,
     isWheelZoomOff,
+    center ?? FREMONT_CENTER,
   );
+  const isPilotMap = center === undefined;
   // The flyover owns the camera, so nothing else reframes or locks the view.
   const ownsCamera = useEffectEvent(() => isFlyover);
   const selectBarrier = useEffectEvent((id: string) => onSelect(id));
@@ -263,15 +261,14 @@ export function BarrierMap({
   });
 
   useEffect(() => {
-    if (!loaded) return;
+    if (!loaded || !isPilotMap) return;
     const controller = new AbortController();
     // The pilot network is not drawn; its extent frames the map and bounds panning.
     fetchStreets(controller.signal).then((network) => {
       if (!network || !network.lines.length || controller.signal.aborted) return;
       const streets = streetBounds(network);
       // Every map, picker included, keeps panning on the pilot area.
-      const lock = () =>
-        loaded.map.setMaxBounds(clampToCalifornia(lockBounds(streets, markerBounds())));
+      const lock = () => loaded.map.setMaxBounds(lockBounds(streets, markerBounds()));
       if (ownsCamera()) {
         // Clamping mid-flight would cut the opening camera move short; lock once it lands.
         if (loaded.map.isMoving()) loaded.map.once("moveend", lock);
@@ -282,7 +279,7 @@ export function BarrierMap({
       if (!hasMarkers()) loaded.map.fitBounds(streets, { animate: false });
     });
     return () => controller.abort();
-  }, [loaded]);
+  }, [loaded, isPilotMap]);
 
   // Markers are real buttons in DOM order: reachable with Tab, operable with Enter or Space.
   useEffect(() => {
@@ -388,7 +385,11 @@ export function BarrierMap({
         {status === "ready" ? (
           children
         ) : (
-          <MapOverlay status={status} canEnterCoordinates={!!onLocationSelect} />
+          <MapOverlay
+            status={status}
+            canEnterCoordinates={!!onLocationSelect}
+            listed={isPilotMap ? "barrier" : "place"}
+          />
         )}
         {hover ? <PlaceTag hover={hover} nearestBarrierM={nearestBarrierM} /> : null}
         {hasTileError ? (
@@ -447,9 +448,11 @@ function PlaceTag({
 function MapOverlay({
   status,
   canEnterCoordinates,
+  listed,
 }: {
   readonly status: "loading" | "error";
   readonly canEnterCoordinates: boolean;
+  readonly listed: "barrier" | "place";
 }) {
   if (status === "loading") {
     return (
@@ -470,7 +473,7 @@ function MapOverlay({
     >
       {canEnterCoordinates
         ? "The map could not be loaded. Enter coordinates using the fields instead."
-        : "The map could not be loaded. Every barrier is still available in the list."}
+        : `The map could not be loaded. Every ${listed} is still available in the list.`}
     </div>
   );
 }

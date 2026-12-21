@@ -57,17 +57,14 @@ describe("BarrierMap", () => {
     expect(markerButtons()).toHaveLength(SAMPLE_BARRIERS.length);
   });
 
-  it("keeps panning inside California before any street network loads", async () => {
+  it("leaves panning free until the pilot street network loads", async () => {
     render(
       <BarrierMap barriers={SAMPLE_BARRIERS} selectedId={null} onSelect={() => {}} isFlyover />,
     );
 
     const map = await createdMap();
 
-    expect(map.options.maxBounds).toEqual([
-      [-124.5, 32.5],
-      [-114.1, 42.0],
-    ]);
+    expect(map.options.maxBounds).toBeUndefined();
   });
 
   it("selects a barrier when its marker is activated with the keyboard", async () => {

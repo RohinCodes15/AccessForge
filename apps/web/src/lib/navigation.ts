@@ -38,6 +38,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
       "Nominate a trip between public Fremont landmarks and explore trips saved by the community.",
   },
   {
+    href: "/city/fremont",
+    group: "Community",
+    label: "Cities",
+    description: "Demo places on the map in Washington, DC, Seattle, and Fremont.",
+    heading: "Fremont, CA",
+  },
+  {
     href: "/verify",
     group: "Review and plan",
     label: "Verification queue",
