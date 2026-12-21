@@ -1,0 +1,396 @@
+{
+  "ai_stats": {
+    "Crosswalk": {
+      "admin_majority_vote": {
+        "ai_no_maj_vote_concurs": 0,
+        "ai_no_maj_vote_differs": 0,
+        "ai_yes_maj_vote_concurs": 0,
+        "ai_yes_maj_vote_differs": 0
+      },
+      "human_majority_vote": {
+        "ai_no_maj_vote_concurs": 0,
+        "ai_no_maj_vote_differs": 0,
+        "ai_yes_maj_vote_concurs": 0,
+        "ai_yes_maj_vote_differs": 0
+      }
+    },
+    "CurbRamp": {
+      "admin_majority_vote": {
+        "ai_no_maj_vote_concurs": 0,
+        "ai_no_maj_vote_differs": 0,
+        "ai_yes_maj_vote_concurs": 7,
+        "ai_yes_maj_vote_differs": 0
+      },
+      "human_majority_vote": {
+        "ai_no_maj_vote_concurs": 0,
+        "ai_no_maj_vote_differs": 0,
+        "ai_yes_maj_vote_concurs": 16,
+        "ai_yes_maj_vote_differs": 1
+      }
+    },
+    "NoCurbRamp": {
+      "admin_majority_vote": {
+        "ai_no_maj_vote_concurs": 0,
+        "ai_no_maj_vote_differs": 0,
+        "ai_yes_maj_vote_concurs": 0,
+        "ai_yes_maj_vote_differs": 0
+      },
+      "human_majority_vote": {
+        "ai_no_maj_vote_concurs": 0,
+        "ai_no_maj_vote_differs": 0,
+        "ai_yes_maj_vote_concurs": 0,
+        "ai_yes_maj_vote_differs": 0
+      }
+    },
+    "Obstacle": {
+      "admin_majority_vote": {
+        "ai_no_maj_vote_concurs": 0,
+        "ai_no_maj_vote_differs": 0,
+        "ai_yes_maj_vote_concurs": 0,
+        "ai_yes_maj_vote_differs": 0
+      },
+      "human_majority_vote": {
+        "ai_no_maj_vote_concurs": 0,
+        "ai_no_maj_vote_differs": 0,
+        "ai_yes_maj_vote_concurs": 0,
+        "ai_yes_maj_vote_differs": 0
+      }
+    },
+    "Overall": {
+      "admin_majority_vote": {
+        "ai_no_maj_vote_concurs": 0,
+        "ai_no_maj_vote_differs": 0,
+        "ai_yes_maj_vote_concurs": 7,
+        "ai_yes_maj_vote_differs": 0
+      },
+      "human_majority_vote": {
+        "ai_no_maj_vote_concurs": 0,
+        "ai_no_maj_vote_differs": 0,
+        "ai_yes_maj_vote_concurs": 16,
+        "ai_yes_maj_vote_differs": 1
+      }
+    },
+    "SurfaceProblem": {
+      "admin_majority_vote": {
+        "ai_no_maj_vote_concurs": 0,
+        "ai_no_maj_vote_differs": 0,
+        "ai_yes_maj_vote_concurs": 0,
+        "ai_yes_maj_vote_differs": 0
+      },
+      "human_majority_vote": {
+        "ai_no_maj_vote_concurs": 0,
+        "ai_no_maj_vote_differs": 0,
+        "ai_yes_maj_vote_concurs": 0,
+        "ai_yes_maj_vote_differs": 0
+      }
+    }
+  },
+  "km_by_status": {
+    "closed": 0,
+    "disabled": 0.6367388606130403,
+    "no_imagery": 209.85303418469388,
+    "open": 1776.0875759461062
+  },
+  "km_explorable": 1776.0875759461062,
+  "km_explored": 5610.353271113172,
+  "km_explored_multiple_users": 1503.402490647224,
+  "km_explored_no_overlap": 1714.4736402349824,
+  "km_explored_single_user": 211.07114958775833,
+  "km_mapped": 1710.9354807673853,
+  "km_needs_reaudit": 1634.5489151005381,
+  "labels": {
+    "Crosswalk": {
+      "count": 46,
+      "count_with_severity": 46,
+      "severity_mean": 1.0434782608695652,
+      "severity_stddev": 0.2061845709423622
+    },
+    "CurbRamp": {
+      "count": 150124,
+      "count_with_severity": 121772,
+      "severity_mean": 1.0359688598364156,
+      "severity_stddev": 0.21829008321111673
+    },
+    "NoCurbRamp": {
+      "count": 19649,
+      "count_with_severity": 13416,
+      "severity_mean": 2.14572152653548,
+      "severity_stddev": 0.732205447036304
+    },
+    "NoSidewalk": {
+      "count": 45281,
+      "count_with_severity": null,
+      "severity_mean": null,
+      "severity_stddev": null
+    },
+    "Obstacle": {
+      "count": 22279,
+      "count_with_severity": 19692,
+      "severity_mean": 1.6722526914483038,
+      "severity_stddev": 0.7862486449107291
+    },
+    "Occlusion": {
+      "count": 1338,
+      "count_with_severity": null,
+      "severity_mean": null,
+      "severity_stddev": null
+    },
+    "Other": {
+      "count": 1472,
+      "count_with_severity": 605,
+      "severity_mean": 2.244628099173554,
+      "severity_stddev": 0.7803410713397861
+    },
+    "Signal": {
+      "count": 8,
+      "count_with_severity": null,
+      "severity_mean": null,
+      "severity_stddev": null
+    },
+    "SurfaceProblem": {
+      "count": 8977,
+      "count_with_severity": 7301,
+      "severity_mean": 1.6766196411450487,
+      "severity_stddev": 0.8014967994657861
+    },
+    "avg_age_of_image_when_labeled": "834 days",
+    "avg_label_timestamp": "2017-09-08T11:08:25.266147-07:00",
+    "avg_timestamp_last_100_labels": "2026-12-05T00:59:35.002Z",
+    "count": 249174,
+    "count_from_ai": 0,
+    "count_with_severity": 162832,
+    "stddev_age_of_image_when_labeled": "567 days",
+    "stddev_label_timestamp": "275 days"
+  },
+  "launch_date": "2015-10-17",
+  "user_counts": {
+    "all_users": 1369,
+    "anonymous": 865,
+    "labelers": 1366,
+    "registered": 293,
+    "researcher": 32,
+    "turker": 178,
+    "validators": 10
+  },
+  "validations": {
+    "ai": {
+      "Crosswalk": {
+        "accuracy": 1,
+        "agreed": 25,
+        "disagreed": 0,
+        "has_a_validation": 25,
+        "validated": 25
+      },
+      "CurbRamp": {
+        "accuracy": 1,
+        "agreed": 32158,
+        "disagreed": 0,
+        "has_a_validation": 36272,
+        "validated": 32158
+      },
+      "NoCurbRamp": {
+        "accuracy": 1,
+        "agreed": 440,
+        "disagreed": 0,
+        "has_a_validation": 5830,
+        "validated": 440
+      },
+      "NoSidewalk": {
+        "accuracy": null,
+        "agreed": 0,
+        "disagreed": 0,
+        "has_a_validation": 0,
+        "validated": 0
+      },
+      "Obstacle": {
+        "accuracy": 1,
+        "agreed": 996,
+        "disagreed": 0,
+        "has_a_validation": 4998,
+        "validated": 996
+      },
+      "Occlusion": {
+        "accuracy": null,
+        "agreed": 0,
+        "disagreed": 0,
+        "has_a_validation": 0,
+        "validated": 0
+      },
+      "Other": {
+        "accuracy": null,
+        "agreed": 0,
+        "disagreed": 0,
+        "has_a_validation": 0,
+        "validated": 0
+      },
+      "Overall": {
+        "accuracy": 1,
+        "agreed": 34982,
+        "disagreed": 0,
+        "has_a_validation": 49799,
+        "validated": 34982
+      },
+      "Signal": {
+        "accuracy": null,
+        "agreed": 0,
+        "disagreed": 0,
+        "has_a_validation": 0,
+        "validated": 0
+      },
+      "SurfaceProblem": {
+        "accuracy": 1,
+        "agreed": 1363,
+        "disagreed": 0,
+        "has_a_validation": 2674,
+        "validated": 1363
+      },
+      "total_validations": 49802
+    },
+    "combined": {
+      "Crosswalk": {
+        "accuracy": 1,
+        "agreed": 25,
+        "disagreed": 0,
+        "has_a_validation": 25,
+        "validated": 25
+      },
+      "CurbRamp": {
+        "accuracy": 0.9983741333824161,
+        "agreed": 32545,
+        "disagreed": 53,
+        "has_a_validation": 36723,
+        "validated": 32598
+      },
+      "NoCurbRamp": {
+        "accuracy": 0.8528368794326241,
+        "agreed": 481,
+        "disagreed": 83,
+        "has_a_validation": 5944,
+        "validated": 564
+      },
+      "NoSidewalk": {
+        "accuracy": 1,
+        "agreed": 1,
+        "disagreed": 0,
+        "has_a_validation": 2,
+        "validated": 1
+      },
+      "Obstacle": {
+        "accuracy": 0.9833659491193738,
+        "agreed": 1005,
+        "disagreed": 17,
+        "has_a_validation": 5029,
+        "validated": 1022
+      },
+      "Occlusion": {
+        "accuracy": null,
+        "agreed": 0,
+        "disagreed": 0,
+        "has_a_validation": 0,
+        "validated": 0
+      },
+      "Other": {
+        "accuracy": null,
+        "agreed": 0,
+        "disagreed": 0,
+        "has_a_validation": 0,
+        "validated": 0
+      },
+      "Overall": {
+        "accuracy": 0.9956992269852425,
+        "agreed": 35422,
+        "disagreed": 153,
+        "has_a_validation": 50399,
+        "validated": 35575
+      },
+      "Signal": {
+        "accuracy": null,
+        "agreed": 0,
+        "disagreed": 0,
+        "has_a_validation": 0,
+        "validated": 0
+      },
+      "SurfaceProblem": {
+        "accuracy": 1,
+        "agreed": 1365,
+        "disagreed": 0,
+        "has_a_validation": 2676,
+        "validated": 1365
+      },
+      "total_validations": 50511
+    },
+    "human": {
+      "Crosswalk": {
+        "accuracy": null,
+        "agreed": 0,
+        "disagreed": 0,
+        "has_a_validation": 0,
+        "validated": 0
+      },
+      "CurbRamp": {
+        "accuracy": 0.8820960698689956,
+        "agreed": 404,
+        "disagreed": 54,
+        "has_a_validation": 479,
+        "validated": 458
+      },
+      "NoCurbRamp": {
+        "accuracy": 0.33064516129032256,
+        "agreed": 41,
+        "disagreed": 83,
+        "has_a_validation": 135,
+        "validated": 124
+      },
+      "NoSidewalk": {
+        "accuracy": 1,
+        "agreed": 1,
+        "disagreed": 0,
+        "has_a_validation": 2,
+        "validated": 1
+      },
+      "Obstacle": {
+        "accuracy": 0.34615384615384615,
+        "agreed": 9,
+        "disagreed": 17,
+        "has_a_validation": 34,
+        "validated": 26
+      },
+      "Occlusion": {
+        "accuracy": null,
+        "agreed": 0,
+        "disagreed": 0,
+        "has_a_validation": 0,
+        "validated": 0
+      },
+      "Other": {
+        "accuracy": null,
+        "agreed": 0,
+        "disagreed": 0,
+        "has_a_validation": 0,
+        "validated": 0
+      },
+      "Overall": {
+        "accuracy": 0.7479541734860884,
+        "agreed": 457,
+        "disagreed": 154,
+        "has_a_validation": 652,
+        "validated": 611
+      },
+      "Signal": {
+        "accuracy": null,
+        "agreed": 0,
+        "disagreed": 0,
+        "has_a_validation": 0,
+        "validated": 0
+      },
+      "SurfaceProblem": {
+        "accuracy": 1,
+        "agreed": 2,
+        "disagreed": 0,
+        "has_a_validation": 2,
+        "validated": 2
+      },
+      "total_validations": 709
+    }
+  }
+}
