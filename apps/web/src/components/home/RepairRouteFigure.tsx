@@ -265,22 +265,6 @@ function Buildings({ isOpen }: { readonly isOpen: boolean }) {
         d={`M${CLINIC_X - 4} ${BLOCK.top + 22} h8 v8 h8 v8 h-8 v8 h-8 v-8 h-8 v-8 h8 z`}
         className="fill-accent"
       />
-      <text
-        x={HOME_X}
-        y={BLOCK.top + 4}
-        textAnchor="middle"
-        className="fill-ink text-[13px] font-bold"
-      >
-        Home
-      </text>
-      <text
-        x={CLINIC_X}
-        y={BLOCK.top - 2}
-        textAnchor="middle"
-        className="fill-ink text-[13px] font-bold"
-      >
-        Clinic
-      </text>
       {/* The clinic door lights up when the traveler can reach it. */}
       <rect
         x={CLINIC_X - 9}
@@ -331,13 +315,14 @@ function Curb({ x, isFixed }: { readonly x: number; readonly isFixed: boolean })
                 isFixed ? "fill-accent stroke-surface" : "fill-warning-soft stroke-warning"
               }
             />
-            <text
-              textAnchor="middle"
-              dominantBaseline="central"
-              className={`text-[13px] font-bold ${isFixed ? "fill-surface" : "fill-warning"}`}
-            >
-              {isFixed ? "✓" : "×"}
-            </text>
+            {/* Drawn, not typed: SVG text here ran together as "Clinic××" in the page text. */}
+            <path
+              d={isFixed ? "M-4 0.5 L-1 3.5 L4 -3" : "M-3 -3 L3 3 M3 -3 L-3 3"}
+              strokeWidth={2.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={`fill-none ${isFixed ? "stroke-surface" : "stroke-warning"}`}
+            />
           </m.g>
         </AnimatePresence>
       </g>
