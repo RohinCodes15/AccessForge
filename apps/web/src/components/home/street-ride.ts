@@ -13,7 +13,7 @@ export const STREETS = [
 export const RAMP_LENGTH = 76;
 export const HOME_X = 236;
 export const CLINIC_X = 1262;
-export const WHEELBASE = 34;
+const WHEELBASE = 34;
 /** The front wheel stops just before the edge. */
 const STOP_SHORT = WHEELBASE + 9;
 /** Where the ride ends with none, one or both corners repaired. */

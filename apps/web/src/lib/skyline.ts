@@ -8,7 +8,7 @@ const HEIGHT_POWER = 0.62;
 /** Streets between buildings show ground, never less than this. */
 const MIN_ROOF = 3;
 
-export type SkylineLayer = {
+type SkylineLayer = {
   readonly path: string;
   /** The tallest roofs of this row, where lit windows go: x and roof height in drawing units. */
   readonly roofs: readonly (readonly [number, number])[];

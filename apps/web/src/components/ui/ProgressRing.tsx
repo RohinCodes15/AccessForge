@@ -13,7 +13,7 @@ function point(angleDeg: number): string {
 }
 
 /** The arc of one step out of `total`, clockwise from the top. */
-export function stepArc(index: number, total: number): string {
+function stepArc(index: number, total: number): string {
   const sweep = FULL_TURN_DEG / total;
   // A ring of one step still needs an opening: an arc cannot end where it starts.
   const gap = Math.min(GAP_DEG, sweep / 2);

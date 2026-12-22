@@ -1,7 +1,7 @@
 // The text side of the patch notes, apart from the file reading in patch-notes.ts, so the browser
 // can use it too.
 
-export type InlineToken =
+type InlineToken =
   | { readonly kind: "text"; readonly value: string }
   | { readonly kind: "strong"; readonly value: string }
   | { readonly kind: "code"; readonly value: string };

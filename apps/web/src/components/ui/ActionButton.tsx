@@ -33,7 +33,10 @@ export function ActionButton({
     idle: children,
     pending: (
       <>
-        <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />
+        <LoaderCircle
+          aria-hidden="true"
+          className={`size-5 ${status === "pending" ? "animate-spin" : ""}`}
+        />
         {pendingLabel}
       </>
     ),

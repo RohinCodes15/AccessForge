@@ -124,6 +124,8 @@ test("opening a cluster splits it into smaller groups", async ({ page }) => {
   await page.goto("/city/dc");
   const clusters = page.getByRole("button", { name: /barriers close together/ });
   await expect(clusters.first()).toBeVisible();
+  // The groups still change while the opening flight comes down.
+  await expect(page.getByRole("button", { name: "Skip animation" })).toBeHidden();
   const biggest = async () =>
     Math.max(0, ...(await clusters.allTextContents()).map((text) => Number(text)));
   const before = await biggest();

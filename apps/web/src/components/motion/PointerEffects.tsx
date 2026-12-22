@@ -15,22 +15,32 @@ const EFFECT_PROPERTIES = [
   "--pull-y",
 ] as const;
 const MAX_TILT_DEG = 7;
-/** How far a primary button follows the pointer, as a share of the pointer's offset. */
+/** How far a primary button follows the pointer, as a share of the pointer's offset, and at most. */
 const PULL_SHARE = 0.22;
+const MAX_PULL_PX = 10;
 const HALF = 0.5;
 
 function setAll(element: HTMLElement, values: Readonly<Record<string, string>>) {
   for (const [name, value] of Object.entries(values)) element.style.setProperty(name, value);
 }
 
+/** Where the pointer is along an edge, from 0 to 1. A scroll can leave it outside the element. */
+const along = (at: number, start: number, size: number) =>
+  Math.min(1, Math.max(0, (at - start) / (size || 1)));
+
+function pull(share: number, size: number): string {
+  const offset = (share - HALF) * size * PULL_SHARE;
+  return `${Math.min(MAX_PULL_PX, Math.max(-MAX_PULL_PX, offset))}px`;
+}
+
 /** Aims every effect that applies to the elements under the pointer; returns those elements. */
-export function aimEffects(target: Element, x: number, y: number): readonly HTMLElement[] {
+function aimEffects(target: Element, x: number, y: number): readonly HTMLElement[] {
   const card = target.closest<HTMLElement>(LIT);
   const button = target.closest<HTMLElement>(MAGNETIC);
   if (card) {
     const box = card.getBoundingClientRect();
-    const across = (x - box.left) / (box.width || 1);
-    const down = (y - box.top) / (box.height || 1);
+    const across = along(x, box.left, box.width);
+    const down = along(y, box.top, box.height);
     setAll(card, { "--light-x": `${across * 100}%`, "--light-y": `${down * 100}%` });
     if (card.matches(LEANING)) {
       setAll(card, {
@@ -42,8 +52,8 @@ export function aimEffects(target: Element, x: number, y: number): readonly HTML
   if (button) {
     const box = button.getBoundingClientRect();
     setAll(button, {
-      "--pull-x": `${(x - box.left - box.width / 2) * PULL_SHARE}px`,
-      "--pull-y": `${(y - box.top - box.height / 2) * PULL_SHARE}px`,
+      "--pull-x": pull(along(x, box.left, box.width), box.width),
+      "--pull-y": pull(along(y, box.top, box.height), box.height),
     });
   }
   return [card, button].filter((element) => element !== null);

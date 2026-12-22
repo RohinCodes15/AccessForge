@@ -67,6 +67,7 @@ export function resolvePatchNotesPath(cwd: string = process.cwd()): string {
 }
 
 export function loadPatchNotes(cwd: string = process.cwd()): PatchNotesDocument {
-  const markdown = readFileSync(resolvePatchNotesPath(cwd), "utf-8");
+  // Read while the page is built, so the server bundle does not need the file.
+  const markdown = readFileSync(/* turbopackIgnore: true */ resolvePatchNotesPath(cwd), "utf-8");
   return parsePatchNotes(markdown);
 }

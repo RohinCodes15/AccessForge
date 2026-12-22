@@ -58,7 +58,7 @@ export const DATA_SOURCES: readonly DataSource[] = [
   },
   {
     name: "Project Sidewalk",
-    href: "https://sidewalk-sea.cs.washington.edu/",
+    href: "https://projectsidewalk.org",
     by: "University of Washington Makeability Lab",
     drawing: SOURCE_DRAWINGS.project_sidewalk,
     tone: "text-source-sidewalk",

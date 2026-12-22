@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { NAV_ITEMS } from "../src/lib/navigation";
+import { NAV_ITEMS, REPORT_HREF } from "../src/lib/navigation";
 
 const VIEWPORT_WIDTHS = [320, 375, 390, 768, 1024, 1440] as const;
 const VIEWPORT_HEIGHT = 800;
@@ -56,17 +56,31 @@ test.describe("without JavaScript", () => {
 test.describe("desktop navigation", () => {
   test.use({ viewport: { width: DESKTOP_WIDTH, height: VIEWPORT_HEIGHT } });
 
-  test("sidebar links reach every section and mark the current page", async ({ page }) => {
+  test("the bar and its More menu reach every section and mark the current page", async ({
+    page,
+  }) => {
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Main" });
     await expect(page.getByRole("button", { name: "Menu" })).toBeHidden();
 
+    const more = nav.getByRole("button", { name: "More" });
+    const openMore = async () => {
+      if ((await more.getAttribute("aria-expanded")) === "false") await more.click();
+    };
+
     for (const item of NAV_ITEMS) {
-      await nav.getByRole("link", { name: item.label, exact: true }).click();
+      if (item.href === REPORT_HREF) {
+        await page.getByRole("banner").getByRole("link", { name: item.label }).click();
+      } else {
+        if (!item.isInBar) await openMore();
+        await nav.getByRole("link", { name: item.label, exact: true }).click();
+      }
 
       await expect(page).toHaveURL(item.href);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(item.heading ?? item.label);
-      await expect(nav.locator('[aria-current="page"]')).toHaveText(item.label);
+      if (item.href !== REPORT_HREF && !item.isInBar) await openMore();
+      const current = page.getByRole("banner").locator('[aria-current="page"]');
+      await expect(current).toHaveAccessibleName(item.label);
     }
   });
 
@@ -88,7 +102,7 @@ test.describe("mobile navigation", () => {
 
   test("menu opens, navigates, and closes after choosing a link", async ({ page }) => {
     await page.goto("/");
-    const menuButton = page.getByRole("button", { name: "Menu" });
+    const menuButton = page.getByRole("button", { name: "Menu", exact: true });
     const barriersLink = page
       .getByRole("navigation", { name: "Main" })
       .getByRole("link", { name: "Barriers" });
@@ -105,7 +119,7 @@ test.describe("mobile navigation", () => {
 
   test("Escape closes the open menu", async ({ page }) => {
     await page.goto("/");
-    const menuButton = page.getByRole("button", { name: "Menu" });
+    const menuButton = page.getByRole("button", { name: "Menu", exact: true });
 
     await menuButton.click();
     await page.keyboard.press("Escape");

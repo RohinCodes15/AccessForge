@@ -245,10 +245,12 @@ export function BarrierMap({
 
   return (
     <div className={`relative isolate overflow-hidden bg-abyss ${className}`}>
-      {/* Sized by height, not inset: MapLibre forces position: relative on this element. */}
+      {/* Sized by height, not inset: MapLibre forces position: relative on this element. It also adds
+          a class of its own here, so the class list must never change. */}
       <div
         ref={containerRef}
-        className={`h-full w-full transition-opacity duration-700 ${status === "ready" ? "" : "opacity-0"}`}
+        data-ready={status === "ready" || undefined}
+        className="h-full w-full opacity-0 transition-opacity duration-700 data-ready:opacity-100"
       />
       {status === "ready" && loaded && onLocationSelect ? (
         <MapLocationSelection

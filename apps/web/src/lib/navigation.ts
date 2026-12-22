@@ -80,7 +80,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     href: "/whats-new",
     group: "About",
     label: "What's new",
-    description: "Every release, newest first.",
+    description: "What changed, and what does not work yet.",
   },
   {
     href: "/credits",

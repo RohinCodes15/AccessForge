@@ -60,30 +60,3 @@ function Options<Value extends string>({
     </label>
   ));
 }
-
-/** One chip that turns on and off by itself. */
-export function ToggleChip({
-  children,
-  isOn,
-  onToggle,
-  label,
-}: {
-  readonly children: ReactNode;
-  readonly isOn: boolean;
-  readonly onToggle: (isOn: boolean) => void;
-  /** The accessible name, when the visible text is not enough. */
-  readonly label?: string;
-}) {
-  return (
-    <label className="af-chip">
-      <input
-        type="checkbox"
-        aria-label={label}
-        checked={isOn}
-        onChange={(event) => onToggle(event.target.checked)}
-        className="sr-only"
-      />
-      {children}
-    </label>
-  );
-}

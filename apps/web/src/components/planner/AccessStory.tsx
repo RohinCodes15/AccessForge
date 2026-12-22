@@ -12,7 +12,8 @@ import { drawBlockedScene, drawOpenScene, drawRepairScene, drawTripScene } from 
 // stops at a curb with no ramp, the planner picks that repair, and the trip opens. The reader plays
 // it: each button is the next thing that happens, and any part can be played again.
 
-type SceneStatus = "loading" | "ready" | "error";
+/** Nothing loads, and nothing shimmers, until the story is near the screen. */
+type SceneStatus = "far" | "loading" | "ready" | "error";
 
 // Fixed so the globe's spin and the particles' drift are the same on every visit.
 const PARTICLE_SEED = 20_260_418;
@@ -51,7 +52,7 @@ export function AccessStory() {
   const wantedRef = useRef(0);
   const isPlayingRef = useRef(false);
   const isStatic = usePrefersReducedMotion();
-  const [status, setStatus] = useState<SceneStatus>("loading");
+  const [status, setStatus] = useState<SceneStatus>("far");
   const [step, setStep] = useState(0);
 
   useEffect(() => {
@@ -87,6 +88,7 @@ export function AccessStory() {
       ([entry]) => {
         if (!entry?.isIntersecting) return;
         approach.disconnect();
+        setStatus("loading");
         start(stage, canvas).catch((error: unknown) => {
           console.error("Access story scene failed to start", error);
           if (!controller.signal.aborted) setStatus("error");

@@ -66,13 +66,12 @@ export function CommandPalette() {
         type="button"
         onClick={open}
         aria-keyshortcuts="Control+K Meta+K"
-        aria-label="Search pages"
         className="af-button-secondary min-h-11 px-3 text-small xl:px-4"
       >
         <Search aria-hidden="true" className="size-5" />
-        <kbd aria-hidden="true" className="hidden font-sans text-caption text-muted xl:inline">
-          Ctrl K
-        </kbd>
+        <span className="sr-only">Search pages</span>{" "}
+        {/* Part of the name wherever it shows: what a voice user reads is what they can say. */}
+        <kbd className="hidden font-sans text-caption text-muted xl:inline">Ctrl K</kbd>
       </button>
       <Dialog
         title="Go to a page"
