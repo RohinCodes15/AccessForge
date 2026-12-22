@@ -6,27 +6,46 @@ const PLAIN_SPAN = 420;
 const PADDING = 28;
 const NODE_RADIUS = 5;
 const MARKER = 9;
+/** How far A and B rise above the drawing's usual edge. */
+const TRIP_END_HEIGHT = 12;
+/** A route lights up this much later at each corner. */
+const CORNER_MS = 140;
 /** Above this many corners the streets speak for themselves: small marks, no letters. */
 const MOST_LETTERED = 60;
+
+/** One trip to draw on the network, by corner id. */
+export type DiagramTrip = {
+  readonly start?: string;
+  readonly end?: string;
+  /** Every corner of the route, in order; empty when there is none. */
+  readonly before: readonly string[];
+  readonly after: readonly string[];
+};
 
 /** Schematic of the network. The repair table beside it carries the same facts. */
 export function NetworkDiagram({
   network,
   selected,
   synthetic,
+  trip,
+  className = "af-card",
 }: {
   readonly network: Network;
   readonly selected: readonly string[];
   readonly synthetic: boolean;
+  readonly trip?: DiagramTrip;
+  readonly className?: string;
 }) {
   const isLettered = network.nodes.length <= MOST_LETTERED;
   const span = Math.max(...network.nodes.map((node) => node.x_m * SCALE), 0);
   const grow = Math.max(1, span / PLAIN_SPAN);
   const padding = PADDING * grow;
+  // A and B stand above their corners.
+  const top = padding + (trip ? TRIP_END_HEIGHT : 0);
   const at = new Map(
     network.nodes.map((node) => [
       node.id,
-      { x: padding + node.x_m * SCALE, y: padding + node.y_m * SCALE },
+      { x: padding + node.x_m * SCALE, y: top + node.y_m * SCALE },
     ]),
   );
   const width = span + 2 * padding;
@@ -50,13 +69,14 @@ export function NetworkDiagram({
   const fixed = network.barriers.filter((b) => selected.includes(repairOf.get(b.id) ?? "")).length;
 
   return (
-    <figure className="af-card flex min-w-0 flex-col justify-between p-5 sm:p-7">
+    <figure className={`flex min-w-0 flex-col justify-between p-5 sm:p-7 ${className}`}>
       <svg
         role="img"
         aria-label={`Schematic of the ${synthetic ? "synthetic" : "Fremont pilot"} network: ${network.nodes.length} corners, ${network.edges.length} segments, ${network.barriers.length} barriers, ${fixed} repaired in this plan. The repair table lists the same information.`}
         viewBox={`0 0 ${width} ${height}`}
         className="mx-auto my-auto block max-h-112 w-full text-ink"
       >
+        {trip ? <TripLines at={at} trip={trip} grow={grow} /> : null}
         {network.edges.map((edge) => {
           const from = at.get(edge.u);
           const to = at.get(edge.v);
@@ -139,6 +159,14 @@ export function NetworkDiagram({
             </g>
           );
         })}
+        {trip
+          ? [trip.start, trip.end].map((nodeId, index) => {
+              const point = nodeId ? at.get(nodeId) : undefined;
+              return point ? (
+                <TripEnd key={`${nodeId} ${index}`} {...point} letter={index ? "B" : "A"} />
+              ) : null;
+            })
+          : null}
       </svg>
       <figcaption className="mt-5 text-small text-muted">
         {synthetic
@@ -150,6 +178,54 @@ export function NetworkDiagram({
 }
 
 type Point = { readonly x: number; readonly y: number };
+
+/** Both routes under the streets, lighting up corner by corner: the same line styles as the map. */
+function TripLines({
+  at,
+  trip,
+  grow,
+}: {
+  readonly at: ReadonlyMap<string, Point>;
+  readonly trip: DiagramTrip;
+  readonly grow: number;
+}) {
+  return [
+    { corners: trip.after, className: "stroke-success/70", width: 15 },
+    { corners: trip.before, className: "stroke-ink", width: 7 },
+  ].flatMap(({ corners, className, width }) =>
+    corners.slice(1).map((corner, index) => {
+      const from = at.get(corners[index]!);
+      const to = at.get(corner);
+      if (!from || !to) return null;
+      return (
+        <line
+          key={`${className} ${index}`}
+          x1={from.x}
+          y1={from.y}
+          x2={to.x}
+          y2={to.y}
+          strokeWidth={width * grow}
+          strokeLinecap="round"
+          className={`af-fade ${className}`}
+          style={{ animationDelay: `${index * CORNER_MS}ms` }}
+        />
+      );
+    }),
+  );
+}
+
+/** A or B, dropped above its corner so that the corner's own letter stays readable. */
+function TripEnd({ x, y, letter }: Point & { readonly letter: string }) {
+  return (
+    <g className="af-drop" style={{ transformOrigin: `${x}px ${y}px` }}>
+      <path d={`M${x - 5} ${y - 14}h10l-5 7z`} className="fill-lamp" />
+      <circle cx={x} cy={y - 22} r={11} className="fill-lamp" />
+      <g className="text-on-lamp">
+        <Label x={x} y={y - 22} size={13} text={letter} />
+      </g>
+    </g>
+  );
+}
 
 /** Text centered on a point. */
 function Label({ x, y, size, text }: Point & { readonly size: number; readonly text: string }) {

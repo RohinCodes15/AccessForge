@@ -7,6 +7,7 @@ import {
   type Plan,
 } from "@/lib/planning-api";
 import { profileLabel } from "@/lib/routing-api";
+import { groupName } from "@/lib/trips";
 import { Odometer } from "@/components/ui/Odometer";
 import { MethodComparison } from "./MethodComparison";
 import { NetworkDiagram } from "./NetworkDiagram";
@@ -249,9 +250,9 @@ function WhoGains({ plan }: { readonly plan: Plan }) {
       ),
     },
     {
-      heading: "Origin group",
+      heading: "Homes",
       gains: Object.entries(best.delta_a_by_group).map(
-        ([key, value]) => [key === "all" ? "All homes" : key, value] as const,
+        ([key, value]) => [groupName(key), value] as const,
       ),
     },
   ];

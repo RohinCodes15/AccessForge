@@ -4,7 +4,8 @@ import fremont from "../../public/plans/fremont.json" with { type: "json" };
 import seattle from "../../public/plans/seattle.json" with { type: "json" };
 import { fetchPlan, formatNumber, recommended } from "./planning-api";
 import { placesReconnected } from "./places-reconnected";
-import { fetchLocations, fetchRouteAnalysis } from "./routing-api";
+import { fetchRouteAnalysis } from "./routing-api";
+import { tripEnds } from "./trips";
 import { savedPlan, savedRouteAnalysis, savedStreetRoute, type SavedPlans } from "./saved-plans";
 
 const FREMONT = fremont as unknown as SavedPlans;
@@ -161,9 +162,9 @@ describe("when the service is down", () => {
   it("offers only the saved trips, and answers each of them", async () => {
     respond.mockImplementation(down);
 
-    const network = await fetchLocations("fremont_pilot", signal());
-    const [origin] = network.origins;
-    const [destination] = network.destinations;
+    const ends = tripEnds(await fetchPlan("fremont_pilot", 0, signal()));
+    const [origin] = ends.origins;
+    const [destination] = ends.destinations;
     const query = {
       dataset: "fremont_pilot",
       origin: origin!.id,
@@ -173,7 +174,7 @@ describe("when the service is down", () => {
     } as const;
     const route = await fetchRouteAnalysis(query, signal());
 
-    expect(network.origins).toHaveLength(5);
+    expect(ends.origins).toHaveLength(5);
     expect(route).toEqual(savedRouteAnalysis(FREMONT, query));
     expect(route.saved_at).toBe(FREMONT.computed_at);
     expect(formatNumber(route.recommended_cost)).toBe("8,872");

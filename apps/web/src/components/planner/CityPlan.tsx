@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import type { LngLat } from "@/lib/barriers";
 import type { City } from "@/lib/cities";
-import { MAX_DOLLARS, improvedTrip, nodePositions, tripPast, type Stop } from "@/lib/city-planning";
+import { MAX_DOLLARS, nodePositions } from "@/lib/city-planning";
 import {
   fetchPlan,
   fetchSavedPlan,
@@ -17,6 +17,7 @@ import {
   type StreetRouteAnalysis,
 } from "@/lib/routing-api";
 import { WHEELCHAIR_PROFILE } from "@/lib/places-reconnected";
+import { nearestStop, suggestedTrip, tripEnds } from "@/lib/trips";
 import { Notice } from "@/components/ui/Notice";
 import { Odometer } from "@/components/ui/Odometer";
 import { BudgetSlider } from "./BudgetSlider";
@@ -55,26 +56,13 @@ async function fetchPlanAt(
   return plan;
 }
 
-/** The trip the opening plan improves, or one that passes its first repair. */
 function suggestedStops(opening: Plan): PickedStops {
-  const { network, saved } = opening;
-  const best = recommended(opening);
-  const trip =
-    saved?.trip ??
-    improvedTrip(best, WHEELCHAIR_PROFILE) ??
-    tripPast(network, best.selected_repair_ids[0]);
-  const listed = listedStops(network);
+  const trip = suggestedTrip(opening);
+  const listed = listedStops(opening.network);
   return {
     start: listed.start.find(({ stop }) => stop.id === trip?.origin)?.stop,
     end: listed.end.find(({ stop }) => stop.id === trip?.destination)?.stop,
   };
-}
-
-/** The listed stop closest to a point; near enough on a flat map of one neighborhood. */
-function nearest(stops: readonly Stop[], { lng, lat }: LngLat): Stop | undefined {
-  const shrink = Math.cos((lat * Math.PI) / 180);
-  const away = (stop: Stop) => Math.hypot((stop.lng - lng) * shrink, stop.lat - lat);
-  return stops.toSorted((a, b) => away(a) - away(b))[0];
 }
 
 /**
@@ -128,7 +116,10 @@ export function CityPlan({
 
   // The trip stays put while the slider moves, so before and after compare the same journey.
   const suggested = useMemo(() => suggestedStops(opening), [opening]);
-  const listed = useMemo(() => listedStops(network, saved), [network, saved]);
+  const listed = useMemo(
+    () => listedStops(network, tripEnds({ network, saved })),
+    [network, saved],
+  );
   const stops = useMemo(() => ({ ...suggested, ...picked }), [suggested, picked]);
   const { start, end } = stops;
   const budget = plan?.budget;
@@ -158,7 +149,7 @@ export function CityPlan({
 
   function pickOnMap(point: LngLat) {
     const stop = saved
-      ? nearest(
+      ? nearestStop(
           listed[active].map((item) => item.stop),
           point,
         )

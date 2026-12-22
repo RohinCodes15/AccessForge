@@ -49,7 +49,7 @@ export function RepairList({
           const isChosen = chosenIds.includes(id);
           return (
             <tr key={id} className={isChosen ? "af-unfold bg-lamp-soft text-ink" : "text-muted"}>
-              <th scope="row" className={`${TD} text-left font-semibold`}>
+              <th scope="row" className={`${TD} text-left font-semibold whitespace-nowrap`}>
                 {repairName(network, id)}
               </th>
               <td className={`${TD} whitespace-nowrap ${isChosen ? "font-bold text-accent" : ""}`}>

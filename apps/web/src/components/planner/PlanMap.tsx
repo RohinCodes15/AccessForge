@@ -41,6 +41,8 @@ import { useRouteLayers, type PlanRoutes } from "./use-route-layers";
 export type Stops = { readonly start?: LngLat; readonly end?: LngLat };
 /** The places come on once the first repairs are lit: cause, then effect. */
 const PLACES_AFTER_MS = 450;
+/** Lamps stand above their corner; A and B hang below theirs, clear of the button. */
+const PIN_ROOM = { top: 104, bottom: 136 };
 /** About 40 m: repairs on two corners of one crossing. */
 const CROWDED_DEGREES = 0.0004;
 /** Which way a lamp leans so that it does not hide another at the same crossing: -1, 0 or 1. */
@@ -65,6 +67,7 @@ export function PlanMap({
   stops,
   routes,
   center,
+  isFramedOnTrip = false,
   pickLabel,
   onPick,
   children,
@@ -74,6 +77,8 @@ export function PlanMap({
   readonly stops: Stops;
   readonly routes: PlanRoutes | null;
   readonly center: LngLat;
+  /** Opens on the trip alone instead of the trip and the repairs. */
+  readonly isFramedOnTrip?: boolean;
   /** Names the point the next click sets, e.g. "start (A)". */
   readonly pickLabel: string;
   readonly onPick: (point: LngLat) => void;
@@ -203,16 +208,20 @@ export function PlanMap({
     const view = framed ? loaded.map.getBounds() : null;
     if (view && trip.every((point) => view.contains(point))) return;
     const ids = chosenIds.length ? chosenIds : network.repairs.map((repair) => repair.id);
-    const points = [...ids.flatMap((id) => repairPosition(network, positions, id) ?? []), ...trip];
+    const repairs = isFramedOnTrip && trip.length ? [] : ids;
+    const points = [
+      ...repairs.flatMap((id) => repairPosition(network, positions, id) ?? []),
+      ...trip,
+    ];
     if (!points.length) return;
     framedRef.current = { map: loaded.map, stops };
     isUserViewRef.current = false;
     loaded.map.fitBounds(pointBounds(points), {
-      padding: FIT_PADDING,
+      padding: { ...FIT_PADDING, ...PIN_ROOM },
       maxZoom: MAX_FIT_ZOOM,
       animate: !prefersReducedMotion(),
     });
-  }, [loaded, network, positions, chosenIds, stops, routes]);
+  }, [loaded, network, positions, chosenIds, stops, routes, isFramedOnTrip]);
 
   return (
     <div

@@ -1,5 +1,6 @@
 import { m, useTransform, type MotionValue } from "motion/react";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
+import { RiderBody } from "@/components/ui/Traveler";
 import { BARRIER_DRAWINGS } from "@/lib/drawings";
 import { LEVEL, pose, RAMP_LENGTH } from "./street-ride";
 
@@ -79,33 +80,7 @@ export function Rider({
   const push = useTransform(() => Math.sin(at.get() / 26) * 20);
   return (
     <m.g data-rider="" style={{ x: at, y, rotate, originX: 0, originY: 1 }}>
-      <ellipse cx={14} cy={1} rx={34} ry={4} className="fill-abyss/60" />
-      {/* The person, seated. */}
-      <path
-        d="M-8 -42L-5 -80Q-4 -90 6 -88Q15 -86 14 -74L12 -52H32L42 -18"
-        className="fill-none stroke-ink"
-        strokeWidth={13}
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-      <path d="M40 -14h14" className="stroke-lamp" strokeWidth={8} strokeLinecap="round" />
-      <circle cx={8} cy={-106} r={12.5} className="fill-[#c08a6a]" />
-      <path d="M-5 -104a13 13 0 0 1 25 -8q-9 1 -13 -1q-3 8 -12 9z" className="fill-on-lamp" />
-      {/* The chair. */}
-      <path
-        d="M-19 -78l5 40h42l14 28h12"
-        className="fill-none stroke-lamp"
-        strokeWidth={5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle
-        cx={WHEEL_RADIUS + 14}
-        cy={-7}
-        r={7}
-        className="fill-canvas stroke-ink"
-        strokeWidth={3}
-      />
+      <RiderBody />
       <g transform={`translate(0 ${-WHEEL_RADIUS})`}>
         <circle r={WHEEL_RADIUS} className="fill-canvas/60 stroke-ink" strokeWidth={4} />
         <m.g style={{ rotate: spin, originX: 0.5, originY: 0.5 }} className="stroke-muted">

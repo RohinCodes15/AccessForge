@@ -3,15 +3,16 @@
 import { Segments } from "@/components/ui/Segments";
 import { BARRIER_TYPE_LABELS, type BarrierType } from "@/lib/barriers";
 import { placeStops, type Stop } from "@/lib/city-planning";
-import { placeCategory } from "@/lib/place-categories";
-import { formatNumber, repairName, type Network } from "@/lib/planning-api";
+import { repairName, type Network } from "@/lib/planning-api";
 import {
   STATUS_WORDS,
   distanceText,
+  wholeMeters,
   type RouteBarrier,
   type StreetRouteAnalysis,
   type StreetRouteOutcome,
 } from "@/lib/routing-api";
+import { homeLabel, placeLabel } from "@/lib/trips";
 import { TD, TH } from "./result-styles";
 
 export type StopKey = "start" | "end";
@@ -19,29 +20,25 @@ export type StopKey = "start" | "end";
 export type PickedStops = { readonly [Key in StopKey]?: Stop };
 export const STOP_LABELS: Record<StopKey, string> = { start: "start (A)", end: "end (B)" };
 const STOP_KEYS = ["start", "end"] as const;
-/** A census block id ends in the block's own number. */
-const BLOCK_DIGITS = 4;
 
 export type ListedStop = { readonly stop: Stop & { readonly id: string }; readonly label: string };
 
 /** The homes and places on the map that a trip can use, with the words for each. */
 export function listedStops(
   network: Network,
-  /** Leaves out the others, for a plan whose routes were worked out for some of them only. */
-  only?: { readonly origin_ids: readonly string[]; readonly destination_ids: readonly string[] },
+  ends: Pick<Network, "origins" | "destinations"> = network,
 ): { readonly [Key in StopKey]: readonly ListedStop[] } {
-  const homes = placeStops(network, network.origins).map((stop) => ({
-    stop,
-    label: `Homes ${network.origins.findIndex((item) => item.id === stop.id) + 1}, census block ${stop.id.slice(-BLOCK_DIGITS)}`,
-  }));
-  const places = placeStops(network, network.destinations).map((stop) => {
-    const place = network.destinations.find((item) => item.id === stop.id)!;
-    const kind = placeCategory(place.category).label;
-    return { stop, label: place.name ? `${place.name} (${kind})` : kind };
-  });
+  const listed = <End extends { readonly id: string; readonly node_id: string }>(
+    items: readonly End[],
+    label: (item: End) => string,
+  ) =>
+    placeStops(network, items).map((stop) => ({
+      stop,
+      label: label(items.find(({ id }) => id === stop.id)!),
+    }));
   return {
-    start: homes.filter(({ stop }) => only?.origin_ids.includes(stop.id) ?? true),
-    end: places.filter(({ stop }) => only?.destination_ids.includes(stop.id) ?? true),
+    start: listed(ends.origins, (home) => homeLabel(network, home)),
+    end: listed(ends.destinations, (place) => placeLabel(network, place)),
   };
 }
 
@@ -143,7 +140,7 @@ export function RouteComparison({
         Modeled from recorded barriers and not checked on site. An unrecorded barrier can block any
         route.
         {analysis
-          ? ` Distances run between the nearest mapped street points: ${formatNumber(analysis.origin.snap_distance_m)} m from A and ${formatNumber(analysis.destination.snap_distance_m)} m from B.`
+          ? ` Distances run between the nearest mapped street points: ${wholeMeters(analysis.origin.snap_distance_m)} from A and ${wholeMeters(analysis.destination.snap_distance_m)} from B.`
           : ""}
       </p>
     </div>
@@ -177,14 +174,14 @@ function RouteBars({ analysis }: { readonly analysis: StreetRouteAnalysis }) {
 function comparisonText({ current, after_repairs: after }: StreetRouteAnalysis): string {
   const change =
     current.distance_m !== null && after.distance_m !== null
-      ? after.distance_m - current.distance_m
+      ? Math.round(after.distance_m) - Math.round(current.distance_m)
       : null;
   const difference =
     change === null
       ? ""
       : change === 0
         ? " Same distance."
-        : ` ${formatNumber(Math.abs(change))} m ${change < 0 ? "shorter" : "longer"}.`;
+        : ` ${wholeMeters(Math.abs(change))} ${change < 0 ? "shorter" : "longer"}.`;
   return `Before repairs: ${STATUS_WORDS[current.status]}. After repairs: ${STATUS_WORDS[after.status]}.${difference}`;
 }
 

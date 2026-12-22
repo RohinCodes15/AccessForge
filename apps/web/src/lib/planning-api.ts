@@ -17,10 +17,16 @@ export type CityDataset = `city:${string}`;
 export const isCityDataset = (dataset: Dataset | CityDataset) =>
   dataset === "fremont_pilot" || dataset.startsWith("city:");
 export const PILOT_DATASET: Dataset = "fremont_pilot";
+const CITY_PREFIX = "city:";
+/** The city page a network belongs to, or null for a made-up one. */
+export function citySlug(dataset: Dataset): string | null {
+  if (dataset === PILOT_DATASET) return "fremont";
+  return dataset.startsWith(CITY_PREFIX) ? dataset.slice(CITY_PREFIX.length) : null;
+}
 
 export const DATASET_LABELS: Record<Dataset, string> = {
-  fremont_pilot: "Fremont pilot, real streets (OpenStreetMap)",
-  "city:fremont": "Fremont pilot, real streets (OpenStreetMap)",
+  fremont_pilot: "Fremont streets (OpenStreetMap)",
+  "city:fremont": "Fremont streets (OpenStreetMap)",
   "city:dc": "Washington, DC streets (OpenStreetMap)",
   "city:seattle": "Seattle streets (OpenStreetMap)",
   corridor: "Two-barrier corridor",

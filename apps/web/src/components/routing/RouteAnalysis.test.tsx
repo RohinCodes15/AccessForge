@@ -1,10 +1,14 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axeViolations } from "@/test/axe";
 import corridorPlan from "@/test/corridor-plan.json";
 import corridorRoute from "@/test/corridor-route.json";
+import { fakeMapControl, resetFakeMaplibre } from "@/test/fake-maplibre";
+import fremontPlans from "../../../public/plans/fremont.json" with { type: "json" };
 import { RouteAnalysis } from "./RouteAnalysis";
+
+vi.mock("maplibre-gl", () => import("@/test/fake-maplibre"));
 
 const fetchMock = vi.fn();
 
@@ -21,13 +25,14 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   fetchMock.mockReset();
+  resetFakeMaplibre();
 });
 
 it("loads the network's start and end choices and explains the corridor route", async () => {
   const user = userEvent.setup();
   const { container } = render(<RouteAnalysis defaultDataset="corridor" />);
   const start = await screen.findByRole("combobox", { name: "Start" });
-  expect(within(start).getByRole("option", { name: "home (corridor)" })).toBeInTheDocument();
+  expect(within(start).getByRole("option", { name: "Home 1 (Corridor)" })).toBeInTheDocument();
 
   await user.click(screen.getByRole("button", { name: "Check route" }));
 
@@ -39,7 +44,7 @@ it("loads the network's start and end choices and explains the corridor route", 
   ).toBeInTheDocument();
   expect(
     within(screen.getByRole("table", { name: /Current network compared/ })).getByRole("row", {
-      name: /Simulation with recommended repairs \(r0, r1\)/,
+      name: /Simulation with recommended repairs \(Repair 1, Repair 2\)/,
     }),
   ).toBeInTheDocument();
   expect(screen.getByText(/Synthetic demonstration, not Fremont data/)).toBeInTheDocument();
@@ -228,8 +233,9 @@ it("shows modeled repair impacts and which repairs contribute", async () => {
   await checkRoute(user);
 
   const table = screen.getByRole("table", { name: /Modeled reach for this trip/ });
-  expect(within(table).getByRole("row", { name: /home to clinic/ })).toHaveTextContent("75%");
-  expect(within(table).getByRole("row", { name: /home to clinic/ })).toHaveTextContent("r0");
+  const row = within(table).getByRole("row", { name: /Home 1 to Destination 1/ });
+  expect(row).toHaveTextContent("75%");
+  expect(row).toHaveTextContent("Repair 1");
   expect(screen.getAllByText(/Simulation with recommended repairs/).length).toBeGreaterThan(0);
 });
 
@@ -261,10 +267,10 @@ it("renders the repair impacts the API returned for the corridor trip", async ()
   await checkRoute(user);
 
   const table = screen.getByRole("table", { name: /Modeled reach for this trip/ });
-  const row = within(table).getByRole("row", { name: /home to clinic/ });
+  const row = within(table).getByRole("row", { name: /Home 1 to Destination 1/ });
   expect(within(row).getByText("0%")).toBeInTheDocument();
   expect(within(row).getByText("100%")).toBeInTheDocument();
-  expect(within(row).getByText("r0, r1")).toBeInTheDocument();
+  expect(within(row).getByText("Repair 1, Repair 2")).toBeInTheDocument();
 });
 
 it("moves focus to the results and announces the outcome", async () => {
@@ -377,4 +383,75 @@ it("says distance is unavailable rather than zero when a route has no distance",
   const comparison = screen.getByRole("table", { name: /Current network compared/ });
   expect(within(comparison).queryByText(/^0 m/)).not.toBeInTheDocument();
   expect(within(comparison).getByText(/distance unavailable/)).toBeInTheDocument();
+});
+
+it("plays the trip again on request", async () => {
+  const user = userEvent.setup();
+  const { container } = render(<RouteAnalysis defaultDataset="corridor" />);
+  await screen.findByRole("combobox", { name: "Start" });
+  await checkRoute(user);
+  const [traveler] = container.querySelectorAll(".af-travel");
+
+  await user.click(screen.getByRole("button", { name: "Play the trip again" }));
+
+  expect(container.querySelectorAll(".af-travel")).toHaveLength(2);
+  // A new element starts its animation from the beginning.
+  expect(traveler).not.toBeInTheDocument();
+});
+
+it("offers to load the network again when it does not answer", async () => {
+  const user = userEvent.setup();
+  fetchMock.mockResolvedValueOnce(new Response("{}", { status: 500 }));
+  render(<RouteAnalysis defaultDataset="corridor" />);
+
+  await user.click(await screen.findByRole("button", { name: "Retry" }));
+
+  expect(await screen.findByRole("option", { name: "Home 1 (Corridor)" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: CHECK })).toBeEnabled();
+});
+
+describe("on a city's map while the live service is down", () => {
+  async function openSavedFremont() {
+    fetchMock.mockImplementation(async (url: string) =>
+      url.startsWith("/plans/") ? Response.json(fremontPlans) : new Response("{}", { status: 503 }),
+    );
+    render(<RouteAnalysis />);
+    await waitFor(() => expect(screen.getByRole("button", { name: CHECK })).toBeEnabled());
+    await waitFor(() => expect(fakeMapControl.instances).toHaveLength(1));
+    const [map] = fakeMapControl.instances;
+    act(() => map!.emit("load"));
+    return map!;
+  }
+  const chosen = (name: string) =>
+    (screen.getByRole("combobox", { name }) as HTMLSelectElement).selectedOptions[0]!.text;
+
+  it("says so, and draws the saved trip once it is checked", async () => {
+    const user = userEvent.setup();
+    const map = await openSavedFremont();
+    expect(screen.getByText(/The live service is offline/)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Start" })).toBeInTheDocument();
+
+    await checkRoute(user);
+
+    await waitFor(() => {
+      const [, source] = map.addSource.mock.calls.findLast(([id]) => id === "af-route-after")!;
+      expect(source.data.geometry.coordinates.length).toBeGreaterThan(0);
+    });
+    expect(screen.getAllByRole("img", { name: /^Repair \d+, chosen$/ })).toHaveLength(2);
+  });
+
+  it("takes a click on the map as the nearest start, and the next one as the end", async () => {
+    const map = await openSavedFremont();
+    const start = chosen("Start");
+    expect(screen.getByRole("button", { name: "Set start (A) at map center" })).toBeVisible();
+
+    act(() => map.emit("click", { lngLat: { lng: -121.9, lat: 37.5 } }));
+    expect(chosen("Start")).not.toBe(start);
+    expect(screen.getByRole("button", { name: "Set end (B) at map center" })).toBeVisible();
+
+    act(() => map.emit("click", { lngLat: { lng: -122.1, lat: 37.7 } }));
+    // All four saved destinations share one building, so the nearest one is always there.
+    expect(chosen("End")).toMatch(/Healthcare/);
+    expect(screen.getByRole("button", { name: "Set start (A) at map center" })).toBeVisible();
+  });
 });

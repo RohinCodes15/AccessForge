@@ -1,5 +1,5 @@
 import { RotateCw } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { StreetScene, type StreetSceneKind } from "./StreetScene";
 
 /**
@@ -16,6 +16,7 @@ export function StatePanel({
   action,
   isBare = false,
   className = "",
+  ref,
 }: {
   readonly kind: StreetSceneKind;
   readonly title: string;
@@ -27,9 +28,13 @@ export function StatePanel({
   /** Without a card of its own, for use inside a panel. */
   readonly isBare?: boolean;
   readonly className?: string;
+  /** For a panel that takes the focus when it appears. */
+  readonly ref?: Ref<HTMLDivElement>;
 }) {
   return (
     <div
+      ref={ref}
+      tabIndex={ref ? -1 : undefined}
       role={kind === "error" ? "alert" : undefined}
       className={`af-state flex flex-col items-center gap-5 text-center ${isBare ? "px-4 py-6" : "af-card px-6 py-10"} ${className}`}
     >

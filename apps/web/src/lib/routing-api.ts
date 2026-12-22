@@ -2,14 +2,7 @@
 // Every route is a modeled path on the Fremont pilot or a synthetic network, never a safe-route determination.
 import type { MultiLineString } from "geojson";
 import type { LngLat } from "./barriers";
-import {
-  fetchPlan,
-  formatNumber,
-  isCityDataset,
-  type CityDataset,
-  type Dataset,
-  type Network,
-} from "./planning-api";
+import { formatNumber, isCityDataset, type CityDataset, type Dataset } from "./planning-api";
 
 export type RouteStatus = "accessible" | "uncertain" | "no_route";
 export type RouteReason = "barrier" | "distance_or_disconnected";
@@ -304,46 +297,39 @@ function isStreetRouteAnalysis(value: unknown): value is StreetRouteAnalysis {
   );
 }
 
-/** Origins, destinations and profiles a route can be checked for on this network. */
-export async function fetchLocations(dataset: Dataset, signal: AbortSignal): Promise<Network> {
-  const { network, saved } = await fetchPlan(dataset, 0, signal);
-  if (!saved) return network;
-  return {
-    ...network,
-    origins: network.origins.filter(({ id }) => saved.origin_ids.includes(id)),
-    destinations: network.destinations.filter(({ id }) => saved.destination_ids.includes(id)),
-  };
-}
-
 function barrierCount(outcome: RouteOutcome): string {
   const count = outcome.barriers_on_route.length;
   return `${count} barrier${count === 1 ? "" : "s"} on the route`;
 }
 
-/** One plain sentence per route state, without relying on the map or on color. */
+/** Whole meters: a modeled distance is not known any closer than that. */
+export const wholeMeters = (meters: number): string => `${formatNumber(Math.round(meters))} m`;
+
 export function distanceText(outcome: RouteOutcome): string {
-  return outcome.distance_m === null
-    ? "distance unavailable"
-    : `${formatNumber(outcome.distance_m)} m`;
+  return outcome.distance_m === null ? "distance unavailable" : wholeMeters(outcome.distance_m);
 }
 
+/** One plain sentence per route state, without relying on the map or on color. */
 export function describeOutcome(outcome: RouteOutcome, label: string, thresholdM: number): string {
   if (outcome.status === "accessible") {
     const route =
       outcome.distance_m === null
         ? "modeled route, distance unavailable"
-        : `modeled route of ${formatNumber(outcome.distance_m)} m`;
+        : `modeled route of ${wholeMeters(outcome.distance_m)}`;
     return `${label}: ${route}, ${barrierCount(outcome)}. Not checked on site.`;
   }
   if (outcome.status === "uncertain")
     return `${label}: a modeled route exists only if unverified barriers are absent. ${barrierCount(outcome)}. Not checked on site.`;
   if (outcome.reason === "barrier")
     return `${label}: no modeled route. Recorded barriers block every path.`;
-  return `${label}: no modeled route within ${formatNumber(thresholdM)} m.`;
+  return `${label}: no modeled route within ${wholeMeters(thresholdM)}.`;
 }
 
 /** Full non-map summary in reading order; the same facts the tables show. */
-export function routeSummary(analysis: RouteAnalysis): readonly string[] {
+export function routeSummary(
+  analysis: RouteAnalysis,
+  nameRepair: (id: string) => string = (id) => id,
+): readonly string[] {
   const { threshold_m: threshold, recommended_repair_ids: repairs } = analysis;
   const cost = (value: number) =>
     analysis.synthetic ? `${formatNumber(value)} cost units` : `$${formatNumber(value)}`;
@@ -351,12 +337,15 @@ export function routeSummary(analysis: RouteAnalysis): readonly string[] {
   const recommendation =
     repairs.length === 0
       ? `Within the budget of ${budget}, no repair combination opens a route in the model.`
-      : `Within the budget of ${budget}, the recommended repairs are ${repairs.join(", ")}, costing ${cost(analysis.recommended_cost)}.`;
+      : `Within the budget of ${budget}, ${repairs.length === 1 ? "the recommended repair is" : "the recommended repairs are"} ${repairs.map(nameRepair).join(", ")}, costing ${cost(analysis.recommended_cost)}.`;
+  const onPath = analysis.affecting_barriers.length;
   const blocking = analysis.affecting_barriers.filter((item) => item.blocks_profile).length;
   const affecting =
-    analysis.affecting_barriers.length === 0
+    onPath === 0
       ? "No recorded barrier lies on the direct path."
-      : `Barriers on the direct path: ${analysis.affecting_barriers.length}. ${blocking} block this profile.`;
+      : onPath === 1
+        ? `One recorded barrier lies on the direct path. It ${blocking ? "blocks" : "does not block"} this traveler.`
+        : `${onPath} recorded barriers lie on the direct path. ${blocking === onPath ? "All" : blocking || "None"} of them ${blocking === 1 ? "blocks" : "block"} this traveler.`;
   return [
     describeOutcome(analysis.current, "Current network", threshold),
     describeOutcome(analysis.after_repairs, "Simulation with recommended repairs", threshold),
