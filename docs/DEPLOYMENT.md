@@ -157,7 +157,7 @@ It checks web → API → database, the pilot and synthetic labels, security hea
 **Fix, both in the web app.**
 
 - Every page now says, when JavaScript is off, that maps and reports need it.
-- The map waits at most 20 seconds (`MAP_LOAD_TIMEOUT_MS` in `BarrierMap.tsx`). It then shows what has arrived with a missing-tiles notice, or the "could not be loaded" message if the basemap style never came. Report requests already stopped after 15 seconds.
+- The map and its barriers show as soon as the basemap style arrives. The map waits at most 20 seconds for the rest (`MAP_LOAD_TIMEOUT_MS` in `BarrierMap.tsx`). It then adds a missing-tiles notice, or shows the "could not be loaded" message if the basemap style never came. Report requests already stopped after 15 seconds.
 
 **The fix has been live since 2026-12-21.** Earlier builds of the `accessforge` project failed because its Root Directory was the repository root while the app is in `apps/web`. It is now `apps/web`.
 

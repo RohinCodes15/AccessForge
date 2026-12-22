@@ -6,13 +6,16 @@ import type {
 } from "maplibre-gl";
 import type { LngLat } from "@/lib/barriers";
 
-// The opening shot: from a high overview down to a tilted street-level view of the city at dawn, with buildings rising out of the haze. Everything here finishes within 5 s
-// and any drag or zoom interrupts the camera (WCAG 2.2.2).
+// The opening shot: from a high overview down to a tilted street-level view of the city at dawn, with buildings rising out of the haze. It takes 2 s,
+// a button skips it, and any drag, zoom, or selection stops it where it is (WCAG 2.2.2).
 const START_VIEW = { zoom: 11.5, pitch: 0, bearing: 0 } as const;
 const END_VIEW = { zoom: 15.6, pitch: 70, bearing: -28 } as const;
 /** Past MapLibre's default 60° cap, so the horizon and its haze come into view. */
 export const FLYOVER_MAX_PITCH = 72;
-const CAMERA_MS = 4500;
+const CAMERA_MS = 2000;
+/** How close, in zoom levels and degrees, counts as the same view. */
+const VIEW_TOLERANCE = 1e-3;
+const GRABS = ["wheel", "mousedown", "touchstart"] as const;
 
 export const BUILDINGS_LAYER = "af-buildings-3d";
 export const BUILDING_SOURCE_LAYER = "building";
@@ -207,8 +210,43 @@ export function addCityscape(map: MapLibreMap): void {
   addBuildings(map);
 }
 
-/** Plays the opening camera move once. Under reduced motion the map already opened there. */
-export function playFlyover(map: MapLibreMap, center: LngLat, reduceMotion: boolean): void {
-  if (!reduceMotion)
-    map.flyTo({ ...END_VIEW, center: [center.lng, center.lat], duration: CAMERA_MS });
+/** False once anyone has moved the map from the overview, so the flight never takes it back. */
+export function isAtOverview(map: MapLibreMap, center: LngLat): boolean {
+  const { lng, lat } = map.getCenter();
+  return (
+    !map.isMoving() &&
+    Math.abs(map.getZoom() - START_VIEW.zoom) < VIEW_TOLERANCE &&
+    Math.abs(lng - center.lng) < VIEW_TOLERANCE &&
+    Math.abs(lat - center.lat) < VIEW_TOLERANCE
+  );
+}
+
+/**
+ * Plays the opening camera move. `onEnd` hears whether it landed or was stopped on the way, in
+ * which case the camera stays there. Returns a function that skips to the landing.
+ */
+export function playFlyover(
+  map: MapLibreMap,
+  center: LngLat,
+  onEnd: (hasLanded: boolean) => void,
+): () => void {
+  const landing = { ...END_VIEW, center: [center.lng, center.lat] as [number, number] };
+  map.flyTo({ ...landing, duration: CAMERA_MS });
+  // MapLibre waits to see what a gesture is before it stops the camera; touching the map is enough.
+  const grab = ({ type }: { readonly type: string }) => {
+    if (type !== "wheel" || map.scrollZoom.isEnabled()) map.stop();
+  };
+  const finish = (hasLanded: boolean) => {
+    map.off("moveend", end);
+    GRABS.forEach((type) => map.off(type, grab));
+    onEnd(hasLanded);
+  };
+  const end = () => finish(Math.abs(map.getZoom() - END_VIEW.zoom) < VIEW_TOLERANCE);
+  map.on("moveend", end);
+  GRABS.forEach((type) => map.on(type, grab));
+  return () => {
+    map.off("moveend", end);
+    map.jumpTo(landing);
+    finish(true);
+  };
 }

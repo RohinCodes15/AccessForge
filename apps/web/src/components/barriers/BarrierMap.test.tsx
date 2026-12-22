@@ -256,25 +256,25 @@ describe("BarrierMap", () => {
     expect(north).toBeGreaterThan(picked.lat);
   });
 
-  it("locks the home flyover to the pilot area only once the camera lands", async () => {
+  it.each([
+    { how: "lands", zoom: 15.6, locks: 1 },
+    { how: "is stopped on the way", zoom: 12.4, locks: 0 },
+  ])("clamps a pilot flyover $locks times when it $how", async ({ zoom, locks }) => {
     // Arrange
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(JSON.stringify({ data: PILOT_STREETS })),
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+      Response.json({ data: PILOT_STREETS }),
     );
     render(<BarrierMap barriers={[]} selectedId={null} onSelect={() => {}} isFlyover />);
     const map = await createdMap();
-    map.isMoving.mockReturnValue(true);
+    await act(async () => map.emit("load"));
+    expect(map.setMaxBounds).not.toHaveBeenCalled();
 
     // Act
-    act(() => map.emit("load"));
-    await waitFor(() =>
-      expect(fetch).toHaveBeenCalledWith("/api/network/streets", expect.anything()),
-    );
+    fakeMapControl.zoom = zoom;
+    await act(async () => map.emit("moveend"));
 
-    // Assert: no clamp mid-flight, a lock after it, and the flyover keeps its own framing.
-    expect(map.setMaxBounds).not.toHaveBeenCalled();
-    act(() => map.emit("moveend"));
-    await waitFor(() => expect(map.setMaxBounds).toHaveBeenCalled());
+    // Assert: the lock can move the camera, so it never follows an interruption.
+    expect(map.setMaxBounds).toHaveBeenCalledTimes(locks);
     expect(map.fitBounds).not.toHaveBeenCalled();
   });
 });
@@ -499,7 +499,94 @@ describe("BarrierMap flyover", () => {
 
     // Assert
     expect(map.flyTo).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Skip animation" })).not.toBeInTheDocument();
     expect(map.options).toEqual(expect.objectContaining({ pitch: 70, zoom: 15.6 }));
     vi.unstubAllGlobals();
+  });
+
+  it("lands at once when the animation is skipped, and moves focus to the map", async () => {
+    // Arrange
+    render(<BarrierMap barriers={[]} selectedId={null} onSelect={() => {}} isFlyover />);
+    const map = await createdMap();
+    map.container.tabIndex = 0;
+    act(() => map.emit("load"));
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Skip animation" }));
+
+    // Assert
+    expect(map.jumpTo).toHaveBeenCalledWith(
+      expect.objectContaining({
+        center: [FREMONT_CENTER.lng, FREMONT_CENTER.lat],
+        pitch: 70,
+        zoom: 15.6,
+      }),
+    );
+    expect(screen.queryByRole("button", { name: "Skip animation" })).not.toBeInTheDocument();
+    expect(map.container).toHaveFocus();
+  });
+
+  it.each([
+    { type: "wheel", isWheelZoomOff: false, stops: 1 },
+    { type: "mousedown", isWheelZoomOff: false, stops: 1 },
+    { type: "touchstart", isWheelZoomOff: false, stops: 1 },
+    // There the wheel scrolls the page past the map.
+    { type: "wheel", isWheelZoomOff: true, stops: 0 },
+  ])(
+    "stops $stops times on $type when wheel zoom off is $isWheelZoomOff",
+    async ({ type, isWheelZoomOff, stops }) => {
+      // Arrange
+      render(
+        <BarrierMap
+          barriers={[]}
+          selectedId={null}
+          onSelect={() => {}}
+          isFlyover
+          isWheelZoomOff={isWheelZoomOff}
+        />,
+      );
+      const map = await createdMap();
+      act(() => map.emit("load"));
+
+      // Act: the second touch comes after the flight has ended.
+      act(() => map.emit(type));
+      if (stops) act(() => map.emit(type));
+
+      // Assert
+      expect(map.stop).toHaveBeenCalledTimes(stops);
+      expect(screen.queryAllByRole("button", { name: "Skip animation" })).toHaveLength(1 - stops);
+    },
+  );
+
+  it("does not fly once someone has moved the map from the overview", async () => {
+    // Arrange
+    render(<BarrierMap barriers={[]} selectedId={null} onSelect={() => {}} isFlyover />);
+    const map = await createdMap();
+    act(() => map.emit("style.load"));
+
+    // Act
+    fakeMapControl.zoom = 13.2;
+    act(() => map.emit("load"));
+
+    // Assert
+    expect(map.flyTo).not.toHaveBeenCalled();
+  });
+
+  it("stops re-centring the selected barrier once someone moves the map", async () => {
+    // Arrange
+    render(
+      <BarrierMap barriers={SAMPLE_BARRIERS} selectedId={FIRST.id} onSelect={() => {}} isFlyover />,
+    );
+    const map = await createdMap();
+    act(() => map.emit("style.load"));
+    act(() => map.emit("resize"));
+    expect(map.easeTo).toHaveBeenCalledTimes(2);
+
+    // Act
+    act(() => map.emit("movestart", { originalEvent: new Event("wheel") }));
+    act(() => map.emit("resize"));
+
+    // Assert
+    expect(map.easeTo).toHaveBeenCalledTimes(2);
   });
 });

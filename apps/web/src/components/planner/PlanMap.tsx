@@ -2,7 +2,7 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { MultiLineString } from "geojson";
-import type { GeoJSONSource, LineLayerSpecification } from "maplibre-gl";
+import type { GeoJSONSource, LineLayerSpecification, MapEventType } from "maplibre-gl";
 import { useEffect, useEffectEvent, useMemo, useRef } from "react";
 import {
   FIT_PADDING,
@@ -148,9 +148,23 @@ export function PlanMap({
 
   // Opens on the trip and what the plan changes; with nothing chosen, on every repair. After that
   // the camera moves only when part of the trip is out of view, so a click never shifts the map.
-  const framedMapRef = useRef<unknown>(null);
+  const framedRef = useRef<{ readonly map: unknown; readonly stops: Stops } | null>(null);
+  // Set once someone moves the map after that; a route that arrives late must not pull it back.
+  const isUserViewRef = useRef(false);
   useEffect(() => {
     if (!loaded) return;
+    const keepView = (event: MapEventType["movestart"]) => {
+      if (event.originalEvent) isUserViewRef.current = true;
+    };
+    loaded.map.on("movestart", keepView);
+    return () => {
+      loaded.map.off("movestart", keepView);
+    };
+  }, [loaded]);
+  useEffect(() => {
+    if (!loaded) return;
+    const framed = framedRef.current?.map === loaded.map ? framedRef.current : null;
+    if (framed && isUserViewRef.current && framed.stops === stops) return;
     const trip = [
       ...(stops.start ? [stops.start] : []),
       ...(stops.end ? [stops.end] : []),
@@ -158,12 +172,13 @@ export function PlanMap({
         (line?.coordinates ?? []).flat().map(([lng, lat]) => ({ lng, lat })),
       ),
     ];
-    const view = framedMapRef.current === loaded.map ? loaded.map.getBounds() : null;
+    const view = framed ? loaded.map.getBounds() : null;
     if (view && trip.every((point) => view.contains(point))) return;
     const ids = chosenIds.length ? chosenIds : network.repairs.map((repair) => repair.id);
     const points = [...ids.flatMap((id) => repairPosition(network, positions, id) ?? []), ...trip];
     if (!points.length) return;
-    framedMapRef.current = loaded.map;
+    framedRef.current = { map: loaded.map, stops };
+    isUserViewRef.current = false;
     loaded.map.fitBounds(pointBounds(points), {
       padding: FIT_PADDING,
       maxZoom: MAX_FIT_ZOOM,

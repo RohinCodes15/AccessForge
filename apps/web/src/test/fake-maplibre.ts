@@ -2,7 +2,12 @@ import { vi } from "vitest";
 
 // Minimal stand-in for maplibre-gl, which needs WebGL that jsdom lacks. Use via:
 // vi.mock("maplibre-gl", () => import("@/test/fake-maplibre"));
-type MapEvent = { error?: Error; lngLat?: { lat: number; lng: number } };
+type MapEvent = {
+  type?: string;
+  error?: Error;
+  lngLat?: { lat: number; lng: number };
+  originalEvent?: Event;
+};
 type Handler = (event: MapEvent) => void;
 type LngLatTuple = readonly [number, number];
 type MapOptions = {
@@ -12,13 +17,20 @@ type MapOptions = {
   pitch?: number;
   style?: unknown;
   maxBounds?: [LngLatTuple, LngLatTuple];
+  scrollZoom?: boolean;
 };
 
-export const fakeMapControl = { throwOnCreate: false, zoom: 13, instances: [] as FakeMap[] };
+export const fakeMapControl = {
+  throwOnCreate: false,
+  /** Where the camera is now; until a test sets it, the zoom the map opened at. */
+  zoom: undefined as number | undefined,
+  instances: [] as FakeMap[],
+};
+const DEFAULT_ZOOM = 13;
 
 export function resetFakeMaplibre(): void {
   fakeMapControl.throwOnCreate = false;
-  fakeMapControl.zoom = 13;
+  fakeMapControl.zoom = undefined;
   fakeMapControl.instances = [];
 }
 
@@ -27,7 +39,9 @@ export class FakeMap {
   readonly easeTo = vi.fn();
   readonly fitBounds = vi.fn();
   readonly setMaxBounds = vi.fn();
-  readonly getBounds = vi.fn(() => ({ contains: () => true }));
+  readonly getBounds = vi.fn(() => ({ contains: (): boolean => true }));
+  /** The one tile of the whole world: everything is on screen. */
+  readonly coveringTiles = () => [{ canonical: { x: 0, y: 0, z: 0 } }];
   readonly cameraForBounds = vi.fn(() => ({ zoom: 15 }));
   readonly project = vi.fn(([lng, lat]: LngLatTuple) => ({ x: lng * 1e5, y: -lat * 1e5 }));
   readonly isMoving = vi.fn(() => false);
@@ -36,6 +50,8 @@ export class FakeMap {
   readonly addLayer = vi.fn();
   readonly jumpTo = vi.fn();
   readonly flyTo = vi.fn();
+  readonly stop = vi.fn(() => this.emit("moveend"));
+  readonly scrollZoom = { isEnabled: () => this.options.scrollZoom ?? true };
   readonly setPaintProperty = vi.fn();
   readonly setSky = vi.fn();
   readonly setLight = vi.fn();
@@ -49,9 +65,10 @@ export class FakeMap {
   }
   readonly options: MapOptions;
   isRemoved = false;
-  private isLoaded = false;
+  private hasStyle = false;
   private center: LngLatTuple;
   private readonly handlers = new Map<string, Handler[]>();
+  private readonly singles = new Map<Handler, Handler>();
 
   constructor(options: MapOptions) {
     if (fakeMapControl.throwOnCreate) throw new Error("WebGL is not supported");
@@ -69,12 +86,19 @@ export class FakeMap {
     return this;
   }
   once(type: string, handler: Handler): this {
-    return this.on(type, handler);
+    const single: Handler = (event) => {
+      this.off(type, single);
+      handler(event);
+    };
+    this.singles.set(handler, single);
+    return this.on(type, single);
   }
   off(type: string, handler: Handler): this {
     this.handlers.set(
       type,
-      (this.handlers.get(type) ?? []).filter((item) => item !== handler),
+      (this.handlers.get(type) ?? []).filter(
+        (item) => item !== handler && item !== this.singles.get(handler),
+      ),
     );
     return this;
   }
@@ -88,17 +112,16 @@ export class FakeMap {
     return { lng: this.center[0], lat: this.center[1] };
   }
   getZoom(): number {
-    return fakeMapControl.zoom;
-  }
-  loaded(): boolean {
-    return this.isLoaded;
+    return fakeMapControl.zoom ?? this.options.zoom ?? DEFAULT_ZOOM;
   }
   remove(): void {
     this.isRemoved = true;
   }
   emit(type: string, event: MapEvent = {}): void {
-    if (type === "load") this.isLoaded = true;
-    (this.handlers.get(type) ?? []).forEach((handler) => handler(event));
+    // The real map always has its style before it reports "load".
+    if (type === "load" && !this.hasStyle) this.emit("style.load");
+    if (type === "style.load") this.hasStyle = true;
+    (this.handlers.get(type) ?? []).forEach((handler) => handler({ type, ...event }));
   }
 }
 

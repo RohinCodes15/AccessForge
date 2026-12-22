@@ -171,6 +171,25 @@ describe("CityPlanner", () => {
     expect(chosenRows()).toEqual([]);
   });
 
+  it.each([
+    { who: "nobody has moved the map", isMoved: false, reframes: true },
+    { who: "someone has moved the map", isMoved: true, reframes: false },
+  ])("frames a new route again only while $who", async ({ isMoved, reframes }) => {
+    // Arrange: part of the trip is out of view.
+    await renderPlanner();
+    const [map] = fakeMapControl.instances;
+    map.getBounds.mockReturnValue({ contains: () => false });
+    if (isMoved) act(() => map.emit("movestart", { originalEvent: new Event("mousemove") }));
+    map.fitBounds.mockClear();
+
+    // Act
+    setBudget(5000);
+    await screen.findByText(/After repairs: No modeled route/);
+
+    // Assert
+    expect(map.fitBounds.mock.calls.length > 0).toBe(reframes);
+  });
+
   it("asks for one plan when the slider passes over several budgets", async () => {
     await renderPlanner();
     for (const dollars of [9000, 7000, 5000]) setBudget(dollars);

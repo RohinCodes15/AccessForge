@@ -23,6 +23,12 @@ import {
   risingHeight,
 } from "./map-flyover";
 import {
+  POI_SOURCE_LAYER,
+  missingTiles,
+  type LandingTile,
+  type TileFeature,
+} from "./landing-tiles";
+import {
   DESTINATION_TYPES,
   HOVER_STATE,
   PLACE_CLASSES,
@@ -51,7 +57,6 @@ export type DestinationHover = {
   readonly lat: number;
 };
 
-const POI_SOURCE_LAYER = "poi";
 const POI_LOADER_LAYER = "af-poi-loader";
 const PLACES_SOURCE = "af-places";
 const PLACE_BUILDINGS_LAYER = "af-place-buildings";
@@ -197,21 +202,39 @@ type Collected = {
 
 type Dot = { readonly point: readonly [number, number]; readonly places: readonly Place[] };
 
-function collectPlaces(map: MapLibreMap, source: string): Collected {
+function collectPlaces(
+  map: MapLibreMap,
+  source: string,
+  landing: readonly LandingTile[],
+): Collected {
+  const liveBuildings = map.querySourceFeatures(source, { sourceLayer: BUILDING_SOURCE_LAYER });
+  const livePois = map.querySourceFeatures(source, {
+    sourceLayer: POI_SOURCE_LAYER,
+    filter: ["in", ["get", "class"], ["literal", PLACE_CLASSES]],
+  });
+  const added = missingTiles(map, landing, [...liveBuildings, ...livePois]);
   // Every loaded building piece, on screen or not. Rendered-only pieces left a building cut by a
   // tile or screen edge half coloured until a later refresh. The grid keeps lookups local.
   const footprints = indexFootprints(
-    footprintsOf(map.querySourceFeatures(source, { sourceLayer: BUILDING_SOURCE_LAYER })),
+    footprintsOf([...liveBuildings, ...added.flatMap((tile) => tile.buildings)]),
   );
   const seen = new Set<string>();
   const counts: Record<DestinationTypeId, number> = { ...emptyCounts() };
   const buildings = new Map<string, Building>();
   const dots: Dot[] = [];
   const owner = new Map<Footprint, string>();
-  const pois = map.querySourceFeatures(source, {
-    sourceLayer: POI_SOURCE_LAYER,
-    filter: ["in", ["get", "class"], ["literal", PLACE_CLASSES]],
-  });
+  // Inside a landing tile its own list wins: a coarser tile places the same stop a few metres off,
+  // and the border it shares with the next tile repeats that tile's places.
+  const isInAdded = (feature: TileFeature) => {
+    const { geometry } = feature.toJSON();
+    if (geometry.type !== "Point") return false;
+    const [lng = 0, lat = 0] = geometry.coordinates;
+    return added.some(({ bounds: [w, s, e, n] }) => lng >= w && lng < e && lat > s && lat <= n);
+  };
+  const pois = [
+    ...livePois.filter((feature) => !isInAdded(feature)),
+    ...added.flatMap((tile) => tile.pois).filter(isInAdded),
+  ];
   for (const feature of pois) {
     const { geometry } = feature.toJSON();
     const type = placeType(feature.properties);
@@ -369,13 +392,17 @@ function buildingFeatures(key: string, { pieces, places }: Building): Feature[] 
 
 /**
  * Colours the destination buildings in the loaded tiles and returns how many of each type are
- * on the map. Cheap enough to run whenever the map settles.
+ * on the map. Cheap enough to run whenever the map settles. `landing` fills in places that the
+ * camera is too far out to have loaded.
  */
-export function refreshDestinations(map: MapLibreMap): DestinationCounts {
+export function refreshDestinations(
+  map: MapLibreMap,
+  landing: readonly LandingTile[] = [],
+): DestinationCounts {
   const source = buildingSource(map);
   const places = map.getSource<GeoJSONSource>(PLACES_SOURCE);
   if (!source || !places) return emptyCounts();
-  const { counts, buildings, dots } = collectPlaces(map, source);
+  const { counts, buildings, dots } = collectPlaces(map, source, landing);
   const features = [
     ...[...buildings].flatMap(([key, building]) => buildingFeatures(key, building)),
     ...dots.flatMap(dotFeatures),

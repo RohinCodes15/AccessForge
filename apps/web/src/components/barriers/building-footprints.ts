@@ -1,5 +1,5 @@
 import type { Position } from "geojson";
-import type { GeoJSONFeature } from "maplibre-gl";
+import type { TileFeature } from "./landing-tiles";
 
 // Building footprints read back from the basemap's vector tiles, for colouring destinations.
 // Tiles merge many buildings into one multipolygon feature, so a building here is one polygon
@@ -23,7 +23,7 @@ export type Footprint = {
   readonly base: number;
 };
 
-export function footprintsOf(features: readonly GeoJSONFeature[]): Footprint[] {
+export function footprintsOf(features: readonly TileFeature[]): Footprint[] {
   return features.flatMap((feature) => {
     const { geometry } = feature.toJSON();
     const polygons =

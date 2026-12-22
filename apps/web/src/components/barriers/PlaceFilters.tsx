@@ -27,7 +27,9 @@ export function PlaceFilters({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="text-sm font-semibold text-ink">Places people travel to</p>
-          <p className="text-muted">Counts show places in the current map view.</p>
+          <p className="text-muted">
+            Counts show places in the current map view. Zoomed out, some are left out.
+          </p>
         </div>
         <button
           type="button"

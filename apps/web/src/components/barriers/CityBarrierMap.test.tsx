@@ -49,6 +49,47 @@ describe("CityBarrierMap", () => {
     expect(await axeViolations(container)).toEqual([]);
   });
 
+  it("shows every barrier as soon as the style arrives, before any flight", async () => {
+    // Arrange
+    render(<CityBarrierMap slug="dc" center={findCity("dc")!.center} />);
+    await waitFor(() => expect(fakeMapControl.instances).toHaveLength(1));
+    const [map] = fakeMapControl.instances;
+
+    // Act
+    act(() => map.emit("style.load"));
+
+    // Assert
+    expect(map.flyTo).not.toHaveBeenCalled();
+    expect(screen.queryByText("Loading map…")).not.toBeInTheDocument();
+    expect(markerNames()).toHaveLength(CITY_BARRIERS.dc.length);
+  });
+
+  it("keeps the city loaded and the camera still when the flight is interrupted", async () => {
+    // Arrange
+    fakeMapControl.zoom = undefined;
+    render(<CityBarrierMap slug="dc" center={findCity("dc")!.center} />);
+    await loadMap();
+    const [map] = fakeMapControl.instances;
+    expect(map.flyTo).toHaveBeenCalledWith(expect.objectContaining({ duration: 2000 }));
+    expect(screen.getByRole("button", { name: "Skip animation" })).toBeInTheDocument();
+
+    // Act: a drag stops the camera part of the way down.
+    fakeMapControl.zoom = 12.3;
+    act(() => map.emit("moveend"));
+    act(() => map.emit("movestart", { originalEvent: new Event("mousemove") }));
+    act(() => map.emit("moveend"));
+
+    // Assert
+    expect(screen.queryByRole("button", { name: "Skip animation" })).not.toBeInTheDocument();
+    // Far out, most are grouped behind a number, but every marker is there.
+    expect(document.querySelectorAll("[data-barrier-id]")).toHaveLength(CITY_BARRIERS.dc.length);
+    expect(rows()).toHaveLength(CITY_BARRIERS.dc.length);
+    expect(map.flyTo).toHaveBeenCalledOnce();
+    [map.jumpTo, map.easeTo, map.fitBounds, map.setMaxBounds].forEach((move) =>
+      expect(move).not.toHaveBeenCalled(),
+    );
+  });
+
   it("keeps the map and list equal after filtering", async () => {
     // Arrange
     await renderCity("dc");

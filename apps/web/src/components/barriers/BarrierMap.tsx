@@ -1,7 +1,7 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { Map as MapLibreMap, Marker } from "maplibre-gl";
+import type { MapEventType, Map as MapLibreMap, Marker } from "maplibre-gl";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { BadgeTone } from "@/components/ui/Badge";
 import {
@@ -16,8 +16,16 @@ import { fetchStreets, lockBounds, streetBounds } from "@/lib/network-api";
 
 import { MapLocationSelection } from "./MapLocationSelection";
 import { MapKey } from "./MapKey";
+import { SkipFlightButton } from "./SkipFlightButton";
+import { loadLandingTiles, type LandingTile } from "./landing-tiles";
 import { arrangeMarkers } from "./marker-layout";
-import { FLYOVER_MAX_PITCH, addCityscape, flyoverStartView, playFlyover } from "./map-flyover";
+import {
+  FLYOVER_MAX_PITCH,
+  addCityscape,
+  flyoverStartView,
+  isAtOverview,
+  playFlyover,
+} from "./map-flyover";
 import { addInteractionLayers, showBarrierReach } from "./map-interactions";
 import {
   addDestinationLayers,
@@ -85,7 +93,7 @@ const DROP_STAGGER_MS = 60;
 const DROP_MAX_PINS = 12;
 const MAX_PIXEL_RATIO = 2;
 const TILE_CACHE_ZOOM_LEVELS = 8;
-/** MapLibre's "load" waits for every tile, so one stalled request would hide the map for good. */
+/** MapLibre's "load" waits for every tile, so one stalled request would hold it back for good. */
 export const MAP_LOAD_TIMEOUT_MS = 20_000;
 
 function styleMarker(element: HTMLElement, barrier: Barrier, isSelected: boolean): void {
@@ -145,6 +153,9 @@ export function useMapInstance(
   const [loaded, setLoaded] = useState<LoadedMap | null>(null);
   const [status, setStatus] = useState<MapStatus>("loading");
   const [hasTileError, setHasTileError] = useState(false);
+  // A flyover stopped on the way never lands: the camera then belongs to whoever stopped it.
+  const [hasLanded, setHasLanded] = useState(false);
+  const [skipFlight, setSkipFlight] = useState<(() => void) | null>(null);
 
   useEffect(() => {
     let isCancelled = false;
@@ -192,38 +203,47 @@ export function useMapInstance(
         scrollZoom: !isWheelZoomOff,
       });
       instance = map;
-      let hasStyle = false;
       let isShown = false;
       map.addControl(new maplibre.NavigationControl({ visualizePitch: false }), "top-left");
       map.on("error", (event) => {
-        // Before load the style itself failed; afterwards only some tiles did.
-        if (!isShown && !map.loaded()) fail(event.error);
+        // Before it is shown the style itself failed; afterwards only some tiles did.
+        if (!isShown) fail(event.error);
         else if (!isCancelled) setHasTileError(true);
       });
-      function show(): void {
-        clearTimeout(deadline);
-        if (isCancelled || isShown) return;
-        isShown = true;
-        if (isFlyover) playFlyover(map, { lng, lat }, reduceMotion);
-        setLoaded({ map, MarkerClass: maplibre.Marker });
-        setStatus("ready");
+      function fly(): void {
+        if (isCancelled || !isFlyover || reduceMotion || !isAtOverview(map, { lng, lat })) return;
+        const skip = playFlyover(map, { lng, lat }, (landed) => {
+          setSkipFlight(null);
+          setHasLanded(landed);
+        });
+        setSkipFlight(() => skip);
       }
       function stopWaiting(): void {
         // A background tab pauses drawing, so the map cannot finish there; wait until it is seen.
         if (document.hidden) deadline = setTimeout(stopWaiting, MAP_LOAD_TIMEOUT_MS);
-        else if (hasStyle) {
+        else if (isShown) {
           setHasTileError(true);
-          show();
+          fly();
         } else fail(new Error("The basemap style did not arrive in time."));
       }
       deadline = setTimeout(stopWaiting, MAP_LOAD_TIMEOUT_MS);
       map.once("style.load", () => {
-        hasStyle = true;
+        if (isCancelled) return;
         addCityscape(map);
         addInteractionLayers(map);
         addDestinationLayers(map);
+        // Barriers and places need the style, not the tiles or the flight, so they start here.
+        isShown = true;
+        setLoaded({ map, MarkerClass: maplibre.Marker });
+        setStatus("ready");
+        // Under reduced motion the map opened on the landing view.
+        if (reduceMotion) setHasLanded(true);
       });
-      map.once("load", show);
+      // The flight waits for the overview's tiles, so it does not cross an empty map.
+      map.once("load", () => {
+        clearTimeout(deadline);
+        fly();
+      });
     }
 
     if (containerRef.current) initialise(containerRef.current).catch(fail);
@@ -234,7 +254,7 @@ export function useMapInstance(
     };
   }, [containerRef, isFlyover, isTilted, isWheelZoomOff, lng, lat]);
 
-  return { loaded, status, hasTileError };
+  return { loaded, status, hasTileError, hasLanded, skipFlight };
 }
 
 export function BarrierMap({
@@ -253,12 +273,13 @@ export function BarrierMap({
   const containerRef = useRef<HTMLDivElement>(null);
   const markersRef = useRef<ReadonlyMap<string, Marker>>(new Map());
   // The location picker stays top-down, so a tap lands where it looks like it lands.
-  const { loaded, status, hasTileError } = useMapInstance(
+  const { lng: centerLng, lat: centerLat } = center ?? FREMONT_CENTER;
+  const { loaded, status, hasTileError, hasLanded, skipFlight } = useMapInstance(
     containerRef,
     isFlyover,
     onLocationSelect === undefined,
     isWheelZoomOff,
-    center ?? FREMONT_CENTER,
+    { lng: centerLng, lat: centerLat },
   );
   const isPilotMap = center === undefined;
   // The flyover owns the camera, so nothing else reframes or locks the view.
@@ -275,6 +296,7 @@ export function BarrierMap({
     return points.length ? pointBounds(points) : null;
   });
 
+  const [pilotStreets, setPilotStreets] = useState<ReturnType<typeof streetBounds> | null>(null);
   useEffect(() => {
     if (!loaded || !isPilotMap) return;
     const controller = new AbortController();
@@ -282,19 +304,22 @@ export function BarrierMap({
     fetchStreets(controller.signal).then((network) => {
       if (!network || !network.lines.length || controller.signal.aborted) return;
       const streets = streetBounds(network);
-      // Every map, picker included, keeps panning on the pilot area.
-      const lock = () => loaded.map.setMaxBounds(lockBounds(streets, markerBounds()));
       if (ownsCamera()) {
-        // Clamping mid-flight would cut the opening camera move short; lock once it lands.
-        if (loaded.map.isMoving()) loaded.map.once("moveend", lock);
-        else lock();
+        setPilotStreets(streets);
         return;
       }
-      lock();
+      loaded.map.setMaxBounds(lockBounds(streets, markerBounds()));
       if (!hasMarkers()) loaded.map.fitBounds(streets, { animate: false });
     });
     return () => controller.abort();
   }, [loaded, isPilotMap]);
+
+  // Every map, picker included, keeps panning on the pilot area. The lock moves a camera that is
+  // zoomed out past it, so a flyover locks only on landing, never where someone stopped it.
+  useEffect(() => {
+    if (loaded && pilotStreets && hasLanded)
+      loaded.map.setMaxBounds(lockBounds(pilotStreets, markerBounds()));
+  }, [loaded, pilotStreets, hasLanded]);
 
   // Markers are real buttons in DOM order: reachable with Tab, operable with Enter or Space.
   useEffect(() => {
@@ -365,8 +390,14 @@ export function BarrierMap({
     showSelected();
     // The details panel opening beside the map narrows it, which would leave the marker off centre.
     loaded.map.on("resize", showSelected);
+    // Once someone moves the map themselves, a later resize must not pull it back.
+    const release = (event: MapEventType["movestart"]) => {
+      if (event.originalEvent) loaded.map.off("resize", showSelected);
+    };
+    loaded.map.on("movestart", release);
     return () => {
       loaded.map.off("resize", showSelected);
+      loaded.map.off("movestart", release);
     };
   }, [loaded, selectedId]);
 
@@ -382,16 +413,25 @@ export function BarrierMap({
     return showBarrierReach(loaded.map, center, prefersReducedMotion());
   }, [loaded, reachLng, reachLat]);
 
-  // Places people travel to are coloured by type and counted for the key whenever the map settles.
+  // Places people travel to are coloured by type and counted for the key whenever the map settles,
+  // and as soon as the landing's own tiles arrive, wherever the flyover has got to by then.
   const [places, setPlaces] = useState<DestinationCounts>(emptyCounts);
   useEffect(() => {
     if (!loaded) return;
-    const refresh = () => setPlaces(refreshDestinations(loaded.map));
+    let landing: readonly LandingTile[] = [];
+    const refresh = () => setPlaces(refreshDestinations(loaded.map, landing));
     loaded.map.on("idle", refresh);
+    const stopLoading = isFlyover
+      ? loadLandingTiles(loaded.map, { lng: centerLng, lat: centerLat }, (tiles) => {
+          landing = tiles;
+          refresh();
+        })
+      : undefined;
     return () => {
       loaded.map.off("idle", refresh);
+      stopLoading?.();
     };
-  }, [loaded]);
+  }, [loaded, isFlyover, centerLng, centerLat]);
 
   // The key's buttons switch each place type on and off the map.
   const [hiddenTypes, setHiddenTypes] = useState<readonly DestinationTypeId[]>([]);
@@ -434,6 +474,7 @@ export function BarrierMap({
         ) : (
           <MapOverlay status={status} canEnterCoordinates={!!onLocationSelect} />
         )}
+        {loaded && skipFlight ? <SkipFlightButton map={loaded.map} onSkip={skipFlight} /> : null}
         {hover ? <PlaceTag hover={hover} nearestBarrierM={nearestBarrierM} /> : null}
         {hasTileError ? (
           <p className="absolute top-16 right-3 left-16 max-w-[16rem] rounded-lg @xl:top-3 border border-warning bg-warning-soft px-3 py-2 text-sm text-warning shadow-card">
