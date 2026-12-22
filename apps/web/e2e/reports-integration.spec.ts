@@ -84,7 +84,9 @@ test("submission failure keeps fields and retries only on user action", async ({
   await expect(page.getByLabel("Description", { exact: true })).toHaveValue("Blocked walkway");
   expect(calls).toBe(1);
   await page.getByRole("button", { name: "Submit report", exact: true }).click();
-  await expect(page.getByRole("status", { name: "Report submitted" })).toBeFocused();
+  await expect(
+    page.getByRole("status", { name: "Report submitted" }).getByRole("heading"),
+  ).toBeFocused();
   await expect(page.getByRole("button", { name: "Report submitted" })).toBeDisabled();
   expect(calls).toBe(2);
 });

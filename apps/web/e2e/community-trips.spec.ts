@@ -52,7 +52,7 @@ test("nominates, opens, and revisits a trip at 320px without horizontal scrollin
     await page.keyboard.press("Enter");
     await expect(page.getByRole("combobox", { name: label })).toHaveValue(landmark.name);
   }
-  await page.getByLabel("Why this trip matters").selectOption("education");
+  await page.getByText("Reach a school or library").click();
   await page.getByRole("button", { name: "Nominate trip" }).focus();
   await page.keyboard.press("Enter");
   const receipt = page.getByRole("link", { name: "View saved trip" });

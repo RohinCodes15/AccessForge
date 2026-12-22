@@ -1,0 +1,68 @@
+/* Page defaults. In the base layer, so any utility wins. */
+@layer base {
+  html {
+    /* The bar floats over the page, so anchors and focused controls stop below it. */
+    scroll-padding-top: 6.5rem;
+    /* The report's steps stay under the bar too. */
+    &:has([data-step-bar]) {
+      scroll-padding-top: 10rem;
+    }
+    background: var(--color-canvas);
+    color-scheme: dark;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--color-lamp);
+    color: var(--color-on-lamp);
+  }
+
+  /* Visible focus for every interactive element (WCAG 2.4.7, 2.4.13): a lamp ring that eases in.
+     On lamp-coloured fills the ring sits outside a gap of the page colour, so it still shows. */
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  /* Every control gives under a press. Zero specificity, so any utility wins. Map markers are
+     left out: MapLibre positions them with their own transform. */
+  :where(button:not(.maplibregl-marker), summary, [role="option"], label:has(input)) {
+    transition: transform 160ms var(--ease-spring);
+  }
+  :where(button:not(.maplibregl-marker, :disabled), summary):active {
+    transform: scale(0.96);
+  }
+  :where(button, summary, label, select, [role="option"]):not(:disabled) {
+    cursor: pointer;
+  }
+  /* The page behind an open dialog stays where it is. */
+  html:has(dialog:modal) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+/* Printed pages are ink on paper, and never hide content that waits for a scroll. */
+@media print {
+  :root {
+    --color-canvas: #ffffff;
+    --color-surface: #ffffff;
+    --color-raised: #ffffff;
+    --color-ink: #000000;
+    --color-muted: #333333;
+    --color-line: #bbbbbb;
+    --color-accent: #000000;
+  }
+  * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

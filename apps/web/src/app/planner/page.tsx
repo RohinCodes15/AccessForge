@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { AccessStory } from "@/components/planner/AccessStory";
 import { CityPlanner } from "@/components/planner/CityPlanner";
 import { RepairPlanner } from "@/components/planner/RepairPlanner";
-import { AccessStory, PLANNER_ID } from "@/components/planner/AccessStory";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { findNavItem } from "@/lib/navigation";
 
@@ -16,23 +16,21 @@ export default function Page() {
         Set a budget and see which combination of repairs opens the most modeled access, and why
         ranking barriers one at a time can miss it.
       </PageHeader>
-      {/* The streets come first; the planner below decides which of their barriers to fix. */}
-      <section aria-labelledby="planner-network-heading" className="mb-16">
-        <h2 id="planner-network-heading" className="af-h2">
-          Why one repair matters
-        </h2>
-        <div className="mt-8">
-          <AccessStory />
-        </div>
-      </section>
-      {/* Focus target for the story's "Go to the planner" button. */}
-      <div id={PLANNER_ID} tabIndex={-1} className="scroll-mt-6 outline-none">
+      <div className="af-page space-y-24 py-10 sm:space-y-32 sm:py-14">
         <CityPlanner />
-        <section aria-labelledby="planner-compare-heading" className="mt-16">
+        <section aria-labelledby="planner-network-heading">
+          <h2 id="planner-network-heading" className="af-h2">
+            Why one repair matters
+          </h2>
+          <div className="mt-7">
+            <AccessStory />
+          </div>
+        </section>
+        <section aria-labelledby="planner-compare-heading">
           <h2 id="planner-compare-heading" className="af-h2">
             Compare methods and export
           </h2>
-          <div className="mt-8">
+          <div className="mt-7">
             <RepairPlanner />
           </div>
         </section>

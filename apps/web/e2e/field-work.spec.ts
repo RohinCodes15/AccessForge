@@ -58,6 +58,8 @@ test("print layout includes the selected visit and hides reviewer-only content",
 });
 
 test("compares a saved budget with the current modeled plan", async ({ page }) => {
+  // Without a graphics card the planner's map draws about 4 frames a second, so clicks lag.
+  test.slow();
   await page.route("**/api/planning/plans?**", (route) => {
     const budget = Number(new URL(route.request().url()).searchParams.get("budget"));
     const plans = corridor.plans.map((p) =>
@@ -78,10 +80,11 @@ test("compares a saved budget with the current modeled plan", async ({ page }) =
     });
   });
   await page.goto("/planner");
+  await page.getByLabel("Network", { exact: true }).selectOption("corridor");
   await page.getByRole("button", { name: "Save scenario to compare" }).click();
   await page.getByLabel("Budget (cost units)").fill("0");
   await page.getByRole("button", { name: "Run plan" }).click();
   const changes = page.getByRole("region", { name: "Budget changes" });
-  await expect(changes).toContainText("Repairs removed: r0, r1");
+  await expect(changes).toContainText("Repairs removed: Repair 1, Repair 2");
   await expect(changes).toContainText("Trip details unavailable");
 });

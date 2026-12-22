@@ -1,65 +1,71 @@
 "use client";
 
+import { X } from "lucide-react";
 import { AnimatePresence, m, useIsPresent } from "motion/react";
 import { useState, type ReactNode } from "react";
-import { SourceBadge } from "./SourceBadge";
-import { EvidenceProvenanceList } from "./EvidenceProvenanceList";
-import { BellButton } from "@/components/ui/BellButton";
-import { isWatched, setWatched } from "@/lib/watched-barriers";
 import {
   MOTION_DURATION_S,
   MOTION_EASE_ENTER,
   MOTION_EXIT_TRANSITION,
 } from "@/components/motion/motion-tokens";
 import { Badge } from "@/components/ui/Badge";
-import {
-  BARRIER_TYPE_LABELS,
-  verificationDisplay,
-  severityLabel,
-  type Barrier,
-} from "@/lib/barriers";
+import { BellButton } from "@/components/ui/BellButton";
+import { IconTile } from "@/components/ui/Icon";
+import { SeverityMeter } from "@/components/ui/SeverityMeter";
+import { SheetHandle } from "@/components/ui/SheetHandle";
+import { BARRIER_TYPE_LABELS, verificationDisplay, type Barrier } from "@/lib/barriers";
+import { BARRIER_DRAWINGS } from "@/lib/drawings";
+import { isWatched, setWatched } from "@/lib/watched-barriers";
+import { EvidenceProvenanceList } from "./EvidenceProvenanceList";
+import { SourceBadge } from "./SourceBadge";
 
 const KIND_LABELS = {
-  report: "Submitted report · not an official inspection",
-  imported: "Imported label · not an official inspection",
+  report: "Submitted report, not an official inspection",
+  imported: "Imported label, not an official inspection",
   sample: "Fictional sample",
 } as const;
 const HEADING_ID = "barrier-details-heading";
-const SLIDE_PX = 12;
+const SLIDE_PX = 24;
 
+/**
+ * Everything known about the selected barrier: beside the map on wide screens, a sheet that can
+ * be pulled down on small ones (`.af-details` in styles/stage.css).
+ */
 export function BarrierDetails({
   barrier,
   onClose,
   children,
-  className = "",
 }: {
   readonly barrier: Barrier | null;
   readonly onClose: () => void;
   /** Extra controls for the selected barrier, such as reviewer decisions. */
   readonly children?: ReactNode;
-  readonly className?: string;
 }) {
   return (
     <section
       aria-labelledby={HEADING_ID}
       aria-live="polite"
       // Stays in the page while empty, so screen readers announce the first selection too.
-      className={barrier ? `af-panel flex flex-col overflow-hidden ${className}` : "sr-only"}
+      className={barrier ? "af-details af-sheet af-panel-in" : "sr-only"}
     >
-      <div className="flex items-start justify-between gap-3 border-b border-line py-3 pr-3 pl-5">
-        <div className="min-w-0">
-          <p className="af-eyebrow text-xs">{barrier ? "Selected barrier" : "Details"}</p>
-          <h2 id={HEADING_ID} className="af-display mt-1 text-xl break-words">
+      {barrier ? (
+        <SheetHandle sheetSelector=".af-details" onDismiss={onClose} className="xl:hidden" />
+      ) : null}
+      <div className="flex items-start gap-3.5 px-5 pb-4">
+        {barrier ? <IconTile drawing={BARRIER_DRAWINGS[barrier.type]} tone="text-blocked" /> : null}
+        <div className="min-w-0 flex-1">
+          <p className="af-h3">
+            <span className="sr-only">{barrier ? "Selected barrier: " : "Details"}</span>
+            {barrier ? BARRIER_TYPE_LABELS[barrier.type] : ""}
+          </p>
+          <h2 id={HEADING_ID} className="text-small break-words text-muted">
             {barrier ? barrier.name : "Barrier details"}
           </h2>
         </div>
         {barrier ? (
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold text-accent hover:bg-accent-soft"
-          >
-            Close <span className="sr-only">barrier details</span>
+          <button type="button" onClick={onClose} className="af-icon-button size-11 shrink-0">
+            <X aria-hidden="true" className="size-5" />
+            <span className="sr-only">Close barrier details</span>
           </button>
         ) : null}
       </div>
@@ -68,7 +74,7 @@ export function BarrierDetails({
         role="group"
         aria-label="Barrier facts"
         tabIndex={barrier ? 0 : undefined}
-        className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-5 pt-1 pb-5 -outline-offset-2"
+        className="af-more relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-5 pb-6 -outline-offset-4"
       >
         <AnimatePresence mode="popLayout" initial={false}>
           <PresenceBody key={barrier?.id ?? "none"}>
@@ -78,9 +84,7 @@ export function BarrierDetails({
                 {children}
               </>
             ) : (
-              <p className="mt-2 text-sm text-muted">
-                Select a barrier on the map or in the list to see its details.
-              </p>
+              <p>Select a barrier on the map or in the list to see its details.</p>
             )}
           </PresenceBody>
         </AnimatePresence>
@@ -99,7 +103,7 @@ function PresenceBody({ children }: { readonly children: ReactNode }) {
       initial={{ opacity: 0, x: SLIDE_PX }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, transition: MOTION_EXIT_TRANSITION }}
-      transition={{ duration: MOTION_DURATION_S.fast, ease: MOTION_EASE_ENTER }}
+      transition={{ duration: MOTION_DURATION_S.interactive, ease: MOTION_EASE_ENTER }}
     >
       {children}
     </m.div>
@@ -119,7 +123,7 @@ function WatchToggle({ barrierId }: { readonly barrierId: string }) {
     if (saved) setWatching(next);
   }
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1">
+    <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
       <BellButton
         pressed={watching}
         onPressedChange={change}
@@ -128,50 +132,56 @@ function WatchToggle({ barrierId }: { readonly barrierId: string }) {
         onText="Watching"
         describedBy={WATCH_NOTE_ID}
       />
-      <p id={WATCH_NOTE_ID} className="text-sm text-muted">
+      <p id={WATCH_NOTE_ID} className="min-w-40 flex-1 text-caption text-muted">
         Saved in this browser only. No alerts are sent.
       </p>
-      <p role="status" className="basis-full text-sm text-warning">
+      <p role="status" className="basis-full text-small text-warning">
         {saveFailed ? "This browser blocked saving. Allow site storage to watch barriers." : ""}
       </p>
     </div>
   );
 }
 
+function Fact({
+  term,
+  isWide = false,
+  children,
+}: {
+  readonly term: string;
+  readonly isWide?: boolean;
+  readonly children: ReactNode;
+}) {
+  return (
+    <div className={isWide ? "col-span-2" : undefined}>
+      <dt className="text-caption text-muted">{term}</dt>
+      <dd className="mt-0.5 font-semibold break-words text-ink">{children}</dd>
+    </div>
+  );
+}
+
 function BarrierFacts({ barrier }: { readonly barrier: Barrier }) {
   const state = verificationDisplay(barrier.state);
-  const facts: readonly (readonly [string, string])[] = [
-    ["Type", BARRIER_TYPE_LABELS[barrier.type]],
-    ["Severity", severityLabel(barrier.severity)],
-    ["Reported", barrier.reportedOn],
-  ];
   return (
     <>
-      <p className="mt-3 flex flex-wrap gap-2">
-        <Badge label={`${state.symbol} ${state.label}`} tone={state.tone} />
-        <Badge label={KIND_LABELS[barrier.dataKind ?? "sample"]} tone="warning" />
+      <p className="flex flex-wrap gap-2">
+        <Badge label={state.label} symbol={state.symbol} tone={state.tone} />
+        <Badge label={KIND_LABELS[barrier.dataKind ?? "sample"]} />
       </p>
-      <WatchToggle barrierId={barrier.id} />
-      <p className="mt-3 rounded-lg bg-canvas px-3 py-2 text-sm text-ink">{state.explanation}</p>
-      <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
-        {facts.map(([term, value]) => (
-          <div key={term}>
-            <dt className="text-xs font-semibold tracking-wide text-muted uppercase">{term}</dt>
-            <dd className="text-ink">{value}</dd>
-          </div>
-        ))}
-        <div>
-          <dt className="text-xs font-semibold tracking-wide text-muted uppercase">Source</dt>
-          <dd>
-            <SourceBadge source={barrier.source} />
-          </dd>
-        </div>
-        <div className="col-span-2">
-          <dt className="text-xs font-semibold tracking-wide text-muted uppercase">Location</dt>
-          <dd className="break-words text-ink">{barrier.locationDescription}</dd>
-        </div>
+      <p className="mt-3 text-small text-muted">{state.explanation}</p>
+      <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 rounded-card bg-canvas/70 p-4">
+        <Fact term="Severity">
+          <SeverityMeter severity={barrier.severity} />
+        </Fact>
+        <Fact term="Reported">{barrier.reportedOn}</Fact>
+        <Fact term="Source" isWide>
+          <SourceBadge source={barrier.source} />
+        </Fact>
+        <Fact term="Location" isWide>
+          {barrier.locationDescription}
+        </Fact>
       </dl>
-      <p className="mt-4 whitespace-pre-wrap break-words text-ink">{barrier.description}</p>
+      <p className="mt-5 break-words whitespace-pre-wrap text-ink">{barrier.description}</p>
+      <WatchToggle barrierId={barrier.id} />
       {barrier.dataKind ? <EvidenceProvenanceList evidence={barrier.evidence ?? []} /> : null}
     </>
   );

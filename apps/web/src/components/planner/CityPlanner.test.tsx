@@ -1,90 +1,18 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { improvedTrip, repairsCost, tripPast } from "@/lib/city-planning";
-import type { Plan } from "@/lib/planning-api";
 import { axeViolations } from "@/test/axe";
+import { STREET, cityPlan, planFor, streetRoute } from "@/test/city-plan";
 import corridorPlan from "@/test/corridor-plan.json";
-import corridorRoute from "@/test/corridor-route.json";
 import { fakeMapControl, resetFakeMaplibre } from "@/test/fake-maplibre";
 import { CityPlanner } from "./CityPlanner";
 
 vi.mock("maplibre-gl", () => import("@/test/fake-maplibre"));
 
-// The engine's corridor (home, two barriers in a row, clinic), placed on a map as curb ramps.
-const LONGITUDES = [-121.98, -121.979, -121.978];
-function cityPlan(dollars: number, chosen: readonly string[], gain: number): Plan {
-  const corridor = corridorPlan as unknown as Plan;
-  return {
-    ...corridor,
-    budget: dollars,
-    snapshot_id: "snapshot-1",
-    network: {
-      ...corridor.network,
-      nodes: corridor.network.nodes.map((node, index) => ({
-        ...node,
-        lng: LONGITUDES[index],
-        lat: 37.55,
-      })),
-      barriers: corridor.network.barriers.map((item) => ({ ...item, type: "missing_curb_ramp" })),
-      repairs: corridor.network.repairs.map((item) => ({
-        ...item,
-        cost: 4436,
-        cost_low: 2200,
-        cost_high: 25_000,
-      })),
-    },
-    // City-sized networks answer with the greedy method only.
-    plans: [
-      {
-        ...corridor.plans[0],
-        method: "B3",
-        selected_repair_ids: chosen,
-        delta_a: gain,
-        accessibility_after: 10 + gain,
-      },
-    ],
-  };
-}
-/** Like the API: spends up to the dollars asked for. */
-const planFor = (dollars: number) =>
-  dollars >= 8872
-    ? cityPlan(dollars, ["r0", "r1"], 10)
-    : cityPlan(dollars, dollars >= 4436 ? ["r0"] : [], dollars >= 4436 ? 4 : 0);
 const TWO = planFor(10_000);
 const fetchMock = vi.fn();
-
-// The street bends, so a straight line between nodes would not match it.
-const STREET = [
-  [
-    [-121.98, 37.55],
-    [-121.9795, 37.5501],
-    [-121.979, 37.55],
-  ],
-  [
-    [-121.979, 37.55],
-    [-121.978, 37.55],
-  ],
-];
-/** Like /routing/city-analysis: both repairs open the street, which is blocked until then. */
-function streetRoute(dollars: number) {
-  const { current, after_repairs: after, affecting_barriers: barriers } = corridorRoute;
-  const blocked = { ...current, geometry: null, barriers_avoided: [] };
-  const open = {
-    ...after,
-    geometry: { type: "MultiLineString", coordinates: STREET },
-    barriers_avoided: barriers.map((item) => ({ ...item, type: "missing_curb_ramp" })),
-  };
-  return {
-    ...corridorRoute,
-    threshold_m: null,
-    origin: { node_id: "a", coordinates: [-121.98, 37.55], snap_distance_m: 12 },
-    destination: { node_id: "c", coordinates: [-121.978, 37.55], snap_distance_m: 0 },
-    recommended_repair_ids: dollars >= 8872 ? ["r0", "r1"] : [],
-    current: blocked,
-    after_repairs: dollars >= 8872 ? open : blocked,
-  };
-}
 
 function answer(url: string): Response {
   const query = new URL(url, "http://localhost").searchParams;
@@ -110,7 +38,7 @@ const setBudget = (dollars: number) =>
 const chosenRows = () =>
   within(screen.getByRole("table", { name: /Every repair on the map/ }))
     .queryAllByRole("row", { name: /✓ Chosen/ })
-    .map((row) => within(row).getByRole("rowheader").textContent);
+    .map((row) => within(row).getByText(/^Repair \d+$/).textContent);
 const chosenMarkers = () =>
   screen
     .queryAllByRole("img", { name: /, chosen$/ })
@@ -134,7 +62,7 @@ afterEach(() => {
 describe("CityPlanner", () => {
   it("asks for the chosen city's dollar plan and its route on the same snapshot", async () => {
     await renderPlanner();
-    await userEvent.selectOptions(screen.getByLabelText("City"), "seattle");
+    await userEvent.click(screen.getByRole("radio", { name: "Seattle" }));
 
     await waitFor(() =>
       expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(
@@ -225,7 +153,7 @@ describe("CityPlanner", () => {
     expect(cells("Distance")).toEqual(["No route", "50 m"]);
     expect(cells("Barriers avoided")).toEqual([
       "No route",
-      "2: Missing curb ramp (Repair 1), repaired; Missing curb ramp (Repair 2), repaired",
+      "2: Missing curb ramp, repaired (Repair 1, Repair 2)",
     ]);
     expect(cells("Barriers still on the route")).toEqual(["No route", "None recorded"]);
     expect(screen.getByText(/12 m from A and 0 m from B/)).toBeInTheDocument();
@@ -265,6 +193,85 @@ describe("CityPlanner", () => {
     await waitFor(() => expect(lastRoute().get("origin_lon")).toBe("-121.98"));
   });
 
+  it("shows the map before and after the repairs", async () => {
+    await renderPlanner();
+    const isShown = (id: string) =>
+      fakeMapControl.instances[0].setLayoutProperty.mock.calls.findLast(
+        ([layer]) => layer === id,
+      )?.[2] === "visible";
+    expect(chosenMarkers()).toEqual(["Repair 1", "Repair 2"]);
+    await waitFor(() => expect(isShown("af-route-after")).toBe(true), { timeout: 3000 });
+
+    await userEvent.click(screen.getByRole("button", { name: "Before" }));
+
+    expect(screen.getByRole("button", { name: "Before" })).toHaveAttribute("aria-pressed", "true");
+    await waitFor(
+      () => {
+        expect(screen.getAllByRole("img", { name: /, chosen, before its repair$/ })).toHaveLength(
+          2,
+        );
+        expect(isShown("af-route-moving")).toBe(false);
+      },
+      { timeout: 3000 },
+    );
+    expect(isShown("af-route-after")).toBe(false);
+
+    await userEvent.click(screen.getByRole("button", { name: "After" }));
+    await waitFor(() => expect(isShown("af-route-after")).toBe(true), { timeout: 3000 });
+    expect(chosenMarkers()).toEqual(["Repair 1", "Repair 2"]);
+  });
+
+  it("compares both sides while the curtain is pulled by hand, then falls to the nearer one", async () => {
+    // Arrange: a map 100 pixels wide. jsdom has no pointer capture.
+    await renderPlanner();
+    const grip = screen.getByTitle("Drag to compare before and after");
+    const stage = grip.parentElement!;
+    vi.spyOn(stage, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 100, 60));
+    Object.assign(grip, { setPointerCapture: vi.fn(), hasPointerCapture: () => true });
+
+    // Act
+    fireEvent.pointerDown(grip, { clientX: 100 });
+    fireEvent.pointerMove(grip, { clientX: 40 });
+
+    // Assert
+    expect(stage.style.getPropertyValue("--share")).toBe("0.4");
+    expect(stage).toHaveAttribute("data-sweeping");
+
+    fireEvent.lostPointerCapture(grip);
+    await waitFor(() => expect(stage).not.toHaveAttribute("data-sweeping"), { timeout: 3000 });
+    expect(stage.style.getPropertyValue("--share")).toBe("0");
+    expect(screen.getByRole("button", { name: "Before" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("switches before and after at once when motion is reduced", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("reduce"),
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+    }));
+    await renderPlanner();
+
+    await userEvent.click(screen.getByRole("button", { name: "Before" }));
+
+    expect(chosenMarkers()).toEqual([]);
+    expect(screen.getAllByRole("img", { name: /before its repair$/ })).toHaveLength(2);
+  });
+
+  it("rolls the places reconnected and fills the cost bar as the budget changes", async () => {
+    await renderPlanner();
+    const impact = screen.getByRole("region", { name: /^What \$/ });
+    expect(impact).toHaveTextContent(/1\s*place reconnected/);
+    expect(impact.querySelectorAll(".af-fill")).toHaveLength(2);
+
+    setBudget(4500);
+
+    await waitFor(() => expect(impact).toHaveTextContent(/\+40%\s*modeled access/));
+    expect(impact.querySelectorAll(".af-fill")).toHaveLength(1);
+    expect(impact).toHaveTextContent("Typical cost $4,436");
+  });
+
   it("explains a point too far from any street, and draws no old route", async () => {
     await renderPlanner();
     fetchMock.mockImplementation(() => Promise.resolve(new Response("", { status: 404 })));
@@ -285,6 +292,28 @@ describe("CityPlanner", () => {
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
 
     expect(await screen.findByText(/Chosen: 2 repairs,/)).toBeInTheDocument();
+  });
+
+  it("shows the saved plan, with its date, when the service is offline", async () => {
+    // Arrange
+    const file = readFileSync("public/plans/fremont.json", "utf8");
+    fetchMock.mockImplementation(async (url: string) =>
+      url.startsWith("/plans/") ? new Response(file) : new Response("", { status: 503 }),
+    );
+
+    // Act
+    const { container } = render(<CityPlanner />);
+
+    // Assert: the pair of repairs that only help together, and a lamp at its price.
+    expect(await screen.findByText(/live planning service is offline/)).toHaveTextContent(/20\d\d/);
+    expect(screen.getByText(/Chosen: 2 repairs, .*Typical cost \$8,872/)).toBeInTheDocument();
+    const lamps = () => container.querySelectorAll('[style*="--at"][data-lit]');
+    expect(lamps()).toHaveLength(1);
+
+    setBudget(8800);
+    expect(await screen.findByText(/selected no repairs at \$8,800/)).toBeInTheDocument();
+    expect(lamps()).toHaveLength(0);
+    expect(await axeViolations(container)).toEqual([]);
   });
 
   it("does not blame the budget when the service chooses no repairs", async () => {
@@ -357,7 +386,7 @@ describe("Dollar costs", () => {
 
 it("uses the same equity setting for the city plan and before/after route", async () => {
   await renderPlanner();
-  const toggle = screen.getByRole("checkbox", { name: /prioritize repairs/i });
+  const toggle = screen.getByRole("switch", { name: /prioritize repairs/i });
   expect(toggle).toBeChecked();
 
   await userEvent.click(toggle);

@@ -1,33 +1,32 @@
 "use client";
 
-import { m } from "motion/react";
-import type { ReactNode } from "react";
-import {
-  MOTION_DURATION_S,
-  MOTION_EASE_ENTER,
-  MOTION_OFFSET_PX,
-  MOTION_VIEWPORT_AMOUNT,
-} from "./motion-tokens";
+import { useInView } from "motion/react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
 
-type RevealProps = {
+/**
+ * Comes up once when it scrolls into view (af-reveal in src/styles/motion.css). `index` staggers
+ * neighbours. Without JavaScript the noscript style in app/layout.tsx shows it at once.
+ */
+export function Reveal({
+  children,
+  index = 0,
+  className = "",
+}: {
   readonly children: ReactNode;
-  readonly delay?: number;
+  readonly index?: number;
   readonly className?: string;
-};
-
-// Fades in once when scrolled into view. The transform is dropped under reduced motion.
-export function Reveal({ children, delay = 0, className }: RevealProps) {
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const isShown = useInView(ref, { once: true, margin: "0px 0px -12% 0px" });
   return (
-    <m.div
-      // The no-JavaScript fallback in app/layout.tsx shows anything carrying this attribute.
+    <div
+      ref={ref}
       data-reveal=""
-      className={className}
-      initial={{ opacity: 0, y: MOTION_OFFSET_PX }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: MOTION_VIEWPORT_AMOUNT }}
-      transition={{ duration: MOTION_DURATION_S.slow, ease: MOTION_EASE_ENTER, delay }}
+      data-shown={isShown ? "" : undefined}
+      className={`af-reveal ${className}`}
+      style={{ "--i": index } as CSSProperties}
     >
       {children}
-    </m.div>
+    </div>
   );
 }

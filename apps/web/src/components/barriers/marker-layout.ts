@@ -1,18 +1,12 @@
-import type { Map as MapLibreMap, Marker } from "maplibre-gl";
-import type { LngLat } from "@/lib/barriers";
-
 // Barriers a few metres apart land on the same pixels. Zoomed out, such markers become one
 // numbered button that zooms in; zoomed in, they are nudged apart so each can be clicked.
 
-/** Least distance between marker centres: a 40 px marker plus its source badge. */
-export const MARKER_GAP_PX = 56;
+/** Least distance between marker centres: a 42 px beacon with its badges next to a 52 px cluster. */
+export const MARKER_GAP_PX = 62;
 /** From this zoom on, every barrier has its own marker. */
 export const SPREAD_ZOOM = 18;
 const SPREAD_PASSES = 80;
-const CLUSTER_FIT_PADDING_PX = 64;
 const GOLDEN_ANGLE = 2.4;
-const CLUSTER_CLASS =
-  "af-drop flex size-12 cursor-pointer items-center justify-center rounded-full border-[3px] border-surface bg-ink text-base font-bold text-surface shadow-lift outline-offset-4";
 
 type ScreenPoint = { readonly id: string; readonly x: number; readonly y: number };
 export type MarkerGroup = {
@@ -81,76 +75,4 @@ export function layoutMarkers(
     ids,
     offset: [xs[index]! - x, ys[index]! - y],
   }));
-}
-
-function meanLocation(locations: readonly LngLat[]): LngLat {
-  const mean = (pick: (point: LngLat) => number) =>
-    locations.reduce((sum, point) => sum + pick(point), 0) / locations.length;
-  return { lng: mean((point) => point.lng), lat: mean((point) => point.lat) };
-}
-
-function createClusterElement(count: number, onOpen: () => void): HTMLButtonElement {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = CLUSTER_CLASS;
-  button.textContent = String(count);
-  button.setAttribute("aria-label", `${count} barriers close together. Zoom in to show each one.`);
-  button.addEventListener("click", onOpen);
-  return button;
-}
-
-function openCluster(map: MapLibreMap, locations: readonly LngLat[], isAnimated: boolean): void {
-  const lngs = locations.map((point) => point.lng);
-  const lats = locations.map((point) => point.lat);
-  const camera = map.cameraForBounds(
-    [
-      [Math.min(...lngs), Math.min(...lats)],
-      [Math.max(...lngs), Math.max(...lats)],
-    ],
-    { padding: CLUSTER_FIT_PADDING_PX },
-  );
-  const center = meanLocation(locations);
-  // The button is about to be replaced by the markers it stood for; keep focus on the map.
-  map.getCanvas().focus({ preventScroll: true });
-  map.easeTo({
-    center: [center.lng, center.lat],
-    // Always at least one step closer, so pressing repeatedly ends with separate markers.
-    zoom: Math.min(SPREAD_ZOOM, Math.max(camera?.zoom ?? 0, map.getZoom() + 1)),
-    animate: isAnimated,
-  });
-}
-
-/** Arranges the markers for the current view. Returns the cluster markers it added. */
-export function arrangeMarkers(
-  map: MapLibreMap,
-  MarkerClass: typeof Marker,
-  markers: ReadonlyMap<string, Marker>,
-  locations: ReadonlyMap<string, LngLat>,
-  selectedId: string | null,
-  isAnimated: boolean,
-): readonly Marker[] {
-  const focused = document.activeElement;
-  // The selected and the focused marker never vanish into a group.
-  const pinned = new Set(
-    [...markers]
-      .filter(([id, marker]) => id === selectedId || marker.getElement() === focused)
-      .map(([id]) => id),
-  );
-  const points = [...locations].map(([id, { lng, lat }]) => {
-    const { x, y } = map.project([lng, lat]);
-    return { id, x, y };
-  });
-  return layoutMarkers(points, pinned, map.getZoom() < SPREAD_ZOOM).flatMap(({ ids, offset }) => {
-    const members = ids.flatMap((id) => markers.get(id) ?? []);
-    const isCluster = members.length > 1;
-    members.forEach((marker) => {
-      marker.getElement().hidden = isCluster;
-      if (!isCluster) marker.setOffset([...offset]);
-    });
-    if (!isCluster) return [];
-    const places = ids.flatMap((id) => locations.get(id) ?? []);
-    const { lng, lat } = meanLocation(places);
-    const element = createClusterElement(ids.length, () => openCluster(map, places, isAnimated));
-    return [new MarkerClass({ element, offset: [...offset] }).setLngLat([lng, lat]).addTo(map)];
-  });
 }

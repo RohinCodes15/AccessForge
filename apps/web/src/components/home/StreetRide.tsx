@@ -1,0 +1,197 @@
+"use client";
+
+import {
+  animate,
+  m,
+  useInView,
+  useMotionValue,
+  useTransform,
+  type MotionValue,
+} from "motion/react";
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
+import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
+import { ConfettiBurst } from "@/components/ui/ConfettiBurst";
+import { PageIcon, PlaceIcon } from "@/components/ui/Icon";
+import { Corner, Rider, Truck } from "./StreetCast";
+import { StreetScenery } from "./StreetScenery";
+import { CLINIC_X, HOME_X, pan, RIDE_ENDS, STREETS, WORLD } from "./street-ride";
+
+const SPEED_PER_S = 260;
+/** The crew cuts a new ramp before the rider sets off again. */
+const REPAIR_S = 1.1;
+const BUMP_S = 0.55;
+/** The skyline slides less than the street, so it reads as far away. */
+const SKYLINE_SHARE = 0.22;
+
+type Ride = "rolling" | "blocked" | "arrived";
+
+/**
+ * One trip along a street, from the side. The rider rolls from home, bumps to a stop at the first
+ * corner without a ramp, and reaches the clinic only when both are repaired.
+ */
+export function StreetRide({
+  fixed,
+  summary,
+  skyline,
+}: {
+  /** Corners repaired, in route order. */
+  readonly fixed: number;
+  /** Text alternative, also announced when it changes. */
+  readonly summary: string;
+  /** A server-drawn skyline for behind the street. */
+  readonly skyline?: ReactNode;
+}) {
+  const summaryId = useId();
+  const viewRef = useRef<HTMLDivElement>(null);
+  const { x, bump, ride } = useRide(viewRef, fixed);
+  const slide = useCamera(viewRef, x);
+  const far = useTransform(slide, (value) => value * SKYLINE_SHARE);
+  return (
+    <figure>
+      <div
+        ref={viewRef}
+        className="relative h-[21rem] overflow-hidden rounded-panel border border-line bg-linear-to-b from-abyss via-canvas via-45% to-raised sm:h-[26rem]"
+      >
+        <m.div aria-hidden="true" style={{ x: far }} className="absolute inset-0">
+          {skyline}
+        </m.div>
+        <m.svg
+          role="img"
+          aria-labelledby={summaryId}
+          viewBox={`0 0 ${WORLD.width} ${WORLD.height}`}
+          className="absolute inset-y-0 left-0 h-full max-w-none overflow-visible"
+          style={{ x: slide }}
+        >
+          <StreetScenery x={x} />
+          {STREETS.map(({ from }, index) => (
+            <Corner
+              key={from}
+              at={from}
+              isFixed={index < fixed}
+              isHit={ride === "blocked" && index === fixed}
+            />
+          ))}
+          <Rider x={x} bump={bump} fixed={fixed} />
+          {fixed > 0 ? <Truck key={fixed} corner={STREETS[fixed - 1]!.from} /> : null}
+        </m.svg>
+        {ride === "arrived" ? (
+          <div className="absolute top-1/2 right-[28%] sm:right-[14%]">
+            <ConfettiBurst className="size-[26rem]" />
+          </div>
+        ) : null}
+      </div>
+      <figcaption>
+        <RideTrack x={x} fixed={fixed} ride={ride} />
+        <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
+          <p id={summaryId} aria-live="polite" className="font-semibold text-ink">
+            {summary}
+          </p>
+          <p className="text-small text-muted">Illustration, not a map or a real result.</p>
+        </div>
+      </figcaption>
+    </figure>
+  );
+}
+
+/** Rolls the rider to where this repair choice lets the trip go, once the street is on screen. */
+function useRide(viewRef: RefObject<HTMLDivElement | null>, fixed: number) {
+  const isInstant = usePrefersReducedMotion();
+  const isInView = useInView(viewRef, { amount: 0.5 });
+  const x = useMotionValue<number>(HOME_X);
+  const bump = useMotionValue(0);
+  const [ended, setEnded] = useState<number | null>(null);
+  const goal = RIDE_ENDS[fixed] ?? CLINIC_X;
+
+  useEffect(() => {
+    if (isInstant) {
+      x.set(goal);
+      return;
+    }
+    if (!isInView) return;
+    // A trip that now ends sooner starts again from home.
+    if (x.get() > goal) x.set(HOME_X);
+    let isCancelled = false;
+    const roll = animate(x, goal, {
+      delay: x.get() === HOME_X ? 0.2 : REPAIR_S,
+      duration: Math.max(0.2, (goal - x.get()) / SPEED_PER_S),
+      ease: [0.45, 0.05, 0.4, 1],
+    });
+    bump.set(0);
+    roll.then(() => {
+      if (isCancelled) return;
+      setEnded(fixed);
+      if (goal !== CLINIC_X)
+        animate(bump, [0, 1, -0.35, 0.5, 0], { duration: BUMP_S, ease: "easeOut" });
+    });
+    return () => {
+      isCancelled = true;
+      roll.stop();
+    };
+  }, [isInstant, isInView, fixed, goal, x, bump]);
+
+  const hasEnded = isInstant || ended === fixed;
+  const ride: Ride = !hasEnded ? "rolling" : goal === CLINIC_X ? "arrived" : "blocked";
+  return { x, bump, ride };
+}
+
+/** Slides the street so the rider stays in view, whatever the width of the screen. */
+function useCamera(viewRef: RefObject<HTMLDivElement | null>, x: MotionValue<number>) {
+  const width = useMotionValue(0);
+  const height = useMotionValue(0);
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    const observer = new ResizeObserver(() => {
+      width.set(view.clientWidth);
+      height.set(view.clientHeight);
+    });
+    observer.observe(view);
+    return () => observer.disconnect();
+  }, [viewRef, width, height]);
+  return useTransform(() => {
+    const scale = height.get() / WORLD.height;
+    return -pan(x.get() * scale, width.get(), WORLD.width * scale);
+  });
+}
+
+/** The whole trip at a glance, because a phone shows only part of the street at once. */
+function RideTrack({
+  x,
+  fixed,
+  ride,
+}: {
+  readonly x: MotionValue<number>;
+  readonly fixed: number;
+  readonly ride: Ride;
+}) {
+  const share = (at: number) => (at - HOME_X) / (CLINIC_X - HOME_X);
+  const drawn = useTransform(x, (value) => share(value));
+  const isOpen = fixed === STREETS.length;
+  return (
+    <div aria-hidden="true" className="mt-5 flex items-center gap-3">
+      <PageIcon href="/" />
+      <div className="relative h-2.5 flex-1 rounded-full bg-raised">
+        <div className="absolute inset-0 overflow-hidden rounded-full">
+          <m.div
+            style={{ scaleX: drawn }}
+            className={`h-full origin-left rounded-full ${isOpen ? "bg-success" : "bg-blocked"}`}
+          />
+        </div>
+        {STREETS.map(({ from }, index) => (
+          <span
+            key={from}
+            style={{ left: `${share(from) * 100}%` }}
+            className={`absolute top-1/2 grid size-6 -translate-1/2 place-items-center rounded-full border-2 bg-canvas ${
+              index < fixed ? "border-success text-success" : "border-blocked text-blocked"
+            } ${ride === "blocked" && index === fixed ? "af-shake" : ""}`}
+          >
+            <svg viewBox="0 0 12 12" className="size-3 fill-none stroke-current" strokeWidth={2.4}>
+              <path d={index < fixed ? "M2 6.5L5 9.5L10 3" : "M3 3L9 9M9 3L3 9"} />
+            </svg>
+          </span>
+        ))}
+      </div>
+      <PlaceIcon type="health" />
+    </div>
+  );
+}

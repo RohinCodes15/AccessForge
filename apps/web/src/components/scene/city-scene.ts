@@ -1,0 +1,335 @@
+import {
+  AdditiveBlending,
+  BufferAttribute,
+  BufferGeometry,
+  CircleGeometry,
+  InstancedBufferAttribute,
+  InstancedBufferGeometry,
+  MathUtils,
+  Mesh,
+  PerspectiveCamera,
+  Plane,
+  PlaneGeometry,
+  Raycaster,
+  Scene,
+  ShaderMaterial,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+} from "three";
+import { modelPoint, type CityModel } from "@/lib/city-model";
+import { buildingMesh, streetMesh, type MeshData } from "./city-mesh";
+import { BARRIERS, BUILDINGS, GROUND, STREETS } from "./city-shaders";
+import { spreadOut } from "./spread-out";
+
+// A demo city's real buildings and streets at blue hour. The buildings rise, the lamps come on, the
+// barriers land, and the camera circles slowly. Loaded on demand by CityBackdrop.
+
+export type SceneCity = {
+  readonly model: CityModel;
+  /** Longitude and latitude of each barrier. */
+  readonly barriers: readonly (readonly [number, number])[];
+};
+export type CityScene = {
+  readonly resize: () => void;
+  readonly setPlaying: (isPlaying: boolean) => void;
+  /** Pointer position over the window, each from -1 to 1. */
+  readonly lean: (x: number, y: number) => void;
+  /** How far the page has scrolled past the city, 0 to 1. The camera flies down into the streets. */
+  readonly approach: (share: number) => void;
+  /** Makes the city on show give way to another. */
+  readonly show: (city: SceneCity) => void;
+  readonly dispose: () => void;
+};
+
+const INTRO_S = 4.2;
+const FIRST_LANDING_S = 2.4;
+const LANDING_STAGGER_S = 0.17;
+const SINK_S = 0.5;
+const ORBIT_RAD_PER_S = 0.03;
+const START_ANGLE = 0.5;
+const LEAN_RAD = { x: 0.14, y: 0.05 } as const;
+/** The camera comes down from above the roofs until the towers stand against the sky. */
+const ELEVATION = { start: 0.98, end: 0.27 } as const;
+const FIELD_OF_VIEW = 26;
+const DISTANCE_M = 1650;
+/** At the end of the flight down: this much closer, and seen from this much higher. */
+const DIVE = { closer: 0.55, higher: 0.5 } as const;
+const LOOK_AT_M = 60;
+const MAX_BARRIERS = 14;
+const BARRIER_GAP_M = 42;
+const RING_M = 120;
+const BEAM_M = 190;
+const MAX_PIXEL_RATIO = 1.5;
+/** Below this the words stand above the city instead of beside it. */
+const STACKED_WIDTH = 1024;
+/** Slower than this on average and the scene settles into a still picture. */
+const SLOW_FRAME_MS = 45;
+const FRAMES_TO_JUDGE = 40;
+const LONGEST_STEP_MS = 60;
+
+const easeOut = (t: number) => 1 - (1 - t) ** 4;
+const share = (time: number, start: number, length: number) =>
+  MathUtils.clamp((time - start) / length, 0, 1);
+
+function toGeometry({ position, normal, detail, index }: MeshData): BufferGeometry {
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(position, 3));
+  if (normal) geometry.setAttribute("normal", new BufferAttribute(normal, 3));
+  geometry.setAttribute("detail", new BufferAttribute(detail, 4));
+  geometry.setIndex(new BufferAttribute(index, 1));
+  return geometry;
+}
+
+function barrierGeometry({ model, barriers }: SceneCity): InstancedBufferGeometry {
+  const spots = spreadOut(
+    barriers
+      .map(([lng, lat]) => modelPoint(model.center, { lng, lat }))
+      .filter(([x, z]) => Math.hypot(x, z) < model.radius * 0.7),
+    BARRIER_GAP_M,
+  ).slice(0, MAX_BARRIERS);
+  const geometry = new InstancedBufferGeometry();
+  const square = new PlaneGeometry(1, 1);
+  geometry.index = square.index;
+  geometry.setAttribute("position", square.getAttribute("position"));
+  geometry.setAttribute(
+    "spot",
+    new InstancedBufferAttribute(
+      new Float32Array(
+        spots.flatMap(([x, z], order) => [
+          x,
+          z,
+          FIRST_LANDING_S + order * LANDING_STAGGER_S,
+          order,
+        ]),
+      ),
+      4,
+    ),
+  );
+  geometry.instanceCount = spots.length;
+  return geometry;
+}
+
+/** Builds the scene on a canvas. `isStill` draws the finished city once, with no movement. */
+export function createCityScene(
+  canvas: HTMLCanvasElement,
+  first: SceneCity,
+  { isStill, onSettled }: { readonly isStill: boolean; readonly onSettled: () => void },
+): CityScene {
+  const renderer = new WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: true,
+    powerPreference: "high-performance",
+  });
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 40, 6000);
+  // One object holds each value, so every material reads the same clock.
+  const uniforms = {
+    uClock: { value: isStill ? INTRO_S * 2 : 0 },
+    uSink: { value: 0 },
+    uRadius: { value: first.model.radius },
+    uEye: { value: new Vector3() },
+    uTorch: { value: new Vector3() },
+    uIsStill: { value: isStill ? 1 : 0 },
+  };
+  const glow = {
+    transparent: true,
+    premultipliedAlpha: true,
+    blending: AdditiveBlending,
+    depthWrite: false,
+  } as const;
+  const shaded = (
+    { vertex, fragment }: { readonly vertex: string; readonly fragment: string },
+    extra: ConstructorParameters<typeof ShaderMaterial>[0] = {},
+  ) =>
+    new ShaderMaterial({
+      vertexShader: vertex,
+      fragmentShader: fragment,
+      ...extra,
+      uniforms: { ...uniforms, ...extra.uniforms },
+    });
+
+  const ground = new Mesh(
+    new CircleGeometry(first.model.radius, 64).rotateX(-Math.PI / 2).translate(0, -0.5, 0),
+    shaded(GROUND),
+  );
+  const buildings = new Mesh(new BufferGeometry(), shaded(BUILDINGS));
+  const streets = new Mesh(new BufferGeometry(), shaded(STREETS, glow));
+  const rings = new Mesh(
+    new InstancedBufferGeometry(),
+    shaded(BARRIERS, { ...glow, uniforms: { uSize: { value: RING_M }, uIsBeam: { value: 0 } } }),
+  );
+  const beams = new Mesh(
+    rings.geometry,
+    shaded(BARRIERS, {
+      ...glow,
+      depthTest: false,
+      uniforms: { uSize: { value: BEAM_M }, uIsBeam: { value: 1 } },
+    }),
+  );
+  const parts = [ground, buildings, streets, rings, beams];
+  parts.forEach((part, order) => {
+    // Everything stands inside the camera's view, and moves in the shader where three cannot see.
+    part.frustumCulled = false;
+    part.renderOrder = order;
+  });
+  scene.add(...parts);
+
+  function build(city: SceneCity): void {
+    [buildings, streets, rings].forEach(({ geometry }) => geometry.dispose());
+    buildings.geometry = toGeometry(buildingMesh(city.model));
+    streets.geometry = toGeometry(streetMesh(city.model));
+    rings.geometry = barrierGeometry(city);
+    beams.geometry = rings.geometry;
+    uniforms.uRadius.value = city.model.radius;
+  }
+  build(first);
+
+  let width = 1;
+  let height = 1;
+  /** Runs on from city to city, so the camera never jumps when one gives way to another. */
+  let orbit = isStill ? INTRO_S : 0;
+  let next: SceneCity | null = null;
+  let last: number | null = null;
+  let frame = 0;
+  let isPlaying = false;
+  let slowness = 0;
+  let judged = 0;
+  const pointer = { x: 0, y: 0, atX: 0, atY: 0, strength: 0, isThere: false };
+  const dive = { to: 0, at: 0 };
+  const raycaster = new Raycaster();
+  const street = new Plane(new Vector3(0, 1, 0), 0);
+  const target = new Vector3();
+
+  function aimTorch(): void {
+    pointer.strength += ((pointer.isThere ? 1 : 0) - pointer.strength) * 0.05;
+    raycaster.setFromCamera(new Vector2(pointer.atX, -pointer.atY), camera);
+    if (raycaster.ray.intersectPlane(street, target)) {
+      uniforms.uTorch.value.set(target.x, target.z, pointer.strength);
+    }
+  }
+
+  function draw(): void {
+    pointer.atX += (pointer.x - pointer.atX) * 0.07;
+    pointer.atY += (pointer.y - pointer.atY) * 0.07;
+    const arrived = easeOut(share(orbit, 0, INTRO_S));
+    const angle = START_ANGLE - (1 - arrived) * 0.5 + orbit * ORBIT_RAD_PER_S;
+    const turn = angle + pointer.atX * LEAN_RAD.x;
+    dive.at += (dive.to - dive.at) * 0.14;
+    const elevation =
+      MathUtils.lerp(ELEVATION.start, ELEVATION.end, arrived) +
+      pointer.atY * LEAN_RAD.y +
+      dive.at * DIVE.higher;
+    // Far enough back that the city still fills a narrow phone without spilling off it.
+    const distance =
+      DISTANCE_M * Math.max(1, 0.8 / Math.sqrt(width / height)) * (1 - dive.at * DIVE.closer);
+    camera.position.set(
+      Math.sin(turn) * Math.cos(elevation) * distance,
+      Math.sin(elevation) * distance,
+      Math.cos(turn) * Math.cos(elevation) * distance,
+    );
+    camera.lookAt(0, LOOK_AT_M, 0);
+    camera.updateMatrixWorld();
+    uniforms.uEye.value.copy(camera.position);
+    if (!isStill) aimTorch();
+    renderer.render(scene, camera);
+  }
+
+  function step(seconds: number): void {
+    orbit += seconds;
+    uniforms.uClock.value += seconds;
+    if (!next) return;
+    uniforms.uSink.value = Math.min(1, uniforms.uSink.value + seconds / SINK_S);
+    if (uniforms.uSink.value < 1) return;
+    build(next);
+    next = null;
+    uniforms.uSink.value = 0;
+    uniforms.uClock.value = 0;
+  }
+
+  function tick(now: number): void {
+    if (!isPlaying) return;
+    const elapsed = last === null ? 16 : now - last;
+    last = now;
+    // A long gap (a background tab, a stalled frame) must not jump the city forward.
+    step(Math.min(elapsed, LONGEST_STEP_MS) / 1000);
+    draw();
+    judged += 1;
+    slowness += elapsed;
+    if (judged === FRAMES_TO_JUDGE) {
+      if (slowness / judged > SLOW_FRAME_MS) {
+        settle();
+        return;
+      }
+      judged = 0;
+      slowness = 0;
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  /** Too slow to animate well here: show the finished city as a picture and stop. */
+  function settle(): void {
+    isPlaying = false;
+    orbit = Math.max(orbit, INTRO_S);
+    uniforms.uClock.value = INTRO_S * 2;
+    draw();
+    onSettled();
+  }
+
+  return {
+    resize() {
+      width = canvas.clientWidth || 1;
+      height = canvas.clientHeight || 1;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      // The city stands to the right of the headline, or under the search box.
+      const focus = width < STACKED_WIDTH ? { x: 0.5, y: 0.65 } : { x: 0.66, y: 0.6 };
+      camera.setViewOffset(
+        width,
+        height,
+        (0.5 - focus.x) * width,
+        (0.5 - focus.y) * height,
+        width,
+        height,
+      );
+      camera.updateProjectionMatrix();
+      draw();
+    },
+    setPlaying(willPlay) {
+      if (isStill || willPlay === isPlaying) return;
+      isPlaying = willPlay;
+      last = null;
+      judged = 0;
+      slowness = 0;
+      cancelAnimationFrame(frame);
+      if (willPlay) frame = requestAnimationFrame(tick);
+    },
+    lean(x, y) {
+      pointer.x = x;
+      pointer.y = y;
+      pointer.isThere = true;
+    },
+    approach(share) {
+      dive.to = MathUtils.clamp(share, 0, 1);
+    },
+    show(city) {
+      if (isPlaying) {
+        next = city;
+        return;
+      }
+      build(city);
+      draw();
+    },
+    dispose() {
+      isPlaying = false;
+      cancelAnimationFrame(frame);
+      parts.forEach(({ geometry, material }) => {
+        geometry.dispose();
+        material.dispose();
+      });
+      renderer.dispose();
+    },
+  };
+}

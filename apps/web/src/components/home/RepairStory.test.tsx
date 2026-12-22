@@ -1,8 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test } from "vitest";
-import { scrubKeyframes } from "./RepairRouteFigure";
-import { scenarioAt } from "./repair-scenarios";
 import { RepairStory } from "./RepairStory";
 
 describe("RepairStory", () => {
@@ -64,27 +62,24 @@ describe("RepairStory", () => {
     expect(screen.getByRole("radio", { name: "Fix one corner" })).toBeChecked();
   });
 
-  test("maps each third of the story progress to its scenario", () => {
+  test("counts what is spent and what it opens", async () => {
     // Arrange
-    const samples = [0, 0.2, 0.34, 0.6, 0.67, 0.99, 1];
+    const user = userEvent.setup();
+    render(<RepairStory />);
+    const figure = (term: RegExp) => screen.getByText(term).closest("div")!;
 
     // Act
-    const ids = samples.map((progress) => scenarioAt(progress).id);
+    await user.click(screen.getByRole("radio", { name: "Fix one corner" }));
 
     // Assert
-    expect(ids).toEqual(["today", "today", "one", "one", "both", "both", "both"]);
-  });
+    expect(figure(/spent on ramps/)).toHaveTextContent("$4,436");
+    expect(figure(/trips opened/)).toHaveTextContent("0");
 
-  test("scroll keyframes start at home, end at the clinic, and never go backwards in progress", () => {
-    // Arrange & Act
-    const { input, output } = scrubKeyframes();
+    // Act
+    await user.click(screen.getByRole("radio", { name: "Fix both corners" }));
 
     // Assert
-    expect(input).toHaveLength(output.length);
-    expect(input[0]).toBe(0);
-    expect(input.at(-1)).toBe(1);
-    expect(output[0]).toBe(80);
-    expect(output.at(-1)).toBe(480);
-    input.slice(1).forEach((value, index) => expect(value).toBeGreaterThanOrEqual(input[index]));
+    expect(figure(/spent on ramps/)).toHaveTextContent("$8,872");
+    expect(figure(/trip opened/)).toHaveTextContent("1");
   });
 });

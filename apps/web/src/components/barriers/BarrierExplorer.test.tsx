@@ -19,7 +19,7 @@ async function renderLoadedPage() {
       <BarriersPage />
     </AppShell>,
   );
-  await userEvent.setup().selectOptions(screen.getByLabelText("Data source"), "demo");
+  await userEvent.setup().click(screen.getByRole("radio", { name: "Fictional demo data" }));
   await waitFor(() => expect(fakeMapControl.instances.length).toBeGreaterThanOrEqual(1));
   act(() => fakeMapControl.instances.at(-1)!.emit("load"));
   return view;
@@ -70,7 +70,7 @@ describe("Barriers page", () => {
     const user = userEvent.setup();
     await renderLoadedPage();
 
-    await user.selectOptions(screen.getByLabelText("Barrier type"), "Missing curb ramp");
+    await user.click(screen.getByRole("radio", { name: "Missing curb ramp" }));
     await user.selectOptions(screen.getByLabelText("Verification status"), "Pending");
 
     expect(screen.getByRole("status")).toHaveTextContent("Showing 1 of 10 sample barriers.");
@@ -84,7 +84,7 @@ describe("Barriers page", () => {
     const user = userEvent.setup();
     await renderLoadedPage();
 
-    await user.selectOptions(screen.getByLabelText("Barrier type"), "Steep slope");
+    await user.click(screen.getByRole("radio", { name: "Steep slope" }));
     await user.selectOptions(screen.getByLabelText("Verification status"), "Resolved");
 
     expect(screen.getByText("No barriers match these filters.")).toBeInTheDocument();

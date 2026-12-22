@@ -60,6 +60,7 @@ async function expectCityLoaded(page: Page): Promise<void> {
   await expect(page.getByText("Showing 40 of 40 imported barriers.")).toBeVisible();
   await expect(page.getByRole("button", { name: /^View details for/ })).toHaveCount(40);
   await expect(page.locator("[data-barrier-id]")).toHaveCount(40);
+  await page.getByRole("tab", { name: "Places" }).click();
   for (const place of ["Healthcare", "Schools", "Groceries"])
     await expect(
       page.getByRole("button", { name: new RegExp(`^${place} ?, [1-9]\\d* in this view`) }),

@@ -1,100 +1,30 @@
 "use client";
 
+import { Info } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import {
-  BARRIER_TYPES,
-  BARRIER_TYPE_LABELS,
-  STATE_DISPLAY,
-  VERIFICATION_STATES,
-} from "@/lib/barriers";
-import { CountUp } from "@/components/motion/CountUp";
-import { SpotlightCard } from "@/components/motion/SpotlightCard";
-import { dataUri } from "@/lib/planning-api";
-import { FeedbackForm } from "./FeedbackForm";
+import { useEffect, useState, type ReactNode } from "react";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { StatePanel } from "@/components/ui/StatePanel";
 import { fetchSummary, type ReportSummary } from "@/lib/reports-api";
-
-const PERCENT = 100;
-const TH = "border-b border-line px-3 py-2 text-left font-semibold text-ink";
-const TD = "border-b border-line px-3 py-2 align-top";
-const NOTICE =
-  "Counts of community reports submitted to AccessForge. Unverified unless marked verified. Not an official inspection or a City of Fremont record.";
+import { FeedbackForm } from "./FeedbackForm";
+import { ReportCounts } from "./ReportCounts";
 
 function day(value: string | null): string {
   return value ? value.slice(0, 10) : "No reports yet";
 }
 
-export function summaryCsv(summary: ReportSummary, generatedAt: Date = new Date()): string {
-  const rows = [
-    ["notice", `"${NOTICE}"`],
-    ["generated_at", generatedAt.toISOString()],
-    ["source", "Community reports submitted to AccessForge (anonymous; no city records)"],
-    ["first_report_at", summary.first_report_at ?? ""],
-    ["last_report_at", summary.last_report_at ?? ""],
-    ["total_reports", summary.total],
-    [],
-    ["group", "key", "reports"],
-    ...VERIFICATION_STATES.map((state) => ["status", state, summary.by_state[state] ?? 0]),
-    ...BARRIER_TYPES.map((type) => ["barrier_type", type, summary.by_type[type] ?? 0]),
-  ];
-  return rows.map((row) => row.join(",")).join("\n");
-}
+const LIMITS = [
+  "A report is one person’s observation. “Verified” means a signed-in reviewer accepted it and recorded a reason; it is not a city inspection or an ADA determination.",
+  "Counts reflect who chose to report, not how many barriers exist.",
+  "Several reports can describe the same barrier; duplicates are not merged yet.",
+  "A repair status does not mean the repair happened because of this site.",
+  "Nothing here says a route is safe or usable.",
+] as const;
 
-function CountTable({
-  caption,
-  rows,
-  total,
-}: {
-  readonly caption: string;
-  readonly rows: readonly (readonly [string, number])[];
-  readonly total: number;
-}) {
-  return (
-    <div
-      role="region"
-      aria-label={`${caption}, scrollable table`}
-      tabIndex={0}
-      className="overflow-x-auto rounded-lg border border-line bg-surface"
-    >
-      <table className="w-full border-collapse text-sm">
-        <caption className={`${TH} border-b-0`}>{caption}</caption>
-        <thead>
-          <tr>
-            <th scope="col" className={TH}>
-              Group
-            </th>
-            <th scope="col" className={TH}>
-              Reports
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(([label, count]) => (
-            <tr key={label}>
-              <th scope="row" className={`${TD} text-left font-normal`}>
-                {label}
-              </th>
-              <td className={TD}>
-                {count}
-                <span
-                  aria-hidden="true"
-                  className="mt-1 block h-2 rounded bg-accent"
-                  style={{ width: `${total ? Math.max((count / total) * PERCENT, 1) : 1}%` }}
-                />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-export function PilotDashboard({ feedbackEmail }: { readonly feedbackEmail: string | null }) {
+function useSummary() {
   const [summary, setSummary] = useState<ReportSummary | null>(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
-
   useEffect(() => {
     const controller = new AbortController();
     fetchSummary(controller.signal)
@@ -107,176 +37,145 @@ export function PilotDashboard({ feedbackEmail }: { readonly feedbackEmail: stri
       });
     return () => controller.abort();
   }, [attempt]);
+  return {
+    summary,
+    error,
+    retry: () => {
+      setError("");
+      setAttempt((value) => value + 1);
+    },
+  };
+}
 
-  const verified = summary?.by_state.confirmed ?? 0;
-  const pending = summary?.by_state.unverified ?? 0;
-  const inRepair =
-    (summary?.by_state.repair_planned ?? 0) + (summary?.by_state.repair_completed ?? 0);
-  const resolved = summary?.by_state.resolved ?? 0;
-
+export function PilotDashboard({ feedbackEmail }: { readonly feedbackEmail: string | null }) {
+  const { summary, error, retry } = useSummary();
   return (
-    <div className="space-y-10">
+    <div className="space-y-20 sm:space-y-28">
       <section aria-labelledby="counts-heading">
         <h2 id="counts-heading" className="af-h2">
           Reports received
         </h2>
         {error ? (
-          <div role="alert" className="mt-3">
-            <p>{error}</p>
-            <button
-              type="button"
-              className="min-h-11 underline"
-              onClick={() => {
-                setError("");
-                setAttempt((value) => value + 1);
-              }}
-            >
-              Retry summary
-            </button>
-          </div>
-        ) : !summary ? (
-          <p role="status" className="mt-3 text-muted">
-            Loading report counts…
-          </p>
+          <StatePanel
+            kind="error"
+            title="The report counts did not load"
+            headingLevel="h3"
+            onRetry={retry}
+            retryLabel="Retry summary"
+            className="mt-6"
+          >
+            {error}
+          </StatePanel>
+        ) : summary ? (
+          <ReportCounts summary={summary} />
         ) : (
-          <>
-            <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              {(
-                [
-                  ["Total reports", summary.total, "Everything submitted through this site."],
-                  ["Verified", verified, "Confirmed by a signed-in reviewer."],
-                  ["Pending", pending, "Not yet checked. Treat as unconfirmed."],
-                  ["Repair underway", inRepair, "Repair planned, or done but not yet rechecked."],
-                  ["Resolved", resolved, "Repair rechecked on site by a reviewer."],
-                ] as const
-              ).map(([label, value, note]) => (
-                <SpotlightCard key={label} className="rounded-lg border border-line bg-surface p-4">
-                  <dt className="text-sm font-medium text-muted">{label}</dt>
-                  <dd className="mt-1 text-3xl font-bold text-ink">
-                    <CountUp value={value} />
-                  </dd>
-                  <dd className="mt-1 text-sm text-muted">{note}</dd>
-                </SpotlightCard>
-              ))}
-            </dl>
-            {summary.total === 0 ? (
-              <p className="mt-4 text-muted">
-                No reports have been submitted yet.{" "}
-                <Link href="/report" className="font-semibold text-accent underline">
-                  Report the first barrier
-                </Link>
-                .
-              </p>
-            ) : null}
-            <div className="mt-4 grid gap-4 lg:grid-cols-2">
-              <CountTable
-                caption="By verification status"
-                total={summary.total}
-                rows={VERIFICATION_STATES.map(
-                  (state) => [STATE_DISPLAY[state].label, summary.by_state[state] ?? 0] as const,
-                )}
-              />
-              <CountTable
-                caption="By barrier type"
-                total={summary.total}
-                rows={BARRIER_TYPES.map(
-                  (type) => [BARRIER_TYPE_LABELS[type], summary.by_type[type] ?? 0] as const,
-                )}
-              />
-            </div>
-            <p className="mt-4">
-              <a
-                className="inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-4 font-semibold text-accent underline"
-                download="accessforge-pilot-summary.csv"
-                href={dataUri("text/csv", summaryCsv(summary))}
-              >
-                Download pilot summary (CSV)
-              </a>
-            </p>
-          </>
+          <Skeleton label="Loading report counts…" className="mt-8 h-128 rounded-card" />
         )}
       </section>
 
-      <section aria-labelledby="provenance-heading">
-        <h2 id="provenance-heading" className="af-h2">
-          Where the data comes from
-        </h2>
-        <dl className="mt-3 grid max-w-prose grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-          <dt className="font-semibold text-ink">Run by</dt>
-          <dd>
-            AccessForge, an independent community project piloting in Fremont, California. Not
-            affiliated with or endorsed by the City of Fremont.
-          </dd>
-          <dt className="font-semibold text-ink">Source</dt>
-          <dd>
-            Community reports submitted through this site. Repair statuses are recorded by
-            AccessForge reviewers. No City records are loaded.
-          </dd>
-          <dt className="font-semibold text-ink">First report</dt>
-          <dd>{summary ? day(summary.first_report_at) : "Unavailable"}</dd>
-          <dt className="font-semibold text-ink">Latest report</dt>
-          <dd>{summary ? day(summary.last_report_at) : "Unavailable"}</dd>
-          <dt className="font-semibold text-ink">Locations</dt>
-          <dd>
-            Shown on the{" "}
-            <Link href="/barriers" className="font-semibold text-accent underline">
-              barrier map and list
-            </Link>
-            . Reports are anonymous; no names or contact details are stored.
-          </dd>
-        </dl>
-      </section>
+      <div className="grid gap-x-16 gap-y-20 lg:grid-cols-2">
+        <Provenance summary={summary} />
+        <section aria-labelledby="limits-heading">
+          <h2 id="limits-heading" className="af-h2">
+            Method and limits
+          </h2>
+          <ul className="mt-6">
+            {LIMITS.map((limit) => (
+              <li key={limit} className="flex gap-3.5 border-t border-line/60 py-4">
+                <Info aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-accent" />
+                {limit}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
 
-      <section aria-labelledby="modeled-heading">
-        <h2 id="modeled-heading" className="af-h2">
-          Modeled repair planning
-        </h2>
-        <p className="mt-2 max-w-prose">
-          The repair planner runs on real Fremont streets from OpenStreetMap around Fremont BART.
-          Its barriers are raised curbs mapped in OpenStreetMap, which nobody has checked on site,
-          and community reports of severity 3 or higher. Its budget is in repair units, not dollars.
-          Every result is a modeled estimate. Compare scenarios and download results in the{" "}
-          <Link href="/planner" className="font-semibold text-accent underline">
-            repair planner
-          </Link>
-          .
-        </p>
-      </section>
-
-      <section aria-labelledby="limits-heading">
-        <h2 id="limits-heading" className="af-h2">
-          Method and limits
-        </h2>
-        <ul className="mt-3 max-w-prose list-disc space-y-1 pl-5">
-          <li>
-            A report is one person’s observation. “Verified” means a signed-in reviewer accepted it
-            and recorded a reason; it is not a city inspection or an ADA determination.
-          </li>
-          <li>Counts reflect who chose to report, not how many barriers exist.</li>
-          <li>Several reports can describe the same barrier; duplicates are not merged yet.</li>
-          <li>A repair status does not mean the repair happened because of this site.</li>
-          <li>Nothing here says a route is safe or usable.</li>
-        </ul>
-      </section>
-
-      <section aria-labelledby="feedback-heading">
-        <h2 id="feedback-heading" className="af-h2">
-          Feedback from advocates, residents, and city staff
-        </h2>
-        <FeedbackForm />
-        {feedbackEmail ? (
-          <p className="mt-4 max-w-prose text-muted">
-            Prefer email? Write to{" "}
-            <a
-              className="font-semibold text-accent underline"
-              href={`mailto:${feedbackEmail}?subject=${encodeURIComponent("AccessForge pilot feedback")}`}
-            >
-              {feedbackEmail}
-            </a>
-            .
+      <section
+        aria-labelledby="modeled-heading"
+        className="af-card grid items-center gap-x-12 gap-y-6 p-6 sm:p-10 lg:grid-cols-[1fr_auto]"
+      >
+        <div>
+          <h2 id="modeled-heading" className="af-h2">
+            Modeled repair planning
+          </h2>
+          <p className="mt-4 max-w-[72ch] text-muted">
+            The repair planner runs on real Fremont streets from OpenStreetMap around Fremont BART.
+            Its barriers are raised curbs mapped in OpenStreetMap, which nobody has checked on site,
+            and community reports of severity 3 or higher. Budgets use typical modeled repair costs
+            in US dollars, not quotes. Every result is a modeled estimate.
           </p>
-        ) : null}
+        </div>
+        <Link href="/planner" className="af-button-primary">
+          Open the repair planner
+        </Link>
+      </section>
+
+      <section
+        aria-labelledby="feedback-heading"
+        className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]"
+      >
+        <div>
+          <h2 id="feedback-heading" className="af-h2">
+            Feedback from advocates, residents, and city staff
+          </h2>
+          {feedbackEmail ? (
+            <p className="mt-4 text-muted">
+              Prefer email? Write to{" "}
+              <a
+                className="af-link break-words"
+                href={`mailto:${feedbackEmail}?subject=${encodeURIComponent("AccessForge pilot feedback")}`}
+              >
+                {feedbackEmail}
+              </a>
+              .
+            </p>
+          ) : null}
+        </div>
+        <FeedbackForm />
       </section>
     </div>
+  );
+}
+
+function Provenance({ summary }: { readonly summary: ReportSummary | null }) {
+  const facts: readonly (readonly [string, ReactNode])[] = [
+    [
+      "Run by",
+      "AccessForge, an independent community project piloting in Fremont, California. Not affiliated with or endorsed by the City of Fremont.",
+    ],
+    [
+      "Source",
+      "Community reports submitted through this site. Repair statuses are recorded by AccessForge reviewers. No City records are loaded.",
+    ],
+    ["First report", summary ? day(summary.first_report_at) : "Unavailable"],
+    ["Latest report", summary ? day(summary.last_report_at) : "Unavailable"],
+    [
+      "Locations",
+      <>
+        Shown on the{" "}
+        <Link href="/barriers" className="af-link">
+          barrier map and list
+        </Link>
+        . Reports are anonymous; no names or contact details are stored.
+      </>,
+    ],
+  ];
+  return (
+    <section aria-labelledby="provenance-heading">
+      <h2 id="provenance-heading" className="af-h2">
+        Where the data comes from
+      </h2>
+      <dl className="mt-6">
+        {facts.map(([term, fact]) => (
+          <div
+            key={term}
+            className="grid gap-x-6 gap-y-1 border-t border-line/60 py-4 sm:grid-cols-[8rem_1fr]"
+          >
+            <dt className="font-bold">{term}</dt>
+            <dd className="text-muted">{fact}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }

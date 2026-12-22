@@ -1,261 +1,55 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { MapEventType, Map as MapLibreMap, Marker } from "maplibre-gl";
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode, type RefObject } from "react";
-import type { BadgeTone } from "@/components/ui/Badge";
-import {
-  SOURCE_CODES,
-  verificationDisplay,
-  barrierSummary,
-  type Barrier,
-  type LngLat,
-} from "@/lib/barriers";
-import { FREMONT_CENTER, FREMONT_ZOOM, MAX_FIT_ZOOM, basemap } from "@/lib/basemap";
+import type { MapEventType, Marker } from "maplibre-gl";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import type { Barrier, LngLat } from "@/lib/barriers";
+import { FREMONT_CENTER, MAX_FIT_ZOOM } from "@/lib/basemap";
 import { fetchStreets, lockBounds, streetBounds } from "@/lib/network-api";
-
 import { MapLocationSelection } from "./MapLocationSelection";
-import { MapKey } from "./MapKey";
+import { MapOverlay } from "./MapOverlay";
+import { PlaceTag } from "./PlaceTag";
 import { SkipFlightButton } from "./SkipFlightButton";
+import { createMarkerElement, styleMarker } from "./barrier-marker";
 import { loadLandingTiles, type LandingTile } from "./landing-tiles";
-import { arrangeMarkers } from "./marker-layout";
+import { createMarkerArranger } from "./marker-arranger";
+import { showBarrierReach } from "./map-interactions";
 import {
-  FLYOVER_MAX_PITCH,
-  addCityscape,
-  flyoverStartView,
-  isAtOverview,
-  playFlyover,
-} from "./map-flyover";
-import { addInteractionLayers, showBarrierReach } from "./map-interactions";
-import {
-  addDestinationLayers,
-  emptyCounts,
   metersBetween,
   refreshDestinations,
   setHiddenPlaceTypes,
   trackDestinationHover,
-  type DestinationCounts,
   type DestinationHover,
 } from "./map-destinations";
-import { DESTINATION_TYPES, type DestinationTypeId } from "./place-types";
+import { FIT_PADDING, pointBounds, prefersReducedMotion, useMapInstance } from "./use-map-instance";
+import type { PlaceTypes } from "./use-place-types";
 
-type MapStatus = "loading" | "ready" | "error";
-
+export type MapInset = { readonly top: number; readonly left: number; readonly bottom: number };
 type BarrierMapProps = {
   readonly barriers: readonly Barrier[];
   readonly selectedId: string | null;
   readonly onSelect: (id: string) => void;
   readonly onLocationSelect?: (location: LngLat) => void;
   readonly location?: LngLat | null;
-  /** Height of the map itself; the key sits below it and never takes the map's room. */
+  /** Size and shape of the map itself. */
   readonly className?: string;
-  /** Overlays drawn on the map, such as the legend. */
-  readonly children?: ReactNode;
+  /** The place switches, which stand somewhere else on the page. */
+  readonly placeTypes: PlaceTypes;
+  /** Pixels covered by other parts of the page, so the camera centres on what is left. */
+  readonly inset?: MapInset;
   /** Opens with a 3D camera flyover instead of framing the markers. */
   readonly isFlyover?: boolean;
   /** City to open on. Without it the map opens on Fremont and locks to the pilot streets. */
   readonly center?: LngLat;
-  /** Selecting a marker leaves the map, so no selection highlight is drawn or keyed. */
-  readonly isPreview?: boolean;
-  /** Leaves the mouse wheel to the page, for maps inside a scroll-driven story. */
-  readonly isWheelZoomOff?: boolean;
 };
 
-const MAP_TITLE = "Accessibility barrier map";
-const BASEMAP = basemap(process.env.NEXT_PUBLIC_MAPTILER_KEY);
-// Extra room at the bottom keeps markers clear of the legend and attribution.
-export const FIT_PADDING = { top: 64, right: 64, bottom: 112, left: 64 };
-
-// Fill colour follows the status tone; the symbol inside still carries the meaning (WCAG 1.4.1).
-const MARKER_TONE_CLASSES: Record<BadgeTone, string> = {
-  success: "border-surface bg-success text-surface",
-  warning: "border-surface bg-warning text-surface",
-  info: "border-surface bg-accent text-surface",
-  neutral: "border-ink bg-surface text-ink",
-  modeled: "border-surface bg-modeled text-surface",
-};
-const MARKER_BASE_CLASS =
-  "af-drop flex cursor-pointer items-center justify-center rounded-full border-[3px] text-base font-bold shadow-lift outline-offset-4 transition-[width,height] duration-200";
-// Drawn from an attribute so the status symbol and the source code do not read as one word.
-// The marker's accessible name carries the code as well (WCAG 2.5.3).
-const MARKER_SOURCE_CLASS =
-  "before:content-[attr(data-code)] absolute -right-2.5 -bottom-2.5 rounded border border-ink bg-surface px-1 text-[0.625rem] leading-4 text-ink";
-// Size, not `scale`: the scale property would also scale MapLibre's positioning transform
-// and push the pin off its location.
-const MARKER_SIZE_CLASS = "size-10";
-const MARKER_SELECTED_CLASS = "af-pulse z-10 size-12 ring-4 ring-ink";
+const NO_INSET: MapInset = { top: 0, left: 0, bottom: 0 };
 // Selecting a barrier zooms in to street level, but never zooms out a closer view.
-const SELECT_ZOOM = 16;
-// Browsing maps open tilted so the 3D buildings read as buildings.
-const BROWSE_TILT = { pitch: 50, bearing: -20 } as const;
-// Pins drop in one after another; the cap keeps a long list from making anyone wait.
-const DROP_STAGGER_MS = 60;
-const DROP_MAX_PINS = 12;
-const MAX_PIXEL_RATIO = 2;
-const TILE_CACHE_ZOOM_LEVELS = 8;
-/** MapLibre's "load" waits for every tile, so one stalled request would hold it back for good. */
-export const MAP_LOAD_TIMEOUT_MS = 20_000;
-
-function styleMarker(element: HTMLElement, barrier: Barrier, isSelected: boolean): void {
-  const tone = MARKER_TONE_CLASSES[verificationDisplay(barrier.state).tone];
-  // MapLibre's own classes position the marker on the map; dropping them leaves it in page flow.
-  const maplibre = [...element.classList].filter((name) => name.startsWith("maplibregl-"));
-  element.className = [
-    ...maplibre,
-    MARKER_BASE_CLASS,
-    tone,
-    isSelected ? MARKER_SELECTED_CLASS : MARKER_SIZE_CLASS,
-  ]
-    .join(" ")
-    .trim();
-  element.setAttribute("aria-pressed", String(isSelected));
-}
-
-function createMarkerElement(barrier: Barrier, index: number): HTMLButtonElement {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.style.animationDelay = `${Math.min(index, DROP_MAX_PINS) * DROP_STAGGER_MS}ms`;
-  button.setAttribute("aria-label", barrierSummary(barrier));
-  button.dataset.barrierId = barrier.id;
-  const symbol = document.createElement("span");
-  symbol.setAttribute("aria-hidden", "true");
-  symbol.textContent = verificationDisplay(barrier.state).symbol;
-  const source = document.createElement("span");
-  source.setAttribute("aria-hidden", "true");
-  source.className = MARKER_SOURCE_CLASS;
-  source.dataset.code = SOURCE_CODES[barrier.source];
-  button.append(symbol, source);
-  return button;
-}
-
-export function prefersReducedMotion(): boolean {
-  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-}
-
-export function pointBounds(points: readonly LngLat[]): [[number, number], [number, number]] {
-  const longitudes = points.map((point) => point.lng);
-  const latitudes = points.map((point) => point.lat);
-  return [
-    [Math.min(...longitudes), Math.min(...latitudes)],
-    [Math.max(...longitudes), Math.max(...latitudes)],
-  ];
-}
-
-type LoadedMap = { readonly map: MapLibreMap; readonly MarkerClass: typeof Marker };
-
-export function useMapInstance(
-  containerRef: RefObject<HTMLDivElement | null>,
-  isFlyover: boolean,
-  isTilted: boolean,
-  isWheelZoomOff: boolean,
-  { lng, lat }: LngLat,
-) {
-  const [loaded, setLoaded] = useState<LoadedMap | null>(null);
-  const [status, setStatus] = useState<MapStatus>("loading");
-  const [hasTileError, setHasTileError] = useState(false);
-  // A flyover stopped on the way never lands: the camera then belongs to whoever stopped it.
-  const [hasLanded, setHasLanded] = useState(false);
-  const [skipFlight, setSkipFlight] = useState<(() => void) | null>(null);
-
-  useEffect(() => {
-    let isCancelled = false;
-    let instance: MapLibreMap | null = null;
-    let deadline: ReturnType<typeof setTimeout> | undefined;
-    const reduceMotion = prefersReducedMotion();
-
-    function fail(error: unknown): void {
-      console.error("Barrier map failed to load", error);
-      clearTimeout(deadline);
-      instance?.remove();
-      instance = null;
-      if (!isCancelled) {
-        setLoaded(null);
-        setStatus("error");
-      }
-    }
-
-    async function initialise(container: HTMLElement): Promise<void> {
-      const maplibre = await import("maplibre-gl");
-      if (isCancelled) return;
-      // Bundling moves maplibre away from its worker file; point it at the copy the bundler emits.
-      maplibre.setWorkerUrl(
-        new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href,
-      );
-      // A flyover opens where its camera starts, so no tiles load for a view it leaves at once.
-      const view = isFlyover
-        ? { ...flyoverStartView(reduceMotion), maxPitch: FLYOVER_MAX_PITCH }
-        : {
-            zoom: FREMONT_ZOOM,
-            ...(isTilted ? BROWSE_TILT : {}),
-          };
-      const map = new maplibre.Map({
-        container,
-        style: BASEMAP.styleUrl,
-        center: [lng, lat],
-        ...view,
-        locale: { "Map.Title": MAP_TITLE },
-        // Expanded attribution is plain inline text, so it needs no small toggle button.
-        attributionControl: { compact: false },
-        // 3x phone screens triple the pixels to shade for no visible gain over 2x.
-        pixelRatio: Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO),
-        // Hold more tiles so panning back does not re-parse buildings.
-        maxTileCacheZoomLevels: TILE_CACHE_ZOOM_LEVELS,
-        scrollZoom: !isWheelZoomOff,
-      });
-      instance = map;
-      let isShown = false;
-      map.addControl(new maplibre.NavigationControl({ visualizePitch: false }), "top-left");
-      map.on("error", (event) => {
-        // Before it is shown the style itself failed; afterwards only some tiles did.
-        if (!isShown) fail(event.error);
-        else if (!isCancelled) setHasTileError(true);
-      });
-      function fly(): void {
-        if (isCancelled || !isFlyover || reduceMotion || !isAtOverview(map, { lng, lat })) return;
-        const skip = playFlyover(map, { lng, lat }, (landed) => {
-          setSkipFlight(null);
-          setHasLanded(landed);
-        });
-        setSkipFlight(() => skip);
-      }
-      function stopWaiting(): void {
-        // A background tab pauses drawing, so the map cannot finish there; wait until it is seen.
-        if (document.hidden) deadline = setTimeout(stopWaiting, MAP_LOAD_TIMEOUT_MS);
-        else if (isShown) {
-          setHasTileError(true);
-          fly();
-        } else fail(new Error("The basemap style did not arrive in time."));
-      }
-      deadline = setTimeout(stopWaiting, MAP_LOAD_TIMEOUT_MS);
-      map.once("style.load", () => {
-        if (isCancelled) return;
-        addCityscape(map);
-        addInteractionLayers(map);
-        addDestinationLayers(map);
-        // Barriers and places need the style, not the tiles or the flight, so they start here.
-        isShown = true;
-        setLoaded({ map, MarkerClass: maplibre.Marker });
-        setStatus("ready");
-        // Under reduced motion the map opened on the landing view.
-        if (reduceMotion) setHasLanded(true);
-      });
-      // The flight waits for the overview's tiles, so it does not cross an empty map.
-      map.once("load", () => {
-        clearTimeout(deadline);
-        fly();
-      });
-    }
-
-    if (containerRef.current) initialise(containerRef.current).catch(fail);
-    return () => {
-      isCancelled = true;
-      clearTimeout(deadline);
-      instance?.remove();
-    };
-  }, [containerRef, isFlyover, isTilted, isWheelZoomOff, lng, lat]);
-
-  return { loaded, status, hasTileError, hasLanded, skipFlight };
-}
+const SELECT_ZOOM = 16.5;
+const SELECT_MS = 1100;
+const INSET_MS = 500;
+/** Starts at once and settles long, like a camera on a heavy arm. */
+const easeCamera = (t: number): number => 1 - (1 - t) ** 4;
 
 export function BarrierMap({
   barriers,
@@ -263,25 +57,34 @@ export function BarrierMap({
   onSelect,
   onLocationSelect,
   location = null,
-  className = "h-80 sm:h-[28rem]",
-  children,
+  className = "h-80",
+  placeTypes: { hiddenTypes, setPlaces },
+  inset = NO_INSET,
   isFlyover = false,
-  isPreview = false,
-  isWheelZoomOff = false,
   center,
 }: BarrierMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const markersRef = useRef<ReadonlyMap<string, Marker>>(new Map());
   // The location picker stays top-down, so a tap lands where it looks like it lands.
   const { lng: centerLng, lat: centerLat } = center ?? FREMONT_CENTER;
-  const { loaded, status, hasTileError, hasLanded, skipFlight } = useMapInstance(
+  const { loaded, status, hasTileError, hasLanded, skipFlight, retry } = useMapInstance(
     containerRef,
     isFlyover,
     onLocationSelect === undefined,
-    isWheelZoomOff,
     { lng: centerLng, lat: centerLat },
   );
   const isPilotMap = center === undefined;
+  // Before anything moves the camera, so every later move already centres beside the panel.
+  const paddedMapRef = useRef<unknown>(null);
+  useEffect(() => {
+    if (!loaded) return;
+    const padding = { ...inset, right: 0 };
+    if (paddedMapRef.current === loaded.map)
+      loaded.map.easeTo({ padding, duration: INSET_MS, animate: !prefersReducedMotion() });
+    else loaded.map.setPadding(padding);
+    paddedMapRef.current = loaded.map;
+  }, [loaded, inset]);
+  const cameraPadding = useEffectEvent(() => ({ ...inset, right: 0 }));
   // The flyover owns the camera, so nothing else reframes or locks the view.
   const ownsCamera = useEffectEvent(() => isFlyover);
   const selectBarrier = useEffectEvent((id: string) => onSelect(id));
@@ -346,34 +149,27 @@ export function BarrierMap({
   }, [loaded, barriers]);
 
   useEffect(() => {
-    const byId = new Map(barriers.map((barrier) => [barrier.id, barrier]));
-    markersRef.current.forEach((marker, id) => {
-      const barrier = byId.get(id);
-      if (barrier) styleMarker(marker.getElement(), barrier, id === selectedId);
-    });
+    markersRef.current.forEach((marker, id) => styleMarker(marker.getElement(), id === selectedId));
   }, [loaded, barriers, selectedId]);
 
-  // Markers that would cover each other are grouped or nudged apart whenever the view settles.
+  // Markers that would cover each other are grouped or nudged apart. Clusters come apart while the
+  // zoom is still running; the finer nudging waits until the view settles.
   useEffect(() => {
     if (!loaded) return;
-    const locations = new Map(barriers.map((barrier) => [barrier.id, barrier.location]));
-    let clusters: readonly Marker[] = [];
-    const arrange = () => {
-      clusters.forEach((marker) => marker.remove());
-      clusters = arrangeMarkers(
-        loaded.map,
-        loaded.MarkerClass,
-        markersRef.current,
-        locations,
-        selectedId,
-        !prefersReducedMotion(),
-      );
-    };
-    arrange();
-    loaded.map.on("moveend", arrange);
+    const arranger = createMarkerArranger({
+      ...loaded,
+      markers: markersRef.current,
+      locations: new Map(barriers.map((barrier) => [barrier.id, barrier.location])),
+      selectedId,
+      isAnimated: !prefersReducedMotion(),
+    });
+    arranger.settle();
+    loaded.map.on("zoom", arranger.regroup);
+    loaded.map.on("moveend", arranger.settle);
     return () => {
-      loaded.map.off("moveend", arrange);
-      clusters.forEach((marker) => marker.remove());
+      loaded.map.off("zoom", arranger.regroup);
+      loaded.map.off("moveend", arranger.settle);
+      arranger.dispose();
     };
   }, [loaded, barriers, selectedId]);
 
@@ -385,6 +181,9 @@ export function BarrierMap({
       loaded.map.easeTo({
         center,
         zoom: Math.max(loaded.map.getZoom(), SELECT_ZOOM),
+        padding: cameraPadding(),
+        duration: SELECT_MS,
+        easing: easeCamera,
         animate: !prefersReducedMotion(),
       });
     showSelected();
@@ -402,7 +201,7 @@ export function BarrierMap({
   }, [loaded, selectedId]);
 
   // Selecting a barrier lights up the footpaths around it; clearing the selection clears them.
-  const showsReach = !isPreview && onLocationSelect === undefined;
+  const showsReach = onLocationSelect === undefined;
   const reachCenter = barriers.find((barrier) => barrier.id === selectedId)?.location;
   const reachLng = showsReach ? reachCenter?.lng : undefined;
   const reachLat = showsReach ? reachCenter?.lat : undefined;
@@ -415,7 +214,6 @@ export function BarrierMap({
 
   // Places people travel to are coloured by type and counted for the key whenever the map settles,
   // and as soon as the landing's own tiles arrive, wherever the flyover has got to by then.
-  const [places, setPlaces] = useState<DestinationCounts>(emptyCounts);
   useEffect(() => {
     if (!loaded) return;
     let landing: readonly LandingTile[] = [];
@@ -431,19 +229,12 @@ export function BarrierMap({
       loaded.map.off("idle", refresh);
       stopLoading?.();
     };
-  }, [loaded, isFlyover, centerLng, centerLat]);
+  }, [loaded, isFlyover, centerLng, centerLat, setPlaces]);
 
-  // The key's buttons switch each place type on and off the map.
-  const [hiddenTypes, setHiddenTypes] = useState<readonly DestinationTypeId[]>([]);
+  // The place switches turn each type on and off the map.
   useEffect(() => {
     if (loaded) setHiddenPlaceTypes(loaded.map, hiddenTypes);
   }, [loaded, hiddenTypes]);
-  const toggleType = (id: DestinationTypeId) =>
-    setHiddenTypes((hidden) =>
-      hidden.includes(id) ? hidden.filter((item) => item !== id) : [...hidden, id],
-    );
-  const showOnlyType = (id: DestinationTypeId) =>
-    setHiddenTypes(DESTINATION_TYPES.map((type) => type.id).filter((item) => item !== id));
 
   // Pointing at a place names it and says how far the nearest reported barrier is.
   const [hover, setHover] = useState<DestinationHover | null>(null);
@@ -453,109 +244,32 @@ export function BarrierMap({
     : Infinity;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2">
-      {/* A size container, so overlays can rearrange when the map itself is narrow. On a wide
-          map a legend sits in the bottom-left corner, and attribution keeps to the space beside it. */}
+    <div className={`relative isolate overflow-hidden bg-abyss ${className}`}>
+      {/* Sized by height, not inset: MapLibre forces position: relative on this element. It also adds
+          a class of its own here, so the class list must never change. */}
       <div
-        className={`@container relative isolate overflow-hidden rounded-2xl border border-line bg-canvas shadow-card @xl:has-[.af-map-legend]:[&_.maplibregl-ctrl-bottom-right]:max-w-[calc(100%-15rem)] ${className}`}
-      >
-        {/* Sized by height, not inset: MapLibre forces position: relative on this element. */}
-        <div ref={containerRef} className="h-full w-full" />
-        {status === "ready" && loaded && onLocationSelect ? (
-          <MapLocationSelection
-            map={loaded.map}
-            MarkerClass={loaded.MarkerClass}
-            location={location}
-            onSelect={onLocationSelect}
-          />
-        ) : null}
-        {status === "ready" ? (
-          children
-        ) : (
-          <MapOverlay status={status} canEnterCoordinates={!!onLocationSelect} />
-        )}
-        {loaded && skipFlight ? <SkipFlightButton map={loaded.map} onSkip={skipFlight} /> : null}
-        {hover ? <PlaceTag hover={hover} nearestBarrierM={nearestBarrierM} /> : null}
-        {hasTileError ? (
-          <p className="absolute top-16 right-3 left-16 max-w-[16rem] rounded-lg @xl:top-3 border border-warning bg-warning-soft px-3 py-2 text-sm text-warning shadow-card">
-            Some map tiles failed to load. Markers and the list still work.
-          </p>
-        ) : null}
-      </div>
-      <MapKey
-        showsReach={showsReach}
-        provider={BASEMAP.provider}
-        places={places}
-        hiddenTypes={hiddenTypes}
-        onToggleType={toggleType}
-        onShowOnlyType={showOnlyType}
-        onShowAllTypes={() => setHiddenTypes([])}
+        ref={containerRef}
+        data-ready={status === "ready" || undefined}
+        className="h-full w-full opacity-0 transition-opacity duration-700 data-ready:opacity-100"
       />
-    </div>
-  );
-}
-
-// Pointer-only extra detail: the key names every colour, and nothing here is needed to use the map.
-// The tag sits up and to the right of the pointer, flipping sides near an edge so it is never cut.
-const TAG_GAP_PX = 14;
-function PlaceTag({
-  hover,
-  nearestBarrierM,
-}: {
-  readonly hover: DestinationHover;
-  readonly nearestBarrierM: number;
-}) {
-  const shiftX = hover.isNearRight ? `calc(-100% - ${TAG_GAP_PX}px)` : `${TAG_GAP_PX}px`;
-  const shiftY = hover.isNearTop ? `${TAG_GAP_PX}px` : `calc(-100% - ${TAG_GAP_PX}px)`;
-  return (
-    <span
-      aria-hidden="true"
-      className="pointer-events-none absolute z-10 flex max-w-[16rem] flex-col rounded-lg bg-ink px-3 py-2 text-xs text-surface shadow-card"
-      style={{ left: hover.x, top: hover.y, transform: `translate(${shiftX}, ${shiftY})` }}
-    >
-      <span className="truncate text-sm font-semibold">{hover.name}</span>
-      <span className="text-surface/75">
-        {hover.typeLabel}
-        {hover.otherCount > 0
-          ? `, plus ${hover.otherCount} more ${hover.otherCount === 1 ? "place" : "places"} here`
-          : null}
-      </span>
-      {Number.isFinite(nearestBarrierM) ? (
-        <span className="mt-1 text-marker">
-          Nearest reported barrier: {Math.round(nearestBarrierM)} m
-        </span>
+      {status === "ready" && loaded && onLocationSelect ? (
+        <MapLocationSelection
+          map={loaded.map}
+          MarkerClass={loaded.MarkerClass}
+          location={location}
+          onSelect={onLocationSelect}
+        />
       ) : null}
-    </span>
-  );
-}
-
-export function MapOverlay({
-  status,
-  canEnterCoordinates,
-}: {
-  readonly status: "loading" | "error";
-  readonly canEnterCoordinates: boolean;
-}) {
-  if (status === "loading") {
-    return (
-      <div
-        role="status"
-        className="absolute inset-0 flex items-center justify-center bg-canvas text-muted"
-      >
-        <span className="rounded-full bg-surface px-4 py-2 text-sm font-semibold shadow-card">
-          Loading map…
-        </span>
-      </div>
-    );
-  }
-  return (
-    <div
-      role="alert"
-      className="absolute inset-0 flex items-center justify-center bg-surface p-6 text-center text-ink"
-    >
-      {canEnterCoordinates
-        ? "The map could not be loaded. Enter coordinates using the fields instead."
-        : "The map could not be loaded. Every barrier is still available in the list."}
+      {status === "ready" ? null : (
+        <MapOverlay status={status} canEnterCoordinates={!!onLocationSelect} onRetry={retry} />
+      )}
+      {loaded && skipFlight ? <SkipFlightButton map={loaded.map} onSkip={skipFlight} /> : null}
+      {hover ? <PlaceTag hover={hover} nearestBarrierM={nearestBarrierM} /> : null}
+      {hasTileError ? (
+        <p className="absolute top-24 right-4 max-w-64 rounded-control bg-warning-soft px-4 py-3 text-small text-warning shadow-lift">
+          Some map tiles failed to load. Markers and the list still work.
+        </p>
+      ) : null}
     </div>
   );
 }

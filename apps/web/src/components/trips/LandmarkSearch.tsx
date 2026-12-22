@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, domMax, m } from "motion/react";
+import { Check, Search, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { MotionRoot } from "@/components/motion/MotionRoot";
 import { MOTION_EXIT_TRANSITION, MOTION_SPRING } from "@/components/motion/motion-tokens";
@@ -96,8 +97,11 @@ export function LandmarkSearch({
         <label htmlFor={inputId} className="af-label">
           {label}
         </label>
-        <div className="relative mt-1.5">
-          <SearchIcon />
+        <div className="relative mt-2">
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted"
+          />
           <input
             ref={inputRef}
             id={inputId}
@@ -118,27 +122,16 @@ export function LandmarkSearch({
             onClick={() => setIsOpen(true)}
             onBlur={() => setIsOpen(false)}
             onKeyDown={handleKeyDown}
-            className={`min-h-11 w-full rounded-lg border bg-surface py-2 pr-11 pl-10 text-base text-ink shadow-sm transition-[border-color,box-shadow] duration-150 placeholder:text-muted hover:border-ink focus:border-accent focus:ring-4 focus:ring-accent/15 disabled:cursor-not-allowed disabled:opacity-60 ${
-              isInvalid ? "border-warning" : selected ? "border-accent" : "border-control"
-            }`}
+            className={`af-input pr-12 pl-12 ${selected && !isInvalid ? "border-accent" : ""}`}
           />
           {query ? (
             <button
               type="button"
               onClick={clear}
               aria-label={`Clear ${label.toLowerCase()}`}
-              className="absolute top-1/2 right-1 flex size-9 -translate-y-1/2 items-center justify-center rounded-md text-muted transition-colors hover:bg-canvas hover:text-ink"
+              className="absolute top-1/2 right-1.5 grid size-9 -translate-y-1/2 place-items-center rounded-full text-muted hover:text-ink"
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 20 20"
-                className="size-4 stroke-current"
-                fill="none"
-                strokeWidth="2"
-                strokeLinecap="round"
-              >
-                <path d="M5 5l10 10M15 5L5 15" />
-              </svg>
+              <X aria-hidden="true" className="size-5" />
             </button>
           ) : null}
         </div>
@@ -156,14 +149,14 @@ export function LandmarkSearch({
               exit={{ opacity: 0, y: -6, transition: MOTION_EXIT_TRANSITION }}
               transition={MOTION_SPRING}
               style={{ transformOrigin: "top" }}
-              className="absolute inset-x-0 z-30 mt-2 overflow-hidden rounded-xl border border-line bg-surface shadow-lift"
+              className="af-glass absolute inset-x-0 z-30 mt-2 overflow-hidden bg-surface"
             >
               {matches.length ? (
                 <ul
                   id={listId}
                   role="listbox"
                   aria-label={label}
-                  className="max-h-72 overflow-y-auto p-1.5"
+                  className="af-more max-h-72 overflow-y-auto overscroll-contain p-2"
                 >
                   {matches.map((option, index) => {
                     const isActive = index === activeIndex;
@@ -178,26 +171,32 @@ export function LandmarkSearch({
                         onMouseDown={(event) => event.preventDefault()}
                         onClick={() => choose(option)}
                         onMouseMove={() => setActiveIndex(index)}
-                        className="relative flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink"
+                        className="relative flex min-h-12 cursor-pointer items-center gap-3 px-3.5 py-2 text-ink"
                       >
                         {isActive ? (
                           <m.span
                             layoutId={`${id}-active`}
                             transition={MOTION_SPRING}
                             aria-hidden="true"
-                            className="absolute inset-0 rounded-lg bg-accent-soft"
+                            className="absolute inset-0 rounded-control bg-ink/10 ring-2 ring-lamp ring-inset"
                           />
                         ) : null}
                         <span className="relative min-w-0 flex-1 break-words">
                           <Highlighted text={option.label} needle={isBrowsing ? "" : needle} />
                         </span>
-                        {isSelected ? <CheckIcon /> : null}
+                        {isSelected ? (
+                          <Check
+                            aria-hidden="true"
+                            className="relative size-5 shrink-0 text-accent"
+                            strokeWidth={3}
+                          />
+                        ) : null}
                       </li>
                     );
                   })}
                 </ul>
               ) : (
-                <p aria-hidden="true" className="px-4 py-5 text-sm text-muted">
+                <p aria-hidden="true" className="px-5 py-5 text-muted">
                   No landmark matches “{query.trim()}”. Try a street, park or building name.
                 </p>
               )}
@@ -222,42 +221,8 @@ function Highlighted({ text, needle }: { readonly text: string; readonly needle:
   return (
     <>
       {text.slice(0, start)}
-      <strong className="rounded-sm bg-marker/35 font-bold text-ink">
-        {text.slice(start, end)}
-      </strong>
+      <strong className="font-bold text-accent">{text.slice(start, end)}</strong>
       {text.slice(end)}
     </>
-  );
-}
-
-function SearchIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 20 20"
-      fill="none"
-      strokeWidth="2"
-      strokeLinecap="round"
-      className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 stroke-muted"
-    >
-      <circle cx="9" cy="9" r="5.5" />
-      <path d="M13.2 13.2L17 17" />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 20 20"
-      fill="none"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="relative size-4 shrink-0 stroke-accent"
-    >
-      <path d="M4.5 10.5l3.5 3.5 7.5-8" />
-    </svg>
   );
 }

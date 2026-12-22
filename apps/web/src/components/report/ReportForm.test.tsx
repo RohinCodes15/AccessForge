@@ -268,9 +268,10 @@ describe("ReportForm", () => {
     expect(suggestFromPhoto).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Suggest type and severity" }));
 
-    expect(
-      await screen.findByText(/Modeled guess: Broken or uneven surface \(72% match\)/),
-    ).toHaveTextContent("severity 4 of 5. Filled in below. Change anything that is wrong.");
+    await screen.findByText("Modeled guess");
+    expect(screen.getByText(/72% match/)).toHaveTextContent(
+      "72% match, severity 4 of 5. Filled in for you. Change anything that is wrong.",
+    );
     expect(suggestFromPhoto).toHaveBeenCalledWith(CLEANED);
     expect(screen.getByRole("radio", { name: "Broken or uneven surface" })).toBeChecked();
     expect(screen.getByRole("radio", { name: "4" })).toBeChecked();
@@ -382,13 +383,15 @@ describe("ReportForm", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("0 of 4 ready.")).toHaveAttribute("aria-live", "polite");
     await user.click(screen.getByRole("radio", { name: "Obstruction" }));
-    const typeItem = within(checklist).getByRole("button", { name: "Barrier type, done" });
-    expect(typeItem).toHaveTextContent("Done");
+    expect(
+      within(checklist).getByRole("button", { name: "Barrier type, done" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("1 of 4 ready.")).toBeInTheDocument();
-    const next = screen.getByRole("link", { name: "Next: Description" });
-    expect(screen.getByLabelText("Description")).not.toHaveFocus();
+    const next = screen.getByRole("link", { name: "Next: Severity" });
+    const firstSeverity = screen.getByRole("radio", { name: "1" });
+    expect(firstSeverity).not.toHaveFocus();
     await user.click(next);
-    expect(screen.getByLabelText("Description")).toHaveFocus();
+    expect(firstSeverity).toHaveFocus();
   });
   it("says Ready to submit once all four steps are done, in reverse order", async () => {
     await loadedForm();
@@ -446,5 +449,30 @@ describe("ReportForm", () => {
     await user.click(within(notifications).getByRole("button", { name: "Retry" }));
     expect(await screen.findByRole("status", { name: "Report submitted" })).toBeInTheDocument();
     expect(fetch).toHaveBeenCalledTimes(2);
+  });
+  it("starts an empty form for another barrier after the first is sent", async () => {
+    await loadedForm();
+    const user = await fillRequired();
+    await user.click(screen.getByRole("button", { name: "Submit report" }));
+    await user.click(await screen.findByRole("button", { name: "Report another barrier" }));
+
+    expect(screen.queryByRole("status", { name: "Report submitted" })).not.toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Obstruction" })).not.toBeChecked();
+    expect(screen.getByLabelText("Description")).toHaveValue("");
+    expect(screen.getByLabelText("Photo (optional)")).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Submit report" })).toBeEnabled();
+  });
+  it("swings the empty camera to the barrier type under the mouse, then to the chosen one", async () => {
+    const { container } = await loadedForm();
+    const user = userEvent.setup();
+    const strip = container.querySelector<HTMLElement>("[data-film]")!;
+    expect(strip.style.transform).toBe("translateX(0%)");
+
+    await user.hover(screen.getByRole("radio", { name: "Steep slope" }));
+    expect(strip.style.transform).toBe("translateX(-400%)");
+    await user.click(screen.getByRole("radio", { name: "Obstruction" }));
+    await user.unhover(screen.getByRole("radio", { name: "Obstruction" }));
+
+    expect(strip.style.transform).toBe("translateX(-200%)");
   });
 });

@@ -1,40 +1,12 @@
 import { expect, test } from "@playwright/test";
 
 const DESKTOP = { width: 1440, height: 900 };
-// Sidebar indicator token (--color-sidebar-accent #f2c230); the page ring is too dark on navy.
-const SIDEBAR_FOCUS_RGB = "rgb(242, 194, 48)";
-// Long enough for one frame, far shorter than any animation token.
-const INSTANT_MS = 100;
+// The lamp (--color-accent), the only colour that marks focus.
+const FOCUS_RGB = "rgb(255, 185, 59)";
 
 test.use({ viewport: DESKTOP });
 
-test.describe("reduced motion", () => {
-  test.use({ reducedMotion: "reduce" });
-
-  test("shows the headline route finished, with no drawing", async ({ page }) => {
-    await page.goto("/");
-
-    const heroRoute = page.locator("#pitch-heading svg");
-    await expect(heroRoute).toHaveCSS("opacity", "1");
-  });
-
-  test("jumps the repair route to its final state without drawing it", async ({ page }) => {
-    await page.goto("/");
-    const scenarios = page.getByRole("group", { name: "Choose a scenario" });
-
-    await scenarios.getByText("Fix both corners").click();
-
-    await expect(page.getByRole("img", { name: /whole trip is open/i })).toBeVisible();
-    // Three route segments, each fully drawn at once rather than over the 300ms token.
-    const routes = page.locator("figure svg path[stroke-width='6']");
-    await expect(routes).toHaveCount(3);
-    for (const route of await routes.all()) {
-      await expect(route).toHaveCSS("opacity", "1", { timeout: INSTANT_MS });
-    }
-  });
-});
-
-test("sidebar focus ring uses the high-contrast sidebar indicator", async ({ page }) => {
+test("the main navigation shows a lamp-coloured focus ring", async ({ page }) => {
   await page.goto("/");
   const firstNavLink = page.getByRole("navigation", { name: "Main" }).getByRole("link").first();
 
@@ -43,7 +15,7 @@ test("sidebar focus ring uses the high-contrast sidebar indicator", async ({ pag
   await page.keyboard.press("Shift+Tab");
 
   await expect(firstNavLink).toBeFocused();
-  await expect(firstNavLink).toHaveCSS("outline-color", SIDEBAR_FOCUS_RGB);
+  await expect(firstNavLink).toHaveCSS("outline-color", FOCUS_RGB);
 });
 
 test.describe("without JavaScript", () => {

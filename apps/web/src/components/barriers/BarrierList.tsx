@@ -1,12 +1,17 @@
-import { EvidenceProvenanceList } from "./EvidenceProvenanceList";
-import { SourceBadge } from "./SourceBadge";
+import { ChevronRight } from "lucide-react";
+import type { CSSProperties } from "react";
 import { Badge } from "@/components/ui/Badge";
+import { IconTile } from "@/components/ui/Icon";
+import { StatePanel } from "@/components/ui/StatePanel";
 import {
   BARRIER_TYPE_LABELS,
-  verificationDisplay,
   severityLabel,
+  verificationDisplay,
   type Barrier,
 } from "@/lib/barriers";
+import { BARRIER_DRAWINGS } from "@/lib/drawings";
+import { EvidenceProvenanceList } from "./EvidenceProvenanceList";
+import { SourceBadge } from "./SourceBadge";
 
 type BarrierListProps = {
   readonly barriers: readonly Barrier[];
@@ -17,14 +22,13 @@ type BarrierListProps = {
 export function BarrierList({ barriers, selectedId, onSelect }: BarrierListProps) {
   if (barriers.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-control px-4 py-8 text-center">
-        <p className="font-semibold text-ink">No barriers match these filters.</p>
-        <p className="mt-1 text-sm text-muted">Try another type or status.</p>
-      </div>
+      <StatePanel kind="empty" isBare headingLevel="h3" title="No barriers match these filters.">
+        Try another type or status.
+      </StatePanel>
     );
   }
   return (
-    <ul className="space-y-2">
+    <ul className="space-y-1">
       {barriers.map((barrier, index) => (
         <BarrierRow
           key={barrier.id}
@@ -38,14 +42,7 @@ export function BarrierList({ barriers, selectedId, onSelect }: BarrierListProps
   );
 }
 
-const KIND_LABELS = {
-  report: "Submitted report",
-  imported: "Imported label",
-  sample: "Fictional sample",
-} as const;
-
 // Rows rise in one after another; the cap keeps a long list from making anyone wait.
-const STAGGER_MS = 40;
 const STAGGER_MAX_ROWS = 8;
 
 function BarrierRow({
@@ -62,34 +59,31 @@ function BarrierRow({
   const state = verificationDisplay(barrier.state);
   return (
     <li
-      style={{ animationDelay: `${Math.min(index, STAGGER_MAX_ROWS) * STAGGER_MS}ms` }}
-      className={`af-rise relative rounded-xl border bg-surface p-3 transition-[border-color,box-shadow] duration-150 ${
-        isSelected
-          ? "border-accent shadow-card ring-2 ring-accent"
-          : "border-line hover:border-control hover:shadow-card"
-      }`}
+      data-selected={isSelected || undefined}
+      style={{ "--i": Math.min(index, STAGGER_MAX_ROWS) } as CSSProperties}
+      className="af-row af-rise flex gap-3.5 p-3"
     >
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="font-semibold break-words text-ink">{barrier.name}</h3>
-        <span className="shrink-0 whitespace-nowrap">
-          <Badge label={`${state.symbol} ${state.label}`} tone={state.tone} />
-        </span>
+      <IconTile drawing={BARRIER_DRAWINGS[barrier.type]} tone="text-blocked" />
+      <div className="min-w-0 flex-1">
+        <p className="font-bold text-ink">{BARRIER_TYPE_LABELS[barrier.type]}</p>
+        <h3 className="text-small break-words text-muted">{barrier.name}</h3>
+        <p className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-caption text-muted">
+          <Badge label={state.label} symbol={state.symbol} tone={state.tone} />
+          {barrier.dataKind ? null : <Badge label="Fictional sample" />}
+          <SourceBadge source={barrier.source} className="text-caption" />
+          {barrier.severity === null ? null : <span>{severityLabel(barrier.severity)}</span>}
+        </p>
+        {barrier.dataKind ? <ReportFacts barrier={barrier} /> : null}
       </div>
-      <p className="mt-0.5 text-sm text-muted">
-        {BARRIER_TYPE_LABELS[barrier.type]} · {severityLabel(barrier.severity)}
-      </p>
-      <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5">
-        <SourceBadge source={barrier.source} />
-        <Badge label={KIND_LABELS[barrier.dataKind ?? "sample"]} />
-      </p>
-      {barrier.dataKind ? <ReportFacts barrier={barrier} /> : null}
+      {/* Covers the whole row, except the evidence, which sits above it. */}
       <button
         type="button"
         aria-pressed={isSelected}
         onClick={() => onSelect(barrier.id)}
-        className="mt-2 min-h-11 rounded-lg px-3 text-sm font-semibold text-accent hover:bg-accent-soft"
+        className="flex size-6 shrink-0 items-center justify-center self-center rounded-full text-muted after:absolute after:inset-0 after:rounded-control"
       >
-        View details <span className="sr-only">for {barrier.name}</span>
+        <ChevronRight aria-hidden="true" className="size-5" />
+        <span className="sr-only">View details for {barrier.name}</span>
       </button>
     </li>
   );
@@ -98,20 +92,24 @@ function BarrierRow({
 // Reports keep their full text in the list, so the list stays equivalent to the map and details.
 function ReportFacts({ barrier }: { readonly barrier: Barrier }) {
   return (
-    <div className="mt-2 space-y-1 text-sm break-words text-ink">
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3">
-        <dt className="text-muted">Location</dt>
-        <dd>{barrier.locationDescription}</dd>
-        <dt className="text-muted">{barrier.dataKind === "report" ? "Submitted" : "Labeled"}</dt>
-        <dd>
-          <time dateTime={barrier.reportedOn}>{barrier.reportedOn}</time>
-        </dd>
-      </dl>
-      <p className="line-clamp-2 whitespace-pre-wrap">{barrier.description}</p>
-      <details>
-        <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-accent">
+    <div className="mt-1.5 text-caption break-words text-muted">
+      <p>{barrier.locationDescription}</p>
+      {barrier.dataKind === "report" ? (
+        <p className="mt-1 line-clamp-2 text-small whitespace-pre-wrap text-ink">
+          {barrier.description}
+        </p>
+      ) : null}
+      <details className="relative z-10 w-fit max-w-full">
+        <summary className="af-link inline-flex min-h-7 cursor-pointer items-center">
           Evidence provenance
         </summary>
+        {barrier.dataKind === "imported" ? (
+          <p className="mt-1 text-ink">{barrier.description}</p>
+        ) : null}
+        <p className="mt-1">
+          {barrier.dataKind === "report" ? "Submitted " : "Recorded "}
+          <time dateTime={barrier.reportedOn}>{barrier.reportedOn}</time>
+        </p>
         <EvidenceProvenanceList evidence={barrier.evidence ?? []} />
       </details>
     </div>

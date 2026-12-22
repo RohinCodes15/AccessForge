@@ -32,7 +32,7 @@ export function BudgetComparison({ current, saved }: { current: Plan; saved: rea
   );
   if (!comparable.length)
     return (
-      <p>
+      <p className="mt-5 text-muted">
         To compare budget changes, run both budgets on the same network snapshot with the same
         equity setting.
       </p>
@@ -47,11 +47,9 @@ export function BudgetComparison({ current, saved }: { current: Plan; saved: rea
   const cost = b.total_cost - a.total_cost;
   const units = current.currency === "USD" ? "USD" : "cost units";
   return (
-    <section className="mt-4 space-y-2" aria-label="Budget changes">
-      <h3 className="text-lg font-semibold">
-        What changes at budget {formatNumber(current.budget)}?
-      </h3>
-      <label className="af-label">
+    <section className="af-divider mt-6 space-y-3 border-t pt-6" aria-label="Budget changes">
+      <h4 className="af-h3">What changes at budget {formatNumber(current.budget)}?</h4>
+      <label className="af-label max-w-xs">
         Compare with saved budget
         <select
           className="af-select"
@@ -74,7 +72,7 @@ export function BudgetComparison({ current, saved }: { current: Plan; saved: rea
         Repairs added: {repairNames(current.network, added)}. Repairs removed:{" "}
         {repairNames(baseline.network, removed)}.
       </p>
-      <h4 className="font-semibold">Change in modeled destination reach</h4>
+      <h5 className="font-semibold text-ink">Change in modeled destination reach</h5>
       {changes === null ? (
         <p>Trip details unavailable for this comparison.</p>
       ) : changes.length === 0 ? (

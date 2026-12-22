@@ -1,9 +1,9 @@
-export const INPUT_CLASS =
-  "mt-1 block min-h-11 w-full rounded-md border border-muted bg-surface px-3 py-2 text-ink";
+import { CircleAlert } from "lucide-react";
 
 export function FieldError({ id, error }: { readonly id: string; readonly error?: string }) {
   return error ? (
-    <p id={id} className="mt-1 font-medium text-warning">
+    <p id={id} className="af-pop mt-2.5 flex items-start gap-2 font-semibold text-blocked">
+      <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
       {error}
     </p>
   ) : null;

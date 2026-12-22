@@ -24,8 +24,8 @@ export function SkipFlightButton({
       ref={buttonRef}
       type="button"
       onClick={onSkip}
-      // Clear of the legend, attribution, and "Use map center" along the bottom edge.
-      className="af-button-secondary absolute inset-x-0 bottom-16 mx-auto w-fit shadow-lift"
+      // In the middle of the map that a docked panel leaves free, clear of the credits below it.
+      className="af-button absolute right-0 bottom-16 left-(--map-inset,0px) mx-auto w-fit bg-ink text-canvas shadow-lift"
     >
       Skip animation
     </button>

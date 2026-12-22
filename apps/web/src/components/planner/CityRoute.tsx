@@ -1,16 +1,18 @@
 "use client";
 
-import { useMemo } from "react";
+import { Segments } from "@/components/ui/Segments";
 import { BARRIER_TYPE_LABELS, type BarrierType } from "@/lib/barriers";
 import { placeStops, type Stop } from "@/lib/city-planning";
-import { formatNumber, repairName, type Network } from "@/lib/planning-api";
+import { repairName, type Network } from "@/lib/planning-api";
 import {
   STATUS_WORDS,
   distanceText,
+  wholeMeters,
   type RouteBarrier,
   type StreetRouteAnalysis,
   type StreetRouteOutcome,
 } from "@/lib/routing-api";
+import { homeLabel, placeLabel } from "@/lib/trips";
 import { TD, TH } from "./result-styles";
 
 export type StopKey = "start" | "end";
@@ -19,68 +21,71 @@ export type PickedStops = { readonly [Key in StopKey]?: Stop };
 export const STOP_LABELS: Record<StopKey, string> = { start: "start (A)", end: "end (B)" };
 const STOP_KEYS = ["start", "end"] as const;
 
+export type ListedStop = { readonly stop: Stop & { readonly id: string }; readonly label: string };
+
+/** The homes and places on the map that a trip can use, with the words for each. */
+export function listedStops(
+  network: Network,
+  ends: Pick<Network, "origins" | "destinations"> = network,
+): { readonly [Key in StopKey]: readonly ListedStop[] } {
+  const listed = <End extends { readonly id: string; readonly node_id: string }>(
+    items: readonly End[],
+    label: (item: End) => string,
+  ) =>
+    placeStops(network, items).map((stop) => ({
+      stop,
+      label: label(items.find(({ id }) => id === stop.id)!),
+    }));
+  return {
+    start: listed(ends.origins, (home) => homeLabel(network, home)),
+    end: listed(ends.destinations, (place) => placeLabel(network, place)),
+  };
+}
+
 /** Picks the two points: from a list, or by choosing which one the next map click sets. */
 export function StopPicker({
-  network,
+  listed,
   stops,
   active,
   onActiveChange,
   onPick,
 }: {
-  readonly network: Network;
+  readonly listed: { readonly [Key in StopKey]: readonly ListedStop[] };
   readonly stops: PickedStops;
   readonly active: StopKey;
   readonly onActiveChange: (key: StopKey) => void;
   readonly onPick: (key: StopKey, stop: Stop) => void;
 }) {
-  const places = useMemo(
-    () => ({
-      start: placeStops(network, network.origins).map((stop) => ({
-        stop,
-        label: `Homes ${network.origins.findIndex((item) => item.id === stop.id) + 1} (block ${stop.id})`,
-      })),
-      end: placeStops(network, network.destinations).map((stop) => {
-        const place = network.destinations.find((item) => item.id === stop.id);
-        return { stop, label: `${place?.name ?? "Unnamed place"} (${place?.category})` };
-      }),
-    }),
-    [network],
-  );
   return (
-    <div className="af-panel space-y-4 p-5">
-      <fieldset>
-        <legend className="font-semibold text-ink">Click the map to set your</legend>
-        <div className="mt-1 flex flex-wrap gap-x-6">
-          {STOP_KEYS.map((key) => (
-            <label key={key} className="inline-flex min-h-11 items-center gap-2 text-ink">
-              <input
-                type="radio"
-                name="city-route-stop"
-                className="size-5 accent-accent"
-                checked={active === key}
-                onChange={() => onActiveChange(key)}
-              />
-              {STOP_LABELS[key]}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+    <div className="space-y-5">
+      <div>
+        <p aria-hidden="true" className="mb-2 text-small font-semibold text-ink">
+          Click the map to set your
+        </p>
+        <Segments
+          label="Click the map to set your"
+          segments={STOP_KEYS.map((key) => ({ value: key, label: STOP_LABELS[key] }))}
+          value={active}
+          onChange={onActiveChange}
+          className="max-w-sm"
+        />
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {STOP_KEYS.map((key) => (
-          <label key={key} className="af-label">
+          <label key={key} className="af-label min-w-0">
             Or choose a listed {STOP_LABELS[key]}
             <select
               className="af-select"
               value={stops[key]?.id ?? ""}
               onChange={(event) => {
-                const place = places[key].find(({ stop }) => stop.id === event.target.value);
+                const place = listed[key].find(({ stop }) => stop.id === event.target.value);
                 if (place) onPick(key, place.stop);
               }}
             >
               {stops[key]?.id ? null : (
                 <option value="">{stops[key] ? "Point picked on the map" : "Not set"}</option>
               )}
-              {places[key].map(({ stop, label }) => (
+              {listed[key].map(({ stop, label }) => (
                 <option key={stop.id} value={stop.id}>
                   {label}
                 </option>
@@ -107,11 +112,8 @@ export function RouteComparison({
   readonly onReload: () => void;
 }) {
   return (
-    <section aria-labelledby="city-routes-heading" className="af-panel space-y-4 p-5">
-      <h3 id="city-routes-heading" className="text-lg font-semibold text-ink">
-        Wheelchair route before and after
-      </h3>
-      <p role="status" className="text-ink">
+    <div className="space-y-5">
+      <p role="status" className="text-lead font-semibold text-ink">
         {analysis
           ? comparisonText(analysis)
           : analysis === null
@@ -121,40 +123,65 @@ export function RouteComparison({
               : "Checking the route…"}
       </p>
       {error ? (
-        <div role="alert" className="text-warning">
-          <p className="font-medium">{error}</p>
-          <button
-            type="button"
-            className="min-h-11 font-semibold text-accent underline"
-            onClick={onReload}
-          >
+        <div role="alert" className="af-shake rounded-card bg-warning-soft p-4 text-ink">
+          <p className="font-semibold">{error}</p>
+          <button type="button" className="af-link mt-1 min-h-11 cursor-pointer" onClick={onReload}>
             Reload the plan and routes
           </button>
         </div>
       ) : null}
-      {analysis ? <RouteTable network={network} analysis={analysis} /> : null}
-      <p className="text-sm text-muted">
+      {analysis ? (
+        <>
+          <RouteBars analysis={analysis} />
+          <RouteTable network={network} analysis={analysis} />
+        </>
+      ) : null}
+      <p className="text-small text-muted">
         Modeled from recorded barriers and not checked on site. An unrecorded barrier can block any
         route.
         {analysis
-          ? ` Distances run between the nearest mapped street points: ${formatNumber(analysis.origin.snap_distance_m)} m from A and ${formatNumber(analysis.destination.snap_distance_m)} m from B.`
+          ? ` Distances run between the nearest mapped street points: ${wholeMeters(analysis.origin.snap_distance_m)} from A and ${wholeMeters(analysis.destination.snap_distance_m)} from B.`
           : ""}
       </p>
-    </section>
+    </div>
+  );
+}
+
+/** Both routes pulled straight and laid under each other, so a detour shows as length. */
+function RouteBars({ analysis }: { readonly analysis: StreetRouteAnalysis }) {
+  const lengths = [analysis.current.distance_m ?? 0, analysis.after_repairs.distance_m ?? 0];
+  const longest = Math.max(...lengths);
+  if (!longest) return null;
+  return (
+    <div aria-hidden="true" className="space-y-2">
+      {lengths.map((length, index) => (
+        <div key={index} className="flex h-4 items-center">
+          <span
+            key={length}
+            style={{ width: `${(length / longest) * 100}%`, animationDelay: `${index * 180}ms` }}
+            className={
+              index
+                ? "af-fill h-2 rounded-full bg-success"
+                : "af-fill h-0.75 bg-[repeating-linear-gradient(90deg,var(--color-ink)_0_9px,transparent_9px_16px)]"
+            }
+          />
+        </div>
+      ))}
+    </div>
   );
 }
 
 function comparisonText({ current, after_repairs: after }: StreetRouteAnalysis): string {
   const change =
     current.distance_m !== null && after.distance_m !== null
-      ? after.distance_m - current.distance_m
+      ? Math.round(after.distance_m) - Math.round(current.distance_m)
       : null;
   const difference =
     change === null
       ? ""
       : change === 0
         ? " Same distance."
-        : ` ${formatNumber(Math.abs(change))} m ${change < 0 ? "shorter" : "longer"}.`;
+        : ` ${wholeMeters(Math.abs(change))} ${change < 0 ? "shorter" : "longer"}.`;
   return `Before repairs: ${STATUS_WORDS[current.status]}. After repairs: ${STATUS_WORDS[after.status]}.${difference}`;
 }
 
@@ -186,7 +213,7 @@ function RouteTable({
     ],
   ];
   return (
-    <table className="w-full border-collapse text-sm">
+    <table className="w-full border-collapse text-small">
       <caption className="sr-only">Route before and after the chosen repairs</caption>
       <thead>
         <tr>
@@ -222,11 +249,18 @@ function barrierNames(
 ): string {
   if (route.status === "no_route") return "No route";
   if (!barriers.length) return "None recorded";
-  const names = barriers.map((barrier) => {
+  const named = barriers.map((barrier) => {
     const repair = network.repairs.find((item) => item.barrier_ids.includes(barrier.id));
     const type = BARRIER_TYPE_LABELS[barrier.type as BarrierType] ?? "Steps";
-    const name = repair ? `${type} (${repairName(network, repair.id)})` : type;
-    return how ? `${name}, ${how(barrier.id)}` : name;
+    return {
+      kind: how ? `${type}, ${how(barrier.id)}` : type,
+      repairs: repair ? [repairName(network, repair.id)] : [],
+    };
   });
-  return `${barriers.length}: ${names.join("; ")}`;
+  // Each kind is said once, with all its repairs after it.
+  const kinds = [...new Set(named.map(({ kind }) => kind))].map((kind) => {
+    const repairs = named.flatMap((item) => (item.kind === kind ? item.repairs : []));
+    return repairs.length ? `${kind} (${repairs.join(", ")})` : kind;
+  });
+  return `${barriers.length}: ${kinds.join("; ")}`;
 }

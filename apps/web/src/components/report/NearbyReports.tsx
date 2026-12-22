@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Radar } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { BarrierType, LngLat } from "@/lib/barriers";
 import { fetchReports, isReportId, reportStatusLabel } from "@/lib/reports-api";
 
 const NEARBY_METERS = 100;
+/** Enough of a report's ID to tell a few of them apart. */
+const SHORT_ID_LENGTH = 8;
 type Match = { id: string; meters: number; status: string };
 
 export function NearbyReports({ type, point }: { type: BarrierType; point: LngLat }) {
@@ -58,34 +61,53 @@ export function NearbyReports({ type, point }: { type: BarrierType; point: LngLa
     }
   }
   return (
-    <section aria-label="Nearby reports" className="space-y-2">
-      <p>Check for reports of the same barrier type within {NEARBY_METERS} m of this point.</p>
-      {nextPage !== null && (
-        <button className="af-button-secondary" type="button" disabled={busy} onClick={check}>
-          {busy ? "Checking…" : checked ? "Check older reports" : "Check nearby reports"}
-        </button>
-      )}
-      <p aria-live="polite">
+    <section aria-label="Nearby reports" className="af-card mt-5 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <p className="max-w-[40ch] text-small text-ink">
+          Somebody may have reported this already. Look for the same barrier type within{" "}
+          {NEARBY_METERS} m of your pin.
+        </p>
+        {nextPage !== null && (
+          <button className="af-button-secondary" type="button" disabled={busy} onClick={check}>
+            <Radar aria-hidden="true" className={`size-5 ${busy ? "animate-spin" : ""}`} />
+            {busy ? "Checking…" : checked ? "Check older reports" : "Check nearby reports"}
+          </button>
+        )}
+      </div>
+      <p aria-live="polite" className="mt-3 text-small text-muted empty:hidden">
         {busy
           ? "Checking nearby reports…"
           : total !== null
             ? `Checked ${checked} of ${total} reports. ${matches.length} nearby.`
             : ""}
       </p>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-3 text-small font-semibold text-blocked">
+          {error}
+        </p>
+      )}
       {matches.length > 0 && (
         <>
-          <p>Open a possible match in a new tab, or continue reporting a different barrier.</p>
-          <ul>
-            {matches.map((r) => (
-              <li key={r.id}>
+          <p className="mt-3 text-small text-ink">
+            If one of these is your barrier, there is no need to report it again.
+          </p>
+          <ul className="mt-2 -mb-2 divide-y divide-ink/12">
+            {matches.map((match, index) => (
+              <li key={match.id} className="af-unfold" style={{ "--i": index } as CSSProperties}>
                 <a
-                  className="af-link inline-block min-h-11 break-all"
-                  href={`/report/track?id=${r.id}`}
+                  className="af-row flex min-h-12 items-center justify-between gap-4 px-2 py-2.5"
+                  href={`/report/track?id=${match.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Report {r.id} · about {Math.round(r.meters)} m · {r.status} (new tab)
+                  <span className="text-small font-semibold text-ink">
+                    Report {match.id.slice(0, SHORT_ID_LENGTH)}, about {Math.round(match.meters)} m
+                    away{" "}
+                    <span className="block font-normal text-muted">
+                      {match.status}. Opens in a new tab.
+                    </span>
+                  </span>
+                  <ArrowUpRight aria-hidden="true" className="size-5 shrink-0 text-accent" />
                 </a>
               </li>
             ))}

@@ -8,7 +8,7 @@ const MARKER = /^Sample barrier \d+\./;
 
 async function openLoadedMap(page: Page): Promise<void> {
   await page.goto("/barriers");
-  await page.getByLabel("Data source").selectOption("demo");
+  await page.getByRole("radiogroup", { name: "Data source" }).getByText(/demo/i).click();
   await expect(page.getByText("Loading map…")).toBeHidden({ timeout: MAP_LOAD_TIMEOUT_MS });
 }
 
@@ -24,6 +24,8 @@ test.describe("barrier map", () => {
   test("Tab moves from the map to its markers and Enter selects one", async ({ page }) => {
     await openLoadedMap(page);
     const firstMarker = page.getByRole("button", { name: /^Sample barrier 1\./ });
+    // Markers land on the map a moment after it opens.
+    await expect(firstMarker).toBeVisible();
 
     await page.getByRole("region", { name: "Accessibility barrier map" }).focus();
     await page.keyboard.press("Tab");

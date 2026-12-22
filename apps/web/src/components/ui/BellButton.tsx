@@ -221,11 +221,7 @@ export function BellButton({
       aria-describedby={describedBy}
       onClick={handleClick}
       onPointerEnter={handlePointerEnter}
-      className={`inline-flex min-h-11 items-center gap-2.5 rounded-full border px-4 text-sm font-semibold transition-colors duration-200 ease-out select-none ${
-        pressed
-          ? "border-accent bg-accent text-surface hover:bg-accent-hover"
-          : "border-control bg-surface text-ink hover:border-ink"
-      }`}
+      className="af-chip min-w-34 justify-center"
     >
       <svg
         aria-hidden="true"
@@ -242,15 +238,13 @@ export function BellButton({
         <path ref={clapperRef} d="M10.27 21a2 2 0 0 0 3.46 0" />
         <g ref={bellRef}>
           <path
-            className={`transition-[fill] duration-200 ease-out ${pressed ? "fill-current" : "fill-transparent"}`}
+            className={pressed ? "fill-current" : undefined}
             d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"
           />
-          {/* The mute slash, drawn across when off. */}
+          {/* The mute slash, across the bell while it is off. */}
           <path
-            className="transition-[stroke-dashoffset] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+            className={`transition-opacity duration-200 ${pressed ? "opacity-0" : ""}`}
             d="M3 3l18 18"
-            strokeDasharray="26"
-            strokeDashoffset={pressed ? 26 : 0}
           />
         </g>
       </svg>
@@ -263,8 +257,8 @@ export function BellButton({
         ].map((line) => (
           <span
             key={line.key}
-            className={`col-start-1 row-start-1 whitespace-nowrap transition-[opacity,filter] duration-200 ease-out motion-reduce:transition-none ${
-              line.isOn ? "opacity-100 blur-0" : "opacity-0 blur-[2px]"
+            className={`col-start-1 row-start-1 whitespace-nowrap transition-[opacity,transform] duration-200 ease-out ${
+              line.isOn ? "" : "translate-y-1.5 opacity-0"
             }`}
           >
             {line.text}

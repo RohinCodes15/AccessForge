@@ -72,9 +72,10 @@ test("coordinates remain usable when the map is unavailable", async ({ page }) =
     route.fulfill({ json: { data: { id: REPORT_ID, state: "confirmed" } } }),
   );
   await page.getByRole("button", { name: "Retry" }).click();
-  await expect(page.getByText("Verified", { exact: true })).toBeVisible();
+  const status = page.getByRole("main").getByText("Verified", { exact: true }).first();
+  await expect(status).toBeVisible();
   await page.reload();
-  await expect(page.getByText("Verified", { exact: true })).toBeVisible();
+  await expect(status).toBeVisible();
   await expect(page.getByText(REPORT_ID, { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,

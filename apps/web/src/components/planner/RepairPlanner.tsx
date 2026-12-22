@@ -6,7 +6,6 @@ import {
   DATASET_LABELS,
   DATASET_NOTES,
   PILOT_DATASET,
-  barriersAsOfText,
   budgetProblem,
   dataUri,
   defaultBudget,
@@ -16,22 +15,20 @@ import {
   isCityDataset,
   parseBudget,
   planCsv,
-  recommended,
-  repairNames,
   type Dataset,
   type Plan,
 } from "@/lib/planning-api";
-import ParticleButton from "@/components/kokonutui/particle-button";
+import { ActionButton } from "@/components/ui/ActionButton";
+import { Switch } from "@/components/ui/Switch";
 import { useActionStatus } from "@/components/motion/use-action-status";
 import { BudgetComparison } from "./BudgetComparison";
+import { DatasetNotice } from "./DatasetNotice";
 import { PlanResults } from "./PlanResults";
-import { TD, TH } from "./result-styles";
+import { SavedScenarios } from "./SavedScenarios";
 
 const DEFAULT_DATASET: Dataset = PILOT_DATASET;
 const MAX_SAVED = 6;
 const BUDGET_ERROR_ID = "budget-error";
-const BUTTON =
-  "inline-flex min-h-11 items-center rounded-md border px-4 font-semibold disabled:opacity-60";
 
 type Run = {
   readonly dataset: Dataset;
@@ -107,68 +104,17 @@ export function RepairPlanner({
     );
 
   return (
-    <div className="space-y-8">
-      <aside
-        aria-labelledby="synthetic-heading"
-        className="rounded-lg border border-warning bg-warning-soft p-4 text-ink"
-      >
-        {isCityDataset(dataset) ? (
-          <>
-            <h2 id="synthetic-heading" className="font-semibold">
-              {dataset === PILOT_DATASET
-                ? "Real Fremont streets, unverified barriers"
-                : DATASET_LABELS[dataset]}
-            </h2>
-            <p className="mt-1">Modeled repair cost estimates in USD.</p>
-            {plan?.dataset === dataset && barriersAsOfText(plan) ? (
-              <p className="mt-1">
-                {barriersAsOfText(plan)}
-                {(dataset === PILOT_DATASET || dataset === "city:fremont") &&
-                  " New reports and review decisions are added automatically; the plan can take a few minutes to update."}
-              </p>
-            ) : null}
-            {/* Full provenance stays one click away; the visible line keeps the key caveats. */}
-            <details className="mt-2">
-              <summary className="inline-flex min-h-6 cursor-pointer items-center font-semibold underline underline-offset-4">
-                Data details
-              </summary>
-              <p className="mt-1">
-                The network, homes, and destinations come from OpenStreetMap and the 2020 Census.
-                Barriers come from two places: raised curbs mapped in OpenStreetMap, which nobody
-                has checked on site, and community reports. A reported barrier with severity 3 or
-                higher, of any type, is treated as blocking wheelchair users; milder reports stay on
-                the map but do not change routes. A barrier more than 15 m from the mapped walking
-                network is left out. Budgets use typical modeled repair costs in USD. Results are
-                modeled estimates, not inspections, compliance findings, or safe routes.
-              </p>
-            </details>
-          </>
-        ) : (
-          <>
-            <h2 id="synthetic-heading" className="font-semibold">
-              Synthetic demonstration, not Fremont data
-            </h2>
-            <p className="mt-1">
-              These networks, barriers, and costs are generated for demonstration. Costs are
-              abstract cost units, not dollars. Results are modeled estimates from the AccessForge
-              engine, not inspections, compliance findings, or safe routes.
-            </p>
-          </>
-        )}
-      </aside>
-
+    <div className="space-y-6">
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="grid gap-4 rounded-lg border border-line bg-surface p-5 sm:grid-cols-[1fr_12rem_auto] sm:items-end"
+        className="af-card grid gap-x-5 gap-y-4 p-5 sm:grid-cols-2 sm:p-7 lg:grid-cols-[1fr_14rem_auto] lg:items-end print:hidden"
       >
-        <div>
-          <label htmlFor="dataset" className="block font-medium text-ink">
-            Network
-          </label>
+        <div className="af-label sm:col-span-2 lg:col-span-1">
+          <label htmlFor="network">Network</label>
           <select
-            id="dataset"
-            className="mt-1 min-h-11 w-full rounded border border-control bg-surface p-2"
+            id="network"
+            className="af-select"
             value={dataset}
             aria-describedby="dataset-note"
             onChange={(event) => {
@@ -185,53 +131,54 @@ export function RepairPlanner({
             ))}
           </select>
         </div>
-        <div>
-          <label htmlFor="budget" className="block font-medium text-ink">
-            {isCityDataset(dataset) ? "Budget (USD)" : "Budget (cost units)"}
-          </label>
+        <label className="af-label">
+          {isCityDataset(dataset) ? "Budget (USD)" : "Budget (cost units)"}
           <input
             id="budget"
             inputMode="decimal"
-            className="mt-1 min-h-11 w-full rounded border border-control bg-surface p-2"
+            className="af-input"
             value={budgetText}
             aria-invalid={budgetError ? true : undefined}
             aria-describedby={budgetError ? BUDGET_ERROR_ID : undefined}
             onChange={(event) => setBudgetText(event.target.value)}
           />
-        </div>
-        <ParticleButton
+        </label>
+        <ActionButton
           type="submit"
-          variant="accent"
           status={runStatus}
           pendingLabel="Running…"
           successLabel="Plan ready"
           errorLabel="Run failed"
+          className="self-end"
         >
           Run plan
-        </ParticleButton>
-        {isCityDataset(dataset) && (
-          <label className="flex min-h-11 items-center gap-3 sm:col-span-3">
-            <input
-              type="checkbox"
-              checked={equityWeighting}
-              onChange={(event) => setEquityWeighting(event.target.checked)}
-            />
-            <span>Prioritize repairs near clinics, transit stops, and schools</span>
-          </label>
-        )}
-        <p id="dataset-note" className="text-muted sm:col-span-3">
-          {DATASET_NOTES[dataset]}
-        </p>
+        </ActionButton>
         {budgetError ? (
-          <p id={BUDGET_ERROR_ID} className="font-medium text-warning sm:col-span-3">
+          <p id={BUDGET_ERROR_ID} className="font-semibold text-blocked sm:col-span-full">
             {budgetError}
           </p>
         ) : null}
+        <p id="dataset-note" className="max-w-[78ch] text-ink sm:col-span-full">
+          {DATASET_NOTES[dataset]}
+        </p>
+        {isCityDataset(dataset) ? (
+          <div className="sm:col-span-full">
+            <Switch isOn={equityWeighting} onToggle={setEquityWeighting}>
+              Prioritize repairs near clinics, transit stops, and schools
+            </Switch>
+          </div>
+        ) : null}
+        <div className="af-divider border-t pt-4 sm:col-span-full">
+          <DatasetNotice dataset={dataset} plan={plan} />
+        </div>
       </form>
 
       <div role="status" aria-live="polite">
         {isLoading ? (
-          <p className="text-muted">Running the optimization engine…</p>
+          <>
+            <p className="sr-only">Running the optimization engine…</p>
+            <div aria-hidden="true" className="af-skeleton h-56 rounded-card" />
+          </>
         ) : error ? null : plan ? (
           <p className="sr-only">
             Plan ready for {DATASET_LABELS[plan.dataset]} at budget {formatNumber(plan.budget)}.
@@ -239,7 +186,7 @@ export function RepairPlanner({
         ) : null}
       </div>
       {error && !isLoading ? (
-        <p role="alert" className="rounded-lg border border-warning bg-warning-soft p-4 text-ink">
+        <p role="alert" className="af-shake rounded-card bg-blocked-soft p-5 text-ink">
           {error}
           {plan ? " The results below are from the previous run." : ""}
         </p>
@@ -247,35 +194,29 @@ export function RepairPlanner({
 
       {plan ? (
         <>
-          {isCityDataset(plan.dataset) && plan.equity_weighting !== undefined && (
-            <p>Equity weighting {plan.equity_weighting ? "on" : "off"} for this plan.</p>
-          )}
           <PlanResults plan={plan} />
-
-          <section aria-labelledby="save-heading">
-            <h2 id="save-heading" className="af-h2">
+          <section aria-labelledby="save-heading" className="af-card p-5 sm:p-7">
+            <h3 id="save-heading" className="af-h3">
               Compare and export
-            </h2>
+            </h3>
             <div className="mt-4 flex flex-wrap gap-3 print:hidden">
-              <ParticleButton
-                // A new plan starts the button fresh, so it never says "saved" for the old one.
-                key={`${plan.dataset}-${plan.budget}-${plan.snapshot_id}-${plan.equity_weighting}`}
-                variant="secondary"
+              <button
+                type="button"
                 disabled={isSaved || saved.length >= MAX_SAVED}
-                successLabel="Scenario saved"
                 onClick={() => setSaved((items) => [...items, plan])}
+                className="af-button-secondary"
               >
                 {isSaved ? "Scenario saved" : "Save scenario to compare"}
-              </ParticleButton>
+              </button>
               <a
-                className={`${BUTTON} border-line bg-surface text-accent underline`}
+                className="af-button-secondary"
                 download={`accessforge-plan-${plan.dataset}-${plan.budget}.csv`}
                 href={dataUri("text/csv", planCsv(plan))}
               >
                 Download summary (CSV)
               </a>
               <a
-                className={`${BUTTON} border-line bg-surface text-accent underline`}
+                className="af-button-secondary"
                 download={`accessforge-plan-${plan.dataset}-${plan.budget}.json`}
                 href={dataUri(
                   "application/json",
@@ -284,100 +225,26 @@ export function RepairPlanner({
               >
                 Download full result (JSON)
               </a>
-              <button
-                type="button"
-                className={`${BUTTON} border-line bg-surface text-ink`}
-                onClick={() => window.print()}
-              >
+              <button type="button" className="af-button-secondary" onClick={() => window.print()}>
                 Print report
               </button>
             </div>
-            {saved.length === 0 ? (
-              <p className="mt-3 text-muted">
-                No saved scenarios yet. Save this one, change the budget or network, and run again
-                to compare them side by side.
-              </p>
-            ) : (
-              <div
-                role="region"
-                aria-label="Saved scenarios, scrollable table"
-                tabIndex={0}
-                className="mt-4 overflow-x-auto rounded-lg border border-line bg-surface"
-              >
-                <table className="w-full min-w-[40rem] border-collapse text-sm">
-                  <caption className="sr-only">Saved scenarios, recommended plan for each</caption>
-                  <thead>
-                    <tr>
-                      {[
-                        "Network",
-                        "Budget",
-                        "Spent",
-                        "Access before",
-                        "Access after",
-                        "Repairs",
-                      ].map((heading) => (
-                        <th key={heading} scope="col" className={TH}>
-                          {heading}
-                        </th>
-                      ))}
-                      <th scope="col" className={TH}>
-                        <span className="sr-only">Actions</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {saved.map((item) => {
-                      const best = recommended(item);
-                      const name = `${DATASET_LABELS[item.dataset]} at budget ${formatNumber(item.budget)}`;
-                      return (
-                        <tr
-                          key={`${item.dataset}-${item.budget}-${item.snapshot_id ?? ""}-${item.equity_weighting}`}
-                        >
-                          <th scope="row" className={`${TD} text-left font-semibold text-ink`}>
-                            {DATASET_LABELS[item.dataset]}
-                            {isCityDataset(item.dataset) && item.equity_weighting !== undefined
-                              ? ` (equity ${item.equity_weighting ? "on" : "off"})`
-                              : ""}
-                          </th>
-                          <td className={TD}>{formatNumber(item.budget)}</td>
-                          <td className={TD}>{formatNumber(best.total_cost)}</td>
-                          <td className={TD}>{formatNumber(item.accessibility_before)}</td>
-                          <td className={TD}>
-                            {formatNumber(best.accessibility_after)} (+{formatNumber(best.delta_a)})
-                          </td>
-                          <td className={TD}>
-                            {repairNames(item.network, best.selected_repair_ids)}
-                          </td>
-                          <td className={TD}>
-                            <button
-                              type="button"
-                              className="min-h-11 px-2 font-medium text-accent underline"
-                              aria-label={`Remove ${name}`}
-                              onClick={() =>
-                                setSaved((items) => items.filter((other) => other !== item))
-                              }
-                            >
-                              Remove
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
+            <SavedScenarios
+              saved={saved}
+              onRemove={(item) => setSaved((items) => items.filter((other) => other !== item))}
+            />
             <BudgetComparison current={plan} saved={saved} />
           </section>
 
-          <section aria-labelledby="limits-heading">
-            <h2 id="limits-heading" className="af-h2">
+          <section aria-labelledby="limits-heading" className="pt-2">
+            <h3 id="limits-heading" className="af-h3">
               What this model does not know
-            </h2>
-            <ul className="mt-3 max-w-prose list-disc space-y-1 pl-5 text-muted">
+            </h3>
+            <ul className="mt-3 max-w-[74ch] list-disc space-y-1.5 pl-5 text-small text-muted marker:text-control">
               <li>
-                Every barrier here is treated as certainly present. Uncertain reports are not
-                sampled in this demonstration.
+                {plan.synthetic || plan.saved
+                  ? "Every barrier here is treated as certainly present. Uncertain reports are not sampled."
+                  : "A barrier nobody has verified is there in some modeled runs and missing in others, so a repair counts for less than one whose barrier is confirmed."}
               </li>
               <li>
                 Each repair has one fixed cost. The only cost check is whether a repair is still

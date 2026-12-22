@@ -4,60 +4,73 @@ import { expect, test, type Page } from "@playwright/test";
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 375, height: 800 };
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+/** Longer than the crew's visit and the whole ride together. */
+const RIDE_MS = 9_000;
+/** Far shorter than the ride to the clinic, which takes over four seconds. */
+const AT_ONCE_MS = 1_500;
 
-function step(page: Page, label: string) {
-  return page.getByRole("heading", { name: label, level: 3 }).locator("xpath=ancestor::li[1]");
-}
+const choose = (page: Page, label: string) =>
+  page.getByRole("group", { name: "Choose a scenario" }).getByText(label, { exact: true }).click();
+const street = (page: Page) => page.getByRole("img", { name: /trip/i });
 
-async function readStep(page: Page, label: string) {
-  // Bring the step to the middle of the viewport, where it takes over the figure.
-  await step(page, label).evaluate((element) =>
-    element.scrollIntoView({ block: "center", behavior: "instant" }),
-  );
-}
+/** How far along the picture the rider stands, from 0 to 1. */
+const riderShare = (page: Page) =>
+  page.evaluate(() => {
+    const rider = document.querySelector("[data-rider]")!.getBoundingClientRect();
+    const view = document.querySelector("[data-rider]")!.closest("div")!.getBoundingClientRect();
+    return (rider.x + rider.width / 2 - view.x) / view.width;
+  });
 
 test.describe("desktop with motion", () => {
   test.use({ viewport: DESKTOP });
 
-  test("scrolling through the steps drives the scenario and pins the figure", async ({ page }) => {
+  test("one ramp opens nothing, and both open the whole trip", async ({ page }) => {
     await page.goto("/");
-    const figure = page.getByRole("img", { name: /trip/i });
+    await street(page).scrollIntoViewIfNeeded();
+    const step = (label: string) =>
+      page.getByRole("heading", { name: label, level: 3 }).locator("xpath=ancestor::li[1]");
 
-    await readStep(page, "Fix one corner");
-    await expect(page.getByRole("radio", { name: "Fix one corner" })).toBeChecked();
-    await expect(figure).toHaveAccessibleName(/still blocked at the second corner/i);
-    await expect(step(page, "Fix one corner")).toHaveAttribute("aria-current", "step");
-    await expect(figure).toBeInViewport();
+    await choose(page, "Fix one corner");
+    await expect(street(page)).toHaveAccessibleName(/still blocked at the second corner/i);
+    await expect(step("Fix one corner")).toHaveAttribute("aria-current", "step");
+    await expect(page.locator("[data-confetti]")).toHaveCount(0);
 
-    await readStep(page, "Fix both corners");
-    await expect(page.getByRole("radio", { name: "Fix both corners" })).toBeChecked();
-    await expect(figure).toHaveAccessibleName(/whole trip is open/i);
-    await expect(figure).toBeInViewport();
-    await expect(page.locator("figure svg circle.fill-marker")).toHaveCount(1);
-    await expect(page.locator("figure [aria-live='polite']")).toHaveText(/whole trip is open/i);
+    await choose(page, "Fix both corners");
+    await expect(street(page)).toHaveAccessibleName(/whole trip is open/i);
+    await expect(page.locator("[data-confetti]")).toBeAttached({ timeout: RIDE_MS });
   });
 
-  test("keyboard focus passes straight through the pinned area", async ({ page }) => {
+  test("scrolling past never locks the page or changes the scenario", async ({ page }) => {
+    await page.goto("/");
+    await street(page).scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => window.scrollY);
+
+    await page.mouse.move(DESKTOP.width / 2, DESKTOP.height / 2);
+    await page.mouse.wheel(0, 1200);
+
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before + 800);
+    await expect(page.getByRole("radio", { name: "Today" })).toBeChecked();
+  });
+
+  test("keyboard: arrows change the scenario and Tab leaves for the next section", async ({
+    page,
+  }) => {
     await page.goto("/");
     await page.getByRole("radio", { name: "Today" }).focus();
 
-    await page.keyboard.press("Tab");
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByRole("radio", { name: "Fix one corner" })).toBeChecked();
 
-    // Nothing in the steps or the figure is focusable, so Tab leaves the story section.
-    const focusedInsideStory = await page.evaluate(() =>
-      Boolean(document.activeElement?.closest('[aria-labelledby="story-heading"]')),
-    );
-    expect(focusedInsideStory).toBe(false);
-    // The next stop is the first step card's link in the following section.
+    await page.keyboard.press("Tab");
+    // Nothing in the steps or the picture takes focus, so the next stop is the first step's link.
     await expect(page.locator(":focus")).toHaveAttribute("href", "/report");
   });
 
   test("has no axe violations with the whole trip open", async ({ page }) => {
     await page.goto("/");
-    await readStep(page, "Fix both corners");
-    await page.waitForFunction(() =>
-      document.getAnimations().every((animation) => animation.playState !== "running"),
-    );
+    await street(page).scrollIntoViewIfNeeded();
+    await choose(page, "Fix both corners");
+    await expect(page.locator("[data-confetti]")).toBeAttached({ timeout: RIDE_MS });
 
     const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     expect(results.violations.map((violation) => violation.id)).toEqual([]);
@@ -67,30 +80,27 @@ test.describe("desktop with motion", () => {
 test.describe("reduced motion", () => {
   test.use({ viewport: DESKTOP, reducedMotion: "reduce" });
 
-  test("scrolling does not change the scenario; the buttons do", async ({ page }) => {
+  test("puts the rider at the end of the trip at once, without confetti", async ({ page }) => {
     await page.goto("/");
+    await choose(page, "Fix both corners");
 
-    await readStep(page, "Fix both corners");
-    await expect(page.getByRole("radio", { name: "Today" })).toBeChecked();
-
-    await page
-      .getByRole("group", { name: "Choose a scenario" })
-      .getByText("Fix both corners")
-      .click();
-    await expect(page.getByRole("radio", { name: "Fix both corners" })).toBeChecked();
-    // The marker rests at the clinic at once instead of travelling.
-    await expect(page.locator("figure svg circle.fill-marker")).toHaveCount(1);
+    await expect.poll(() => riderShare(page), { timeout: AT_ONCE_MS }).toBeGreaterThan(0.8);
+    await expect(page.locator("[data-confetti]")).toHaveCount(0);
   });
 });
 
 test.describe("phone", () => {
   test.use({ viewport: PHONE });
 
-  test("scrolling does not change the scenario without a pinned figure", async ({ page }) => {
+  test("the street slides along so the rider stays in the picture", async ({ page }) => {
     await page.goto("/");
+    await street(page).scrollIntoViewIfNeeded();
 
-    await readStep(page, "Fix both corners");
+    await choose(page, "Fix both corners");
 
-    await expect(page.getByRole("radio", { name: "Today" })).toBeChecked();
+    await expect(page.locator("[data-confetti]")).toBeAttached({ timeout: RIDE_MS });
+    const share = await riderShare(page);
+    expect(share).toBeGreaterThan(0.1);
+    expect(share).toBeLessThan(0.9);
   });
 });

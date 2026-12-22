@@ -17,6 +17,8 @@ Status on 2026-12-21: the web app is live at `https://accessforge-zeta.vercel.ap
 
 **Why city plans and routes fail.** The API answers 503 for all three cities and logs `no city network loaded; plans unavailable`. The live database has no street network. Migrate it, then import each city with `pipelines/ingest` (see its README).
 
+**Saved plans, since the `[R1-D]` build.** While the API answers 503 for a city, `/planner` and `/routes` show engine results saved in `apps/web/public/plans`, and the page says so with their date. They cover budgets up to $10,000 and trips between the listed homes and places. Any other trip still needs the city database. After the street network or the engine changes, write them again with `services/api/scripts/export_saved_plans.py`.
+
 **The live API is older than `main`.** It still runs `3c97eea`. Its build of `e973eff` failed: `Requirements contain conflicting URLs for package accessforge-engine`. The root `requirements.txt` asks for the engine as a normal install, while `services/api/pyproject.toml` asks for it as editable.
 
 ### Deploying

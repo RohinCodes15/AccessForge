@@ -18,6 +18,8 @@ for (const { width, height, isBeside } of [
       .click();
     const panel = page.getByRole("region", { name: /^Project Sidewalk label/ });
     await expect(panel).toBeVisible();
+    // It springs in a little past its place, so it is measured at rest.
+    await panel.evaluate((el) => Promise.all(el.getAnimations().map(({ finished }) => finished)));
 
     const map = (await page
       .getByRole("region", { name: "Accessibility barrier map" })

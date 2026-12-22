@@ -68,6 +68,8 @@ const SNAP_METERS = 25;
 // Two stops of one type closer than this (both sides of a road) are shown as one disc.
 const MERGE_METERS = 40;
 const DISC = { radius: 9, ringRadius: 12, height: 1.6, ringHeight: 0.8, sides: 24 } as const;
+/** Dark, so a pale stop stands out from pale paths (--color-canvas). */
+const DISC_RING_COLOR = "#061a24";
 const DISC_GAP_METERS = 2;
 const CLEAR_ATTEMPTS = 3;
 const TRANSIT_TYPE_ID: DestinationTypeId = "transit";
@@ -143,7 +145,7 @@ export function addDestinationLayers(map: MapLibreMap): void {
       source: PLACES_SOURCE,
       filter: DOT_RING_FILTER,
       paint: {
-        "fill-extrusion-color": "#ffffff",
+        "fill-extrusion-color": DISC_RING_COLOR,
         "fill-extrusion-height": DISC.ringHeight,
         "fill-extrusion-opacity": 1,
       },
@@ -415,7 +417,7 @@ export function refreshDestinations(
   return counts;
 }
 
-/** Deepens the destination under the pointer and reports what it is. Returns a cleanup. */
+/** Lights up the destination under the pointer and reports what it is. Returns a cleanup. */
 export function trackDestinationHover(
   map: MapLibreMap,
   onChange: (hover: DestinationHover | null) => void,

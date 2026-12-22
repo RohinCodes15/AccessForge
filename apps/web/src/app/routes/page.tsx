@@ -11,10 +11,12 @@ export default function Page() {
   return (
     <>
       <PageHeader title={item.label}>
-        Pick a start, an end and a traveler profile. See whether a modeled route exists, which
-        recorded barriers affect it, and what the recommended repairs would change.
+        Send someone from A to B. See how far they get today, what stops them, and what the
+        recommended repairs would change.
       </PageHeader>
-      <RouteAnalysis />
+      <div className="af-page py-10 sm:py-14">
+        <RouteAnalysis />
+      </div>
     </>
   );
 }

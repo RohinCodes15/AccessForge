@@ -3,11 +3,12 @@
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import { animate } from "motion";
 import { useEffect, useEffectEvent } from "react";
-import { MOTION_DURATION_S, MOTION_EASE_ENTER } from "@/components/motion/motion-tokens";
+import { MOTION_DURATION_S } from "@/components/motion/motion-tokens";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import type { LngLat } from "@/lib/barriers";
+import { PAGE_DRAWINGS, drawingElement } from "@/lib/drawings";
 
-const PIN_DROP_PX = 16;
+const PIN_DROP_PX = 36;
 
 type Props = {
   readonly map: MapLibreMap;
@@ -34,8 +35,8 @@ export function MapLocationSelection({ map, MarkerClass, location, onSelect }: P
     element.setAttribute("aria-label", "Selected report location");
     const pin = document.createElement("span");
     pin.className =
-      "flex size-11 items-center justify-center rounded-full border-2 border-ink bg-surface text-2xl font-bold text-ink";
-    pin.textContent = "+";
+      "af-pulse flex size-11 items-center justify-center rounded-full bg-lamp text-on-lamp shadow-lift";
+    pin.append(drawingElement(PAGE_DRAWINGS["/barriers"]!, "size-6"));
     element.append(pin);
     const marker = new MarkerClass({ element }).setLngLat([location.lng, location.lat]).addTo(map);
     // One drop per chosen point; under reduced motion the pin is simply there.
@@ -44,7 +45,7 @@ export function MapLocationSelection({ map, MarkerClass, location, onSelect }: P
       : animate(
           pin,
           { y: [-PIN_DROP_PX, 0], opacity: [0, 1] },
-          { duration: MOTION_DURATION_S.interactive, ease: MOTION_EASE_ENTER },
+          { type: "spring", visualDuration: MOTION_DURATION_S.interactive, bounce: 0.45 },
         );
     return () => {
       drop?.stop();
@@ -54,7 +55,7 @@ export function MapLocationSelection({ map, MarkerClass, location, onSelect }: P
   return (
     <button
       type="button"
-      className="absolute bottom-3 left-3 min-h-11 rounded-md border border-accent bg-surface px-4 font-medium text-accent shadow"
+      className="af-button absolute bottom-12 left-3 min-h-11 bg-ink px-5 text-small text-canvas shadow-lift sm:bottom-3"
       onClick={() => onSelect(map.getCenter())}
     >
       Use map center

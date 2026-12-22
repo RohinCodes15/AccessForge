@@ -119,7 +119,7 @@ it("lets a signed-in reviewer verify a pending report with a required reason", a
   const detail = await signInAndOpenReport(user);
   expect(await within(detail).findByText(/No review has been recorded/)).toBeInTheDocument();
 
-  await user.click(within(detail).getByRole("button", { name: "✓ Verify report" }));
+  await user.click(within(detail).getByRole("button", { name: "Verify report" }));
   const reason = within(detail).getByLabelText("Reason for your decision");
   expect(reason).toHaveAccessibleDescription(/Give a reason/);
   // Focus returns to the field so a screen reader announces the error with it.
@@ -128,7 +128,7 @@ it("lets a signed-in reviewer verify a pending report with a required reason", a
   expect(await axeViolations(container)).toEqual([]);
 
   await user.type(reason, "  Checked on site  ");
-  await user.click(within(detail).getByRole("button", { name: "✓ Verify report" }));
+  await user.click(within(detail).getByRole("button", { name: "Verify report" }));
   expect(await screen.findByText(`Report ${report.id} was marked verified.`)).toBeInTheDocument();
   expect(calls.find((call) => call.method === "POST" && call.url.endsWith("/reviews"))).toEqual({
     url: `/api/reports/${report.id}/reviews`,
@@ -147,10 +147,10 @@ it("rejects a report, shows audit history, and explains an already-reviewed conf
   expect(within(detail).getByText(new RegExp(`by reviewer ${REVIEWER}`))).toBeInTheDocument();
 
   await user.type(within(detail).getByLabelText("Reason for your decision"), "Duplicate");
-  await user.click(within(detail).getByRole("button", { name: "✕ Reject report" }));
+  await user.click(within(detail).getByRole("button", { name: "Reject report" }));
   expect(await within(detail).findByRole("alert")).toHaveTextContent("status already changed");
   expect(calls.at(-1)?.body).toEqual({ status: "rejected", reason: "Duplicate" });
-  expect(within(detail).getByRole("button", { name: "✕ Reject report" })).toBeEnabled();
+  expect(within(detail).getByRole("button", { name: "Reject report" })).toBeEnabled();
 });
 
 it.each([

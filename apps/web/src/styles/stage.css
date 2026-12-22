@@ -1,0 +1,165 @@
+/* ---- Map stage (components/layout/MapStage.tsx) ---- */
+/*
+ * Phones and tablets: the page name fades into the top of the map, and what belongs to the map
+ * comes up over its lower edge as a sheet. From 64rem the map fills the window and the panel docks
+ * on its left as glass. The document order is the same in both: name, map, details, panel.
+ */
+.af-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(24rem, 56svh) auto;
+  isolation: isolate;
+}
+.af-stage-map {
+  position: relative;
+  grid-row: 2;
+  grid-column: 1;
+  min-width: 0;
+  /* Reaches up under the header's fade. */
+  margin-top: -5rem;
+  /* Choosing a barrier scrolls the map to the very top of the window, under the site bar. */
+  scroll-margin-top: -6.5rem;
+}
+.af-stage-header {
+  z-index: 2;
+  grid-row: 1;
+  grid-column: 1;
+  min-width: 0;
+  padding: 6.25rem 1.25rem 4rem;
+  /* Solid behind the words, then clear: the city comes out of the dark below them. */
+  background: linear-gradient(
+    to bottom,
+    var(--color-canvas) calc(100% - 5rem),
+    color-mix(in srgb, var(--color-canvas) 65%, transparent) calc(100% - 2.5rem),
+    transparent
+  );
+  pointer-events: none;
+}
+.af-stage-header > * {
+  pointer-events: auto;
+}
+.af-stage-title {
+  @apply af-display;
+  font-size: clamp(1.75rem, 1.5rem + 1.2vw, 2.125rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+.af-stage-body {
+  z-index: 2;
+  grid-row: 3;
+  grid-column: 1;
+  min-width: 0;
+  margin-top: -1.75rem;
+  padding: 1.25rem 1.25rem 2.5rem;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  background: var(--color-surface);
+  box-shadow: 0 -24px 48px -20px rgb(0 8 14 / 0.8);
+}
+.af-stage-glass {
+  display: none;
+}
+.af-stage .maplibregl-ctrl-bottom-right {
+  bottom: 1.75rem;
+}
+
+@media (width >= 40rem) {
+  .af-stage-header,
+  .af-stage-body {
+    padding-inline: 2rem;
+  }
+}
+
+@media (width >= 64rem) {
+  .af-stage {
+    --map-inset: 26rem;
+    grid-template-columns: 26rem minmax(0, 1fr) auto;
+    grid-template-rows: 6rem auto minmax(0, 1fr) 1rem;
+    height: 100dvh;
+    min-height: 38rem;
+  }
+  .af-stage-map {
+    grid-row: 1 / -1;
+    grid-column: 1 / 3;
+    margin-top: 0;
+  }
+  /* The map's far edge goes dark, whatever stands above it. */
+  .af-stage-map::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: 6rem;
+    background: linear-gradient(var(--color-canvas), transparent);
+    pointer-events: none;
+  }
+  .af-stage-glass {
+    display: block;
+    z-index: 1;
+    grid-row: 2 / 4;
+    grid-column: 1;
+    margin-left: 1rem;
+  }
+  .af-stage-header,
+  .af-stage-body {
+    grid-column: 1;
+    margin: 0 0 0 1rem;
+    background: none;
+    box-shadow: none;
+    pointer-events: auto;
+  }
+  .af-stage-header {
+    grid-row: 2;
+    padding: 1.25rem 1.375rem 0;
+  }
+  .af-stage-body {
+    grid-row: 3;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 1rem 0 0;
+    overflow: hidden;
+  }
+  .af-stage .maplibregl-ctrl-bottom-right {
+    bottom: 0;
+  }
+}
+
+/* ---- The selected barrier ---- */
+/* A sheet over the lower half of the window, or a column beside the map from 80rem. */
+.af-details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  @media (width < 80rem) {
+    position: fixed;
+    inset: auto 0 0 var(--map-inset, 0);
+    z-index: 30;
+    max-height: 50svh;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+    border-top: 1px solid color-mix(in oklab, var(--color-ink) 16%, transparent);
+    box-shadow: 0 -30px 60px -20px rgb(0 8 14 / 0.9);
+  }
+  @media (width >= 80rem) {
+    grid-row: 1 / -1;
+    grid-column: 3;
+    width: 23rem;
+    /* Its height comes from the stage, never the other way round. */
+    min-height: 0;
+    padding-top: 6.25rem;
+    border-left: 1px solid color-mix(in oklab, var(--color-ink) 12%, transparent);
+  }
+}
+/* Below 80rem the sheet comes up from the bottom, whatever the shared utility does. */
+@media (64rem <= width < 80rem) {
+  .af-details.af-panel-in {
+    animation-name: af-sheet-in;
+  }
+}
+@media (width < 80rem) {
+  html:has(.af-details) {
+    scroll-padding-bottom: 54svh;
+  }
+}

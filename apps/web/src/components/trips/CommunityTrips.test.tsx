@@ -45,7 +45,7 @@ it("keeps the draft after a failed nomination and opens the server receipt after
   await pick(user, "End landmark", landmarks[0].name);
   expect(screen.getByRole("button", { name: "Nominate trip" })).toBeDisabled();
   await pick(user, "End landmark", landmarks[1].name);
-  await user.selectOptions(screen.getByLabelText("Why this trip matters"), "education");
+  await user.click(screen.getByRole("radio", { name: "Reach a school or library" }));
   const button = screen.getByRole("button", { name: "Nominate trip" });
   await user.click(button);
   expect(await screen.findByRole("alert")).toHaveTextContent("Cannot reach");
@@ -111,9 +111,38 @@ it("falls back to labelled sample trips, not an error, when the catalog 404s", a
 
   await pick(user, "Start landmark", "Fremont Main Library");
   await pick(user, "End landmark", "Washington Hospital");
-  await user.selectOptions(screen.getByLabelText("Why this trip matters"), "education");
+  await user.click(screen.getByRole("radio", { name: "Reach a school or library" }));
   await user.click(screen.getByRole("button", { name: "Nominate trip" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("cannot be saved");
+});
+
+it("puts a chosen example trip into the form and moves there", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+  const user = userEvent.setup();
+  render(<CommunityTrips />);
+
+  await user.click(
+    await screen.findByRole("button", { name: "Downtown Event Center to Fremont Central Park" }),
+  );
+
+  expect(screen.getByRole("heading", { name: "Nominate a trip" })).toHaveFocus();
+  expect(screen.getByRole("combobox", { name: "Start landmark" })).toHaveValue(
+    "Downtown Event Center",
+  );
+  expect(screen.getByRole("combobox", { name: "End landmark" })).toHaveValue(
+    "Fremont Central Park",
+  );
+  expect(screen.getByRole("radio", { name: "Visit a park or recreation center" })).toBeChecked();
+});
+
+it("says which part is missing when only the purpose is not chosen", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(catalog()));
+  const user = userEvent.setup();
+  render(<CommunityTrips />);
+  await pick(user, "Start landmark", landmarks[0].name);
+  await pick(user, "End landmark", landmarks[1].name);
+  await user.click(screen.getByRole("button", { name: "Nominate trip" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Choose why this trip matters.");
 });
 
 it("asks for both landmarks when the form is sent without choosing them", async () => {
@@ -121,7 +150,7 @@ it("asks for both landmarks when the form is sent without choosing them", async 
   const user = userEvent.setup();
   render(<CommunityTrips />);
   await pick(user, "Start landmark", landmarks[0].name);
-  await user.selectOptions(screen.getByLabelText("Why this trip matters"), "education");
+  await user.click(screen.getByRole("radio", { name: "Reach a school or library" }));
   await user.click(screen.getByRole("button", { name: "Nominate trip" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "choose both a start and an end landmark",

@@ -1,32 +1,42 @@
 import { ViewTransition, type ReactNode } from "react";
 import { KineticTitle } from "./KineticTitle";
+import { Skyline, type SkylineCity } from "./Skyline";
 
-// Editorial page opening. The page entrance comes from app/template.tsx.
+/**
+ * A page's opening: its name in the evening sky over the city's own roofs. The title morphs from
+ * one page to the next. Server only, because of the skyline.
+ */
 export function PageHeader({
   title,
-  eyebrow = "Fremont pilot",
+  city = "fremont",
+  transitionName = "page-title",
+  aside,
   children,
 }: {
   readonly title: string;
-  readonly eyebrow?: string;
+  readonly city?: SkylineCity;
+  /** Names the title for page transitions, so it morphs from the element with the same name. */
+  readonly transitionName?: string;
+  /** Shown beside the title on wide screens: a status, a picture or the page's main action. */
+  readonly aside?: ReactNode;
   readonly children?: ReactNode;
 }) {
   return (
-    <header className="relative mb-10 border-b border-line pt-2 pb-8 sm:pt-6">
-      <p className="af-eyebrow">{eyebrow}</p>
-      {/* Shared element: each page's title morphs into the next one's on navigation. */}
-      <ViewTransition name="page-title" share="af-morph" default="none">
-        <h1 className="af-display mt-4 text-4xl leading-[1.05] sm:text-5xl">
-          <KineticTitle text={title} />
-        </h1>
-      </ViewTransition>
-      {children ? (
-        <div className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{children}</div>
-      ) : null}
-      <span
-        aria-hidden="true"
-        className="af-underline-draw absolute -bottom-px left-0 h-0.5 w-16 rounded-full bg-accent"
-      />
+    <header className="af-dusk relative isolate overflow-hidden print:bg-none">
+      <Skyline city={city} className="absolute inset-x-0 bottom-0 -z-10 h-28 w-full sm:h-36" />
+      <div className="af-page flex flex-wrap items-end justify-between gap-x-12 gap-y-8 pt-32 pb-36 sm:pt-40 sm:pb-44 print:py-4">
+        <div className="max-w-3xl min-w-0">
+          <ViewTransition name={transitionName} share="af-morph" default="none">
+            <h1 className="af-display text-title">
+              <KineticTitle text={title} />
+            </h1>
+          </ViewTransition>
+          {children ? (
+            <div className="af-rise mt-5 max-w-[62ch] text-lead text-muted">{children}</div>
+          ) : null}
+        </div>
+        {aside ? <div className="af-rise shrink-0">{aside}</div> : null}
+      </div>
     </header>
   );
 }

@@ -1,34 +1,29 @@
-# Patch Notes — Week of 2026-12-21
+# What's New — December 2026
 
-Summary of changes implemented across the `week/` branches (`week/claude`, `week/codex`, `week/gemini`, and `week/gemini-app`). Only features present on those branches are listed below.
+AccessForge helps communities map sidewalk barriers and choose the combination of repairs that opens the most accessible routes within a budget.
 
-> All barrier estimates, dollar repair costs, and route/plan scores are **modeled/estimated** planning outputs, not official ADA inspections, contractor bids, or safe-route guarantees.
+> AccessForge outputs are modeled planning estimates. They are not official ADA inspections, contractor bids, or safe-route guarantees.
 
-## Three-city picker and barrier maps (`week/claude`)
-- **City pages (`/city/[slug]`)** for **Washington, DC (`dc`)**, **Seattle (`seattle`)**, and **Fremont (`fremont`)** (`[C2]`).
-- **Interactive barrier maps with equivalent accessible lists** and per-barrier source badges (`SourceBadge`) (`[C3]`).
-- **Map loading and label fixes**, including removing stray labels on the home repair route figure (`[C1]`).
+## New in December
 
-## Real barrier data and barrier API (`week/gemini`, `week/gemini-app`)
-- **DC and Seattle barrier datasets:** Project Sidewalk stats checks (`[A1]`) and GeoJSON barrier exports (`data/barriers/dc_barriers.geojson`, `data/barriers/seattle_barriers.geojson`) via `pipelines/barriers/import_barriers.py` (`[A2]`).
-- **Fremont OSM fallback:** `pipelines/barriers/osm_tags.py` infers barriers from OpenStreetMap tags (`kerb=raised`, `highway=steps`, `sidewalk=no` / `sidewalk:both=no`, `wheelchair=no`, and rough surfaces), tagging each record `source: "osm_inferred"` with its OSM ID and saving 894 modeled barriers to `data/barriers/fremont.json` (`[A4]`).
-- **Merged barrier API:** `GET /cities/{slug}/barriers` in `services/api/accessforge_api/barriers.py` serves merged barriers for `dc`, `seattle`, and `fremont` with `source`, `license`, `license_url`, and `attribution` metadata, plus filtering and pagination (`[A7]`).
-- **Attribution documentation:** `docs/data/ATTRIBUTION.md` credits Project Sidewalk (CC0 1.0), Seattle SDOT Curb Ramps (PDDL 1.0), OpenStreetMap (ODbL 1.0), and DC DDOT ADA Curb Ramp (CC BY 4.0) (`[A7]`).
+- **A new look, lit by street lamps:** Every page is redesigned around one idea: a lamp comes on where a repair opens the way. The home page opens on a 3D model of real streets, repairs light up on the map as you move the budget, and every animation becomes an instant change when your device asks for less motion.
+- **City-first home page:** Start right from the home page by picking or searching for Washington, DC, Seattle, or Fremont.
+- **Real barrier maps with clear sources:** Explore imported accessibility barriers in Washington, DC and Seattle with source badges, plus an OpenStreetMap-based fallback for Fremont. Every map is paired with an accessible list.
+- **Repair planner in modeled US dollars:** Adjust a dollar budget slider on the map to compare sidewalk repair sets using public unit-cost benchmarks instead of abstract repair units.
+- **Optional equity weighting:** Turn on equity weighting in the planner to favor repairs that open routes near priority everyday services.
+- **Real-street route comparisons:** Pick start and end points to compare wheelchair routes on real streets before and after a planned set of repairs.
+- **Privacy-first photo reporting:** Attach a photo when reporting a barrier. Location metadata is stripped on both your device and the server, and only reviewers can view uploaded photos. An optional on-device assistant can suggest a barrier type and severity.
 
-## Dollar repair cost estimates and map-based planner (`week/gemini-app`, `week/gemini`, `week/claude`)
-- **Repair cost table and cost model:** Unit repair cost benchmarks with public provenance in `data/costs/repair_costs.json` (`[G1]`) and severity-based modeled cost estimation in `pipelines/barriers/cost_model.py` (`[A5]`).
-- **Planner on map:** Dollar-budget controls and map visualization (`CityPlanner`, `PlanMap`) for comparing repair sets on city networks (`[C4]`).
+## Why it matters
 
-## Multi-city networks, scalable planner, and real-street route analysis (`week/codex`)
-- **Multi-city ingestion and datasets:** Automatic UTM zone selection from longitude (`[X1]`) and city dataset support (`city:dc`, `city:seattle`, `city:fremont`) in the API (`[X2]`).
-- **Scalable planner:** Deadline-limited marginal-gain greedy solver for larger networks, with synthetic benchmarks documented in `docs/engine/SCALABLE_PLANNER_BENCHMARK.md` (`[X3]`; end-to-end PostGIS timings for real city databases remain unmeasured).
-- **Real-street route analysis:** `services/api/accessforge_api/street_routes.py` snaps geographic start/end points (within 200 m) onto the active city network snapshot to compare before/after routes against the recommended repair plan (`[X4]`).
+- **Whole trips, not isolated fixes:** A sidewalk is only usable when every block along it is passable. Ranking barriers one at a time can spend a tight budget on fixes that still leave a route blocked one corner away. Evaluating repairs as a group shows which combinations actually unlock complete trips.
+- **Transparent estimates:** Showing the data source and license of every barrier, and pricing repairs in modeled dollars, makes it clear what comes from crowdsourced labels, municipal open data, or map-tag estimates.
+- **Built for everyone:** Pairing every map with a keyboard-accessible list ensures residents and planners do not have to rely on a visual map alone.
 
-- **Equity weighting and dollar budgets:** Plans can favor repairs near priority services (`[X5]`), and the API prices repairs and takes budgets in modeled US dollars (`[X6]`).
+## What still doesn't work
 
-## Photo reports (`week/gemini`, `week/claude`)
-- **Upload API:** `POST /reports/photo` strips metadata; only reviewers can open a photo (`[A6]`).
-- **Report form:** Phone camera, on-device resize, and an optional on-device type and severity suggestion that is often wrong (`[C6]`; measured in `apps/web/public/models/README.md`).
-
-## Not in this week's branches
-- **Arbitrary any-city picker:** City selection is currently limited to `dc`, `seattle`, and `fremont`.
+- **Only three cities are supported so far:** You can explore Washington, DC, Seattle, and Fremont, but arbitrary city lookup is not built yet.
+- **Live city plans show saved results:** The live database does not hold each city's street network yet. Until it does, the planner and the route page show results that the AccessForge engine worked out ahead of time, with their date, and say so on the page.
+- **Fremont's barriers are read from map tags:** They are inferred from OpenStreetMap tags, and nobody has checked them on site.
+- **On-device photo suggestions are often wrong:** The optional barrier type and severity suggestion is experimental and should always be checked before submitting.
+- **No city partnerships or measured field outcomes yet:** AccessForge is an independent project, and repair statuses reflect reviewer records rather than official city work orders.

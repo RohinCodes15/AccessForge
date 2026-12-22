@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import corridorRoute from "@/test/corridor-route.json";
 import {
   describeOutcome,
+  distanceText,
   fetchRouteAnalysis,
   profileLabel,
   routeSummary,
@@ -75,8 +76,36 @@ describe("routeSummary", () => {
       "Current network: no modeled route. Recorded barriers block every path.",
       "Simulation with recommended repairs: modeled route of 50 m, 0 barriers on the route. Not checked on site.",
       "Within the budget of 20 cost units, the recommended repairs are r0, r1, costing 20 cost units.",
-      "Barriers on the direct path: 2. 2 block this profile.",
+      "2 recorded barriers lie on the direct path. All of them block this traveler.",
     ]);
+  });
+
+  it("counts the barriers on the direct path that stop this traveler", () => {
+    const [first, second] = route.affecting_barriers;
+    const sentence = (affecting_barriers: RouteAnalysis["affecting_barriers"]) =>
+      routeSummary({ ...route, affecting_barriers })[3];
+
+    expect(sentence([first!, { ...second!, blocks_profile: false }])).toBe(
+      "2 recorded barriers lie on the direct path. 1 of them blocks this traveler.",
+    );
+    expect(sentence([{ ...first!, blocks_profile: false }])).toBe(
+      "One recorded barrier lies on the direct path. It does not block this traveler.",
+    );
+    expect(sentence([])).toBe("No recorded barrier lies on the direct path.");
+  });
+
+  it("names the repairs the way the page does", () => {
+    const names = routeSummary(route, (id) => `Repair ${id.slice(1)}`);
+
+    expect(names[2]).toBe(
+      "Within the budget of 20 cost units, the recommended repairs are Repair 0, Repair 1, costing 20 cost units.",
+    );
+  });
+
+  it("gives modeled distances in whole meters", () => {
+    const outcome = { ...route.after_repairs, distance_m: 578.34 };
+
+    expect(distanceText(outcome)).toBe("578 m");
   });
 
   it("says when no repair combination fits the budget", () => {

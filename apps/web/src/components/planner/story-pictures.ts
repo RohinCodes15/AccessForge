@@ -1,37 +1,45 @@
-// The illustrated scenes of the planner's opening story, drawn for the particle scene to sample.
-// One side-on street, drawn flat with no outlines: each particle samples a ~6 px cell, so shapes
-// stay large and colours carry the meaning, backed by the caption text beside the picture.
+import { seededRandom } from "@/lib/random";
+
+// The pictures of the planner's story, drawn for the particle scene to sample. One side-on street
+// at blue hour, drawn flat with no outlines: each particle samples a ~6 px cell, so shapes stay
+// large and colours carry the meaning, backed by the text beside the picture.
 
 export const IMAGE = { width: 1200, height: 800 } as const;
-export const GROUND_COLOR = "#f2f4f7";
+/** --color-abyss: the picture runs into the card it sits on. */
+export const GROUND_COLOR = "#03121a";
 
 type Context = CanvasRenderingContext2D;
 type Point = readonly [number, number];
 
 const C = {
-  sky: "#e7eef5",
-  skyline: "#d3dde7",
-  sidewalk: "#cdd5dd",
-  sidewalkTop: "#e4e9ee",
-  curbFace: "#97a3af",
-  road: "#3d4957",
-  trunk: "#7a5a3c",
-  leaf: "#5c9a6b",
-  leafDark: "#4a855a",
-  wall: "#ffffff",
-  wallShade: "#e3e9ef",
-  glass: "#8db3cb",
-  door: "#5f8fad",
-  red: "#d92d20",
-  ink: "#16273c",
-  navy: "#1f3b5c",
-  frame: "#55657a",
-  shirt: "#0f766e",
-  skin: "#c98b5f",
-  hair: "#2b2118",
-  teal: "#0f766e",
-  amber: "#f2a516",
-  cone: "#f97316",
+  skyTop: GROUND_COLOR,
+  sky: "#0b3344",
+  skyLow: "#245a6c",
+  skyline: "#0a2632",
+  window: "#ffc65c",
+  sidewalk: "#1b4150",
+  sidewalkTop: "#4f7886",
+  curbFace: "#86a9b4",
+  road: "#0c1f29",
+  trunk: "#4a3b33",
+  leaf: "#23614f",
+  leafDark: "#1a4c40",
+  wall: "#c3d6db",
+  wallShade: "#93adb6",
+  door: "#ffd27d",
+  red: "#ff6d57",
+  ink: "#0a2530",
+  wheel: "#eaf2f1",
+  trousers: "#5d8fa3",
+  frame: "#9fbcc6",
+  shirt: "#cbb8ff",
+  skin: "#d9a074",
+  hair: "#120d0a",
+  green: "#5ce6a1",
+  lamp: "#ffb93b",
+  lampHot: "#ffe3a8",
+  post: "#5f8592",
+  cone: "#ff8a3d",
 } as const;
 
 // Street layout shared by every scene, in image pixels.
@@ -89,21 +97,37 @@ function block(context: Context, x: number, y: number, w: number, h: number, col
   context.fill();
 }
 
-/** Sky, a far skyline, two raised sidewalks and the road between them. */
-function drawStreet(context: Context) {
-  context.fillStyle = C.sky;
+const SKYLINE: readonly (readonly [number, number, number])[] = [
+  [0, 90, 210],
+  [100, 120, 300],
+  [240, 80, 170],
+  [330, 140, 260],
+  [500, 110, 330],
+  [630, 120, 220],
+  [760, 100, 280],
+];
+const WINDOW = { size: 12, gap: 24, seed: 7 } as const;
+/** About one window in three is lit while the street is cut off, and most once it is open. */
+const LIT_SHARE = { cut: 0.3, open: 0.75 } as const;
+
+/** Dusk, a far skyline with lit windows, two raised sidewalks and the road between them. */
+function drawStreet(context: Context, isOpen: boolean) {
+  const dusk = context.createLinearGradient(0, 0, 0, CURB_Y);
+  dusk.addColorStop(0, C.skyTop);
+  dusk.addColorStop(0.6, C.sky);
+  dusk.addColorStop(1, C.skyLow);
+  context.fillStyle = dusk;
   context.fillRect(0, 0, IMAGE.width, CURB_Y);
-  const skyline: readonly (readonly [number, number, number])[] = [
-    [0, 90, 210],
-    [100, 120, 300],
-    [240, 80, 170],
-    [330, 140, 260],
-    [500, 110, 330],
-    [630, 120, 220],
-    [760, 100, 280],
-  ];
-  context.fillStyle = C.skyline;
-  for (const [x, w, h] of skyline) context.fillRect(x, CURB_Y - h, w, h);
+  const random = seededRandom(WINDOW.seed);
+  for (const [x, w, h] of SKYLINE) {
+    context.fillStyle = C.skyline;
+    context.fillRect(x, CURB_Y - h, w, h);
+    context.fillStyle = C.window;
+    for (let top = CURB_Y - h + 18; top < CURB_Y - 30; top += WINDOW.gap)
+      for (let left = x + 14; left < x + w - WINDOW.size; left += WINDOW.gap)
+        if (random() < (isOpen ? LIT_SHARE.open : LIT_SHARE.cut))
+          context.fillRect(left, top, WINDOW.size, WINDOW.size);
+  }
 
   context.fillStyle = C.road;
   context.fillRect(ROAD.left, ROAD.top, ROAD.right - ROAD.left, IMAGE.height - ROAD.top);
@@ -129,6 +153,36 @@ function drawStreetLife(context: Context) {
   disc(context, 120, CURB_Y - 196, 42, C.leaf);
 }
 
+/** A street lamp whose arm reaches over the road; lit, it throws a cone of light on the corner. */
+function drawLamp(context: Context, x: number, reach: 1 | -1, isLit: boolean) {
+  const top = CURB_Y - 330;
+  const head = x + 62 * reach;
+  if (isLit) {
+    const cone = context.createLinearGradient(0, top, 0, ROAD.top);
+    cone.addColorStop(0, "rgb(255 185 59 / 0.55)");
+    cone.addColorStop(1, "rgb(255 185 59 / 0.06)");
+    context.beginPath();
+    context.moveTo(head - 14, top + 12);
+    context.lineTo(head + 14, top + 12);
+    context.lineTo(head + 120, ROAD.top);
+    context.lineTo(head - 120, ROAD.top);
+    context.closePath();
+    context.fillStyle = cone;
+    context.fill();
+  }
+  line(
+    context,
+    [
+      [x, CURB_Y],
+      [x, top],
+      [head, top],
+    ],
+    10,
+    C.post,
+  );
+  block(context, head - 24, top - 4, 48, 16, isLit ? C.lampHot : C.post);
+}
+
 /** Washington Hospital: a white block with window bands, a red cross and a canopied entrance. */
 function drawHospital(context: Context) {
   const { x, y, w, h } = HOSPITAL;
@@ -139,7 +193,7 @@ function drawHospital(context: Context) {
   context.fillRect(x + w - 26, y + 20, 26, h - 20);
   for (let row = 0; row < 3; row++) {
     for (let column = 0; column < 4; column++) {
-      block(context, x + 26 + column * 56, y + 104 + row * 62, 38, 38, C.glass);
+      block(context, x + 26 + column * 56, y + 104 + row * 62, 38, 38, C.window);
     }
   }
   const signX = x + 46;
@@ -151,7 +205,7 @@ function drawHospital(context: Context) {
   context.fillText("HOSPITAL", x + 84, y + 66);
   const doorX = x + (w - 26 - DOOR.w) / 2;
   block(context, doorX, CURB_Y - DOOR.h, DOOR.w, DOOR.h, C.door);
-  context.fillStyle = C.wall;
+  context.fillStyle = C.wallShade;
   context.fillRect(doorX + DOOR.w / 2 - 2, CURB_Y - DOOR.h, 4, DOOR.h);
   block(context, doorX - 30, CURB_Y - DOOR.h - 26, DOOR.w + 60, 20, C.red);
 }
@@ -173,10 +227,10 @@ function drawRider(context: Context, x: number, groundY: number) {
   context.beginPath();
   context.arc(x - 6, g - 54, 50, 0, Math.PI * 2);
   context.lineWidth = 12;
-  context.strokeStyle = C.navy;
+  context.strokeStyle = C.wheel;
   context.stroke();
   disc(context, x - 6, g - 54, 7, C.frame);
-  disc(context, x + 72, g - 10, 10, C.navy);
+  disc(context, x + 72, g - 10, 10, C.wheel);
   line(
     context,
     [
@@ -185,9 +239,9 @@ function drawRider(context: Context, x: number, groundY: number) {
       [x + 56, g - 26],
     ],
     22,
-    C.navy,
+    C.trousers,
   );
-  block(context, x + 50, g - 30, 30, 14, C.ink);
+  block(context, x + 50, g - 30, 30, 14, C.wheel);
   line(
     context,
     [
@@ -246,7 +300,7 @@ function drawRamp(context: Context, curbX: number, direction: 1 | -1, color: str
 
 function badge(context: Context, x: number, y: number, label: string, color: string) {
   block(context, x - 58, y - 38, 116, 76, color);
-  context.fillStyle = C.wall;
+  context.fillStyle = C.ink;
   context.font = "bold 52px sans-serif";
   context.textAlign = "center";
   context.textBaseline = "middle";
@@ -270,25 +324,28 @@ function drawCone(context: Context, x: number) {
   block(context, x - 30, CURB_Y - 10, 60, 10, C.cone);
 }
 
-function baseScene(): [HTMLCanvasElement, Context] {
+/** `litLamps` counts the street lamps that are on, the near corner first. */
+function baseScene(litLamps: 0 | 1 | 2): [HTMLCanvasElement, Context] {
   const [canvas, context] = newPicture();
-  drawStreet(context);
+  drawStreet(context, litLamps === 2);
   drawStreetLife(context);
   drawHospital(context);
+  drawLamp(context, ROAD.left - 40, 1, litLamps > 0);
+  drawLamp(context, ROAD.right + 40, -1, litLamps > 1);
   return [canvas, context];
 }
 
 /** Scene 1: the trip ahead, from the sidewalk to the hospital across the street. */
 export function drawTripScene(): HTMLCanvasElement {
-  const [canvas, context] = baseScene();
-  drawPlannedRoute(context, RIDER.start + 60, doorX(), C.teal);
+  const [canvas, context] = baseScene(0);
+  drawPlannedRoute(context, RIDER.start + 60, doorX(), C.green);
   drawRider(context, RIDER.start, CURB_Y);
   return canvas;
 }
 
 /** Scene 2: the curb has no ramp; the wheelchair cannot go on. */
 export function drawBlockedScene(): HTMLCanvasElement {
-  const [canvas, context] = baseScene();
+  const [canvas, context] = baseScene(0);
   drawRider(context, RIDER.atCurb, CURB_Y);
   context.fillStyle = C.red;
   context.fillRect(ROAD.left - 12, CURB_Y, 24, ROAD.top - CURB_Y);
@@ -302,7 +359,7 @@ export function drawBlockedScene(): HTMLCanvasElement {
       [x + 18, y + 18],
     ],
     12,
-    C.wall,
+    C.ink,
   );
   line(
     context,
@@ -311,14 +368,14 @@ export function drawBlockedScene(): HTMLCanvasElement {
       [x - 18, y + 18],
     ],
     12,
-    C.wall,
+    C.ink,
   );
   return canvas;
 }
 
 /** Scene 3: the planner ranks this ramp first; cones mark where it will be built. */
 export function drawRepairScene(): HTMLCanvasElement {
-  const [canvas, context] = baseScene();
+  const [canvas, context] = baseScene(1);
   drawRider(context, RIDER.start, CURB_Y);
   context.setLineDash([16, 12]);
   trace(context, [
@@ -328,20 +385,20 @@ export function drawRepairScene(): HTMLCanvasElement {
   ]);
   context.closePath();
   context.lineWidth = 8;
-  context.strokeStyle = C.amber;
+  context.strokeStyle = C.lamp;
   context.stroke();
   context.setLineDash([]);
   drawCone(context, ROAD.left - 60);
   drawCone(context, ROAD.right + 60);
-  badge(context, ROAD.left + 40, 380, "#1", C.teal);
+  badge(context, ROAD.left + 40, 380, "#1", C.lamp);
   return canvas;
 }
 
 /** Scene 4: ramps at both curbs; the rider has crossed and reached the hospital. */
 export function drawOpenScene(): HTMLCanvasElement {
-  const [canvas, context] = baseScene();
-  drawRamp(context, ROAD.left, 1, C.teal);
-  drawRamp(context, ROAD.right, -1, C.teal);
+  const [canvas, context] = baseScene(2);
+  drawRamp(context, ROAD.left, 1, C.green);
+  drawRamp(context, ROAD.right, -1, C.green);
   line(
     context,
     [
@@ -353,7 +410,7 @@ export function drawOpenScene(): HTMLCanvasElement {
       [RIDER.arrived - 60, CURB_Y - 4],
     ],
     10,
-    C.amber,
+    C.wheel,
   );
   drawRider(context, RIDER.arrived, CURB_Y);
   return canvas;

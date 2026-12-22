@@ -2,13 +2,7 @@
 // Every route is a modeled path on the Fremont pilot or a synthetic network, never a safe-route determination.
 import type { MultiLineString } from "geojson";
 import type { LngLat } from "./barriers";
-import {
-  fetchPlan,
-  formatNumber,
-  type CityDataset,
-  type Dataset,
-  type Network,
-} from "./planning-api";
+import { formatNumber, isCityDataset, type CityDataset, type Dataset } from "./planning-api";
 
 export type RouteStatus = "accessible" | "uncertain" | "no_route";
 export type RouteReason = "barrier" | "distance_or_disconnected";
@@ -61,6 +55,8 @@ export type RouteAnalysis = {
   readonly after_repairs: RouteOutcome;
   readonly affecting_barriers: readonly RouteBarrier[];
   readonly limitations: readonly string[];
+  /** Set when the service could not answer and this route was worked out at that time (ISO 8601). */
+  readonly saved_at?: string;
 };
 
 export type RouteQuery = {
@@ -133,6 +129,10 @@ const REQUEST_TIMEOUT_MS = 30_000;
 const TOO_MANY_REQUESTS = 429;
 const NOT_FOUND = 404;
 const CONFLICT = 409;
+const SERVER_ERROR = 500;
+
+/** The service is down or broken, rather than refusing this one request. */
+class ServiceDownError extends Error {}
 
 /** GETs one route check; `isValid` rejects any body the page could not read. */
 async function getRoute<T>(
@@ -151,14 +151,16 @@ async function getRoute<T>(
     });
   } catch (error) {
     if (signal.aborted) throw error;
-    throw new Error("Cannot reach the route service. Please try again.");
+    throw new ServiceDownError("Cannot reach the route service. Please try again.");
   }
   if (response.status === TOO_MANY_REQUESTS)
     throw new Error("Too many route checks. Wait a minute before trying again.");
   if (response.status === NOT_FOUND) throw new Error(notFound);
   if (response.status === CONFLICT) throw new StaleSnapshotError();
-  if (!response.ok)
-    throw new Error("The route service could not complete this check. Please try again.");
+  if (!response.ok) {
+    const problem = "The route service could not complete this check. Please try again.";
+    throw response.status >= SERVER_ERROR ? new ServiceDownError(problem) : new Error(problem);
+  }
   const unreadable = new Error(
     "The route service returned an unreadable response. Please try again.",
   );
@@ -173,6 +175,7 @@ async function getRoute<T>(
   return data;
 }
 
+/** The live answer, or for a city's saved trips the saved one when the service is down. */
 export function fetchRouteAnalysis(query: RouteQuery, signal: AbortSignal): Promise<RouteAnalysis> {
   const params = new URLSearchParams({
     dataset: query.dataset,
@@ -188,7 +191,12 @@ export function fetchRouteAnalysis(query: RouteQuery, signal: AbortSignal): Prom
     signal,
     "That start, end or profile is not in this demonstration network.",
     isRouteAnalysis,
-  );
+  ).catch(async (problem: unknown) => {
+    if (!(problem instanceof ServiceDownError) || !isCityDataset(query.dataset)) throw problem;
+    const { loadSavedPlans, savedRouteAnalysis } = await import("./saved-plans");
+    const saved = await loadSavedPlans(query.dataset).catch(() => Promise.reject(problem));
+    return savedRouteAnalysis(saved, query);
+  });
 }
 
 /** Routes between any two points on a city's real streets, before and after its plan's repairs. */
@@ -214,6 +222,20 @@ export function fetchStreetRoute(
     "No mapped street is close enough to one of your points. Pick a point nearer a street.",
     isStreetRouteAnalysis,
   );
+}
+
+/** The same comparison between two listed places of a plan that was worked out earlier. */
+export async function fetchSavedStreetRoute(
+  dataset: CityDataset,
+  trip: {
+    readonly start: string;
+    readonly end: string;
+    readonly profile: string;
+    readonly budget: number;
+  },
+): Promise<StreetRouteAnalysis> {
+  const { loadSavedPlans, savedStreetRoute } = await import("./saved-plans");
+  return savedStreetRoute(await loadSavedPlans(dataset), trip);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -275,41 +297,39 @@ function isStreetRouteAnalysis(value: unknown): value is StreetRouteAnalysis {
   );
 }
 
-/** Origins, destinations and profiles the demonstration network supports. */
-export async function fetchLocations(dataset: Dataset, signal: AbortSignal): Promise<Network> {
-  const plan = await fetchPlan(dataset, 0, signal);
-  return plan.network;
-}
-
 function barrierCount(outcome: RouteOutcome): string {
   const count = outcome.barriers_on_route.length;
   return `${count} barrier${count === 1 ? "" : "s"} on the route`;
 }
 
-/** One plain sentence per route state, without relying on the map or on color. */
+/** Whole meters: a modeled distance is not known any closer than that. */
+export const wholeMeters = (meters: number): string => `${formatNumber(Math.round(meters))} m`;
+
 export function distanceText(outcome: RouteOutcome): string {
-  return outcome.distance_m === null
-    ? "distance unavailable"
-    : `${formatNumber(outcome.distance_m)} m`;
+  return outcome.distance_m === null ? "distance unavailable" : wholeMeters(outcome.distance_m);
 }
 
+/** One plain sentence per route state, without relying on the map or on color. */
 export function describeOutcome(outcome: RouteOutcome, label: string, thresholdM: number): string {
   if (outcome.status === "accessible") {
     const route =
       outcome.distance_m === null
         ? "modeled route, distance unavailable"
-        : `modeled route of ${formatNumber(outcome.distance_m)} m`;
+        : `modeled route of ${wholeMeters(outcome.distance_m)}`;
     return `${label}: ${route}, ${barrierCount(outcome)}. Not checked on site.`;
   }
   if (outcome.status === "uncertain")
     return `${label}: a modeled route exists only if unverified barriers are absent. ${barrierCount(outcome)}. Not checked on site.`;
   if (outcome.reason === "barrier")
     return `${label}: no modeled route. Recorded barriers block every path.`;
-  return `${label}: no modeled route within ${formatNumber(thresholdM)} m.`;
+  return `${label}: no modeled route within ${wholeMeters(thresholdM)}.`;
 }
 
 /** Full non-map summary in reading order; the same facts the tables show. */
-export function routeSummary(analysis: RouteAnalysis): readonly string[] {
+export function routeSummary(
+  analysis: RouteAnalysis,
+  nameRepair: (id: string) => string = (id) => id,
+): readonly string[] {
   const { threshold_m: threshold, recommended_repair_ids: repairs } = analysis;
   const cost = (value: number) =>
     analysis.synthetic ? `${formatNumber(value)} cost units` : `$${formatNumber(value)}`;
@@ -317,12 +337,15 @@ export function routeSummary(analysis: RouteAnalysis): readonly string[] {
   const recommendation =
     repairs.length === 0
       ? `Within the budget of ${budget}, no repair combination opens a route in the model.`
-      : `Within the budget of ${budget}, the recommended repairs are ${repairs.join(", ")}, costing ${cost(analysis.recommended_cost)}.`;
+      : `Within the budget of ${budget}, ${repairs.length === 1 ? "the recommended repair is" : "the recommended repairs are"} ${repairs.map(nameRepair).join(", ")}, costing ${cost(analysis.recommended_cost)}.`;
+  const onPath = analysis.affecting_barriers.length;
   const blocking = analysis.affecting_barriers.filter((item) => item.blocks_profile).length;
   const affecting =
-    analysis.affecting_barriers.length === 0
+    onPath === 0
       ? "No recorded barrier lies on the direct path."
-      : `Barriers on the direct path: ${analysis.affecting_barriers.length}. ${blocking} block this profile.`;
+      : onPath === 1
+        ? `One recorded barrier lies on the direct path. It ${blocking ? "blocks" : "does not block"} this traveler.`
+        : `${onPath} recorded barriers lie on the direct path. ${blocking === onPath ? "All" : blocking || "None"} of them ${blocking === 1 ? "blocks" : "block"} this traveler.`;
   return [
     describeOutcome(analysis.current, "Current network", threshold),
     describeOutcome(analysis.after_repairs, "Simulation with recommended repairs", threshold),

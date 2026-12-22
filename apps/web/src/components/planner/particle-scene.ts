@@ -8,7 +8,19 @@ import {
 } from "motion";
 import { threeEffect } from "motion/three";
 import * as THREE from "three/webgpu";
-import { attribute, cos, mix, positionLocal, sin, time, uniform, vec3 } from "three/tsl";
+import {
+  attribute,
+  cos,
+  float,
+  mix,
+  positionLocal,
+  select,
+  sin,
+  time,
+  uniform,
+  uv,
+  vec3,
+} from "three/tsl";
 import { GROUND_COLOR } from "./story-pictures";
 
 // A run of pictures as ~26,000 particles. One motion value drives one TSL uniform that morphs
@@ -29,6 +41,8 @@ const SWAP_AFTER_MS = 750;
 // A morph reports done once the particles settle, or after this long at most, so a stopped
 // spring can never leave the story waiting (and the page frozen) forever.
 const SETTLE_MAX_MS = 1500;
+/** Frames still drawn after everything has settled, so the last change is on screen. */
+const LAST_FRAMES = 3;
 const SPRINGS = {
   settle: { type: "spring", stiffness: 55, damping: 16, mass: 1 },
   gather: { type: "spring", stiffness: 120, damping: 18, mass: 0.9 },
@@ -154,6 +168,13 @@ function createParticles(
     attribute("colourTo", "vec3"),
     uniforms.blend,
   );
+  // Square tiles in the picture, so it has no gaps; round lights as soon as they fly.
+  const isInside = uv()
+    .sub(0.5)
+    .length()
+    .lessThan(mix(0.72, 0.42, uniforms.globe.mul(8).clamp()));
+  material.opacityNode = select(isInside, float(1), float(0));
+  material.alphaTest = 0.5;
   const centre = mix(
     attribute("imagePosition", "vec3"),
     attribute("globePosition", "vec3").add(turbulence),
@@ -190,8 +211,10 @@ function createPictureOverlay(
 
 function layout(particles: Particles, overlay: THREE.Mesh, aspect: number, yaw: number): void {
   const { imageAspect, rows, object, particleSize } = particles;
-  const halfHeight = Math.min(0.92, (0.98 * aspect) / imageAspect);
+  // As wide as the stage and standing on its lower edge; a taller stage shows more sky.
+  const halfHeight = Math.min(1, aspect / imageAspect);
   const halfWidth = halfHeight * imageAspect;
+  const drop = 1 - halfHeight;
   const radius = Math.min(0.62, aspect * 0.82);
   const image = object.geometry.getAttribute("imagePosition");
   const sphere = object.geometry.getAttribute("globePosition");
@@ -206,7 +229,7 @@ function layout(particles: Particles, overlay: THREE.Mesh, aspect: number, yaw: 
     const sz = Math.sin(index * GOLDEN_ANGLE) * ring;
     const spunX = sx * yawCos + sz * yawSin;
     const spunZ = -sx * yawSin + sz * yawCos;
-    image.setXYZ(index, (x - 0.5) * halfWidth * 2, (0.5 - y) * halfHeight * 2, 0);
+    image.setXYZ(index, (x - 0.5) * halfWidth * 2, (0.5 - y) * halfHeight * 2 - drop, 0);
     sphere.setXYZ(
       index,
       spunX * radius,
@@ -218,6 +241,7 @@ function layout(particles: Particles, overlay: THREE.Mesh, aspect: number, yaw: 
   sphere.needsUpdate = true;
   particleSize.value.set(((halfWidth * 2) / COLUMNS) * 1.01, ((halfHeight * 2) / rows) * 1.01);
   overlay.scale.set(halfWidth * 2, halfHeight * 2, 1);
+  overlay.position.y = -drop;
 }
 
 type SceneOptions = {
@@ -279,8 +303,18 @@ export async function startParticleScene({
     camera.updateProjectionMatrix();
     layout(particles, overlay, aspect, yaw);
   };
-  const observer = new ResizeObserver(resize);
+  // The picture stands still between two parts: it is drawn only while something moves in view.
+  let isInView = true;
+  let needsDrawing = true;
+  const observer = new ResizeObserver(() => {
+    resize();
+    needsDrawing = true;
+  });
   observer.observe(stage);
+  const viewObserver = new IntersectionObserver(([entry]) => {
+    isInView = entry?.isIntersecting ?? true;
+  });
+  viewObserver.observe(stage);
   resize();
 
   const stopEffects = [
@@ -295,7 +329,13 @@ export async function startParticleScene({
   };
   const timers = new Set<number>();
   if (!isStatic) run(animate(globeValue, 0, { ...SPRINGS.settle, delay: INTRO_DELAY_S }));
-  const render = () => renderer.render(scene, camera);
+  let settledFrames = 0;
+  const render = () => {
+    settledFrames = running.size || timers.size || needsDrawing ? 0 : settledFrames + 1;
+    if (!isInView || settledFrames > LAST_FRAMES) return;
+    needsDrawing = false;
+    renderer.render(scene, camera);
+  };
   frame.render(render, true);
 
   const showPicture = (index: number) => {
@@ -313,6 +353,7 @@ export async function startParticleScene({
     if (isStatic) {
       blendValue.jump(1);
       showPicture(index);
+      needsDrawing = true;
       return Promise.resolve();
     }
     blendValue.jump(0);
@@ -344,6 +385,7 @@ export async function startParticleScene({
     running.forEach((controls) => controls.stop());
     stopEffects.forEach((stop) => stop?.());
     observer.disconnect();
+    viewObserver.disconnect();
     particles.object.geometry.dispose();
     (particles.object.material as THREE.Material).dispose();
     overlay.geometry.dispose();

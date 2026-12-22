@@ -1,4 +1,4 @@
-export const NAV_GROUPS = ["Start", "Community", "Review and plan", "About the pilot"] as const;
+export const NAV_GROUPS = ["Explore", "Plan", "About"] as const;
 export type NavGroup = (typeof NAV_GROUPS)[number];
 
 export type NavItem = {
@@ -8,69 +8,89 @@ export type NavItem = {
   readonly description: string;
   /** Page heading when it differs from the short navigation label. */
   readonly heading?: string;
+  /** Has its own place in the bar on wide screens; the rest are under More. */
+  readonly isInBar?: boolean;
 };
+
+export const REPORT_HREF = "/report";
 
 export const NAV_ITEMS: readonly NavItem[] = [
   {
     href: "/",
-    group: "Start",
+    group: "Explore",
     label: "Overview",
     description: "Choose a city, and see what AccessForge does.",
-    heading: "Which city are you exploring?",
+    heading: "Which sidewalk repairs should your city fund first?",
+  },
+  {
+    href: "/city/fremont",
+    group: "Explore",
+    label: "Cities",
+    description: "Barriers and places on the map in Fremont, Washington, DC, and Seattle.",
+    heading: "Fremont, CA",
+    isInBar: true,
   },
   {
     href: "/barriers",
-    group: "Community",
+    group: "Explore",
     label: "Barriers",
     description: "Known sidewalk barriers in the pilot area, as a list and a map.",
-  },
-  {
-    href: "/report",
-    group: "Community",
-    label: "Report a barrier",
-    description: "Tell us about a barrier you found.",
+    isInBar: true,
   },
   {
     href: "/trips",
-    group: "Community",
+    group: "Explore",
     label: "Community Trips",
     description:
       "Nominate a trip between public Fremont landmarks and explore trips saved by the community.",
   },
   {
-    href: "/city/fremont",
-    group: "Community",
-    label: "Cities",
-    description: "Demo places on the map in Washington, DC, Seattle, and Fremont.",
-    heading: "Fremont, CA",
+    href: REPORT_HREF,
+    group: "Explore",
+    label: "Report a barrier",
+    description: "Tell us about a barrier you found.",
+  },
+  {
+    href: "/planner",
+    group: "Plan",
+    label: "Repair planner",
+    description: "Compare which repairs to fund first within a budget.",
+    isInBar: true,
+  },
+  {
+    href: "/routes",
+    group: "Plan",
+    label: "Route analysis",
+    description: "Check a modeled route for a traveler, and what recommended repairs change.",
+    isInBar: true,
   },
   {
     href: "/verify",
-    group: "Review and plan",
+    group: "Plan",
     label: "Verification queue",
     description: "Barriers waiting for a trained verifier to check them on site.",
   },
   {
-    href: "/planner",
-    group: "Review and plan",
-    label: "Repair planner",
-    description: "Compare which repairs to fund first within a budget.",
-  },
-  {
-    href: "/routes",
-    group: "Review and plan",
-    label: "Route analysis",
-    description: "Check a modeled route for a traveler, and what recommended repairs change.",
-  },
-  {
     href: "/pilot",
-    group: "About the pilot",
+    group: "Plan",
     label: "Pilot dashboard",
     description: "Report counts, data sources, methods, and limits for the Fremont pilot.",
   },
   {
+    href: "/whats-new",
+    group: "About",
+    label: "What's new",
+    description: "What changed, and what does not work yet.",
+  },
+  {
+    href: "/credits",
+    group: "About",
+    label: "Data credits",
+    description: "Where the data comes from, and the license of each source.",
+  },
+  {
     href: "/accessibility",
-    group: "About the pilot",
+    group: "About",
     label: "Accessibility",
     description: "How we approach accessibility for this site.",
   },
@@ -82,6 +102,9 @@ export function findNavItem(href: string): NavItem {
   return item;
 }
 
+/** Any city page counts as "Cities", whose link opens the pilot city. */
 export function isCurrentPath(pathname: string, href: string): boolean {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+  if (href === "/") return pathname === "/";
+  if (href.startsWith("/city/")) return pathname.startsWith("/city/");
+  return pathname === href || pathname.startsWith(`${href}/`);
 }

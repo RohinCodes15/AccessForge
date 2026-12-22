@@ -1,64 +1,64 @@
 import type { ReactNode } from "react";
-import { PlaceFilters, type PlaceFiltersProps } from "./PlaceFilters";
-import { BUILDING_RAMP, HEIGHT_SCALE } from "./map-flyover";
-import { REACH_M } from "./map-interactions";
+import { BarrierIcon } from "@/components/ui/Icon";
+import {
+  BARRIER_SOURCES,
+  BARRIER_TYPES,
+  BARRIER_TYPE_LABELS,
+  STATE_DISPLAY,
+  VERIFICATION_STATES,
+} from "@/lib/barriers";
+import { SourceBadge } from "./SourceBadge";
+import { BUILDING_RAMP, HEIGHT_SCALE, STEPS_COLOR, WALKWAY_COLOR } from "./map-flyover";
+import { REACH_COLOR, REACH_M } from "./map-interactions";
+import { BASEMAP } from "./use-map-instance";
 
 // The map draws in WebGL, so this key is the text equivalent of its layers. Every swatch pairs
 // colour with a label, and lines differ by shape too (solid, dashed, ring) (WCAG 1.4.1).
 const RAMP_GRADIENT = `linear-gradient(90deg, ${BUILDING_RAMP.map(([, color]) => color).join(", ")})`;
 
-type MapKeyProps = PlaceFiltersProps & {
+/** What the map's lines and buildings mean, and where they come from. */
+export function MapKey({
+  showsReach,
+}: {
   /** Whether selecting a barrier on this map lights up the footpaths around it. */
   readonly showsReach: boolean;
-  /** Basemap provider named in the attribution line. */
-  readonly provider: string;
-};
-
-export function MapKey({ showsReach, provider, ...filters }: MapKeyProps) {
+}) {
   return (
-    <div className="text-xs leading-relaxed text-muted">
-      <PlaceFilters {...filters} />
-      <ul aria-label="Map key" className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
+    <div className="text-small text-muted">
+      <ul aria-label="Map key" className="flex flex-wrap gap-x-6 gap-y-3 text-ink">
         <KeyItem label="Footpath">
-          <line x1="2" x2="26" y1="6" y2="6" strokeWidth="6" className="stroke-accent/25" />
-          <line x1="2" x2="26" y1="6" y2="6" strokeWidth="2.5" className="stroke-accent" />
+          <line x1="2" x2="30" y1="8" y2="8" strokeWidth="3" stroke={WALKWAY_COLOR} />
         </KeyItem>
         <KeyItem label="Stairs, not step-free">
           <line
             x1="2"
-            x2="26"
-            y1="6"
-            y2="6"
-            strokeWidth="3"
-            strokeDasharray="4 3"
-            className="stroke-warning"
+            x2="30"
+            y1="8"
+            y2="8"
+            strokeWidth="3.5"
+            strokeDasharray="4 4"
+            stroke={STEPS_COLOR}
           />
         </KeyItem>
         {showsReach ? (
           <KeyItem label={`Footpaths within ${REACH_M} m of the selected barrier`}>
-            <circle
-              cx="8"
-              cy="6"
-              r="5"
-              strokeWidth="1.5"
-              className="fill-marker/20 stroke-warning"
-            />
-            <line x1="15" x2="26" y1="6" y2="6" strokeWidth="3" className="stroke-marker" />
+            <circle cx="9" cy="8" r="6.5" strokeWidth="1.5" stroke={REACH_COLOR} />
+            <line x1="17" x2="30" y1="8" y2="8" strokeWidth="3.5" stroke={REACH_COLOR} />
           </KeyItem>
         ) : null}
-        <li className="flex items-center gap-2">
+        <li className="flex items-center gap-3">
           <span
             aria-hidden="true"
-            className="h-2.5 w-7 rounded-sm"
+            className="h-3.5 w-8 rounded-sm"
             style={{ background: RAMP_GRADIENT }}
           />
           <span>Other buildings</span>
         </li>
       </ul>
-      <p className="mt-1.5">
-        Places, paths, and buildings: OpenStreetMap data via {provider}. They can be missing or out
-        of date, and mapped paths are not verified accessible routes. Building heights are drawn{" "}
-        {HEIGHT_SCALE} times taller than mapped, so the 3D view is easier to read.
+      <p className="mt-4">
+        Places, paths, and buildings: OpenStreetMap data via {BASEMAP.provider}. They can be missing
+        or out of date, and mapped paths are not verified accessible routes. Building heights are
+        drawn {HEIGHT_SCALE} times taller than mapped, so the 3D view is easier to read.
       </p>
     </div>
   );
@@ -66,16 +66,87 @@ export function MapKey({ showsReach, provider, ...filters }: MapKeyProps) {
 
 function KeyItem({ label, children }: { readonly label: string; readonly children: ReactNode }) {
   return (
-    <li className="flex items-center gap-2">
+    <li className="flex items-center gap-3">
       <svg
         aria-hidden="true"
-        viewBox="0 0 28 12"
-        className="h-3 w-7 shrink-0 fill-none"
+        viewBox="0 0 32 16"
+        className="h-4 w-8 shrink-0 fill-none"
         strokeLinecap="round"
       >
         {children}
       </svg>
       <span>{label}</span>
     </li>
+  );
+}
+
+/** What a barrier's marker says: its picture, its corner symbol and its source code. */
+export function MarkerKey() {
+  return (
+    <div className="space-y-6 text-small text-muted">
+      <section aria-labelledby="key-pictures">
+        <h3 id="key-pictures" className="af-h3">
+          Picture on each marker
+        </h3>
+        <ul className="mt-3 space-y-2">
+          {BARRIER_TYPES.map((type) => (
+            <li key={type} className="flex items-center gap-3 text-ink">
+              <span className="af-beacon size-9" data-state="unverified">
+                <span className="af-beacon-pin [&::after]:hidden [&::before]:hidden">
+                  <BarrierIcon type={type} className="size-5" />
+                </span>
+              </span>
+              {BARRIER_TYPE_LABELS[type]}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section aria-labelledby="key-status">
+        <h3 id="key-status" className="af-h3">
+          Symbol in its corner
+        </h3>
+        <ul className="mt-3 space-y-3">
+          {[...VERIFICATION_STATES, "unknown" as const].map((state) => (
+            <li key={state} className="flex gap-3">
+              <span
+                aria-hidden="true"
+                className="flex size-6 shrink-0 items-center justify-center rounded-full bg-ink text-caption font-extrabold text-abyss"
+              >
+                {STATE_DISPLAY[state].symbol}
+              </span>
+              <span>
+                <span className="font-bold text-ink">{STATE_DISPLAY[state].label}.</span>{" "}
+                {STATE_DISPLAY[state].explanation}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section aria-labelledby="key-sources">
+        <h3 id="key-sources" className="af-h3">
+          Code for where it came from
+        </h3>
+        <ul className="mt-3 space-y-2">
+          {BARRIER_SOURCES.map((source) => (
+            <li key={source}>
+              <SourceBadge source={source} />
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section aria-labelledby="key-keyboard">
+        <h3 id="key-keyboard" className="af-h3">
+          Getting around
+        </h3>
+        <p className="mt-2">
+          A number stands for that many barriers close together. Select it to zoom in and see each
+          one.
+        </p>
+        <p className="mt-2">
+          Tab reaches each marker; Enter selects it. With the map focused, arrow keys pan and + or −
+          zoom.
+        </p>
+      </section>
+    </div>
   );
 }

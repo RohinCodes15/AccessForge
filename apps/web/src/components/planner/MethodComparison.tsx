@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import { Badge } from "@/components/ui/Badge";
 import {
   METHOD_LABELS,
@@ -8,7 +7,8 @@ import {
   repairNames,
   type Plan,
 } from "@/lib/planning-api";
-import { PERCENT, TD, TH } from "./result-styles";
+import { PERCENT, TD } from "./result-styles";
+import { GainBar, ScrollTable } from "./ScrollTable";
 
 // The comparison is a demonstration of the method, not a measured result, so its assumptions
 // sit next to it in plain words. The last two notes appear only when the data calls for them.
@@ -50,86 +50,58 @@ export function assumptionNotes(plan: Plan): readonly string[] {
   ];
 }
 
-type Props = {
-  readonly plan: Plan;
-  readonly style?: CSSProperties;
-};
-
-export function MethodComparison({ plan, style }: Props) {
+export function MethodComparison({ plan }: { readonly plan: Plan }) {
   const best = recommended(plan);
   return (
-    <section aria-labelledby="methods-heading" className="af-rise" style={style}>
-      <Badge label="Illustrative comparison" tone="modeled" />
-      <h2 id="methods-heading" className="af-h2 mt-1">
-        How other ways of choosing compare
-      </h2>
-      <p className="mt-1 max-w-prose text-muted">
+    <section aria-labelledby="methods-heading">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h3 id="methods-heading" className="af-h3">
+          How other ways of choosing compare
+        </h3>
+        <Badge label="Illustrative comparison" tone="modeled" />
+      </div>
+      <p className="mt-2 max-w-[70ch] text-muted">
         Same network, same budget, same scoring. It shows how simple ranking rules can miss repairs
         that only help together. It is not a measured result about any real program.
       </p>
-      <div className="mt-3 max-w-prose rounded-lg border border-line bg-surface p-4 text-sm">
-        <h3 className="font-semibold text-ink">What this comparison assumes</h3>
-        <ul className="mt-2 list-disc space-y-1 pl-5">
+      <ScrollTable
+        label="Method comparison"
+        caption="Illustrative comparison. Modeled gain of each selection method"
+        headings={["Method", "Repairs chosen", "Cost", "Modeled gain"]}
+        className="mt-5"
+        tableClassName="min-w-[46rem]"
+      >
+        {plan.plans.map((item) => {
+          const share = best.delta_a > 0 ? item.delta_a / best.delta_a : 0;
+          const isBest = item.method === best.method;
+          return (
+            <tr key={item.method} className={isBest ? "bg-lamp-soft" : undefined}>
+              <th scope="row" className={`${TD} w-[38%] text-left text-ink`}>
+                <span className="font-semibold">{METHOD_LABELS[item.method]}</span>
+                <span className="mt-0.5 block font-normal text-muted">
+                  {METHOD_NOTES[item.method]}
+                </span>
+              </th>
+              <td className={TD}>{repairNames(plan.network, item.selected_repair_ids)}</td>
+              <td className={`${TD} tabular-nums`}>{formatNumber(item.total_cost)}</td>
+              <td className={`${TD} w-[32%]`}>
+                <GainBar value={formatNumber(item.delta_a)} share={share} isBest={isBest}>
+                  <span className="block text-muted">
+                    {formatNumber(share * PERCENT)}% of the best plan&apos;s modeled gain
+                  </span>
+                </GainBar>
+              </td>
+            </tr>
+          );
+        })}
+      </ScrollTable>
+      <div className="mt-5 max-w-[78ch] text-small text-muted">
+        <h4 className="font-semibold text-ink">What this comparison assumes</h4>
+        <ul className="mt-2 list-disc space-y-1.5 pl-5 marker:text-control">
           {assumptionNotes(plan).map((note) => (
             <li key={note}>{note}</li>
           ))}
         </ul>
-      </div>
-      <div
-        role="region"
-        aria-label="Method comparison, scrollable table"
-        tabIndex={0}
-        className="mt-4 overflow-x-auto rounded-lg border border-line bg-surface"
-      >
-        <table className="w-full min-w-[38rem] border-collapse text-sm">
-          <caption className="sr-only">
-            Illustrative comparison. Modeled gain of each selection method
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col" className={TH}>
-                Method
-              </th>
-              <th scope="col" className={TH}>
-                Repairs chosen
-              </th>
-              <th scope="col" className={TH}>
-                Cost
-              </th>
-              <th scope="col" className={TH}>
-                Modeled gain
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {plan.plans.map((item) => {
-              const share = best.delta_a > 0 ? (item.delta_a / best.delta_a) * PERCENT : 0;
-              return (
-                <tr key={item.method}>
-                  <th scope="row" className={`${TD} text-left text-ink`}>
-                    <span className="font-semibold">{METHOD_LABELS[item.method]}</span>
-                    <span className="block font-normal text-muted">
-                      {METHOD_NOTES[item.method]}
-                    </span>
-                  </th>
-                  <td className={TD}>{repairNames(plan.network, item.selected_repair_ids)}</td>
-                  <td className={TD}>{formatNumber(item.total_cost)}</td>
-                  <td className={TD}>
-                    {formatNumber(item.delta_a)}
-                    <span className="block text-muted">
-                      {formatNumber(share)}% of the best plan&apos;s modeled gain
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="mt-1 block h-2 rounded bg-accent"
-                      style={{ width: `${Math.max(share, 1)}%` }}
-                    />
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
       </div>
     </section>
   );

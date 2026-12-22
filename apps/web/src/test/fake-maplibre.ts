@@ -17,7 +17,6 @@ type MapOptions = {
   pitch?: number;
   style?: unknown;
   maxBounds?: [LngLatTuple, LngLatTuple];
-  scrollZoom?: boolean;
 };
 
 export const fakeMapControl = {
@@ -39,6 +38,7 @@ export class FakeMap {
   readonly easeTo = vi.fn();
   readonly fitBounds = vi.fn();
   readonly setMaxBounds = vi.fn();
+  readonly setPadding = vi.fn();
   readonly getBounds = vi.fn(() => ({ contains: (): boolean => true }));
   /** The one tile of the whole world: everything is on screen. */
   readonly coveringTiles = () => [{ canonical: { x: 0, y: 0, z: 0 } }];
@@ -51,8 +51,8 @@ export class FakeMap {
   readonly jumpTo = vi.fn();
   readonly flyTo = vi.fn();
   readonly stop = vi.fn(() => this.emit("moveend"));
-  readonly scrollZoom = { isEnabled: () => this.options.scrollZoom ?? true };
   readonly setPaintProperty = vi.fn();
+  readonly setLayoutProperty = vi.fn();
   readonly setSky = vi.fn();
   readonly setLight = vi.fn();
   readonly getLayer = vi.fn(() => undefined);
@@ -108,6 +108,9 @@ export class FakeMap {
   getCanvas(): HTMLElement {
     return this.container;
   }
+  getContainer(): HTMLElement {
+    return this.container;
+  }
   getCenter(): { lng: number; lat: number } {
     return { lng: this.center[0], lat: this.center[1] };
   }
@@ -157,6 +160,7 @@ export class Marker {
 }
 
 export class NavigationControl {}
+export class AttributionControl {}
 export { FakeMap as Map };
 
 export const setWorkerUrl = vi.fn();

@@ -6,8 +6,9 @@ import type {
 } from "maplibre-gl";
 import type { LngLat } from "@/lib/barriers";
 
-// The opening shot: from a high overview down to a tilted street-level view of the city at dawn, with buildings rising out of the haze. It takes 2 s,
-// a button skips it, and any drag, zoom, or selection stops it where it is (WCAG 2.2.2).
+// The opening shot: from a high overview down to a tilted street-level view of the city at blue
+// hour, with buildings rising out of the haze. It takes 2 s, a button skips it, and any drag,
+// zoom, or selection stops it where it is (WCAG 2.2.2).
 const START_VIEW = { zoom: 11.5, pitch: 0, bearing: 0 } as const;
 const END_VIEW = { zoom: 15.6, pitch: 70, bearing: -28 } as const;
 /** Past MapLibre's default 60° cap, so the horizon and its haze come into view. */
@@ -25,33 +26,30 @@ const BUILDINGS_MIN_ZOOM = 13;
 // forces MapLibre to re-parse every basemap tile on every frame, which stalled loading.
 const RISE_FROM_ZOOM = 13.6;
 const RISE_TO_ZOOM = 15.2;
-const BUILDING_OPACITY = 0.92;
+const BUILDING_OPACITY = 0.94;
 /**
  * Vertical exaggeration. Fremont is mostly one and two storeys, which read as flat slabs from a
  * tilted camera; drawing them taller than mapped makes the 3D city legible. The map key says so.
  */
 export const HEIGHT_SCALE = 1.7;
 
-// Dawn survey palette. MapLibre paint cannot read CSS variables, so these mirror the theme:
-// pale slate for low buildings, brand teal (--color-accent) for tall ones, so the yellow
-// barrier markers (--color-marker) stay the warmest thing on the map.
-// Fremont is mostly one and two storeys. Buildings stay soft so the walking network and the
-// barrier markers carry the map; only the few towers reach deep teal.
+// Petrol night: low buildings stay close to the ground colour and towers catch the last light, so
+// the barrier markers and the lit paths stay the brightest things on the map.
 export const BUILDING_RAMP = [
-  [0, "#e3eaee"],
-  [6, "#c4d9d6"],
-  [14, "#8db8b2"],
-  [30, "#3f8f86"],
+  [0, "#15394a"],
+  [8, "#1b4a5e"],
+  [25, "#2b6880"],
+  [70, "#5f9fb5"],
 ] as const;
 
-// OpenStreetMap footpaths glow in brand teal; stairs, which block wheelchairs, are dashed in
-// the warning tone (--color-warning). Shape differs as well as colour (WCAG 1.4.1).
+// OpenStreetMap footpaths are pale lines; stairs, which stop wheelchairs, are dashed in the
+// blocked tone (--color-blocked). Shape differs as well as colour (WCAG 1.4.1).
 const WALKWAY_LAYER = "af-walkways";
 const WALKWAY_GLOW_LAYER = "af-walkways-glow";
 const STEPS_LAYER = "af-steps";
 export const TRANSPORT_SOURCE_LAYER = "transportation";
-const WALKWAY_COLOR = "#0a6b62";
-const STEPS_COLOR = "#8a4a00";
+export const WALKWAY_COLOR = "#8db9c6";
+export const STEPS_COLOR = "#ff8b78";
 const NETWORK_MIN_ZOOM = 13;
 export const WALKWAY_SUBCLASSES = ["footway", "pedestrian", "path"] as const;
 export const isPath = (subclasses: readonly string[]): ExpressionSpecification => [
@@ -68,22 +66,23 @@ const widthByZoom = (atLow: number, atHigh: number): ExpressionSpecification => 
   17,
   atHigh,
 ];
-// The horizon fades into the page canvas (--color-canvas), so the city sits in the panel.
+// Night haze along the horizon, only a little lighter than the streets: the landing view shows a
+// sliver of sky behind the site bar, and a bright one would read as a stripe.
 const SKY: SkySpecification = {
-  "sky-color": "#c9dbe8",
-  "horizon-color": "#f6efe4",
-  "fog-color": "#f2f4f7",
-  "sky-horizon-blend": 0.6,
-  "horizon-fog-blend": 0.7,
-  "fog-ground-blend": 0.35,
+  "sky-color": "#082a3a",
+  "horizon-color": "#1f4c5e",
+  "fog-color": "#143646",
+  "sky-horizon-blend": 0.75,
+  "horizon-fog-blend": 0.55,
+  "fog-ground-blend": 0.5,
 };
-// Low, warm morning sun from the south-east, so facades shade by direction.
+// What is left of the sun, low in the west, so facades still shade by direction.
 const SUN: LightSpecification = {
   anchor: "map",
-  color: "#fff4e0",
+  color: "#f6e8dc",
   // Soft enough that walls keep their colour: coloured places read the same on every side.
-  intensity: 0.3,
-  position: [1.3, 135, 40],
+  intensity: 0.34,
+  position: [1.3, 250, 52],
 };
 
 /** A height that rises with the camera like the buildings do, so overlays stay in step. */
@@ -140,7 +139,7 @@ function addWalkingNetwork(map: MapLibreMap, source: string): void {
         "line-color": WALKWAY_COLOR,
         "line-width": widthByZoom(2, 9),
         "line-blur": widthByZoom(2, 6),
-        "line-opacity": 0.22,
+        "line-opacity": 0.16,
       },
     },
     BUILDINGS_LAYER,
@@ -151,7 +150,11 @@ function addWalkingNetwork(map: MapLibreMap, source: string): void {
       id: WALKWAY_LAYER,
       type: "line",
       filter: walkways,
-      paint: { "line-color": WALKWAY_COLOR, "line-width": widthByZoom(0.6, 2.6) },
+      paint: {
+        "line-color": WALKWAY_COLOR,
+        "line-width": widthByZoom(0.6, 2.6),
+        "line-opacity": 0.75,
+      },
     },
     BUILDINGS_LAYER,
   );
@@ -233,8 +236,8 @@ export function playFlyover(
   const landing = { ...END_VIEW, center: [center.lng, center.lat] as [number, number] };
   map.flyTo({ ...landing, duration: CAMERA_MS });
   // MapLibre waits to see what a gesture is before it stops the camera; touching the map is enough.
-  const grab = ({ type }: { readonly type: string }) => {
-    if (type !== "wheel" || map.scrollZoom.isEnabled()) map.stop();
+  const grab = () => {
+    map.stop();
   };
   const finish = (hasLanded: boolean) => {
     map.off("moveend", end);

@@ -1,23 +1,19 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type ReactNode, type SubmitEvent } from "react";
-import { searchCities, type CityMatches, type CityOption } from "@/lib/city-search";
+import { addTransitionType, startTransition, useState, type ReactNode } from "react";
+import { searchCities, suggestCities, type CityOption } from "@/lib/city-search";
+import { CityBackdrop } from "./CityBackdrop";
+import { CityCard } from "./CityCard";
+import { CitySearch } from "./CitySearch";
+import { FLY_TRANSITION } from "./fly-transition";
 
-const INPUT_ID = "city-search";
-const STATUS_ID = "city-search-status";
+/** The tallest of them, so the opening has the most to raise. */
+const OPENING_CITY = "seattle";
 
-function statusText(query: string, { cities, place }: CityMatches): string {
-  const [first] = cities;
-  if (!query.trim()) return "Type a city or a place in it, or pick a sign.";
-  if (!first) return "No match. AccessForge covers Washington, DC, Seattle and Fremont so far.";
-  if (cities.length > 1) return `${cities.length} cities match. Pick a sign.`;
-  return place ? `${place} is in ${first.name}.` : `${first.name} matches.`;
-}
-
-// One mechanism, not two: the search has no list of its own, it turns the signpost's arms on and
-// off. The arms are plain links, so choosing a city also works before or without JavaScript.
+// The search narrows the featured cards as well as offering suggestions. The cards are plain
+// links, so choosing a city also works before or without JavaScript. The city someone is looking
+// at, on a card or in the search, is the one that stands behind the headline.
 export function CityChooser({
   cities,
   children,
@@ -28,68 +24,70 @@ export function CityChooser({
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [previewed, setPreviewed] = useState(OPENING_CITY);
   const found = searchCities(cities, query);
-  const shown = new Set(found.cities.map((city) => city.slug));
+  // A name nobody recognises leaves every card in view, so there is always a way on.
+  const shown = new Set((found.cities.length ? found.cities : cities).map(({ slug }) => slug));
+  const [only] = found.cities;
+  const city =
+    query.trim() && only && found.cities.length === 1
+      ? only
+      : (cities.find(({ slug }) => slug === previewed) ?? cities[0]);
 
-  function open(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const [only] = found.cities;
-    if (only && found.cities.length === 1) router.push(`/city/${only.slug}`);
-    else inputRef.current?.focus();
+  function flyTo(slug: string) {
+    startTransition(() => {
+      addTransitionType(FLY_TRANSITION);
+      router.push(`/city/${slug}`);
+    });
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-16">
-      <div>
+    <div className="af-dusk-horizon relative isolate flex min-h-[max(100svh,42rem)] flex-col overflow-hidden">
+      {/* The words keep a dark sky of their own where the city stands behind them. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-abyss from-38% to-transparent to-72% sm:to-58% lg:bg-linear-to-r lg:from-22% lg:to-62%"
+      />
+      {/* The city runs into the dark street of the story below it. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-linear-to-t from-canvas to-transparent"
+      />
+      <div className="af-page flex flex-1 flex-col pt-24 pb-5 sm:pt-28 lg:pt-32 lg:pb-8">
         {children}
-        <form role="search" onSubmit={open} className="mt-6 max-w-xl lg:mt-9">
-          <label htmlFor={INPUT_ID} className="font-semibold text-ink">
-            Find your city
-          </label>
-          <div className="mt-2 flex gap-2">
-            <input
-              ref={inputRef}
-              id={INPUT_ID}
-              type="search"
-              autoComplete="off"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              aria-describedby={STATUS_ID}
-              className="min-h-14 w-full min-w-0 rounded-lg border-2 border-ink bg-surface px-4 text-lg text-ink"
-            />
-            <button type="submit" className="af-button-primary min-h-14 shrink-0">
-              Open city
-            </button>
-          </div>
-          <p id={STATUS_ID} role="status" className="mt-2 min-h-10 text-sm text-muted">
-            {statusText(query, found)}
-          </p>
-        </form>
-      </div>
-      <nav aria-label="Featured cities" className="relative lg:py-10">
-        {/* The post the arms hang on. */}
-        <span
-          aria-hidden="true"
-          className="absolute -top-2 bottom-0 left-8 w-3 rounded-t-full bg-ink lg:-top-2 lg:left-14 lg:w-4"
-        />
-        <ul className="relative flex flex-col gap-3 lg:gap-5">
-          {cities.map((city) => (
-            // Hidden arms keep their place, so the others never move while someone is typing.
-            <li key={city.slug} className={shown.has(city.slug) ? "" : "invisible"}>
-              <Link
-                href={`/city/${city.slug}`}
-                className="group block rounded-lg outline-offset-4 transition-transform duration-200 hover:translate-x-2 motion-reduce:transform-none"
+        <div className="mt-5 lg:mt-8">
+          <CitySearch
+            query={query}
+            onQueryChange={setQuery}
+            found={found}
+            suggestions={suggestCities(cities, query)}
+            onChoose={flyTo}
+            onPreview={setPreviewed}
+          />
+        </div>
+        <div className="mt-auto flex min-h-16 items-end justify-end pt-4 pb-3 lg:pb-4">
+          {city ? <CityBackdrop city={city} /> : null}
+        </div>
+        <nav aria-label="Featured cities">
+          <ul className="grid gap-2.5 sm:grid-cols-3 sm:gap-4 lg:gap-5">
+            {cities.map((item) => (
+              // Hidden cards keep their place, so the others never move while someone is typing.
+              <li
+                key={item.slug}
+                className={`transition-[opacity,visibility,scale] duration-300 ${
+                  shown.has(item.slug) ? "" : "invisible scale-95 opacity-0"
+                }`}
               >
-                <span className="flex min-h-16 flex-col justify-center bg-accent py-2 pr-12 pl-5 text-surface transition-colors duration-200 [clip-path:polygon(0_0,calc(100%-2rem)_0,100%_50%,calc(100%-2rem)_100%,0_100%)] group-hover:bg-ink lg:min-h-28 lg:pl-8">
-                  <span className="text-xl font-bold lg:text-3xl">{city.name}</span>
-                  <span className="text-sm lg:mt-1 lg:text-base">{city.detail}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+                <CityCard
+                  city={item}
+                  isLit={item.slug === city?.slug}
+                  onPreview={() => setPreviewed(item.slug)}
+                />
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
     </div>
   );
 }

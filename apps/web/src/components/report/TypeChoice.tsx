@@ -1,33 +1,40 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { m } from "motion/react";
 import { MOTION_SPRING } from "@/components/motion/motion-tokens";
 import { BARRIER_TYPES, BARRIER_TYPE_LABELS, type BarrierType } from "@/lib/barriers";
+import { BarrierView } from "./BarrierView";
 import { FieldError } from "./ReportField";
 
 type TypeChoiceProps = {
   readonly value: string;
+  /** The model's guess from the photo, marked on its picture. */
+  readonly suggested?: BarrierType;
   readonly error?: string;
   readonly onChange: (type: BarrierType) => void;
+  /** The type under the mouse, so the camera can look at it. */
+  readonly onPoint: (type: BarrierType | null) => void;
 };
 
 const ERROR_ID = "report-type-error";
 
-// Native radios styled as cards: arrow keys move between them, Space selects. The error summary
-// links to #report-type, which is the first radio.
-export function TypeChoice({ value, error, onChange }: TypeChoiceProps) {
+// Native radios under pictures of each barrier: arrow keys move between them, Space selects. The
+// error summary links to #report-type, which is the first radio.
+export function TypeChoice({ value, suggested, error, onChange, onPoint }: TypeChoiceProps) {
   return (
-    <fieldset aria-describedby={error ? ERROR_ID : undefined} className="min-w-0">
-      <legend className="font-medium text-ink">Barrier type</legend>
-      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
+    <fieldset aria-describedby={error ? ERROR_ID : undefined} className="@container min-w-0">
+      <legend className="af-h3">Barrier type</legend>
+      <div className="mt-4 grid gap-2.5 @lg:grid-cols-5" onPointerLeave={() => onPoint(null)}>
         {BARRIER_TYPES.map((type, index) => {
           const isChecked = type === value;
           return (
             <label
               key={type}
-              className={`relative flex min-h-28 cursor-pointer flex-col justify-between gap-3 rounded-xl border bg-surface p-3.5 text-sm leading-snug font-semibold text-ink shadow-card transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-ink hover:shadow-lift active:translate-y-0 active:scale-[0.98] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
-                isChecked ? "border-ink" : error ? "border-warning" : "border-control"
-              }`}
+              onPointerEnter={(event) => {
+                if (event.pointerType === "mouse") onPoint(type);
+              }}
+              className="group relative flex cursor-pointer items-center gap-3.5 rounded-card bg-surface p-1.5 pr-4 text-small leading-snug font-semibold text-ink ring-1 ring-control transition-transform duration-300 ease-spring ring-inset active:scale-[0.96] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-accent @lg:flex-col @lg:items-stretch @lg:gap-2 @lg:pr-1.5 @lg:pb-3"
             >
               <input
                 type="radio"
@@ -40,30 +47,41 @@ export function TypeChoice({ value, error, onChange }: TypeChoiceProps) {
                 className="absolute inset-0 z-10 m-0 cursor-pointer appearance-none opacity-0"
               />
               {isChecked ? (
-                // One outline glides between cards instead of each card flashing on and off.
+                // One lit frame glides between the pictures instead of each flashing on and off.
                 <m.span
                   layoutId="report-type-selected"
                   transition={MOTION_SPRING}
                   aria-hidden="true"
-                  className="pointer-events-none absolute -inset-px rounded-xl ring-2 ring-ink"
+                  className="pointer-events-none absolute inset-0 rounded-card shadow-[0_0_34px_-6px_var(--color-lamp)] ring-3 ring-lamp ring-inset"
                 />
               ) : null}
-              <span
-                aria-hidden="true"
-                className={`flex size-9 items-center justify-center rounded-lg transition-colors duration-150 ${
-                  isChecked ? "bg-ink text-marker" : "bg-canvas text-ink"
-                }`}
-              >
-                <TypeIcon type={type} />
+              <span className="relative block w-24 shrink-0 overflow-hidden rounded-[1.1rem] @lg:w-full">
+                <BarrierView
+                  type={type}
+                  className={`aspect-[4/3] w-full transition-[transform,opacity] duration-500 ease-out-long group-hover:scale-108 ${
+                    value && !isChecked ? "opacity-55 group-hover:opacity-100" : ""
+                  }`}
+                />
+                {type === suggested ? (
+                  // The status under the photo says the same in words.
+                  <span
+                    aria-hidden="true"
+                    className="af-spring-in absolute top-1.5 left-1.5 rounded-full border border-dashed border-modeled bg-modeled-soft px-2 text-caption font-bold text-modeled"
+                  >
+                    Guess
+                  </span>
+                ) : null}
               </span>
-              <span className="flex items-end justify-between gap-2">
+              <span className="flex min-w-0 flex-1 items-start justify-between gap-1 @lg:px-1.5 @lg:text-caption">
                 {BARRIER_TYPE_LABELS[type]}
-                <span
-                  aria-hidden="true"
-                  className={`text-base text-accent transition-opacity duration-150 ${isChecked ? "opacity-100" : "opacity-0"}`}
-                >
-                  ✓
-                </span>
+                {isChecked ? (
+                  <span
+                    aria-hidden="true"
+                    className="af-spring-in flex size-6 shrink-0 items-center justify-center rounded-full bg-lamp text-on-lamp @lg:absolute @lg:top-3 @lg:right-3"
+                  >
+                    <Check className="size-4" strokeWidth={3.5} />
+                  </span>
+                ) : null}
               </span>
             </label>
           );
@@ -71,30 +89,5 @@ export function TypeChoice({ value, error, onChange }: TypeChoiceProps) {
       </div>
       <FieldError id={ERROR_ID} error={error} />
     </fieldset>
-  );
-}
-
-// Simple line pictograms, decorative: the label text names each type.
-const ICON_PATHS: Record<BarrierType, string> = {
-  missing_curb_ramp: "M3 17h7v-6h11M14 4l4 4m0-4-4 4",
-  surface_problem: "M3 18h18M7 18l2.5-5 2.5 3 2.5-6 2.5 8",
-  obstruction: "M12 4 17 18H7ZM5 18h14M9.5 12h5",
-  no_sidewalk: "M3 12h3m4 0h4m4 0h3M5 20 19 4",
-  steep_slope: "M3 19 21 7v12ZM16 15h2",
-};
-
-function TypeIcon({ type }: { readonly type: BarrierType }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="size-5"
-    >
-      <path d={ICON_PATHS[type]} />
-    </svg>
   );
 }

@@ -1,0 +1,620 @@
+/*
+ * Motion. Two rules: only transform and opacity ever animate, and with reduced motion on every
+ * change is instant (the last block of this file). Movement answers an action or tells the story
+ * once; nothing loops for longer than five seconds except loading placeholders (WCAG 2.2.2).
+ */
+
+/* ---- Entrances ---- */
+@keyframes af-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+/* Above-the-fold entrance without JavaScript, so first paint never waits on hydration. */
+@utility af-rise {
+  animation: af-rise 0.7s var(--ease-out-long) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+/* Opacity only: a transform on a page wrapper would trap position: fixed descendants. */
+@keyframes af-fade {
+  from {
+    opacity: 0;
+  }
+}
+@utility af-fade {
+  animation: af-fade 0.35s ease-out both;
+}
+/* Title words widen into place, one after another (components/ui/KineticTitle.tsx). */
+@keyframes af-word {
+  from {
+    opacity: 0;
+    transform: translateY(0.42em) scaleX(0.82);
+  }
+}
+@utility af-word {
+  display: inline-block;
+  transform-origin: 0 100%;
+  animation: af-word 0.85s var(--ease-out-long) both;
+  animation-delay: calc(var(--i, 0) * 60ms + 40ms);
+}
+/* A result, a badge or a pin pops into place. */
+@keyframes af-spring-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@utility af-spring-in {
+  animation: af-spring-in 0.6s var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+/* List rows and suggestions unfold from the control above them. */
+@keyframes af-unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.98);
+  }
+}
+@utility af-unfold {
+  animation: af-unfold 0.45s var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+/* A lamp striking: two short flickers, then steady. Under three flashes (WCAG 2.3.1). */
+@keyframes af-strike {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  24% {
+    opacity: 0.2;
+  }
+  42% {
+    opacity: 0.95;
+  }
+  56% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@utility af-strike {
+  animation: af-strike 0.9s ease-out both;
+  animation-delay: calc(var(--i, 0) * 110ms);
+}
+
+/* ---- Panels, sheets, dialogs, menus ---- */
+@keyframes af-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+}
+@keyframes af-sheet-in {
+  from {
+    transform: translateY(105%);
+  }
+}
+/* Beside the map on wide screens; a sheet from below on small ones. */
+@utility af-panel-in {
+  animation: af-panel-in 0.65s var(--ease-spring) both;
+  @media (width < 64rem) {
+    animation: af-sheet-in 0.6s var(--ease-spring) both;
+  }
+}
+@keyframes af-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.96);
+  }
+}
+@utility af-pop {
+  transform-origin: 50% 0;
+  animation: af-pop 0.42s var(--ease-spring) both;
+}
+/* A toast comes up from the edge of the screen. */
+@utility af-toast {
+  animation: af-sheet-in 0.5s var(--ease-spring) both;
+}
+/* A native <dialog> that springs in and fades out. Older browsers just show and hide it. */
+@utility af-dialog {
+  opacity: 0;
+  transform: translateY(26px) scale(0.96);
+  transition:
+    opacity 180ms ease-out,
+    transform 460ms var(--ease-spring),
+    display 220ms allow-discrete,
+    overlay 220ms allow-discrete;
+  &::backdrop {
+    background: rgb(3 18 26 / 0.72);
+    opacity: 0;
+    transition:
+      opacity 220ms ease-out,
+      display 220ms allow-discrete,
+      overlay 220ms allow-discrete;
+  }
+  &[open] {
+    opacity: 1;
+    transform: none;
+    &::backdrop {
+      opacity: 1;
+    }
+    @starting-style {
+      opacity: 0;
+      transform: translateY(26px) scale(0.96);
+      &::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+}
+
+/* ---- Loading ---- */
+/* Headlights cross a dark street until the content arrives. */
+@keyframes af-sweep {
+  to {
+    transform: translateX(110%);
+  }
+}
+@utility af-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--color-ink) 8%, var(--color-surface));
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      transparent 15%,
+      color-mix(in srgb, var(--color-lamp-hot) 26%, transparent) 50%,
+      transparent 85%
+    );
+    transform: translateX(-110%);
+    animation: af-sweep 1.5s ease-in-out infinite;
+  }
+}
+
+/* ---- Numbers ---- */
+/* Odometer digits (components/ui/Odometer.tsx): a strip of 0 to 9 slides behind a one-digit
+   window. The strip is generated content, so it never becomes part of the page's text. */
+@keyframes af-digit-in {
+  from {
+    transform: translate(-50%, 0);
+  }
+}
+@utility af-digit {
+  position: relative;
+  display: inline-block;
+  height: 1em;
+  line-height: 1;
+  overflow-x: visible;
+  overflow-y: clip;
+  /* The digit itself, unseen, so each column is as wide as what it shows. */
+  &::after {
+    content: attr(data-digit);
+    visibility: hidden;
+  }
+  &::before {
+    content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    white-space: pre;
+    text-align: center;
+    transform: translate(-50%, calc(var(--digit) * -1em));
+    transition: transform 0.7s var(--ease-spring);
+    transition-delay: calc(var(--place) * 35ms);
+  }
+}
+@utility af-digit-in {
+  &::before {
+    animation: af-digit-in 1.2s var(--ease-out-long) calc(0.25s + var(--place) * 90ms) backwards;
+  }
+}
+@utility af-digit-mark {
+  line-height: 1;
+  &::before {
+    content: attr(data-mark);
+    white-space: pre;
+  }
+}
+/* One repair's share of the cost bar, growing in from its start, then a shimmer across it. */
+@keyframes af-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@utility af-fill {
+  position: relative;
+  overflow: hidden;
+  transform-origin: left;
+  animation: af-fill 0.6s var(--ease-spring) both;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.75), transparent 70%);
+    transform: translateX(-110%);
+    animation: af-sweep 0.9s ease-out 0.35s 2 both;
+  }
+}
+
+/* ---- Trip lanes ---- */
+/* A traveler crosses a lane (components/routing/TripLanes.tsx). The moving element is as long as
+   the way they get and they stand at its far end; the line under them grows at the same pace. */
+@keyframes af-travel {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@utility af-travel {
+  animation: af-travel var(--travel, 1.5s) cubic-bezier(0.35, 0.05, 0.6, 1) var(--wait, 0s) both;
+}
+@utility af-trail {
+  transform-origin: left;
+  animation: af-fill var(--travel, 1.5s) cubic-bezier(0.35, 0.05, 0.6, 1) var(--wait, 0s) both;
+}
+@keyframes af-wheel {
+  from {
+    transform: rotate(-2turn);
+  }
+}
+@utility af-wheel {
+  animation: af-wheel var(--travel, 1.5s) cubic-bezier(0.35, 0.05, 0.6, 1) var(--wait, 0s) both;
+}
+/* Legs swing for as long as the trip lasts, then stand. */
+@keyframes af-stride {
+  25% {
+    transform: rotate(-24deg);
+  }
+  75% {
+    transform: rotate(14deg);
+  }
+}
+@utility af-stride {
+  transform-origin: 5px -50px;
+  animation: af-stride calc(var(--travel, 1.5s) / 3) linear var(--wait, 0s) 3;
+}
+@utility af-stride-back {
+  transform-origin: 5px -50px;
+  animation: af-stride calc(var(--travel, 1.5s) / 3) linear var(--wait, 0s) 3 reverse;
+}
+
+/* ---- Map markers ---- */
+/* All of this lives on a child of the marker: MapLibre positions the marker with its transform. */
+@keyframes af-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-64px) scale(0.86, 1.14);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.4);
+  }
+  44% {
+    opacity: 1;
+    transform: translateY(0) scale(1.18, 0.8);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  63% {
+    transform: translateY(-17px) scale(0.97, 1.05);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.4);
+  }
+  81% {
+    transform: translateY(0) scale(1.06, 0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@utility af-drop {
+  animation: af-drop 0.8s both;
+}
+/* A cluster comes apart: each marker slides out from where the cluster stood. */
+@keyframes af-split {
+  from {
+    opacity: 0.4;
+    transform: translate(var(--split-x, 0), var(--split-y, 0)) scale(0.55);
+  }
+}
+@utility af-split {
+  animation: af-split 0.65s var(--ease-spring) both;
+}
+/* The selected marker: a lit halo stays, and rings leave it three times, then stop. */
+@keyframes af-pulse {
+  from {
+    opacity: 0.95;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+@utility af-pulse {
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: 9999px;
+    pointer-events: none;
+  }
+  &::before {
+    z-index: -1;
+    background: radial-gradient(
+      circle,
+      var(--color-lamp-hot) 34%,
+      color-mix(in srgb, var(--color-lamp) 60%, transparent) 52%,
+      transparent 72%
+    );
+    transform: scale(1.75);
+  }
+  &::after {
+    border: 3px solid var(--color-lamp);
+    animation: af-pulse 1.5s var(--ease-out-long) 3 both;
+  }
+}
+/* One ring runs out from something that just landed. */
+@keyframes af-ring {
+  /* Nothing to see until it starts. */
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  8% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+@utility af-ring {
+  animation: af-ring 0.9s var(--ease-out-long) both;
+  animation-delay: calc(var(--i, 0) * 110ms + 620ms);
+}
+/* A camera flash, once. */
+@keyframes af-flash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+}
+@utility af-flash {
+  animation: af-flash 0.45s ease-out both;
+}
+/* A camera's corner brackets hunt inward, then settle. */
+@keyframes af-focus {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--x) * 3.5rem), calc(var(--y) * 3.5rem));
+  }
+}
+/* A bar of light passes down a photo for as long as the model looks at it. */
+@keyframes af-scan {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(30%);
+  }
+}
+@utility af-scan {
+  background: linear-gradient(
+    180deg,
+    transparent 40%,
+    color-mix(in srgb, var(--color-modeled) 45%, transparent) 98%,
+    var(--color-ink) 100%
+  );
+  animation: af-scan 1.5s ease-in-out infinite;
+}
+/* A rubber stamp comes down hard. */
+@keyframes af-stamp {
+  from {
+    opacity: 0;
+    transform: scale(2.3) rotate(-24deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.88);
+  }
+}
+@utility af-stamp {
+  animation: af-stamp 0.42s ease-out both;
+}
+/* A magnifier passes over the report and comes to rest beside it. */
+@keyframes af-inspect {
+  from {
+    opacity: 0;
+    transform: translate(-70px, 40px);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  62% {
+    transform: translate(86px, 14px);
+  }
+  to {
+    transform: translate(-24px, 74px);
+  }
+}
+@utility af-inspect {
+  transform: translate(-24px, 74px);
+  animation: af-inspect 1.3s ease-in-out both;
+}
+/* A repaired barrier leaves the map: it swells, then is gone. */
+@keyframes af-pop-off {
+  35% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+@utility af-pop-off {
+  animation: af-pop-off 0.45s ease-in both;
+}
+
+/* The broken lamp of an error (components/ui/StreetScene.tsx) tries to strike, goes out, and comes
+   back on when Retry is under the pointer or has focus. */
+@utility af-lamp-retry {
+  opacity: 0;
+  animation: af-strike 0.9s ease-out 0.4s;
+  transition: opacity 200ms ease-out;
+  .af-state:has(button:hover, button:focus-visible) & {
+    opacity: 1;
+  }
+}
+
+/* A license plate settles on its bolts after its card is pointed at (components/about). */
+@keyframes af-swing {
+  20% {
+    transform: rotate(4deg);
+  }
+  45% {
+    transform: rotate(-3deg);
+  }
+  70% {
+    transform: rotate(1.5deg);
+  }
+}
+@utility af-plate {
+  transform-origin: top;
+  .group:hover &,
+  .group:focus-within & {
+    animation: af-swing 0.9s ease-out;
+  }
+}
+/* A focus ring moves over three buttons, each a step of 6rem from the last. */
+@keyframes af-tab {
+  33% {
+    transform: translateX(6rem);
+  }
+  66%,
+  100% {
+    transform: translateX(12rem);
+  }
+}
+
+/* ---- Answers to an action ---- */
+/* Something did not work: a short shake, like a locked door. */
+@keyframes af-shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+@utility af-shake {
+  animation: af-shake 0.36s ease-out both;
+}
+
+/* ---- Scroll ---- */
+/* Holds every animation inside at its first frame until the section is on screen; without
+   JavaScript the noscript style in app/layout.tsx lets them play. */
+@utility af-wait {
+  & * {
+    animation-play-state: paused;
+  }
+}
+/* Reveals are driven by components/motion/Reveal.tsx. Each one starts hidden and low, and comes
+   up once; the noscript style in app/layout.tsx shows them when there is no JavaScript. */
+@utility af-reveal {
+  opacity: 0;
+  transform: translateY(34px);
+  transition:
+    opacity 600ms ease-out,
+    transform 900ms var(--ease-out-long);
+  transition-delay: calc(var(--i, 0) * 80ms);
+  &[data-shown] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- Page transitions (app/template.tsx) ---- */
+/* The bar stays put while the page under it changes; titles morph from one page to the next. */
+@keyframes af-page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+@keyframes af-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+}
+::view-transition-old(.af-page) {
+  animation: af-page-out 0.2s ease-in both;
+}
+::view-transition-new(.af-page) {
+  animation: af-page-in 0.55s var(--ease-out-long) 0.08s both;
+}
+::view-transition-group(site-bar) {
+  z-index: 10;
+}
+::view-transition-group(.af-morph) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--ease-out-long);
+}
+/* Choosing a city flies into it: the old page rushes past, the city page comes up to meet it. */
+@keyframes af-fly-out {
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+@keyframes af-fly-in {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+::view-transition-old(.af-fly) {
+  animation: af-fly-out 0.42s cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+::view-transition-new(.af-fly) {
+  animation: af-fly-in 0.6s var(--ease-out-long) 0.12s both;
+}
+
+/* ---- Reduced motion: every change is instant ---- */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after,
+  *::backdrop {
+    animation-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
+  .af-scan,
+  .af-skeleton::after,
+  .af-fill::after,
+  .af-pulse::after {
+    animation: none !important;
+    opacity: 0;
+  }
+}

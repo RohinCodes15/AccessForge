@@ -67,7 +67,7 @@ it("loads real reports into map/list, fetches details, filters and paginates", a
     "/api/reports?page=1&limit=20&state=unverified",
     expect.anything(),
   );
-  await user.selectOptions(screen.getByLabelText("Barrier type"), "obstruction");
+  await user.click(screen.getByRole("radio", { name: "Obstruction" }));
   await waitFor(() =>
     expect(fetch).toHaveBeenLastCalledWith(
       "/api/reports?page=1&limit=20&type=obstruction&state=unverified",
@@ -107,7 +107,7 @@ it("shows empty results and explicitly switches to labeled fictional samples", a
   render(<ReportsExplorer />);
   expect(await screen.findByText("Page 1. 0 reports match.")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Next page" })).toBeDisabled();
-  await userEvent.setup().selectOptions(screen.getByLabelText("Data source"), "demo");
+  await userEvent.setup().click(screen.getByRole("radio", { name: "Fictional demo data" }));
   expect(screen.getByRole("complementary", { name: "Sample data notice" })).toHaveTextContent(
     "Fictional",
   );
@@ -123,7 +123,7 @@ it("ignores stale responses after filters change", async () => {
   );
   render(<ReportsExplorer />);
   vi.mocked(fetch).mockResolvedValueOnce(response([], 0));
-  await userEvent.setup().selectOptions(screen.getByLabelText("Barrier type"), "steep_slope");
+  await userEvent.setup().click(screen.getByRole("radio", { name: "Steep slope" }));
   await screen.findByText("Page 1. 0 reports match.");
   await act(async () => resolve(response([report])));
   expect(screen.queryByText(`Report ${report.id}`)).not.toBeInTheDocument();
@@ -151,10 +151,9 @@ it("refreshes changed statuses across markers, cards and open details without re
   const marker = await screen.findByRole("button", { name: /^Report .*Status: Verified/ });
   expect(marker).toHaveTextContent("V");
   const detail = await screen.findByRole("region", { name: `Report ${report.id}` });
-  expect(within(detail).getByText("V Verified")).toBeInTheDocument();
   expect(within(detail).getByText(/A reviewer confirmed/)).toBeInTheDocument();
   expect(
-    within(screen.getByRole("region", { name: "List of barriers" })).getByText("V Verified"),
+    within(screen.getByRole("region", { name: "List of barriers" })).getByText("Verified"),
   ).toBeInTheDocument();
 });
 
@@ -187,9 +186,9 @@ it("renders missing and unknown statuses safely and excludes them from verified 
   render(<ReportsExplorer />);
   await screen.findByText("Page 1. 2 reports match.");
   const list = within(screen.getByRole("region", { name: "List of barriers" }));
-  expect(list.getAllByText("– Unknown status")).toHaveLength(2);
+  expect(list.getAllByText("Unknown status")).toHaveLength(2);
   vi.mocked(fetch).mockResolvedValueOnce(response([], 0));
   await userEvent.setup().selectOptions(screen.getByLabelText("Verification status"), "confirmed");
   await screen.findByText("Page 1. 0 reports match.");
-  expect(list.queryByText("V Verified")).not.toBeInTheDocument();
+  expect(list.queryByText("Verified")).not.toBeInTheDocument();
 });

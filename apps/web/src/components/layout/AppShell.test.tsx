@@ -30,11 +30,12 @@ describe("AppShell", () => {
     expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
   });
 
-  it("marks only the current page in the main navigation", () => {
+  it("marks only the current page in the main navigation", async () => {
     pathname.current = "/barriers";
     render(<AppShell>content</AppShell>);
 
     const nav = screen.getByRole("navigation", { name: "Main" });
+    await userEvent.click(within(nav).getByRole("button", { name: "More" }));
     expect(within(nav).getByRole("link", { name: "Barriers" })).toHaveAttribute(
       "aria-current",
       "page",

@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, X } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { verificationDisplay, type Barrier } from "@/lib/barriers";
 import {
@@ -10,8 +11,8 @@ import {
   type Review,
   type ReviewDecision,
 } from "@/lib/review-api";
+import { Skeleton } from "@/components/ui/Skeleton";
 
-const BUTTON = "min-h-11 rounded-md border px-4 font-semibold disabled:opacity-60";
 const REASON_ERROR_ID = "review-reason-error";
 
 function doneMessage(report: Barrier, decision: ReviewDecision): string {
@@ -72,16 +73,20 @@ export function ReviewForm({
   }
 
   return (
-    <div className="mt-5 border-t border-line pt-4">
-      <h3 className="font-semibold text-ink">Review and repair history</h3>
+    <div className="af-divider mt-6 border-t pt-5">
+      <h3 className="af-h3">Review and repair history</h3>
       {history === null ? (
-        <p className="text-muted">{error ? "Unavailable." : "Loading review history…"}</p>
+        error ? (
+          <p className="mt-2 text-small text-muted">Unavailable.</p>
+        ) : (
+          <Skeleton label="Loading review history…" className="mt-3 h-14 rounded-control" />
+        )
       ) : history.length === 0 ? (
-        <p className="text-muted">No review has been recorded for this report.</p>
+        <p className="mt-2 text-small text-muted">No review has been recorded for this report.</p>
       ) : (
-        <ol className="mt-1 space-y-2">
+        <ol className="mt-3 space-y-3 border-l-2 border-line pl-4">
           {history.map((review) => (
-            <li key={review.id} className="break-words text-sm">
+            <li key={review.id} className="text-small break-words">
               <span className="font-semibold text-ink">
                 {verificationDisplay(review.to_state).label}
               </span>{" "}
@@ -93,25 +98,25 @@ export function ReviewForm({
       )}
       {canDecide ? (
         <form onSubmit={decide} noValidate className="mt-4 space-y-3">
-          <label htmlFor="review-reason" className="block font-semibold text-ink">
+          <label htmlFor="review-reason" className="af-label">
             {repairStep ? "Note for this repair update" : "Reason for your decision"}
           </label>
           <textarea
             id="review-reason"
-            className="block min-h-24 w-full rounded border border-control bg-surface p-2"
+            className="af-input min-h-28"
             maxLength={REASON_MAX_LENGTH}
             value={reason}
             aria-invalid={reasonError ? true : undefined}
             aria-describedby={reasonError ? REASON_ERROR_ID : "review-reason-help"}
             onChange={(event) => setReason(event.target.value)}
           />
-          <p id="review-reason-help" className="text-sm text-muted">
+          <p id="review-reason-help" className="text-caption text-muted">
             {repairStep ? `${repairStep.help} ` : ""}
             Saved permanently in the audit log with your reviewer ID and the time. A decision cannot
             be edited or undone here.
           </p>
           {reasonError ? (
-            <p id={REASON_ERROR_ID} className="font-medium text-warning">
+            <p id={REASON_ERROR_ID} className="af-shake text-small font-semibold text-blocked">
               {reasonError}
             </p>
           ) : null}
@@ -121,7 +126,7 @@ export function ReviewForm({
                 type="submit"
                 value={repairStep.decision}
                 disabled={isSubmitting}
-                className={`${BUTTON} border-accent bg-accent text-surface`}
+                className="af-button-primary"
               >
                 {repairStep.action}
               </button>
@@ -131,24 +136,26 @@ export function ReviewForm({
                   type="submit"
                   value="verified"
                   disabled={isSubmitting}
-                  className={`${BUTTON} border-success bg-success text-surface`}
+                  className="af-button-primary"
                 >
-                  ✓ Verify report
+                  <Check aria-hidden="true" className="size-5" strokeWidth={2.75} />
+                  Verify report
                 </button>
                 <button
                   type="submit"
                   value="rejected"
                   disabled={isSubmitting}
-                  className={`${BUTTON} border-warning bg-surface text-warning`}
+                  className="af-button-secondary"
                 >
-                  ✕ Reject report
+                  <X aria-hidden="true" className="size-5" strokeWidth={2.75} />
+                  Reject report
                 </button>
               </>
             )}
           </div>
         </form>
       ) : (
-        <p className="mt-3 text-muted">
+        <p className="mt-3 text-small text-muted">
           {report.state === "resolved"
             ? "This repair is resolved. No further steps remain."
             : report.state === "rejected"
@@ -157,7 +164,7 @@ export function ReviewForm({
         </p>
       )}
       {error ? (
-        <p role="alert" className="mt-3 font-medium text-warning">
+        <p role="alert" className="mt-3 text-small font-semibold text-blocked">
           {error}
         </p>
       ) : null}

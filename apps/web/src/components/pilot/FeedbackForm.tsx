@@ -1,9 +1,9 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import ParticleButton from "@/components/kokonutui/particle-button";
+import { ActionButton } from "@/components/ui/ActionButton";
 import { useActionStatus } from "@/components/motion/use-action-status";
-import { FieldError, INPUT_CLASS } from "@/components/report/ReportField";
+import { FieldError } from "@/components/report/ReportField";
 
 export const FEEDBACK_TOPICS = {
   usability: "Something is hard to use",
@@ -77,20 +77,20 @@ export function FeedbackForm({ label = "Pilot feedback", initialTopic }: Props) 
   }
 
   return (
-    <form noValidate onSubmit={submit} aria-label={label} className="mt-4 max-w-prose space-y-4">
-      <p className="text-sm text-muted">
+    <form noValidate onSubmit={submit} aria-label={label} className="af-card space-y-6 p-5 sm:p-8">
+      <p className="text-small text-muted">
         Anonymous: we store only the topic, your message, and the time. Please leave out names,
         contact details, and private information about anyone.
       </p>
       <div>
-        <label htmlFor="feedback-topic" className="font-medium text-ink">
+        <label htmlFor="feedback-topic" className="font-bold">
           What is it about?
         </label>
         <select
           id="feedback-topic"
           value={topic}
           onChange={(event) => setTopic(event.target.value as Topic | "")}
-          className={INPUT_CLASS}
+          className="af-select mt-2"
           aria-invalid={Boolean(errors.topic)}
           aria-describedby={errors.topic ? "feedback-topic-error" : undefined}
         >
@@ -104,7 +104,7 @@ export function FeedbackForm({ label = "Pilot feedback", initialTopic }: Props) 
         <FieldError id="feedback-topic-error" error={errors.topic} />
       </div>
       <div>
-        <label htmlFor="feedback-message" className="font-medium text-ink">
+        <label htmlFor="feedback-message" className="font-bold">
           Your feedback
         </label>
         <textarea
@@ -113,11 +113,11 @@ export function FeedbackForm({ label = "Pilot feedback", initialTopic }: Props) 
           maxLength={MAX_MESSAGE_LENGTH}
           value={message}
           onChange={(event) => setMessage(event.target.value)}
-          className={INPUT_CLASS}
+          className="af-input mt-2"
           aria-invalid={Boolean(errors.message)}
           aria-describedby={`feedback-message-help${errors.message ? " feedback-message-error" : ""}`}
         />
-        <p id="feedback-message-help" className="mt-1 text-sm text-muted">
+        <p id="feedback-message-help" className="mt-1.5 text-small text-muted">
           Up to {MAX_MESSAGE_LENGTH} characters.
         </p>
         <FieldError id="feedback-message-error" error={errors.message} />
@@ -128,22 +128,21 @@ export function FeedbackForm({ label = "Pilot feedback", initialTopic }: Props) 
         <label htmlFor="feedback-website">Leave this field empty</label>
         <input id="feedback-website" ref={honeypot} tabIndex={-1} autoComplete="off" />
       </div>
-      <ParticleButton
+      <ActionButton
         type="submit"
-        variant="accent"
         status={sendStatus}
         pendingLabel="Sending…"
         successLabel="Sent"
         errorLabel="Not sent"
       >
         Send feedback
-      </ParticleButton>
+      </ActionButton>
       {status === "sent" || failure ? (
         <p
           ref={resultRef}
           tabIndex={-1}
           role={failure ? "alert" : "status"}
-          className={failure ? "font-medium text-warning" : "font-medium text-ink"}
+          className={`font-bold ${failure ? "text-blocked" : "text-success"}`}
         >
           {failure || "Thank you. Your feedback was received."}
         </p>

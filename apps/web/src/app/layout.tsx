@@ -1,42 +1,63 @@
-import type { Metadata } from "next";
-import { Atkinson_Hyperlegible, Fraunces } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Atkinson_Hyperlegible_Next, Hubot_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { AppShell } from "@/components/layout/AppShell";
 import "./globals.css";
 
-// Typeface designed for low-vision readability.
-const bodyFont = Atkinson_Hyperlegible({
-  variable: "--font-body",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-});
+// Drawn by the Braille Institute for low-vision readers: every letter is hard to mistake.
+const bodyFont = Atkinson_Hyperlegible_Next({ variable: "--font-body", subsets: ["latin"] });
 
-// Editorial display face for headings only; body text stays hyperlegible.
-const headingFont = Fraunces({
+// Headlines and figures. Variable in width too, so it can stand wide on a desktop and stay
+// readable on a phone.
+const headingFont = Hubot_Sans({
   variable: "--font-heading",
   subsets: ["latin"],
-  axes: ["opsz", "SOFT"],
+  axes: ["wdth"],
+});
+
+// Hubot Sans strikes through its zero, which reads as a Greek letter in a headline number. Its
+// sister face Mona Sans (SIL Open Font License 1.1) draws a plain one. The file holds its ten
+// proportional digits and nothing else.
+const figureFont = localFont({
+  variable: "--font-figures",
+  src: "./fonts/mona-sans-digits.woff2",
+  weight: "200 900",
+  declarations: [
+    { prop: "unicode-range", value: "U+30-39" },
+    { prop: "font-stretch", value: "75% 125%" },
+  ],
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {
-  title: { default: "AccessForge AI", template: "%s · AccessForge AI" },
+  title: { default: "AccessForge AI", template: "%s | AccessForge AI" },
   description: "Decide which pedestrian repairs to fund first, and verify that they worked.",
 };
 
+export const viewport: Viewport = { themeColor: "#061a24", colorScheme: "dark" };
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${bodyFont.variable} ${headingFont.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${bodyFont.variable} ${headingFont.variable} ${figureFont.variable} antialiased`}
+    >
       <head>
-        {/* Scroll reveals render hidden until JavaScript fades them in; without it, show them. */}
+        {/* Scroll reveals render hidden until JavaScript brings them up; without it, show them. */}
         <noscript>
-          <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
+          <style>
+            {
+              "[data-reveal]{opacity:1!important;transform:none!important}.af-wait *{animation-play-state:running!important}"
+            }
+          </style>
         </noscript>
       </head>
-      <body className="h-full">
-        {/* The prerendered "Loading…" text is only ever replaced by JavaScript. */}
+      <body>
+        {/* The prerendered placeholders are only ever replaced by JavaScript. */}
         <noscript>
-          <p className="border-b border-warning bg-warning-soft p-4 font-semibold text-warning">
-            Maps, reports, and planning tools need JavaScript. Without it they stay on “Loading”.
-            Turn on JavaScript and reload this page.
+          <p className="relative z-50 bg-warning-soft p-4 font-semibold text-ink">
+            Maps, reports, and planning tools need JavaScript. Without it they stay empty. Turn on
+            JavaScript and reload this page.
           </p>
         </noscript>
         <AppShell>{children}</AppShell>

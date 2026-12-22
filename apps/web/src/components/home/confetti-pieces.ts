@@ -1,10 +1,13 @@
+import { seededRandom } from "@/lib/random";
+
 // Confetti pieces for the arrival burst. Pure and seeded, so the burst is the same on every
 // arrival and can be tested. Units are SVG user units, relative to the burst point.
 
 export const CONFETTI_COLORS = [
-  "fill-marker",
-  "fill-accent",
-  "fill-accent-soft",
+  "fill-lamp",
+  "fill-lamp-hot",
+  "fill-success",
+  "fill-modeled",
   "fill-ink",
 ] as const;
 
@@ -28,18 +31,6 @@ const SIZE = { min: 6, max: 10 } as const;
 const SPIN_MAX = 540;
 const DELAY_MAX_S = 0.12;
 const DEG_TO_RAD = Math.PI / 180;
-
-// mulberry32: a tiny deterministic generator, enough for decoration.
-export function seededRandom(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 export function confettiPieces(count: number, seed: number): readonly ConfettiPiece[] {
   const random = seededRandom(seed);

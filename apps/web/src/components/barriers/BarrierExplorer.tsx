@@ -1,25 +1,37 @@
 "use client";
 
+import { SlidersHorizontal } from "lucide-react";
 import { useMemo, useRef, useState, type ReactNode } from "react";
+import { MapStage, STAGE_INSET, STAGE_QUERY } from "@/components/layout/MapStage";
+import { Tabs, tabIds } from "@/components/ui/Segments";
 import {
   NO_FILTER,
-  BARRIER_SOURCES,
-  STATE_DISPLAY,
-  VERIFICATION_STATES,
   filterBarriers,
   type Barrier,
   type BarrierFilter,
   type LngLat,
 } from "@/lib/barriers";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { BarrierDetails } from "./BarrierDetails";
 import { BarrierFilters } from "./BarrierFilters";
 import { BarrierList } from "./BarrierList";
-import { BarrierMap, prefersReducedMotion } from "./BarrierMap";
-import { SourceBadge } from "./SourceBadge";
+import { BarrierMap } from "./BarrierMap";
+import { MapKey, MarkerKey } from "./MapKey";
+import { PlaceFilters } from "./PlaceFilters";
+import { prefersReducedMotion } from "./use-map-instance";
+import { usePlaceTypes } from "./use-place-types";
 
 const FILTERS_ID = "barrier-filters";
-/** Matches the `xl` classes below: from here the details sit beside the map, not over the page. */
+/** Matches `.af-details` in styles/stage.css: from here the details sit beside the map. */
 const SIDE_PANEL_QUERY = "(min-width: 80rem)";
+/** Share of the window's height a full details sheet takes: `max-height` in the same rule. */
+const SHEET_SHARE = 0.5;
+const TABS = [
+  { value: "barriers", label: "Barriers" },
+  { value: "places", label: "Places" },
+  { value: "key", label: "Map key" },
+] as const;
+type PanelTab = (typeof TABS)[number]["value"];
 
 type Remote = {
   readonly filter: BarrierFilter;
@@ -32,23 +44,37 @@ type Remote = {
 };
 
 // One filter and one selection drive both the map and the list, so they always show the same data.
-// Map-first workspace: on wide screens the header and results sit left of a full-height map;
-// on small screens the map comes right after the header, then filters and the list. The selected
-// barrier opens in a panel beside the map, or in a bottom sheet when there is no room for one.
+// The map fills the window with a panel docked on it; on small screens the panel comes up under
+// the map. The selected barrier opens beside the map, or in a bottom sheet when there is no room.
 export function BarrierExplorer({
   barriers,
   remote,
   header,
+  status,
+  hasFilters = true,
+  tools,
+  notes,
   footer,
+  places,
   noun = "sample barriers.",
   center,
 }: {
   readonly barriers: readonly Barrier[];
   readonly remote?: Remote;
-  /** Page heading, data source, and notices, shown above the results. */
-  readonly header?: ReactNode;
+  /** The page's name and what chooses the data. */
+  readonly header: ReactNode;
+  /** Shown instead of the list while there is nothing to list yet: loading, or an error. */
+  readonly status?: ReactNode;
+  /** Off when there is nothing at all to filter. */
+  readonly hasFilters?: boolean;
+  /** Buttons beside the number of results. */
+  readonly tools?: ReactNode;
+  /** Messages above the list. */
+  readonly notes?: ReactNode;
   /** Pagination or other controls under the results. */
   readonly footer?: ReactNode;
+  /** Public places worth naming, under the place switches. */
+  readonly places?: ReactNode;
   /** What `barriers` are, ending the "Showing x of y" line. */
   readonly noun?: string;
   readonly center?: LngLat;
@@ -56,6 +82,15 @@ export function BarrierExplorer({
   const [localFilter, setFilter] = useState<BarrierFilter>(NO_FILTER);
   const filter = remote?.filter ?? localFilter;
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [tab, setTab] = useState<PanelTab>("barriers");
+  const placeTypes = usePlaceTypes();
+  const isDocked = useMediaQuery(STAGE_QUERY);
+  // How much of the map the details sheet covers, so the camera centres the barrier above it.
+  const [sheetPx, setSheetPx] = useState(0);
+  const inset = useMemo(
+    () => ({ ...(isDocked ? STAGE_INSET.docked : STAGE_INSET.stacked), bottom: sheetPx }),
+    [isDocked, sheetPx],
+  );
   // Stable identity while the filter is unchanged, so the map keeps its markers (and focus).
   const visible = useMemo(() => filterBarriers(barriers, filter), [barriers, filter]);
   const selected =
@@ -69,178 +104,158 @@ export function BarrierExplorer({
     openerRef.current = document.activeElement;
     setSelectedId(id);
     remote?.onSelect(id);
+    const map = mapRef.current;
+    if (!map || window.matchMedia?.(SIDE_PANEL_QUERY).matches) return;
     // The sheet covers the lower half of the screen, so bring the map into the upper half.
-    if (!window.matchMedia?.(SIDE_PANEL_QUERY).matches)
-      mapRef.current?.scrollIntoView?.({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    setSheetPx(Math.max(0, map.offsetHeight - window.innerHeight * SHEET_SHARE));
+    map.scrollIntoView?.({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }
   function close() {
+    setSheetPx(0);
     if (openerRef.current instanceof HTMLElement) openerRef.current.focus();
     setSelectedId(null);
     remote?.onClose();
   }
   return (
-    <div
-      data-layout="wide"
+    <MapStage
+      header={header}
+      mapLabelId="barrier-map-heading"
+      mapRef={mapRef}
       // Here rather than on the panel: focus stays on the marker or row that opened it.
       onKeyDown={(event) => {
         if (selected && event.key === "Escape") close();
       }}
-      className="grid min-w-0 grid-cols-1 gap-4 lg:min-h-[calc(100dvh-3rem)] lg:grid-cols-[20rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] xl:grid-cols-[18rem_minmax(0,1fr)] 2xl:grid-cols-[24rem_minmax(0,1fr)]"
-    >
-      {header ? (
-        <div className="af-panel min-w-0 space-y-4 p-5 lg:col-start-1">{header}</div>
-      ) : null}
-      <section
-        aria-labelledby="barrier-map-heading"
-        ref={mapRef}
-        className="flex min-h-0 min-w-0 scroll-mt-2 flex-col gap-4 xl:flex-row lg:col-start-2 lg:row-span-2 lg:row-start-1"
-      >
-        <h2 id="barrier-map-heading" className="sr-only">
-          Map
-        </h2>
-        <BarrierMap
-          barriers={visible}
-          selectedId={selected?.id ?? null}
-          onSelect={select}
-          className="h-[60svh] min-h-80 lg:h-auto lg:min-h-[24rem] lg:flex-1"
-          isFlyover
-          center={center}
-        >
-          <MapLegend />
-        </BarrierMap>
-        <BarrierDetails
-          barrier={remote ? remoteDetail : selected}
-          onClose={close}
-          className="af-sheet max-xl:fixed max-xl:inset-x-0 max-xl:bottom-0 max-xl:z-40 max-xl:max-h-[50svh] max-xl:rounded-b-none max-xl:shadow-lift lg:max-xl:left-64 xl:sticky xl:top-6 xl:max-h-[calc(100dvh-3rem)] xl:w-[19rem] xl:shrink-0 xl:[contain:size]"
-        >
+      map={
+        <>
+          <h2 id="barrier-map-heading" className="sr-only">
+            Map
+          </h2>
+          <BarrierMap
+            barriers={visible}
+            selectedId={selected?.id ?? null}
+            onSelect={select}
+            className="h-full"
+            placeTypes={placeTypes}
+            inset={inset}
+            isFlyover
+            center={center}
+          />
+        </>
+      }
+      details={
+        <BarrierDetails barrier={remote ? remoteDetail : selected} onClose={close}>
           {remote?.detailActions}
         </BarrierDetails>
-      </section>
-      <ResultsPanel
-        summary={`Showing ${visible.length} of ${barriers.length} ${remote ? "reports on this page." : noun}`}
-        filters={<BarrierFilters filter={filter} onChange={remote?.onFilter ?? setFilter} />}
-        footer={footer}
-      >
-        <BarrierList barriers={visible} selectedId={selected?.id ?? null} onSelect={select} />
-      </ResultsPanel>
+      }
+    >
+      <Tabs
+        label="What the map shows"
+        idPrefix="map"
+        segments={TABS}
+        value={tab}
+        onChange={setTab}
+        className="shrink-0 lg:mx-5"
+      />
+      <TabPanel tab="barriers" selected={tab}>
+        <Results
+          summary={`Showing ${visible.length} of ${barriers.length} ${remote ? "reports on this page." : noun}`}
+          tools={tools}
+          filters={
+            hasFilters ? (
+              <BarrierFilters filter={filter} onChange={remote?.onFilter ?? setFilter} />
+            ) : null
+          }
+        >
+          {notes}
+          {status ?? (
+            <BarrierList barriers={visible} selectedId={selected?.id ?? null} onSelect={select} />
+          )}
+        </Results>
+        {footer}
+      </TabPanel>
+      <TabPanel tab="places" selected={tab}>
+        <PlaceFilters {...placeTypes} />
+        {places}
+      </TabPanel>
+      <TabPanel tab="key" selected={tab}>
+        <MarkerKey />
+        <div className="af-divider mt-6 border-t pt-6">
+          <MapKey showsReach />
+        </div>
+      </TabPanel>
+    </MapStage>
+  );
+}
+
+function TabPanel({
+  tab,
+  selected,
+  children,
+}: {
+  readonly tab: PanelTab;
+  readonly selected: PanelTab;
+  readonly children: ReactNode;
+}) {
+  const ids = tabIds("map", tab);
+  return (
+    <div
+      role="tabpanel"
+      id={ids.panel}
+      aria-labelledby={ids.tab}
+      hidden={tab !== selected}
+      // Scrolls on its own beside the map, so the keyboard has to be able to reach it.
+      tabIndex={0}
+      className="af-fade relative min-h-0 flex-1 pt-5 -outline-offset-4 lg:overflow-y-auto lg:overscroll-contain lg:px-5 lg:pb-12 lg:mask-b-from-[calc(100%-3rem)]"
+    >
+      {children}
     </div>
   );
 }
 
-function ResultsPanel({
+function Results({
   summary,
+  tools,
   filters,
-  footer,
   children,
 }: {
   readonly summary: string;
+  readonly tools?: ReactNode;
   readonly filters: ReactNode;
-  readonly footer?: ReactNode;
   readonly children: ReactNode;
 }) {
   // On small screens people can fold the filters away to bring the results closer.
   const [isFiltersOpen, setIsFiltersOpen] = useState(true);
   return (
-    <div className="af-panel flex min-h-0 min-w-0 flex-col lg:col-start-1 lg:row-start-2">
-      <div className="space-y-3 border-b border-line p-4">
-        <div className="flex items-center justify-between gap-3">
-          <p role="status" className="text-sm font-semibold text-ink">
-            {summary}
-          </p>
+    <>
+      <div className="flex min-h-11 items-center gap-2 lg:min-h-0">
+        <p role="status" className="flex-1 text-small font-bold text-ink">
+          {summary}
+        </p>
+        {tools}
+        {filters ? (
           <button
             type="button"
-            className="af-button-secondary px-3 text-sm lg:hidden"
+            className="af-button-secondary min-h-11 px-4 text-small lg:hidden"
             aria-expanded={isFiltersOpen}
             aria-controls={FILTERS_ID}
             onClick={() => setIsFiltersOpen((open) => !open)}
           >
+            <SlidersHorizontal aria-hidden="true" className="size-4" />
             Filters
           </button>
-        </div>
-        <div id={FILTERS_ID} className={`${isFiltersOpen ? "block" : "hidden"} lg:block`}>
+        ) : null}
+      </div>
+      {filters ? (
+        <div id={FILTERS_ID} className={`${isFiltersOpen ? "block" : "hidden"} mt-3 lg:block`}>
           {filters}
         </div>
-      </div>
-      {/* Scrolls on its own, so it takes focus for keyboard scrolling even when empty. */}
-      <section
-        aria-labelledby="barrier-list-heading"
-        tabIndex={0}
-        className="max-h-[70svh] flex-auto overflow-y-auto p-3"
-      >
-        <h2
-          id="barrier-list-heading"
-          className="px-1 pb-2 text-xs font-semibold tracking-wide text-muted uppercase"
-        >
+      ) : null}
+      <section aria-labelledby="barrier-list-heading" className="mt-4 lg:-mx-3">
+        <h2 id="barrier-list-heading" className="sr-only">
           List of barriers
         </h2>
         {children}
       </section>
-      {footer ? <div className="border-t border-line p-3">{footer}</div> : null}
-    </div>
-  );
-}
-
-// Status is encoded by symbol and text as well as colour.
-function MapLegend() {
-  return (
-    <details className="af-map-legend absolute top-3 left-16 max-w-[18rem] @xl:top-auto @xl:bottom-3 @xl:left-3 rounded-xl border border-line bg-surface/95 text-sm shadow-card backdrop-blur">
-      <summary className="flex min-h-11 cursor-pointer items-center px-3 font-semibold text-ink">
-        Legend and keyboard help
-      </summary>
-      <div
-        tabIndex={0}
-        aria-label="Legend"
-        role="group"
-        className="max-h-64 overflow-y-auto border-t border-line px-3 pt-2 pb-3 text-muted"
-      >
-        <ul className="space-y-1.5">
-          {[...VERIFICATION_STATES, "unknown" as const].map((state) => (
-            <li key={state} className="flex items-center gap-2">
-              <LegendSymbol state={state} />
-              <span>
-                <span className="font-semibold text-ink">{STATE_DISPLAY[state].label}.</span>{" "}
-                {STATE_DISPLAY[state].explanation}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-3 font-semibold text-ink">Source code on each marker</p>
-        <ul className="mt-1 space-y-1">
-          {BARRIER_SOURCES.map((source) => (
-            <li key={source}>
-              <SourceBadge source={source} />
-            </li>
-          ))}
-        </ul>
-        <p className="mt-2">
-          A number stands for that many barriers close together. Select it to zoom in and see each
-          one.
-        </p>
-        <p className="mt-2">
-          Tab reaches each marker; Enter selects it. With the map focused, arrow keys pan and + or −
-          zoom.
-        </p>
-      </div>
-    </details>
-  );
-}
-
-const LEGEND_TONE_CLASSES = {
-  success: "bg-success text-surface",
-  warning: "bg-warning text-surface",
-  info: "bg-accent text-surface",
-  neutral: "bg-surface text-ink ring-1 ring-control",
-  modeled: "bg-modeled text-surface",
-} as const;
-
-function LegendSymbol({ state }: { readonly state: keyof typeof STATE_DISPLAY }) {
-  const display = STATE_DISPLAY[state];
-  return (
-    <span
-      aria-hidden="true"
-      className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${LEGEND_TONE_CLASSES[display.tone]}`}
-    >
-      {display.symbol}
-    </span>
+    </>
   );
 }

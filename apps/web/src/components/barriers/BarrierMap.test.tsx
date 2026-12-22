@@ -1,14 +1,31 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FREMONT_CENTER, OPENFREEMAP_STYLE_URL } from "@/lib/basemap";
 import { SAMPLE_BARRIERS } from "@/lib/sample-barriers";
 import { fakeMapControl, resetFakeMaplibre } from "@/test/fake-maplibre";
-import { BarrierMap, MAP_LOAD_TIMEOUT_MS } from "./BarrierMap";
+import { BarrierMap as MapAlone } from "./BarrierMap";
+import { MapKey } from "./MapKey";
+import { PlaceFilters } from "./PlaceFilters";
+import { MAP_LOAD_TIMEOUT_MS } from "./use-map-instance";
+import { usePlaceTypes } from "./use-place-types";
 
 vi.mock("maplibre-gl", () => import("@/test/fake-maplibre"));
 
 const [FIRST, SECOND] = SAMPLE_BARRIERS;
+
+/** The map with the place switches and the key that its pages put beside it. */
+function BarrierMap(props: Omit<ComponentProps<typeof MapAlone>, "placeTypes">) {
+  const placeTypes = usePlaceTypes();
+  return (
+    <>
+      <MapAlone {...props} placeTypes={placeTypes} />
+      <PlaceFilters {...placeTypes} />
+      <MapKey showsReach={props.onLocationSelect === undefined} />
+    </>
+  );
+}
 
 // Barrier markers, as opposed to the key's place-type switches.
 function markerButtons(): HTMLElement[] {
@@ -103,9 +120,9 @@ describe("BarrierMap", () => {
 
     render(<BarrierMap barriers={SAMPLE_BARRIERS} selectedId={null} onSelect={() => {}} />);
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "The map could not be loaded. Every barrier is still available in the list.",
-    );
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("The map could not be loaded.");
+    expect(alert).toHaveTextContent("Every barrier is still available in the list.");
     expect(console.error).toHaveBeenCalled();
   });
 
@@ -394,22 +411,6 @@ describe("BarrierMap cityscape", () => {
     );
     expect(key()).not.toHaveTextContent("within 200 m");
   });
-
-  it("keeps the barrier reach on a flyover map, and drops it only on a preview", async () => {
-    // Arrange & Act
-    const { rerender } = render(
-      <BarrierMap barriers={[]} selectedId={null} onSelect={() => {}} isFlyover />,
-    );
-    await createdMap();
-    const key = () => screen.getByRole("list", { name: "Map key" });
-
-    // Assert
-    expect(key()).toHaveTextContent("within 200 m");
-    rerender(
-      <BarrierMap barriers={[]} selectedId={null} onSelect={() => {}} isFlyover isPreview />,
-    );
-    expect(key()).not.toHaveTextContent("within 200 m");
-  });
 });
 
 describe("BarrierMap flyover", () => {
@@ -467,7 +468,11 @@ describe("BarrierMap flyover", () => {
       ["linear"],
       ["zoom"],
     ]);
-    expect(map.setPaintProperty).not.toHaveBeenCalled();
+    expect(map.setPaintProperty).not.toHaveBeenCalledWith(
+      "af-buildings-3d",
+      expect.anything(),
+      expect.anything(),
+    );
   });
 
   it("skips 3D buildings when the basemap has no building footprints", async () => {
@@ -526,37 +531,20 @@ describe("BarrierMap flyover", () => {
     expect(map.container).toHaveFocus();
   });
 
-  it.each([
-    { type: "wheel", isWheelZoomOff: false, stops: 1 },
-    { type: "mousedown", isWheelZoomOff: false, stops: 1 },
-    { type: "touchstart", isWheelZoomOff: false, stops: 1 },
-    // There the wheel scrolls the page past the map.
-    { type: "wheel", isWheelZoomOff: true, stops: 0 },
-  ])(
-    "stops $stops times on $type when wheel zoom off is $isWheelZoomOff",
-    async ({ type, isWheelZoomOff, stops }) => {
-      // Arrange
-      render(
-        <BarrierMap
-          barriers={[]}
-          selectedId={null}
-          onSelect={() => {}}
-          isFlyover
-          isWheelZoomOff={isWheelZoomOff}
-        />,
-      );
-      const map = await createdMap();
-      act(() => map.emit("load"));
+  it.each(["wheel", "mousedown", "touchstart"])("stops for good on the first %s", async (type) => {
+    // Arrange
+    render(<BarrierMap barriers={[]} selectedId={null} onSelect={() => {}} isFlyover />);
+    const map = await createdMap();
+    act(() => map.emit("load"));
 
-      // Act: the second touch comes after the flight has ended.
-      act(() => map.emit(type));
-      if (stops) act(() => map.emit(type));
+    // Act: the second one comes after the flight has ended.
+    act(() => map.emit(type));
+    act(() => map.emit(type));
 
-      // Assert
-      expect(map.stop).toHaveBeenCalledTimes(stops);
-      expect(screen.queryAllByRole("button", { name: "Skip animation" })).toHaveLength(1 - stops);
-    },
-  );
+    // Assert
+    expect(map.stop).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("button", { name: "Skip animation" })).not.toBeInTheDocument();
+  });
 
   it("does not fly once someone has moved the map from the overview", async () => {
     // Arrange
