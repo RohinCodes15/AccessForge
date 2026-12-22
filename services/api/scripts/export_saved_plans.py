@@ -445,6 +445,11 @@ class _Exporter:
 
 def export(city: str) -> dict[str, object]:
     dataset, pilot = _load(city)
+    if any(b.presence_prob == 1 for b in pilot.network.instance.barriers):
+        # The file has no place for a barrier someone has confirmed; the website reads all as unverified.
+        raise SystemExit(
+            f"{city} has confirmed barriers, which a saved plan cannot show."
+        )
     exporter = _Exporter(dataset, pilot)
     instance = _if_the_map_is_right(pilot.network.instance)
     networks = (pilot.network.instance, instance)

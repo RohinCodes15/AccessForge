@@ -132,11 +132,23 @@ export type Plan = {
   readonly engine_version: string;
   readonly network: Network;
   readonly plans: readonly MethodPlan[];
+  /** Set when the service could not answer and this plan was worked out earlier (saved-plans.ts). */
+  readonly saved?: SavedNote;
+};
+export type SavedNote = {
+  /** ISO 8601. */
+  readonly computed_at: string;
+  /** The dearest plan that was saved, rounded up to a slider step. */
+  readonly largest_budget: number;
+  /** Routes were saved between these homes and these places only. */
+  readonly origin_ids: readonly string[];
+  readonly destination_ids: readonly string[];
 };
 
 export const MAX_BUDGET = 1_000_000;
 const REQUEST_TIMEOUT_MS = 30_000;
 const TOO_MANY_REQUESTS = 429;
+const SERVER_ERROR = 500;
 const SERVICE_UNAVAILABLE = 503;
 
 // City budgets are in USD; 20 buys both fictional corridor
@@ -162,12 +174,27 @@ export function parseBudget(text: string): number | null {
     : null;
 }
 
+/** A plan the same engine worked out earlier. The file is fetched only when it is needed. */
+export async function fetchSavedPlan(
+  dataset: Dataset | CityDataset,
+  budget: number,
+): Promise<Plan> {
+  const { loadSavedPlans, savedPlan } = await import("./saved-plans");
+  return savedPlan(await loadSavedPlans(dataset), budget);
+}
+
+/** The live plan, or for a city the saved one when the service cannot answer. */
 export async function fetchPlan(
   dataset: Dataset | CityDataset,
   budget: number,
   signal: AbortSignal,
   equityWeighting = true,
 ): Promise<Plan> {
+  // Saved plans count clinics, transit stops and schools more, so they cannot stand in for others.
+  const orSaved = (problem: Error) =>
+    isCityDataset(dataset) && equityWeighting
+      ? fetchSavedPlan(dataset, budget).catch(() => Promise.reject(problem))
+      : Promise.reject(problem);
   const query = new URLSearchParams({ dataset, budget: String(budget) });
   if (!equityWeighting) query.set("equity_weighting", "false");
   let response: Response;
@@ -179,14 +206,15 @@ export async function fetchPlan(
     });
   } catch (error) {
     if (signal.aborted) throw error;
-    throw new Error("Cannot reach the planning service. Please try again.");
+    return orSaved(new Error("Cannot reach the planning service. Please try again."));
   }
   if (response.status === TOO_MANY_REQUESTS)
     throw new Error("Too many planning runs. Wait a minute before trying again.");
   if (response.status === SERVICE_UNAVAILABLE && isCityDataset(dataset))
-    throw new Error("The city plans are unavailable or still being prepared.");
-  if (!response.ok)
-    throw new Error("The planning service could not complete this run. Please try again.");
+    return orSaved(new Error("The city plans are unavailable or still being prepared."));
+  const failed = new Error("The planning service could not complete this run. Please try again.");
+  if (response.status >= SERVER_ERROR) return orSaved(failed);
+  if (!response.ok) throw failed;
   try {
     return (await response.json()).data as Plan;
   } catch {

@@ -5,6 +5,7 @@ import type { LngLat } from "./barriers";
 import {
   fetchPlan,
   formatNumber,
+  isCityDataset,
   type CityDataset,
   type Dataset,
   type Network,
@@ -61,6 +62,8 @@ export type RouteAnalysis = {
   readonly after_repairs: RouteOutcome;
   readonly affecting_barriers: readonly RouteBarrier[];
   readonly limitations: readonly string[];
+  /** Set when the service could not answer and this route was worked out at that time (ISO 8601). */
+  readonly saved_at?: string;
 };
 
 export type RouteQuery = {
@@ -133,6 +136,10 @@ const REQUEST_TIMEOUT_MS = 30_000;
 const TOO_MANY_REQUESTS = 429;
 const NOT_FOUND = 404;
 const CONFLICT = 409;
+const SERVER_ERROR = 500;
+
+/** The service is down or broken, rather than refusing this one request. */
+class ServiceDownError extends Error {}
 
 /** GETs one route check; `isValid` rejects any body the page could not read. */
 async function getRoute<T>(
@@ -151,14 +158,16 @@ async function getRoute<T>(
     });
   } catch (error) {
     if (signal.aborted) throw error;
-    throw new Error("Cannot reach the route service. Please try again.");
+    throw new ServiceDownError("Cannot reach the route service. Please try again.");
   }
   if (response.status === TOO_MANY_REQUESTS)
     throw new Error("Too many route checks. Wait a minute before trying again.");
   if (response.status === NOT_FOUND) throw new Error(notFound);
   if (response.status === CONFLICT) throw new StaleSnapshotError();
-  if (!response.ok)
-    throw new Error("The route service could not complete this check. Please try again.");
+  if (!response.ok) {
+    const problem = "The route service could not complete this check. Please try again.";
+    throw response.status >= SERVER_ERROR ? new ServiceDownError(problem) : new Error(problem);
+  }
   const unreadable = new Error(
     "The route service returned an unreadable response. Please try again.",
   );
@@ -173,6 +182,7 @@ async function getRoute<T>(
   return data;
 }
 
+/** The live answer, or for a city's saved trips the saved one when the service is down. */
 export function fetchRouteAnalysis(query: RouteQuery, signal: AbortSignal): Promise<RouteAnalysis> {
   const params = new URLSearchParams({
     dataset: query.dataset,
@@ -188,7 +198,12 @@ export function fetchRouteAnalysis(query: RouteQuery, signal: AbortSignal): Prom
     signal,
     "That start, end or profile is not in this demonstration network.",
     isRouteAnalysis,
-  );
+  ).catch(async (problem: unknown) => {
+    if (!(problem instanceof ServiceDownError) || !isCityDataset(query.dataset)) throw problem;
+    const { loadSavedPlans, savedRouteAnalysis } = await import("./saved-plans");
+    const saved = await loadSavedPlans(query.dataset).catch(() => Promise.reject(problem));
+    return savedRouteAnalysis(saved, query);
+  });
 }
 
 /** Routes between any two points on a city's real streets, before and after its plan's repairs. */
@@ -275,10 +290,15 @@ function isStreetRouteAnalysis(value: unknown): value is StreetRouteAnalysis {
   );
 }
 
-/** Origins, destinations and profiles the demonstration network supports. */
+/** Origins, destinations and profiles a route can be checked for on this network. */
 export async function fetchLocations(dataset: Dataset, signal: AbortSignal): Promise<Network> {
-  const plan = await fetchPlan(dataset, 0, signal);
-  return plan.network;
+  const { network, saved } = await fetchPlan(dataset, 0, signal);
+  if (!saved) return network;
+  return {
+    ...network,
+    origins: network.origins.filter(({ id }) => saved.origin_ids.includes(id)),
+    destinations: network.destinations.filter(({ id }) => saved.destination_ids.includes(id)),
+  };
 }
 
 function barrierCount(outcome: RouteOutcome): string {
