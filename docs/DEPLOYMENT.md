@@ -1,6 +1,26 @@
 # Running and deploying AccessForge
 
-Status on 2026-11-17: the application runs locally and has not been deployed anywhere. Nothing in this document has been exercised on a hosting provider. Treat the production section as a checklist, not a tested runbook.
+Status on 2026-12-21: the web app (`https://accessforge-zeta.vercel.app`) and API (`https://accessforge-api.vercel.app`) are deployed on Vercel (with Neon PostgreSQL + PostGIS), redeployed from `origin/main` (`64ecc97`). See §0 below for what currently works and what does not on the live site; §8 remains the pre-launch production hardening checklist.
+
+## 0. Live deployment check (2026-12-21, `origin/main` @ `64ecc97`)
+
+- **Web deployment:** `https://accessforge-nq8kgo3mk-rohincodes15-websites-projects.vercel.app` aliased to `https://accessforge-zeta.vercel.app` (Vercel project `accessforge`, built from `apps/web` on `origin/main` `64ecc97`, Ready in 57s).
+- **API deployment:** `https://accessforge-api.vercel.app` (Vercel project `accessforge-api`; `GET /health/live` -> `200 {"status":"ok"}`, `GET /health/ready` -> `200 {"status":"ready"}`). Note: `origin/main` (`64ecc97`) predates `d6f8120` (`api/index.py` + `requirements.txt`), so `accessforge-api` remains on its existing production build.
+
+### What works vs. what doesn't (DC, Seattle, and Fremont)
+
+| Surface / Check | Fremont | Washington, DC | Seattle | Notes |
+|---|---|---|---|---|
+| **City picker** | Not present (Fremont hardcoded) | Missing | Missing | `origin/main` (`64ecc97`) does not yet include the multi-city picker or DC/Seattle data (still on `week/*` branches). |
+| **Home (`/`)** | Partial | Not supported | Not supported | HTTP 200; Fremont 3D map and destination counts load, but in-browser `GET /api/reports?page=1&limit=20` is blocked by CSP `connect-src` ("Reports could not be loaded. The map still works."). |
+| **Barrier map (`/barriers`)** | Partial | Not supported | Not supported | HTTP 200; Fremont map renders and "Fictional demo data" works (10 sample barriers on map + list). Default "Submitted reports" fails in-browser ("Cannot reach the reports service. Please try again.") due to the same CSP `connect-src` violation (direct server fetch to `/api/reports` returns HTTP 200 with 0 reports). |
+| **Repair planner (`/planner`)** | Fails (`503`) | Not supported | Not supported | `fremont_pilot` returns HTTP 503 ("The Fremont plans are still being prepared...") because `GET /api/network/streets` returns `lines: []` (no ingested Fremont street network in the production DB). **Synthetic networks work** (e.g., `corridor`, `budget=20` returns HTTP 200 with full plan, comparisons, and CSV/JSON downloads). |
+| **Route analysis (`/routes`)** | Fails (`503`) | Not supported | Not supported | `fremont_pilot` returns HTTP 503 and leaves route controls disabled for the same reason. **Synthetic networks work** (e.g., `corridor`, `home` -> `clinic`, `wheelchair`, `budget=20` returns HTTP 200 with route summary, direct-path barriers, and modeled reach table). |
+
+### Root causes identified
+1. **Multi-city work not on `main` yet:** The city picker, DC/Seattle barrier maps, cost model, and photo reporting live on `week/claude`, `week/codex`, `week/gemini`, and `week/gemini-app` and must be merged to `main` before redeploying for DC and Seattle support.
+2. **In-browser `/api/reports` CSP violation on `main`:** Direct HTTP requests to `https://accessforge-zeta.vercel.app/api/reports` return HTTP 200, but browser fetches on `/` and `/barriers` trigger a `connect-src` Content Security Policy violation when following a redirect to the API origin (addressed on `feat/california-map-flyover` in `9773e88`).
+3. **Empty production street network (`fremont_pilot` 503):** `GET /api/network/streets` returns `{"lines": [], "attribution": [], "truncated": false}`, so `fremont_pilot` precomputation never completes and both `/planner` and `/routes` return HTTP 503 until the Fremont network is ingested into the production PostGIS database.
 
 ## 1. What you need
 
