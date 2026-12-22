@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Hubot_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { AppShell } from "@/components/layout/AppShell";
 import "./globals.css";
 
@@ -14,6 +15,20 @@ const headingFont = Hubot_Sans({
   axes: ["wdth"],
 });
 
+// Hubot Sans strikes through its zero, which reads as a Greek letter in a headline number. Its
+// sister face Mona Sans (SIL Open Font License 1.1) draws a plain one. The file holds its ten
+// proportional digits and nothing else.
+const figureFont = localFont({
+  variable: "--font-figures",
+  src: "./fonts/mona-sans-digits.woff2",
+  weight: "200 900",
+  declarations: [
+    { prop: "unicode-range", value: "U+30-39" },
+    { prop: "font-stretch", value: "75% 125%" },
+  ],
+  adjustFontFallback: false,
+});
+
 export const metadata: Metadata = {
   title: { default: "AccessForge AI", template: "%s | AccessForge AI" },
   description: "Decide which pedestrian repairs to fund first, and verify that they worked.",
@@ -23,7 +38,10 @@ export const viewport: Viewport = { themeColor: "#061a24", colorScheme: "dark" }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${bodyFont.variable} ${headingFont.variable} antialiased`}>
+    <html
+      lang="en"
+      className={`${bodyFont.variable} ${headingFont.variable} ${figureFont.variable} antialiased`}
+    >
       <head>
         {/* Scroll reveals render hidden until JavaScript brings them up; without it, show them. */}
         <noscript>

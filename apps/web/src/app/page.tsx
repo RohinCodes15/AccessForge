@@ -12,40 +12,12 @@ import { Reveal } from "@/components/motion/Reveal";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { Badge } from "@/components/ui/Badge";
 import { KineticTitle } from "@/components/ui/KineticTitle";
-import { CITIES } from "@/lib/cities";
-import { CITY_BARRIERS } from "@/lib/city-barriers";
-import type { CityOption } from "@/lib/city-search";
+import { CITY_OPTIONS } from "@/lib/city-options";
 import { findNavItem } from "@/lib/navigation";
 
 const item = findNavItem("/");
 const PITCH = "Fix the barriers that reconnect the most routes";
 const ROUTE_WORD = "reconnect";
-
-const REGIONS: Readonly<Record<string, string>> = {
-  dc: "District of Columbia",
-  seattle: "Washington State",
-  fremont: "California Bay Area",
-};
-const COORDINATE_DIGITS = 5;
-const point = (lng: number, lat: number) =>
-  [Number(lng.toFixed(COORDINATE_DIGITS)), Number(lat.toFixed(COORDINATE_DIGITS))] as const;
-
-// Only what the search and cards need, so the barrier records stay out of the browser's download.
-const CITY_OPTIONS: readonly CityOption[] = CITIES.map(({ slug, name, places, center }) => {
-  const barriers = CITY_BARRIERS[slug];
-  return {
-    slug,
-    name,
-    region: REGIONS[slug] ?? "",
-    detail: barriers ? "sidewalk barriers mapped" : "Our pilot city",
-    barrierCount: barriers?.length,
-    places: places.map((place) => place.name),
-    center,
-    points: barriers
-      ? barriers.map(({ location }) => point(location.lng, location.lat))
-      : places.map(({ longitude, latitude }) => point(longitude, latitude)),
-  };
-});
 
 // The headline reads as plain text to assistive tech; the drawn route is decorative.
 function PitchHeading({ text }: { readonly text: string }) {
@@ -165,11 +137,11 @@ export default function OverviewPage() {
     <div data-page="overview" data-layout="wide" className="flex flex-col">
       <ScrollProgress />
 
-      <section aria-labelledby="home-heading" className="-mx-4 -mt-6 sm:-mx-6 lg:-mx-8">
+      <section aria-labelledby="home-heading" >
         <CityChooser cities={CITY_OPTIONS}>
           <h1
             id="home-heading"
-            className="af-display max-w-[17ch] pr-12 text-[3.25rem] leading-[0.9] font-bold sm:pr-0 sm:text-7xl lg:text-[6.25rem]"
+            className="af-display max-w-[15ch] text-hero"
           >
             <KineticTitle text={item.heading ?? item.label} />
           </h1>

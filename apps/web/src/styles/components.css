@@ -55,6 +55,33 @@
     );
 }
 
+/* The same evening behind the home page's 3D city: the last light stands along its far edge, and
+   the ground in front runs into the page below. */
+@utility af-dusk-horizon {
+  background:
+    radial-gradient(46% 17% at 68% 50%, rgb(255 184 124 / 0.62), transparent 80%),
+    radial-gradient(80% 26% at 66% 50%, rgb(207 133 116 / 0.42), transparent 85%),
+    linear-gradient(
+      180deg in oklab,
+      var(--color-abyss),
+      #0a2f3f 26%,
+      #1f5162 44%,
+      #17404f 54%,
+      var(--color-canvas) 74%
+    );
+  @media (width < 64rem) {
+    background:
+      radial-gradient(75% 10% at 50% 49%, rgb(255 184 124 / 0.5), transparent 85%),
+      linear-gradient(
+        180deg in oklab,
+        var(--color-abyss) 34%,
+        #1f5162 48%,
+        #17404f 54%,
+        var(--color-canvas) 72%
+      );
+  }
+}
+
 /* ---- Surfaces ---- */
 /* A solid card lit softly from above. */
 @utility af-card {
@@ -119,6 +146,7 @@
       opacity: 1;
     }
   }
+  &[data-lit]::after,
   &:focus-visible::after,
   &:has(:focus-visible)::after {
     opacity: 1;

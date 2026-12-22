@@ -8,8 +8,12 @@ import { CityCard } from "./CityCard";
 import { CitySearch } from "./CitySearch";
 import { FLY_TRANSITION } from "./fly-transition";
 
+/** The tallest of them, so the opening has the most to raise. */
+const OPENING_CITY = "seattle";
+
 // The search narrows the featured cards as well as offering suggestions. The cards are plain
-// links, so choosing a city also works before or without JavaScript.
+// links, so choosing a city also works before or without JavaScript. The city someone is looking
+// at, on a card or in the search, is the one that stands behind the headline.
 export function CityChooser({
   cities,
   children,
@@ -20,9 +24,15 @@ export function CityChooser({
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const [previewed, setPreviewed] = useState(OPENING_CITY);
   const found = searchCities(cities, query);
   // A name nobody recognises leaves every card in view, so there is always a way on.
   const shown = new Set((found.cities.length ? found.cities : cities).map(({ slug }) => slug));
+  const [only] = found.cities;
+  const city =
+    query.trim() && only && found.cities.length === 1
+      ? only
+      : (cities.find(({ slug }) => slug === previewed) ?? cities[0]);
 
   function flyTo(slug: string) {
     startTransition(() => {
@@ -32,14 +42,18 @@ export function CityChooser({
   }
 
   return (
-    <div className="relative isolate overflow-hidden bg-marker">
-      <CityBackdrop />
-      {/* Where the city sits behind the headline, the words keep a clear field of their own. */}
+    <div className="af-dusk-horizon relative isolate flex min-h-[max(100svh,42rem)] flex-col overflow-hidden">
+      {/* The words keep a dark sky of their own where the city stands behind them. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-linear-to-b from-marker from-65% to-marker/0 sm:h-80 lg:h-96 xl:inset-y-0 xl:right-auto xl:h-auto xl:w-[72%] xl:bg-linear-to-r xl:from-78%"
+        className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-abyss from-38% to-transparent to-72% lg:bg-linear-to-r lg:from-22% lg:to-62%"
       />
-      <div className="relative mx-auto flex max-w-7xl flex-col px-4 pt-7 pb-6 sm:px-6 sm:pt-10 lg:min-h-[min(52rem,100dvh)] lg:px-10 lg:pt-14 lg:pb-10">
+      {/* The city runs into the dark street of the story below it. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-linear-to-t from-canvas to-transparent"
+      />
+      <div className="af-page flex flex-1 flex-col pt-24 pb-5 sm:pt-28 lg:pt-32 lg:pb-8">
         {children}
         <div className="mt-5 lg:mt-8">
           <CitySearch
@@ -48,26 +62,32 @@ export function CityChooser({
             found={found}
             suggestions={suggestCities(cities, query)}
             onChoose={flyTo}
+            onPreview={setPreviewed}
           />
         </div>
-        <nav aria-label="Featured cities" className="mt-4 lg:mt-auto lg:pt-10">
-          <ul className="grid gap-3 sm:grid-cols-3 lg:gap-5">
-            {cities.map((city) => (
+        <div className="mt-auto flex min-h-16 items-end justify-end pt-4 pb-3 lg:pb-4">
+          {city ? <CityBackdrop city={city} /> : null}
+        </div>
+        <nav aria-label="Featured cities">
+          <ul className="grid gap-2.5 sm:grid-cols-3 sm:gap-4 lg:gap-5">
+            {cities.map((item) => (
               // Hidden cards keep their place, so the others never move while someone is typing.
               <li
-                key={city.slug}
-                className={`transition-[opacity,visibility,transform] duration-300 ${
-                  shown.has(city.slug) ? "" : "invisible scale-95 opacity-0"
+                key={item.slug}
+                className={`transition-[opacity,visibility,scale] duration-300 ${
+                  shown.has(item.slug) ? "" : "invisible scale-95 opacity-0"
                 }`}
               >
-                <CityCard city={city} />
+                <CityCard
+                  city={item}
+                  isLit={item.slug === city?.slug}
+                  onPreview={() => setPreviewed(item.slug)}
+                />
               </li>
             ))}
           </ul>
         </nav>
       </div>
-      {/* The strip of warning bumps at the edge of a curb ramp. */}
-      <div aria-hidden="true" className="af-tactile relative h-11 border-t-2 border-ink/15" />
     </div>
   );
 }

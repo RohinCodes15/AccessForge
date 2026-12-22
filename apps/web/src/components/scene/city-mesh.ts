@@ -1,5 +1,5 @@
 import { ShapeUtils, Vector2 } from "three";
-import { DECIMETRES, METRES_PER_DEGREE, outline, type CityModel } from "@/lib/city-model";
+import { DECIMETRES, outline, type CityModel } from "@/lib/city-model";
 import { seededRandom } from "@/lib/random";
 
 // Turns a city's outlines and streets into triangles. One mesh for all buildings and one for all
@@ -29,15 +29,6 @@ const finished = (mesh: Growing): MeshData => ({
   detail: new Float32Array(mesh.detail),
   index: new Uint32Array(mesh.index),
 });
-
-/** Where a coordinate is in the scene. */
-export function scenePoint(
-  center: CityModel["center"],
-  { lng, lat }: CityModel["center"],
-): Point {
-  const lngMetres = METRES_PER_DEGREE * Math.cos((center.lat * Math.PI) / 180);
-  return [(lng - center.lng) * lngMetres, -(lat - center.lat) * METRES_PER_DEGREE];
-}
 
 function addWalls(mesh: Growing, points: readonly Point[], row: BuildingRow): void {
   points.forEach(([x, z], corner) => {
@@ -131,7 +122,7 @@ export function streetMesh(model: CityModel): MeshData {
         mesh.normal.push(0, 1, 0);
         mesh.detail.push(along, side, kind, distance);
       });
-      if (before) mesh.index.push(first - 2, first, first - 1, first - 1, first, first + 1);
+      if (before) mesh.index.push(first - 2, first - 1, first, first - 1, first + 1, first);
     });
   }
   return finished(mesh);

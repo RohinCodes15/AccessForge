@@ -33,3 +33,12 @@ export function outline(building: readonly number[]): readonly (readonly [number
   }
   return points;
 }
+
+/** Where a coordinate is in a city's model: metres east and south of its middle. */
+export function modelPoint(
+  center: CityModel["center"],
+  { lng, lat }: CityModel["center"],
+): readonly [number, number] {
+  const lngMetres = METRES_PER_DEGREE * Math.cos((center.lat * Math.PI) / 180);
+  return [(lng - center.lng) * lngMetres, -(lat - center.lat) * METRES_PER_DEGREE];
+}

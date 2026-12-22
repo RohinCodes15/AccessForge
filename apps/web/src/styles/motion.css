@@ -179,19 +179,28 @@
    window. The strip is generated content, so it never becomes part of the page's text. */
 @keyframes af-digit-in {
   from {
-    transform: translateY(0);
+    transform: translate(-50%, 0);
   }
 }
 @utility af-digit {
+  position: relative;
   display: inline-block;
   height: 1em;
-  overflow: hidden;
   line-height: 1;
+  overflow-x: visible;
+  overflow-y: clip;
+  /* The digit itself, unseen, so each column is as wide as what it shows. */
+  &::after {
+    content: attr(data-digit);
+    visibility: hidden;
+  }
   &::before {
     content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
-    display: block;
+    position: absolute;
+    top: 0;
+    left: 50%;
     white-space: pre;
-    transform: translateY(calc(var(--digit) * -1em));
+    transform: translate(-50%, calc(var(--digit) * -1em));
     transition: transform 0.7s var(--ease-spring);
     transition-delay: calc(var(--place) * 35ms);
   }

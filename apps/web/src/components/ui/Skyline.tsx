@@ -1,17 +1,13 @@
 import type { CSSProperties } from "react";
-import dc from "../../../public/city-models/dc.json";
-import fremont from "../../../public/city-models/fremont.json";
-import seattle from "../../../public/city-models/seattle.json";
-import type { CityModel } from "@/lib/city-model";
+import { CITY_MODELS, type ModeledCity } from "@/lib/city-models";
 import { SKYLINE_HEIGHT, SKYLINE_WIDTH, skylineLayers } from "@/lib/skyline";
 
 // Import this from server components only: the models are 60 to 130 KB, and the page needs just
 // the outlines. A layer is a few kilobytes of path.
-const MODELS = { dc, fremont, seattle } satisfies Record<string, CityModel>;
-export type SkylineCity = keyof typeof MODELS;
+export type SkylineCity = ModeledCity;
 
 const LAYERS = Object.fromEntries(
-  Object.entries(MODELS).map(([slug, model]) => [slug, skylineLayers(model)]),
+  Object.entries(CITY_MODELS).map(([slug, model]) => [slug, skylineLayers(model)]),
 ) as Record<SkylineCity, ReturnType<typeof skylineLayers>>;
 
 const LAYER_CLASSES = ["fill-raised/45", "fill-raised/80", "fill-surface"] as const;

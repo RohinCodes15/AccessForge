@@ -57,7 +57,7 @@
   --color-place-transit: #d3e4e9;
 
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-figures), var(--font-heading), ui-sans-serif, system-ui, sans-serif;
 
   /* Type scale. Each step sets its own line height; display steps also tighten. */
   --text-hero: clamp(2.375rem, 1.1rem + 4.6vw, 5.5rem);

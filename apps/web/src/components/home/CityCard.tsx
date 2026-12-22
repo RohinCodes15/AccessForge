@@ -4,16 +4,30 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useInView } from "motion/react";
 import { useRef, useState, ViewTransition } from "react";
-import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { Odometer } from "@/components/ui/Odometer";
 import type { CityOption } from "@/lib/city-search";
 import { cityTitleTransition, FLY_TRANSITION } from "./fly-transition";
 
 // The map library is only fetched the first time someone points at a card.
 const MiniMap = dynamic(() => import("./MiniMap").then((module) => module.MiniMap), { ssr: false });
+/** A barrier's dot, as a share of the street picture's half width before it is enlarged. */
+const DOT_SHARE = 0.026;
 
-/** A featured city: leans toward the pointer and shows the city's real map while pointed at. */
-export function CityCard({ city }: { readonly city: CityOption }) {
+/**
+ * A featured city: its streets at night with every mapped barrier lit. It leans toward the pointer
+ * and shows the city's live map while pointed at.
+ */
+export function CityCard({
+  city,
+  isLit = false,
+  onPreview,
+}: {
+  readonly city: CityOption;
+  /** This is the city standing behind the headline. */
+  readonly isLit?: boolean;
+  /** Someone is looking at this card with a mouse or the keyboard. */
+  readonly onPreview?: () => void;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true });
   const [hasOpenedMap, setHasOpenedMap] = useState(false);
@@ -21,94 +35,84 @@ export function CityCard({ city }: { readonly city: CityOption }) {
   const show = () => {
     setHasOpenedMap(true);
     setIsPointedAt(true);
+    onPreview?.();
   };
   return (
-    <div ref={ref} className="h-full">
-      <SpotlightCard className="h-full rounded-xl border-2 border-ink bg-surface shadow-[0_4px_0_0_var(--color-ink)]">
-        <div className="flex h-full flex-row-reverse sm:flex-col">
+    <div ref={ref} data-lit={isLit ? "" : undefined} className="af-card af-tilt h-full">
+      <div aria-hidden="true" inert className="absolute inset-0 overflow-hidden rounded-[inherit]">
+        <StreetPicture city={city} />
+        {hasOpenedMap ? (
           <div
-            aria-hidden="true"
-            inert
-            className="relative w-28 shrink-0 overflow-hidden border-l-2 border-ink bg-canvas sm:h-24 sm:w-full sm:border-b-2 sm:border-l-0 lg:h-28"
+            className={`absolute inset-0 transition-opacity duration-500 ${isPointedAt ? "opacity-100" : "opacity-0"}`}
           >
-            <PointPlot city={city} />
-            {hasOpenedMap ? (
-              <div
-                className={`absolute inset-0 transition-opacity duration-300 ${isPointedAt ? "opacity-100" : "opacity-0"}`}
-              >
-                <MiniMap city={city} />
-              </div>
-            ) : null}
+            <MiniMap city={city} />
           </div>
-          <Link
-            href={`/city/${city.slug}`}
-            transitionTypes={[FLY_TRANSITION]}
-            // A touch opens the city at once, so only a mouse or the keyboard asks for the map.
-            onPointerEnter={(event) => {
-              if (event.pointerType === "mouse") show();
-            }}
-            onPointerLeave={() => setIsPointedAt(false)}
-            onFocus={show}
-            onBlur={() => setIsPointedAt(false)}
-            className="flex min-w-0 flex-1 flex-col justify-center px-4 py-3 -outline-offset-4 after:absolute after:inset-0 lg:px-5 lg:py-4"
-          >
-            <ViewTransition name={cityTitleTransition(city.slug)} share="af-morph" default="none">
-              <span className="af-display block w-fit text-2xl leading-none lg:text-3xl">
-                {city.name}
-              </span>
-            </ViewTransition>
-            <span className="mt-1.5 block text-sm leading-snug text-muted">
-              {city.barrierCount === undefined ? null : (
-                <>
-                  <Odometer
-                    text={String(city.barrierCount)}
-                    isRollingIn={isInView}
-                    className="translate-y-[0.1em] font-display text-lg font-bold text-ink"
-                  />{" "}
-                </>
-              )}
-              {city.detail}
-            </span>
-          </Link>
-        </div>
-      </SpotlightCard>
+        ) : null}
+        <div className="absolute inset-0 bg-linear-to-r from-surface from-50% to-surface/0 to-85%" />
+      </div>
+      <Link
+        href={`/city/${city.slug}`}
+        transitionTypes={[FLY_TRANSITION]}
+        // A touch opens the city at once, so only a mouse or the keyboard asks for the map.
+        onPointerEnter={(event) => {
+          if (event.pointerType === "mouse") show();
+        }}
+        onPointerLeave={() => setIsPointedAt(false)}
+        onFocus={show}
+        onBlur={() => setIsPointedAt(false)}
+        className="relative flex h-full min-h-20 flex-col justify-center rounded-[inherit] px-5 py-3.5 -outline-offset-4 sm:min-h-32 sm:justify-end lg:min-h-36 lg:px-6 lg:py-5"
+      >
+        <ViewTransition name={cityTitleTransition(city.slug)} share="af-morph" default="none">
+          <span className="af-display block w-fit text-[1.375rem] leading-none lg:text-[1.75rem]">
+            {city.name}
+          </span>
+        </ViewTransition>
+        <span className="mt-1.5 block text-small leading-snug text-muted">
+          {city.barrierCount === undefined ? null : (
+            <>
+              <Odometer
+                text={String(city.barrierCount)}
+                isRollingIn={isInView}
+                className="translate-y-[0.1em] font-display text-lg font-bold text-blocked"
+              />{" "}
+            </>
+          )}
+          {city.detail}
+        </span>
+      </Link>
     </div>
   );
 }
 
-/** Where the city's barriers (or, without any, its places) sit relative to each other. */
-function PointPlot({ city: { points, barrierCount } }: { readonly city: CityOption }) {
-  const place = placer(points);
+/** Where the city's barriers (or, without any, its places) sit on its real streets. */
+function StreetPicture({
+  city: { slug, plan, barrierCount },
+}: {
+  readonly city: Pick<CityOption, "slug" | "plan" | "barrierCount">;
+}) {
+  if (!plan) return null;
+  const { radius, zoom, dots } = plan;
   return (
-    // Percentages, so the plot fills the window at any shape without cutting a dot.
-    <svg className="absolute inset-0 size-full">
-      {points.map((point) => {
-        const [x, y] = place(point);
-        return (
-          <circle
-            key={point.join()}
-            cx={`${x}%`}
-            cy={`${y}%`}
-            r={4}
-            className={barrierCount ? "fill-blocked" : "fill-ink"}
-          />
-        );
-      })}
-    </svg>
+    // The picture stands in the right half, clear of the name.
+    <div className="absolute inset-y-0 right-0 w-1/2">
+      <div
+        className="absolute top-1/2 left-1/2 aspect-square -translate-1/2"
+        style={{ width: `${Math.round(zoom * 100)}%` }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- a small vector file, nothing to optimise */}
+        <img src={`/city-models/${slug}.svg`} alt="" className="absolute inset-0 size-full" />
+        <svg
+          viewBox={`${-radius} ${-radius} ${radius * 2} ${radius * 2}`}
+          className={`absolute inset-0 size-full ${barrierCount ? "text-blocked" : "text-place-transit"}`}
+        >
+          {dots.map(([x, y]) => (
+            <g key={`${x},${y}`} fill="currentColor">
+              <circle cx={x} cy={y} r={(radius * DOT_SHARE * 2.4) / zoom} fillOpacity={0.22} />
+              <circle data-dot="" cx={x} cy={y} r={(radius * DOT_SHARE) / zoom} />
+            </g>
+          ))}
+        </svg>
+      </div>
+    </div>
   );
-}
-
-const PLOT_MARGIN = 14;
-type Point = CityOption["points"][number];
-
-/** Turns coordinates into percentages across and down the plot. */
-function placer(points: readonly Point[]): (point: Point) => readonly [string, string] {
-  const scale = (values: readonly number[]) => {
-    const low = Math.min(...values);
-    const spread = Math.max(...values) - low || 1;
-    return (value: number) => PLOT_MARGIN + ((value - low) / spread) * (100 - PLOT_MARGIN * 2);
-  };
-  const across = scale(points.map(([lng]) => lng));
-  const up = scale(points.map(([, lat]) => lat));
-  return ([lng, lat]) => [across(lng).toFixed(1), (100 - up(lat)).toFixed(1)];
 }

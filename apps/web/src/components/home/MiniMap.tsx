@@ -3,6 +3,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
+import { paintNight } from "@/components/barriers/map-night";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import type { CityOption } from "@/lib/city-search";
 import { basemap } from "@/lib/basemap";
@@ -12,7 +13,8 @@ const BASEMAP = basemap(process.env.NEXT_PUBLIC_MAPTILER_KEY);
 const FAR_ZOOM = 11;
 const NEAR_ZOOM = 14.2;
 const DIVE_MS = 1600;
-const MARK_COLORS = { barrier: "#b7290f", place: "#1f2329", edge: "#ffffff" } as const;
+/** --color-blocked, --color-place-transit and --color-abyss; map paint cannot read CSS variables. */
+const MARK_COLORS = { barrier: "#ff8b78", place: "#d3e4e9", edge: "#03121a" } as const;
 
 /** The real map of a city, diving in from above. A picture only: the card itself is the link. */
 export function MiniMap({ city }: { readonly city: CityOption }) {
@@ -37,6 +39,7 @@ export function MiniMap({ city }: { readonly city: CityOption }) {
         });
         map = opened;
         opened.once("style.load", () => {
+          paintNight(opened);
           opened.addSource("af-points", {
             type: "geojson",
             data: { type: "MultiPoint", coordinates: points.map(([lng, lat]) => [lng, lat]) },
@@ -66,7 +69,7 @@ export function MiniMap({ city }: { readonly city: CityOption }) {
 
   return (
     <div
-      className={`absolute inset-0 transition-opacity duration-300 [&_.maplibregl-ctrl-attrib]:text-[0.625rem] [&_.maplibregl-ctrl-attrib]:leading-tight ${
+      className={`absolute inset-0 transition-opacity duration-300 ${
         isReady ? "opacity-100" : "opacity-0"
       }`}
     >

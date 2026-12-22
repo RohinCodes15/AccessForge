@@ -1,120 +1,163 @@
 "use client";
 
 import { m, useTransform, type MotionValue } from "motion/react";
+import type { ReactNode } from "react";
 import { BARRIER_DRAWINGS } from "@/lib/drawings";
 import {
   BLOCKED_AT,
   clamp,
+  dollars,
+  drop,
   HOME,
   LEG_STARTS,
   LEGS,
-  LIBRARY,
-  PLAN,
+  LIT_WINDOWS,
   positionAt,
   snap,
   stageProgress,
   STORY_BARRIERS,
   turn,
 } from "./block-story";
+import { GROUND, project } from "./iso";
+import { StoryCorner } from "./StoryCorner";
 
-// The street plan of the scroll story. Everything that moves is moved by transform or opacity.
+// The moving part of the scroll story. Everything here moves by transform or opacity alone, and
+// only as far as the reader has scrolled.
 
 type Progress = { readonly progress: MotionValue<number> };
 
-const LINE_WIDTH = 10;
+const LINE_WIDTH = 9;
 /** The first stretch of a stage draws the line; the rest is for what happens at its end. */
 const WALK_SHARE = 0.7;
-const BLOCKS = [
-  { x: -8, y: -8, width: 220, height: 118 },
-  { x: 290, y: -8, width: 198, height: 118 },
-  { x: -8, y: 250, width: 220, height: 118 },
-  { x: 290, y: 250, width: 198, height: 118 },
+const FALL_HEIGHT = 150;
+/** Street lamps beside the trip: where they stand, and the share of the trip that lights them. */
+const LAMPS = [
+  { x: 194, y: 366, at: 0.06 },
+  { x: 194, y: 290, at: 0.22 },
+  { x: 154, y: 164, at: 0.46 },
+  { x: 326, y: 164, at: 0.74 },
+  { x: 420, y: 164, at: 0.92 },
 ] as const;
-const LOTS = [
-  { x: 14, y: 8, width: 78, height: 44 },
-  { x: 104, y: 8, width: 82, height: 44 },
-  { x: 314, y: 8, width: 58, height: 44 },
-  { x: 116, y: 308, width: 70, height: 44 },
-  { x: 314, y: 308, width: 70, height: 44 },
-  { x: 398, y: 308, width: 66, height: 44 },
-] as const;
-const STRIPES_ACROSS = [222, 238, 254, 270] as const;
-const STRIPES_DOWN = [122, 142, 162, 182, 202, 222] as const;
 
 export function BlockStoryPlan({ progress }: Progress) {
   return (
     <svg
-      viewBox={`0 0 ${PLAN.width} ${PLAN.height}`}
-      className="mx-auto block max-h-[38vh] w-full lg:max-h-[72vh]"
+      viewBox="-318 -92 736 494"
+      className="block size-full [mask-image:radial-gradient(farthest-side,black_80%,transparent)]"
+      preserveAspectRatio="xMidYMid slice"
     >
-      <Streets />
-      <BlockedRoute progress={progress} />
-      {LEGS.map((_, index) => (
-        <OpenLeg key={index} index={index} progress={progress} />
+      <StoryCorner />
+      {LIT_WINDOWS.map((path, index) => (
+        <LitWindows key={index} path={path} index={index} progress={progress} />
       ))}
-      {STORY_BARRIERS.map(({ id }, index) => (
-        <Barrier key={id} index={index} progress={progress} />
+      <g transform={GROUND}>
+        {LAMPS.map((lamp) => (
+          <LampLight key={`${lamp.x},${lamp.y}`} {...lamp} progress={progress} />
+        ))}
+        <BlockedRoute progress={progress} />
+        {LEGS.map((_, index) => (
+          <OpenLeg key={index} index={index} progress={progress} />
+        ))}
+        {STORY_BARRIERS.map(({ id }, index) => (
+          <Repair key={id} index={index} progress={progress} />
+        ))}
+      </g>
+      {LAMPS.map((lamp) => (
+        <LampPost key={`${lamp.x},${lamp.y}`} {...lamp} progress={progress} />
       ))}
+      <DeadEnd progress={progress} />
       <Traveller progress={progress} />
+      {STORY_BARRIERS.map(({ id }, index) => (
+        <Beacon key={id} index={index} progress={progress} />
+      ))}
+      <radialGradient id="story-lamp">
+        <stop offset="0" stopColor="#ffd27d" stopOpacity={0.85} />
+        <stop offset="0.35" stopColor="#ffb93b" stopOpacity={0.38} />
+        <stop offset="1" stopColor="#ffb93b" stopOpacity={0} />
+      </radialGradient>
     </svg>
   );
 }
 
-function Streets() {
+function LitWindows({
+  path,
+  index,
+  progress,
+}: Progress & { readonly path: string; readonly index: number }) {
+  const opacity = useTransform(progress, (value) =>
+    clamp(turn(stageProgress(value, 5), index, LIT_WINDOWS.length) * 2),
+  );
+  return <m.path d={path} className="fill-lamp-hot" style={{ opacity }} />;
+}
+
+/** On once the open route has reached it. */
+function useLampLight(progress: MotionValue<number>, at: number) {
+  return useTransform(progress, (value) => clamp((stageProgress(value, 4) - at) * 14));
+}
+
+type Lamp = Progress & { readonly x: number; readonly y: number; readonly at: number };
+
+function LampLight({ x, y, at, progress }: Lamp) {
+  const opacity = useLampLight(progress, at);
+  return <m.circle cx={x} cy={y} r={74} fill="url(#story-lamp)" style={{ opacity }} />;
+}
+
+function LampPost({ x, y, at, progress }: Lamp) {
+  const opacity = useLampLight(progress, at);
+  const [left, foot] = project(x, y);
   return (
-    <>
-      {BLOCKS.map((block) => (
-        <rect key={`${block.x},${block.y}`} {...block} rx={10} fill="#c9cec5" />
-      ))}
-      {LOTS.map((lot) => (
-        <rect key={`${lot.x},${lot.y}`} {...lot} rx={3} fill="#eef0ec" />
-      ))}
-      {STRIPES_ACROSS.map((x) => (
-        <rect key={x} x={x} y={256} width={9} height={32} fill="#535a64" />
-      ))}
-      {STRIPES_DOWN.map((y) => (
-        <rect key={y} x={296} y={y} width={32} height={10} fill="#535a64" />
-      ))}
-      <path d="M62 300l34 24v30H28v-30z" fill="#ffffff" />
-      <path d="M392 52V28l34-20 34 20v24z" fill="#ffffff" />
-      <path d="M404 52V34M419 52V34M434 52V34M449 52V34" stroke="#c9cec5" strokeWidth={5} />
-      <g className="fill-ink font-display text-[1.125rem] font-bold" textAnchor="middle">
-        <text x={HOME.x} y={344}>
-          Home
-        </text>
-        <text x={LIBRARY.x - 2} y={128} fill="#ffffff">
-          Library
-        </text>
-      </g>
-    </>
+    <g transform={`translate(${left} ${foot})`}>
+      <path d="M0 0v-46h9" className="fill-none stroke-control" strokeWidth={2.5} />
+      <m.g style={{ opacity }}>
+        <circle cx={9} cy={-43} r={13} fill="url(#story-lamp)" />
+        <path d="M4 -45h10v4H4z" className="fill-lamp-hot" />
+      </m.g>
+    </g>
   );
 }
 
-/** Red, and cut short by a cross where the trip ends. */
+/** Coral, and cut short where the trip ends. */
 function BlockedRoute({ progress }: Progress) {
   const stop = positionAt(BLOCKED_AT);
   const drawn = useTransform(progress, (value) => clamp(stageProgress(value, 1) / WALK_SHARE));
-  const cross = useTransform(progress, (value) =>
-    snap((stageProgress(value, 1) - WALK_SHARE) / (1 - WALK_SHARE)),
-  );
-  const opacity = useTransform(progress, (value) => 1 - clamp(stageProgress(value, 3) * 3));
+  const opacity = useTransform(progress, (value) => 1 - clamp(stageProgress(value, 4) * 3));
   return (
     <m.g style={{ opacity }}>
-      <m.rect
-        x={HOME.x}
-        y={HOME.y - LINE_WIDTH / 2}
-        width={stop.x - HOME.x}
-        height={LINE_WIDTH}
-        fill="#b7290f"
-        style={{ scaleX: drawn, originX: 0 }}
-      />
-      <m.path
-        d={`M${stop.x - 11} ${stop.y - 40}l22 22m0-22l-22 22`}
-        stroke="#b7290f"
-        strokeWidth={8}
-        style={{ scale: cross }}
-      />
+      {[LINE_WIDTH * 2.6, LINE_WIDTH].map((width, index) => (
+        <m.rect
+          key={width}
+          x={HOME.x - width / 2}
+          y={stop.y}
+          width={width}
+          height={HOME.y - stop.y}
+          rx={width / 2}
+          className="fill-blocked"
+          fillOpacity={index ? 1 : 0.25}
+          style={{ scaleY: drawn, originY: 1 }}
+        />
+      ))}
     </m.g>
+  );
+}
+
+function DeadEnd({ progress }: Progress) {
+  const stop = positionAt(BLOCKED_AT);
+  const [x, y] = project(stop.x, stop.y);
+  const scale = useTransform(progress, (value) =>
+    stageProgress(value, 4) > 0
+      ? 0
+      : Math.max(0, snap((stageProgress(value, 1) - WALK_SHARE) / (1 - WALK_SHARE))),
+  );
+  return (
+    <g transform={`translate(${x + 40} ${y - 4})`}>
+      <m.path
+        d="M-11-11L11 11M11-11L-11 11"
+        className="stroke-blocked"
+        strokeWidth={8}
+        strokeLinecap="round"
+        style={{ scale }}
+      />
+    </g>
   );
 }
 
@@ -125,48 +168,94 @@ function OpenLeg({ index, progress }: Progress & { readonly index: number }) {
     clamp((stageProgress(value, 4) - start) / (LEG_STARTS[index + 1]! - start)),
   );
   const isAcross = from.y === to.y;
-  const half = LINE_WIDTH / 2;
-  return (
+  return [LINE_WIDTH * 3.4, LINE_WIDTH].map((width, line) => (
     <m.rect
-      x={Math.min(from.x, to.x) - half}
-      y={Math.min(from.y, to.y) - half}
-      width={Math.abs(to.x - from.x) + LINE_WIDTH}
-      height={Math.abs(to.y - from.y) + LINE_WIDTH}
-      fill="#0b8a4a"
+      key={width}
+      x={Math.min(from.x, to.x) - width / 2}
+      y={Math.min(from.y, to.y) - width / 2}
+      width={Math.abs(to.x - from.x) + width}
+      height={Math.abs(to.y - from.y) + width}
+      rx={width / 2}
+      className="fill-success"
+      fillOpacity={line ? 1 : 0.26}
       style={isAcross ? { scaleX: drawn, originX: 0 } : { scaleY: drawn, originY: 1 }}
     />
-  );
+  ));
 }
 
-/** A barrier pops up in the first stage and is swapped for its repair in the fourth. */
-function Barrier({ index, progress }: Progress & { readonly index: number }) {
-  const { type, x, y } = STORY_BARRIERS[index]!;
-  const count = STORY_BARRIERS.length;
-  const shown = (value: number) => snap(turn(stageProgress(value, 0), index, count));
-  const fixing = (value: number) => turn(stageProgress(value, 3), index, count);
-  const problem = useTransform(progress, (value) =>
-    Math.max(0, shown(value) * (1 - clamp(fixing(value) * 3))),
-  );
-  const repair = useTransform(progress, (value) => Math.max(0, snap((fixing(value) - 0.3) / 0.7)));
+/** The new ramp or slab snaps into the ground, and a ring runs out from it. */
+function Repair({ index, progress }: Progress & { readonly index: number }) {
+  const { x, y } = STORY_BARRIERS[index]!;
+  const done = (value: number) => turn(stageProgress(value, 3), index, STORY_BARRIERS.length);
+  const scale = useTransform(progress, (value) => Math.max(0, snap((done(value) - 0.3) / 0.7)));
+  const ring = useTransform(progress, (value) => clamp((done(value) - 0.4) / 0.6) * 1.7 + 0.2);
+  const fade = useTransform(progress, (value) => {
+    const share = clamp((done(value) - 0.4) / 0.6);
+    return share > 0 ? 1 - share : 0;
+  });
   return (
     <>
-      <m.g style={{ scale: repair }}>
-        <rect x={x - 19} y={y - 19} width={38} height={38} rx={4} fill="#f2c230" />
-        {[-10, 0, 10].flatMap((dx) =>
-          [-10, 0, 10].map((dy) => (
-            <circle key={`${dx},${dy}`} cx={x + dx} cy={y + dy} r={2.6} fill="#b98a0a" />
+      <m.circle
+        cx={x}
+        cy={y}
+        r={44}
+        className="fill-none stroke-lamp"
+        strokeWidth={5}
+        style={{ scale: ring, opacity: fade }}
+      />
+      <m.g style={{ scale }}>
+        <rect x={x - 19} y={y - 19} width={38} height={38} rx={3} className="fill-lamp" />
+        {[-11, 0, 11].flatMap((dx) =>
+          [-11, 0, 11].map((dy) => (
+            <circle key={`${dx},${dy}`} cx={x + dx} cy={y + dy} r={3} className="fill-on-lamp/55" />
           )),
         )}
       </m.g>
-      <m.g style={{ scale: problem }}>
-        <circle cx={x} cy={y} r={20} fill="#b7290f" stroke="#ffffff" strokeWidth={3} />
-        <g transform={`translate(${x - 12} ${y - 12})`} className="af-icon text-surface">
-          {BARRIER_DRAWINGS[type].lines.map((d) => (
-            <path key={d} d={d} />
-          ))}
-        </g>
-      </m.g>
     </>
+  );
+}
+
+/** A barrier's beacon drops onto the street, gets its price, and pops off once it is repaired. */
+function Beacon({ index, progress }: Progress & { readonly index: number }) {
+  const { type, cost, ...at } = STORY_BARRIERS[index]!;
+  const count = STORY_BARRIERS.length;
+  const [x, y] = project(at.x, at.y);
+  const landing = (value: number) => turn(stageProgress(value, 0), index, count);
+  const fixing = (value: number) => turn(stageProgress(value, 3), index, count);
+  const fall = useTransform(progress, (value) => -drop(landing(value)) * FALL_HEIGHT);
+  const opacity = useTransform(progress, (value) => clamp(landing(value) * 5));
+  const scale = useTransform(progress, (value) => {
+    const gone = fixing(value);
+    return gone < 0.2 ? 1 + gone * 1.4 : Math.max(0, 1.28 * (1 - (gone - 0.2) / 0.2));
+  });
+  const price = useTransform(progress, (value) =>
+    Math.max(0, snap(turn(stageProgress(value, 2), index, count))),
+  );
+  return (
+    <Placed x={x} y={y}>
+      <m.g style={{ y: fall, opacity }}>
+        <m.g style={{ scale, originX: 0, originY: 1 }}>
+          <path d="M0 0v-32" className="stroke-blocked" strokeWidth={3.5} />
+          <circle cy={-50} r={27} className="fill-blocked/25" />
+          <circle cy={-50} r={20} className="fill-abyss stroke-blocked" strokeWidth={3} />
+          <g transform="translate(-12 -62)" className="af-icon text-blocked">
+            {BARRIER_DRAWINGS[type].lines.map((d) => (
+              <path key={d} d={d} />
+            ))}
+          </g>
+          <m.g style={{ scale: price }}>
+            <rect x={-33} y={-104} width={66} height={26} rx={13} className="fill-ink" />
+            <text
+              y={-86}
+              textAnchor="middle"
+              className="fill-canvas font-display text-[0.9375rem] font-bold"
+            >
+              {dollars(cost)}
+            </text>
+          </m.g>
+        </m.g>
+      </m.g>
+    </Placed>
   );
 }
 
@@ -174,18 +263,34 @@ function Traveller({ progress }: Progress) {
   const position = useTransform(progress, (value) => {
     const opened = stageProgress(value, 4);
     const walked = clamp(stageProgress(value, 1) / WALK_SHARE) * BLOCKED_AT;
-    return positionAt(opened > 0 ? Math.max(BLOCKED_AT, opened) : walked);
+    const { x, y } = positionAt(opened > 0 ? Math.max(BLOCKED_AT, opened) : walked);
+    return project(x, y);
   });
-  const x = useTransform(position, (point) => point.x);
-  const y = useTransform(position, (point) => point.y);
+  const x = useTransform(position, (point) => point[0]);
+  const y = useTransform(position, (point) => point[1]);
   return (
     <m.g style={{ x, y }}>
-      <circle r={17} fill="#ffffff" stroke="#1f2329" strokeWidth={3} />
-      <g className="af-icon text-ink">
-        <circle cx={-1.5} cy={-9} r={1.6} fill="#1f2329" />
-        <path d="M-1.5-5.5v6.5h6l3 6" />
-        <path d="M-4.5-0.5a5.4 5.4 0 1 0 7 7" />
+      <ellipse rx={13} ry={6} className="fill-abyss/70" />
+      <g transform="translate(0 -20)">
+        <circle r={18} className="fill-ink" />
+        <g className="af-icon text-canvas" strokeWidth={2.2}>
+          <circle cx={-1.5} cy={-9} r={1.9} className="fill-canvas" />
+          <path d="M-1.5-5.5v6.5h6l3 6" />
+          <path d="M-4.5-0.5a5.4 5.4 0 1 0 7 7" />
+        </g>
       </g>
     </m.g>
   );
+}
+
+function Placed({
+  x,
+  y,
+  children,
+}: {
+  readonly x: number;
+  readonly y: number;
+  readonly children: ReactNode;
+}) {
+  return <g transform={`translate(${x} ${y})`}>{children}</g>;
 }

@@ -1,5 +1,14 @@
 import type { LngLat } from "./barriers";
 
+/** The card's picture: barriers over the city's streets (public/city-models/<slug>.svg). */
+export type CityPlan = {
+  /** Half the width of the street picture, in metres. */
+  readonly radius: number;
+  /** How far the picture is enlarged, so the barriers fill the card. */
+  readonly zoom: number;
+  /** Each barrier in metres east and south of the picture's middle. */
+  readonly dots: readonly (readonly [number, number])[];
+};
 export type CityOption = {
   readonly slug: string;
   readonly name: string;
@@ -11,6 +20,7 @@ export type CityOption = {
   /** Where the card's small map looks, and the barriers it marks. */
   readonly center: LngLat;
   readonly points: readonly (readonly [number, number])[];
+  readonly plan?: CityPlan;
 };
 export type CityMatches = {
   readonly cities: readonly CityOption[];

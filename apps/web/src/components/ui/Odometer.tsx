@@ -18,7 +18,7 @@ export function Odometer({
 }) {
   const characters = Array.from(text);
   return (
-    <span className={`relative inline-flex tabular-nums ${className}`}>
+    <span className={`relative inline-flex ${className}`}>
       <span className="sr-only">{text}</span>
       <span aria-hidden="true" className="inline-flex">
         {characters.map((character, index) => {
@@ -27,6 +27,7 @@ export function Odometer({
           return DIGIT.test(character) ? (
             <span
               key={place}
+              data-digit={character}
               className={`af-digit ${isRollingIn ? "af-digit-in" : ""}`}
               style={{ "--digit": character, "--place": place } as CSSProperties}
             />

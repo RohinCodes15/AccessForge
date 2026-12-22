@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type SubmitEvent } from "react";
+import { PageIcon } from "@/components/ui/Icon";
 import type { CityMatches, Suggestion } from "@/lib/city-search";
 
 const INPUT_ID = "city-search";
@@ -26,18 +27,27 @@ export function CitySearch({
   found,
   suggestions,
   onChoose,
+  onPreview,
 }: {
   readonly query: string;
   readonly onQueryChange: (query: string) => void;
   readonly found: CityMatches;
   readonly suggestions: readonly Suggestion[];
   readonly onChoose: (slug: string) => void;
+  /** The suggestion now under the pointer or the arrow keys. */
+  readonly onPreview: (slug: string) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const isListShown = isOpen && suggestions.length > 0;
   const active = isListShown ? suggestions[activeIndex] : undefined;
+
+  function lookAt(index: number) {
+    setActiveIndex(index);
+    const suggestion = suggestions[index];
+    if (suggestion) onPreview(suggestion.slug);
+  }
 
   function change(next: string) {
     onQueryChange(next);
@@ -58,7 +68,7 @@ export function CitySearch({
     setIsOpen(true);
     // One stop past the ends is the text itself, so arrows can always get back to typing.
     const stops = suggestions.length + 1;
-    setActiveIndex((index) => ((index + 1 + step + stops) % stops) - 1);
+    lookAt(((activeIndex + 1 + step + stops) % stops) - 1);
   }
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
@@ -71,13 +81,14 @@ export function CitySearch({
 
   return (
     <form role="search" onSubmit={submit} className="relative z-20 max-w-xl">
-      <label
-        htmlFor={INPUT_ID}
-        className="inline-block rounded-sm bg-marker pr-2 text-lg font-bold text-ink"
-      >
+      <label htmlFor={INPUT_ID} className="text-lead font-semibold text-ink">
         Find your city
       </label>
-      <div className="mt-1.5 flex gap-2">
+      <div className="mt-2 flex items-center gap-2 rounded-full border border-control bg-canvas/85 p-1.5 pl-4 shadow-card backdrop-blur-md has-[input:focus-visible]:border-accent has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-accent sm:pl-5">
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="af-icon size-6 shrink-0 text-muted">
+          <circle cx={11} cy={11} r={6.5} />
+          <path d="M16 16l4.5 4.5" />
+        </svg>
         <input
           ref={inputRef}
           id={INPUT_ID}
@@ -92,27 +103,25 @@ export function CitySearch({
           aria-autocomplete="list"
           aria-controls={isListShown ? LIST_ID : undefined}
           aria-activedescendant={active ? optionId(active) : undefined}
-          className="min-h-14 w-full min-w-0 rounded-lg border-2 border-ink bg-surface px-4 text-lg text-ink shadow-[0_4px_0_0_var(--color-ink)]"
+          className="min-h-12 w-full min-w-0 appearance-none bg-transparent text-lg text-ink outline-none"
         />
-        <button
-          type="submit"
-          className="af-button min-h-14 shrink-0 bg-ink text-surface shadow-[0_4px_0_0_#000] hover:bg-accent-hover active:shadow-none"
-        >
+        <button type="submit" className="af-button-primary shrink-0">
           Open city
         </button>
       </div>
-      <p id={STATUS_ID} role="status" className="mt-2.5 min-h-6 text-sm leading-snug text-ink">
-        {/* Its own yellow, so small text never sits on the buildings. */}
-        <span className="rounded-sm bg-marker box-decoration-clone py-1 pr-2">
-          {statusText(query, found)}
-        </span>
+      <p
+        id={STATUS_ID}
+        role="status"
+        className="mt-2.5 min-h-6 pl-1 text-small leading-snug text-muted"
+      >
+        {statusText(query, found)}
       </p>
       {isListShown ? (
         <ul
           id={LIST_ID}
           role="listbox"
           aria-label="Matching cities and places"
-          className="absolute inset-x-0 top-24 overflow-hidden rounded-lg border-2 border-ink bg-surface shadow-lift"
+          className="af-glass absolute inset-x-0 top-[6.25rem] flex flex-col gap-1 overflow-hidden bg-surface p-2"
         >
           {suggestions.map((suggestion, index) => (
             <li
@@ -120,17 +129,23 @@ export function CitySearch({
               id={optionId(suggestion)}
               role="option"
               aria-selected={index === activeIndex}
+              data-selected={index === activeIndex ? "" : undefined}
               style={{ "--i": index } as CSSProperties}
               // Keeps focus in the search box, so its blur does not close the list first.
               onPointerDown={(event) => event.preventDefault()}
-              onPointerMove={() => setActiveIndex(index)}
+              onPointerMove={() => {
+                if (index !== activeIndex) lookAt(index);
+              }}
               onClick={() => onChoose(suggestion.slug)}
-              className="af-unfold relative flex min-h-12 cursor-pointer flex-wrap items-baseline gap-x-3 px-4 py-2.5 text-ink before:absolute before:inset-y-0 before:left-0 before:w-1.5 before:origin-top before:scale-y-0 before:bg-ink before:transition-transform before:duration-150 active:scale-[0.98] aria-selected:bg-marker aria-selected:before:scale-y-100"
+              className="af-row af-unfold flex min-h-12 cursor-pointer items-center gap-3 px-3.5 py-2 text-ink"
             >
-              <span className="font-semibold">{suggestion.label}</span>
-              {suggestion.city ? (
-                <span className="text-sm text-ink/80">in {suggestion.city}</span>
-              ) : null}
+              <PageIcon href={suggestion.city ? "/barriers" : "/city/fremont"} />
+              <span className="flex min-w-0 flex-wrap items-baseline gap-x-2.5">
+                <span className="font-semibold">{suggestion.label}</span>
+                {suggestion.city ? (
+                  <span className="text-small text-muted">in {suggestion.city}</span>
+                ) : null}
+              </span>
             </li>
           ))}
         </ul>
