@@ -18,6 +18,14 @@ const CITY: CityOption = {
     [-77.03, 38.9],
     [-77.02, 38.91],
   ],
+  plan: {
+    radius: 100,
+    zoom: 1.2,
+    dots: [
+      [0, 0],
+      [42, -60],
+    ],
+  },
 };
 
 beforeEach(resetFakeMaplibre);
@@ -29,11 +37,29 @@ describe("CityCard", () => {
     expect(
       screen.getByRole("link", { name: /^Washington, DC\s*2\s*mapped barriers$/ }),
     ).toHaveAttribute("href", "/city/dc");
-    const dots = [...container.querySelectorAll("circle")];
+    const dots = [...container.querySelectorAll("[data-dot]")];
     expect(dots.map((dot) => [dot.getAttribute("cx"), dot.getAttribute("cy")])).toEqual([
-      ["14.0%", "86.0%"],
-      ["86.0%", "14.0%"],
+      ["0", "0"],
+      ["42", "-60"],
     ]);
+  });
+
+  it("lights up while its city stands behind the headline", () => {
+    const { container, rerender } = render(<CityCard city={CITY} />);
+    expect(container.querySelector("[data-lit]")).toBeNull();
+
+    rerender(<CityCard city={CITY} isLit />);
+
+    expect(container.querySelector("[data-lit]")).toContainElement(screen.getByRole("link"));
+  });
+
+  it("asks for its city to be shown when the keyboard reaches it", () => {
+    const onPreview = vi.fn();
+    render(<CityCard city={CITY} onPreview={onPreview} />);
+
+    fireEvent.focus(screen.getByRole("link"));
+
+    expect(onPreview).toHaveBeenCalledOnce();
   });
 
   it("opens the live map for a mouse", async () => {

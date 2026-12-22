@@ -1,5 +1,6 @@
-export type Scenario = {
-  readonly id: string;
+export type ScenarioId = "today" | "one" | "both";
+type Scenario = {
+  readonly id: ScenarioId;
   readonly label: string;
   /** Corners repaired, in route order. */
   readonly fixed: number;
@@ -8,7 +9,7 @@ export type Scenario = {
   readonly detail: string;
 };
 
-export const SCENARIOS: readonly Scenario[] = [
+export const SCENARIOS: readonly [Scenario, ...Scenario[]] = [
   {
     id: "today",
     label: "Today",
@@ -34,9 +35,3 @@ export const SCENARIOS: readonly Scenario[] = [
       "Funded together, the two repairs open the whole trip. That is why AccessForge chooses repairs as a group within the budget.",
   },
 ];
-
-/** The scenario that owns this share of the story progress (0–1). Each owns an equal share. */
-export function scenarioAt(progress: number): Scenario {
-  const index = Math.floor(progress * SCENARIOS.length);
-  return SCENARIOS[Math.min(Math.max(index, 0), SCENARIOS.length - 1)];
-}

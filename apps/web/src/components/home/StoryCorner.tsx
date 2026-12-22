@@ -102,7 +102,14 @@ function NameTag({
 }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <rect x={-37} y={-19} width={74} height={27} rx={13.5} className="fill-raised stroke-control" />
+      <rect
+        x={-37}
+        y={-19}
+        width={74}
+        height={27}
+        rx={13.5}
+        className="fill-raised stroke-control"
+      />
       <text textAnchor="middle" className="fill-ink font-display text-[0.9375rem] font-bold">
         {children}
       </text>
@@ -117,7 +124,10 @@ function Library() {
   const right = x + width;
   return (
     <>
-      <Solid box={{ x: x - 4, y, width: width + 8, depth: depth + 14, height: 5 }} tone="landmark" />
+      <Solid
+        box={{ x: x - 4, y, width: width + 8, depth: depth + 14, height: 5 }}
+        tone="landmark"
+      />
       <Solid box={LIBRARY_BOX} tone="landmark" />
       <path
         d={shape([x + 8, near, 5], [right - 8, near, 5], [right - 8, near, 42], [x + 8, near, 42])}
@@ -126,7 +136,12 @@ function Library() {
       {COLUMNS.map((at) => (
         <path
           key={at}
-          d={shape([at - 3, front, 5], [at + 3, front, 5], [at + 3, front, 44], [at - 3, front, 44])}
+          d={shape(
+            [at - 3, front, 5],
+            [at + 3, front, 5],
+            [at + 3, front, 44],
+            [at - 3, front, 44],
+          )}
           className="fill-ink"
         />
       ))}
@@ -135,11 +150,12 @@ function Library() {
         className="fill-ink"
       />
       <path
-        d={shape([right + 4, front, 44], [right + 4, y, 44], [(x + right) / 2, y, 76], [
-          (x + right) / 2,
-          front,
-          76,
-        ])}
+        d={shape(
+          [right + 4, front, 44],
+          [right + 4, y, 44],
+          [(x + right) / 2, y, 76],
+          [(x + right) / 2, front, 76],
+        )}
         className="fill-[#8fabb1]"
       />
     </>
@@ -158,20 +174,22 @@ function House() {
         className="fill-raised"
       />
       <path
-        d={shape([x, near, height], [right, near, height], [right, middle, ridge], [
-          x,
-          middle,
-          ridge,
-        ])}
+        d={shape(
+          [x, near, height],
+          [right, near, height],
+          [right, middle, ridge],
+          [x, middle, ridge],
+        )}
         className="fill-control/70"
       />
       {/* The door is open and the light is on: this is where the trip starts. */}
       <path
-        d={shape([right, middle - 7, 0], [right, middle + 7, 0], [right, middle + 7, 22], [
-          right,
-          middle - 7,
-          22,
-        ])}
+        d={shape(
+          [right, middle - 7, 0],
+          [right, middle + 7, 0],
+          [right, middle + 7, 22],
+          [right, middle - 7, 22],
+        )}
         className="fill-lamp-hot"
       />
     </>

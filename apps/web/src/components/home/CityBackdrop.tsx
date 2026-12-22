@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import type { CityScene, SceneCity } from "@/components/scene/city-scene";
 import { cityModelUrl, type CityModel } from "@/lib/city-model";
@@ -27,10 +27,11 @@ export function CityBackdrop({ city }: { readonly city: Shown }) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !canDrawWebGl()) return;
+    const opening = shownRef.current;
     let isCancelled = false;
     const observers: { disconnect: () => void }[] = [];
     const cancelIdle = whenIdle(() => {
-      Promise.all([import("@/components/scene/city-scene"), sceneCity(shownRef.current)])
+      Promise.all([import("@/components/scene/city-scene"), sceneCity(opening)])
         .then(([{ createCityScene }, first]) => {
           if (isCancelled) return;
           const scene = createCityScene(canvas, first, {
@@ -38,6 +39,8 @@ export function CityBackdrop({ city }: { readonly city: Shown }) {
             onSettled: () => setState("still"),
           });
           sceneRef.current = scene;
+          // Someone may have pointed at another city while the first one was loading.
+          if (shownRef.current !== opening) raise(sceneRef, shownRef);
           const sizes = new ResizeObserver(() => scene.resize());
           sizes.observe(canvas);
           const views = new IntersectionObserver(([entry]) =>
@@ -62,15 +65,7 @@ export function CityBackdrop({ city }: { readonly city: Shown }) {
   useEffect(() => {
     if (shownRef.current.slug === city.slug) return;
     shownRef.current = city;
-    let isCancelled = false;
-    sceneCity(city)
-      .then((next) => {
-        if (!isCancelled) sceneRef.current?.show(next);
-      })
-      .catch((error: unknown) => console.error("The city picture could not be changed", error));
-    return () => {
-      isCancelled = true;
-    };
+    raise(sceneRef, shownRef);
   }, [city]);
 
   useEffect(() => {
@@ -129,6 +124,16 @@ export function CityBackdrop({ city }: { readonly city: Shown }) {
       ) : null}
     </>
   );
+}
+
+/** Swaps in the wanted city, unless another one is wanted by the time its model has loaded. */
+function raise(sceneRef: RefObject<CityScene | null>, shownRef: RefObject<Shown>): void {
+  const wanted = shownRef.current;
+  sceneCity(wanted)
+    .then((next) => {
+      if (shownRef.current === wanted) sceneRef.current?.show(next);
+    })
+    .catch((error: unknown) => console.error("The city picture could not be changed", error));
 }
 
 const models = new Map<string, Promise<CityModel>>();

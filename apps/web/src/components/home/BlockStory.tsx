@@ -64,7 +64,7 @@ export function BlockStory() {
         </h2>
         <div
           aria-hidden="true"
-          className="sticky top-0 z-10 -mx-5 bg-canvas pt-20 pb-3 sm:-mx-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:-mr-24 lg:ml-0 lg:flex lg:h-dvh lg:flex-col lg:justify-center lg:pt-16 lg:pb-6"
+          className="sticky top-0 z-10 -mx-5 bg-canvas pt-20 pb-3 sm:-mx-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:-mr-8 lg:ml-0 min-[90rem]:-mr-24 lg:flex lg:h-dvh lg:flex-col lg:justify-center lg:pt-16 lg:pb-6"
         >
           <div className="h-[34svh] lg:h-[66svh]">
             <BlockStoryPlan progress={progress} />
@@ -101,7 +101,7 @@ function Readouts({ progress }: { readonly progress: MotionValue<number> }) {
     Math.max(0, snap(stageProgress(value, 5) * 2.4)),
   );
   return (
-    <div className="mt-2 flex items-end justify-between gap-6 px-5 sm:px-8 lg:pr-24 lg:pl-0">
+    <div className="mt-2 flex items-end justify-between gap-6 px-5 sm:px-8 lg:pr-8 lg:pl-0 min-[90rem]:pr-24">
       <div className="min-w-0 flex-1">
         <p className="af-display text-[clamp(1.75rem,1rem+3vw,3.25rem)] leading-none">
           <m.span>{amount}</m.span>

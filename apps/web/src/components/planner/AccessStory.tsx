@@ -2,7 +2,7 @@
 
 import { AnimatePresence, m } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { seededRandom } from "@/components/home/confetti-pieces";
+import { seededRandom } from "@/lib/random";
 import { HomeMapPreview } from "@/components/home/HomeMapPreview";
 import {
   MOTION_DURATION_S,

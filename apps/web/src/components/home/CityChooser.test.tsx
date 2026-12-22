@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import OverviewPage from "@/app/page";
@@ -15,6 +15,15 @@ const signs = () =>
     .filter((link) => !link.closest(".invisible"))
     .map((link) => link.getAttribute("href"));
 
+/** The city standing behind the headline. */
+const lit = () =>
+  signs().filter((href) =>
+    screen
+      .getAllByRole("link")
+      .find((link) => link.getAttribute("href") === href)
+      ?.closest("[data-lit]"),
+  );
+
 beforeEach(() => {
   push.mockClear();
   render(<OverviewPage />);
@@ -23,7 +32,9 @@ beforeEach(() => {
 describe("Choosing a city on the home page", () => {
   it("links to all three cities before anything is typed", () => {
     expect(signs()).toEqual(["/city/dc", "/city/seattle", "/city/fremont"]);
-    expect(screen.getByRole("link", { name: /Fremont, CA/ })).toHaveTextContent("Our pilot city");
+    expect(screen.getByRole("link", { name: /Fremont, CA/ })).toHaveTextContent(
+      /\d+\s*sidewalk barriers mapped/,
+    );
   });
 
   it.each([
@@ -100,5 +111,21 @@ describe("Choosing a city on the home page", () => {
 
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     expect(box()).toHaveValue("sea");
+  });
+
+  it("raises the city of the card someone points at", () => {
+    expect(lit()).toEqual(["/city/seattle"]);
+
+    fireEvent.pointerEnter(screen.getByRole("link", { name: /Washington, DC/ }), {
+      pointerType: "mouse",
+    });
+
+    expect(lit()).toEqual(["/city/dc"]);
+  });
+
+  it("raises the only city that matches what is typed", async () => {
+    await userEvent.type(box(), "fremont");
+
+    expect(lit()).toEqual(["/city/fremont"]);
   });
 });

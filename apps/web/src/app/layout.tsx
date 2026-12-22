@@ -45,7 +45,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         {/* Scroll reveals render hidden until JavaScript brings them up; without it, show them. */}
         <noscript>
-          <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
+          <style>
+            {
+              "[data-reveal]{opacity:1!important;transform:none!important}.af-wait *{animation-play-state:running!important}"
+            }
+          </style>
         </noscript>
       </head>
       <body>

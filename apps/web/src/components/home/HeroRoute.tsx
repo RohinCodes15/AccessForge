@@ -62,19 +62,19 @@ export function HeroRoute() {
       aria-hidden="true"
       viewBox="0 0 300 24"
       fill="none"
-      className="pointer-events-none absolute -bottom-[0.32em] left-0 w-full overflow-visible opacity-0"
+      className="pointer-events-none absolute -bottom-[0.24em] left-0 w-full overflow-visible opacity-0"
     >
       <path
         ref={lineRef}
         d={ROUTE_PATH}
         strokeWidth="5"
         strokeLinecap="round"
-        className="stroke-marker"
+        className="stroke-success"
       />
       <circle
         ref={dotRef}
         r="6"
-        className="fill-accent stroke-surface"
+        className="fill-lamp stroke-canvas"
         strokeWidth="2.5"
         style={{ transform: ROUTE_END_TRANSFORM }}
       />

@@ -5,9 +5,11 @@ Usage, from services/api, for each loaded city database:
     uv run python scripts/export_saved_plans.py seattle ../../apps/web/public/plans
 
 Like scripts/pilot_finding.py, every mapped barrier counts as present: the question is "if
-OpenStreetMap is right". With no web request waiting, the search can check every affordable set of
-repairs, so it finds repairs that only help together. Routes keep the barriers marked unverified,
-as the API does. Every number is a modeled estimate, never an inspection or a safe route.
+OpenStreetMap is right". With no web request waiting, the search checks every set of repairs that
+EXHAUSTIVE_BUDGET_USD can pay for, so it finds repairs that only help together. Larger plans grow
+from that best set by the most helpful repair or pair, and are not proven best. Routes keep the
+barriers marked unverified, as the API does. Every number is a modeled estimate, never an
+inspection or a safe route.
 
 Ids are shortened and repeated tables stored once, so a city stays small enough for a phone;
 apps/web/src/lib/saved-plans.ts turns the file back into the API's own shapes.
@@ -16,19 +18,19 @@ apps/web/src/lib/saved-plans.ts turns the file back into the API's own shapes.
 import json
 import sys
 from collections import Counter
+from collections.abc import Iterable
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from datetime import UTC, datetime
 from itertools import combinations, product
 from multiprocessing import get_context
 from pathlib import Path
+from typing import NamedTuple
 
 import networkx as nx
 from accessforge_engine import SolveParams, evaluate
 from accessforge_engine.contract import ProblemInstance
 from accessforge_engine.graph import build_graph
-from accessforge_engine.optimization import MAX_EXHAUSTIVE_REPAIRS
-from accessforge_engine.synthetic import SyntheticNetwork
 
 from accessforge_api.config import Settings
 from accessforge_api.database import make_engine
@@ -38,32 +40,45 @@ from accessforge_api.planning_adapter import (
     COST_PERTURBATION_FRACTION,
     DEMO_SEED,
     ENGINE_VERSION,
-    _method_plan,
     _network_view,
     network_snapshot_id,
 )
-from accessforge_api.planning_schemas import (
-    MethodPlanView,
-    PlanningDataset,
-    PlanningMethod,
-)
+from accessforge_api.planning_schemas import PlanningDataset
 from accessforge_api.routing_core import (
     NodeRouteQuery,
     RouteQuery,
     compare_node_routes,
     compare_routes,
 )
-from accessforge_api.routing_schemas import RouteOutcome
+from accessforge_api.routing_schemas import RouteComparison, RouteOutcome
 
-# The most the website's budget slider offers.
-MAX_BUDGET_USD = 10_000.0
+# Nothing here waits on a clock, but the engine asks for a limit.
 TIME_LIMIT_S = 1_800.0
+# Every set of repairs this pays for is checked.
+EXHAUSTIVE_BUDGET_USD = 10_000.0
+LONGEST_PLAN = 10
 WORKERS = 6
 WHEELCHAIR = "wheelchair"
 STARTS = 5
 ENDS = 8
 ENDS_PER_CATEGORY = 4
 COORDINATE_DIGITS = 6
+
+Chosen = tuple[str, ...]
+# Profile, home, destination.
+Trip = tuple[str, str, str]
+
+
+class Outcome(NamedTuple):
+    """What the engine's evaluate() says about one set of repairs."""
+
+    cost: float
+    access: float
+    gain: float
+    access_by_profile: dict[str, float]
+    gain_by_profile: dict[str, float]
+    gain_by_group: dict[str, float]
+    opened: frozenset[Trip]
 
 
 def _load(city: str) -> tuple[PlanningDataset, PilotNetwork]:
@@ -82,10 +97,6 @@ def _load(city: str) -> tuple[PlanningDataset, PilotNetwork]:
     return dataset, pilot
 
 
-def _params(budget: float) -> SolveParams:
-    return SolveParams(budget, "B3", 1, DEMO_SEED, None, TIME_LIMIT_S)
-
-
 def _if_the_map_is_right(instance: ProblemInstance) -> ProblemInstance:
     return replace(
         instance,
@@ -93,83 +104,161 @@ def _if_the_map_is_right(instance: ProblemInstance) -> ProblemInstance:
     )
 
 
-_worker_instance: ProblemInstance | None = None
+# Forked workers inherit the network, whose read-only attribute maps cannot be pickled.
+_as_mapped: ProblemInstance | None = None
+_if_right: ProblemInstance | None = None
 
 
-def _start_worker(instance: ProblemInstance) -> None:
-    global _worker_instance
-    _worker_instance = instance
+def _start_worker(as_mapped: ProblemInstance, if_right: ProblemInstance) -> None:
+    global _as_mapped, _if_right
+    _as_mapped, _if_right = as_mapped, if_right
 
 
-def _gain(chosen: tuple[str, ...]) -> float:
-    assert _worker_instance is not None
-    return evaluate(_worker_instance, chosen, _params(MAX_BUDGET_USD)).delta_a_expected
+def _outcome(chosen: Chosen) -> Outcome:
+    assert _if_right is not None
+    budget = sum(repair.cost for repair in _if_right.repairs)
+    found = evaluate(
+        _if_right, chosen, SolveParams(budget, "B3", 1, DEMO_SEED, None, TIME_LIMIT_S)
+    )
+    before = found.before.reachable_probabilities
+    return Outcome(
+        found.total_cost,
+        found.after.total,
+        found.delta_a_expected,
+        dict(found.after.by_profile),
+        dict(found.delta_a_by_profile),
+        dict(found.delta_a_by_group),
+        frozenset(
+            trip
+            for trip, chance in found.after.reachable_probabilities.items()
+            if chance > before.get(trip, 0)
+        ),
+    )
 
 
-def _affordable(instance: ProblemInstance, budget: float) -> list[tuple[str, ...]]:
-    costs = {repair.id: float(repair.cost) for repair in instance.repairs}
-    sets: list[tuple[str, ...]] = []
-    for size in range(1, len(costs) + 1):
-        found = [
-            chosen
-            for chosen in combinations(sorted(costs), size)
-            if sum(costs[key] for key in chosen) <= budget
-        ]
-        if not found:
-            break
-        sets.extend(found)
-    return sets
+class RouteTask(NamedTuple):
+    origin: str
+    destination: str
+    profile: str
+    selections: tuple[Chosen, ...]
 
 
-def _gains(instance: ProblemInstance) -> dict[tuple[str, ...], float]:
-    """The modeled gain of every set of repairs the largest budget can pay for."""
-    sets = _affordable(instance, MAX_BUDGET_USD)
-    # Forked workers inherit the instance, whose read-only attribute maps cannot be pickled.
-    fork = get_context("fork")
-    with ProcessPoolExecutor(WORKERS, fork, _start_worker, (instance,)) as pool:
-        return dict(zip(sets, pool.map(_gain, sets, chunksize=4), strict=True))
+def _routes(task: RouteTask) -> tuple[list[RouteComparison], list[RouteComparison]]:
+    """The trip at any distance (the planner's map), then within the profile's own limit."""
+    assert _as_mapped is not None
+    at = {
+        item.id: item.node_id
+        for item in (*_as_mapped.origins, *_as_mapped.destinations)
+    }
+    street = NodeRouteQuery(at[task.origin], at[task.destination], task.profile)
+    reach = RouteQuery(task.origin, task.destination, task.profile)
+    return (
+        [compare_node_routes(_as_mapped, street, chosen) for chosen in task.selections],
+        [
+            compare_routes(_as_mapped, reach, chosen, city=True)
+            for chosen in task.selections
+        ],
+    )
 
 
-def _best(gains: dict[tuple[str, ...], float], affordable: set[tuple[str, ...]]) -> tuple[str, ...]:
-    """The engine's own order: most gain, then fewest repairs, then ID."""
-    options = [((-gain, len(ids), ids), ids) for ids, gain in gains.items() if ids in affordable]
-    return min([((0.0, 0, ()), ()), *options])[1]
+def _without(chosen: Chosen, *removed: str) -> Chosen:
+    return tuple(key for key in chosen if key not in removed)
 
 
-def _method_plans(
-    network: SyntheticNetwork, gains: dict[tuple[str, ...], float], budget: float
-) -> list[MethodPlanView]:
-    """All four methods at one budget, as the API returns them for a small network."""
-    best = _best(gains, set(_affordable(network.instance, budget)))
-    # The engine explains the winning set itself. Above its exhaustive limit it is handed only the
-    # winner, because every other affordable set was already checked above.
-    small = len(network.instance.repairs) <= MAX_EXHAUSTIVE_REPAIRS
-    repairs = tuple(r for r in network.instance.repairs if small or r.id in best)
-    exact = replace(network, instance=replace(network.instance, repairs=repairs))
-    plans = [_method_plan(exact, PlanningMethod.exhaustive, budget, TIME_LIMIT_S)[0]]
-    if tuple(sorted(plans[0].selected_repair_ids)) != best:
-        raise SystemExit("The engine's exhaustive search disagrees with the full check.")
-    return plans + [
-        _method_plan(network, method, budget, TIME_LIMIT_S)[0]
-        for method in PlanningMethod
-        if method is not PlanningMethod.exhaustive
-    ]
+class _Search:
+    """Remembers every set of repairs it has checked."""
+
+    def __init__(self, instance: ProblemInstance, pool: ProcessPoolExecutor) -> None:
+        self.instance, self.pool = instance, pool
+        self.costs = {repair.id: float(repair.cost) for repair in instance.repairs}
+        self.found: dict[Chosen, Outcome] = {}
+
+    def check(self, sets: Iterable[Chosen]) -> None:
+        new = [chosen for chosen in dict.fromkeys(sets) if chosen not in self.found]
+        self.found |= zip(new, self.pool.map(_outcome, new, chunksize=4), strict=True)
+
+    def cost(self, chosen: Chosen) -> float:
+        return sum(self.costs[key] for key in chosen)
+
+    def affordable(self) -> list[Chosen]:
+        sets: list[Chosen] = [()]
+        for size in range(1, len(self.costs) + 1):
+            of_size = [
+                chosen
+                for chosen in combinations(sorted(self.costs), size)
+                if self.cost(chosen) <= EXHAUSTIVE_BUDGET_USD
+            ]
+            if not of_size:
+                break
+            sets += of_size
+        return sets
+
+    def best(self, budget: float) -> Chosen:
+        """The engine's own order: most gain, then lowest cost, then fewest repairs, then ID."""
+        return min(
+            (chosen for chosen in self.found if self.cost(chosen) <= budget),
+            key=lambda chosen: (
+                -self.found[chosen].gain,
+                self.cost(chosen),
+                len(chosen),
+                chosen,
+            ),
+        )
+
+    def grown(self, chosen: Chosen) -> Chosen | None:
+        """The set with one more repair, or the pair when no single one helps; best per dollar."""
+        before = self.found[chosen]
+        left = [key for key in sorted(self.costs) if key not in chosen]
+        for size in (1, 2):
+            larger = [
+                tuple(sorted((*chosen, *added))) for added in combinations(left, size)
+            ]
+            self.check(larger)
+            helpful = [item for item in larger if self.found[item].gain > before.gain]
+            if helpful:
+                return max(
+                    helpful,
+                    key=lambda item: (
+                        (self.found[item].gain - before.gain)
+                        / (self.cost(item) - self.cost(chosen))
+                    ),
+                )
+        return None
+
+    def plans(self) -> list[Chosen]:
+        """The best set at every budget up to the limit, then that set grown step by step."""
+        sets = self.affordable()
+        self.check(sets)
+        budgets = sorted({self.cost(chosen) for chosen in sets})
+        plans = list(dict.fromkeys(self.best(budget) for budget in budgets))
+        while len(plans[-1]) < LONGEST_PLAN and (larger := self.grown(plans[-1])):
+            plans.append(larger)
+        # What each plan would lose without one or two of its repairs explains why it has them.
+        self.check(
+            _without(chosen, *removed)
+            for chosen in plans
+            for size in (1, 2)
+            for removed in combinations(chosen, size)
+        )
+        return plans
 
 
-def _trip_ends(pilot: PilotNetwork, best: MethodPlanView) -> tuple[list[str], list[str]]:
-    """The homes and named places the plan connects most; with none, a few short everyday trips."""
+def _trip_ends(pilot: PilotNetwork, opened: list[Trip]) -> tuple[list[str], list[str]]:
+    """The homes and named places the plans connect most; with none, a few short everyday trips."""
     instance, names = pilot.network.instance, pilot.destination_names
     named = {d.id: d for d in instance.destinations if names.get(d.id)}
-    opened = [
-        (trip.origin_id, trip.destination_id)
-        for trip in best.route_impacts
-        if trip.profile_id == WHEELCHAIR and trip.destination_id in named
+    trips = [(o, d) for profile, o, d in opened if profile == WHEELCHAIR and d in named]
+    if not trips:
+        trips = _short_trips(instance, set(named))
+    # Ties are common, so order by ID too: the same database always gives the same file.
+    trips.sort()
+    starts = [
+        key for key, _ in Counter(start for start, _ in trips).most_common(STARTS)
     ]
-    if not opened:
-        opened = _short_trips(instance, set(named))
-    starts = [key for key, _ in Counter(start for start, _ in opened).most_common(STARTS)]
     ends: list[str] = []
-    for place, _ in Counter(end for start, end in opened if start in starts).most_common():
+    for place, _ in Counter(
+        end for start, end in trips if start in starts
+    ).most_common():
         same = sum(named[item].category == named[place].category for item in ends)
         used = {names[item] for item in ends}
         if len(ends) < ENDS and same < ENDS_PER_CATEGORY and names[place] not in used:
@@ -179,7 +268,10 @@ def _trip_ends(pilot: PilotNetwork, best: MethodPlanView) -> tuple[list[str], li
 
 def _short_trips(instance: ProblemInstance, places: set[str]) -> list[tuple[str, str]]:
     graph = build_graph(
-        _if_the_map_is_right(instance), WHEELCHAIR, directed=False, present_barrier_ids=None
+        _if_the_map_is_right(instance),
+        WHEELCHAIR,
+        directed=False,
+        present_barrier_ids=None,
     )
     limit = next(p.threshold_m for p in instance.profiles if p.id == WHEELCHAIR)
     trips = []
@@ -201,8 +293,11 @@ class _Exporter:
         self.instance = pilot.network.instance
         self.nodes = {node.id: i for i, node in enumerate(self.instance.nodes)}
         self.edges = {edge.id: i for i, edge in enumerate(self.instance.edges)}
-        self.barriers = {barrier.id: i for i, barrier in enumerate(self.instance.barriers)}
+        self.barriers = {
+            barrier.id: i for i, barrier in enumerate(self.instance.barriers)
+        }
         self.repairs = {repair.id: i for i, repair in enumerate(self.instance.repairs)}
+        self.places = {item.id: i for i, item in enumerate(self.instance.destinations)}
         self.shapes: dict[int, list[list[float]]] = {}
 
     def network(self) -> dict[str, object]:
@@ -231,43 +326,65 @@ class _Exporter:
                 for b in view.barriers
             ],
             "repairs": [
-                [[self.barriers[b] for b in r.barrier_ids], r.cost, r.cost_low, r.cost_high]
+                [
+                    [self.barriers[b] for b in r.barrier_ids],
+                    r.cost,
+                    r.cost_low,
+                    r.cost_high,
+                ]
                 for r in view.repairs
             ],
             "cost_sources": sources,
-            "origins": [[o.id, self.nodes[o.node_id], o.weight, o.group] for o in view.origins],
+            "origins": [
+                [o.id, self.nodes[o.node_id], o.weight, o.group] for o in view.origins
+            ],
             "destinations": [
-                [self.nodes[d.node_id], d.category, d.weight, d.name] for d in view.destinations
+                [self.nodes[d.node_id], d.category, d.weight, d.name]
+                for d in view.destinations
             ],
             "profiles": [profile.model_dump(mode="json") for profile in view.profiles],
         }
 
-    def plan(self, plan: MethodPlanView) -> dict[str, object]:
-        body = plan.model_dump(mode="json", exclude={"route_impacts"})
-        body["selected_repair_ids"] = [self.repairs[key] for key in plan.selected_repair_ids]
-        for item in body["explanations"]:
-            item["repair_id"] = self.repairs[item["repair_id"]]
-            item["complementary_repair_ids"] = [
-                self.repairs[key] for key in item["complementary_repair_ids"]
-            ]
-        return body
-
-    def opened(self, plan: MethodPlanView) -> dict[str, object]:
-        """How many trips, homes and places the plan connects, for the headline numbers."""
-        trips = {(t.origin_id, t.destination_id) for t in plan.route_impacts}
-        homes = {start for start, _ in trips}
-        places = {end for _, end in trips}
+    def plan(self, search: _Search, chosen: Chosen) -> dict[str, object]:
+        found = search.found[chosen]
         return {
-            "trips": len(trips),
-            "blocks": len(homes),
-            "residents": sum(o.weight for o in self.instance.origins if o.id in homes),
-            "places": len(places),
-            "categories": dict(
-                Counter(d.category for d in self.instance.destinations if d.id in places)
-            ),
+            "cost": found.cost,
+            "repairs": [self.repairs[key] for key in chosen],
+            "access": found.access,
+            "gain": found.gain,
+            "gain_by_profile": found.gain_by_profile,
+            "gain_by_group": found.gain_by_group,
+            "is_proven": search.cost(chosen) <= EXHAUSTIVE_BUDGET_USD,
+            "reasons": [self.reason(search, chosen, key) for key in chosen],
         }
 
-    def outcome(self, outcome: RouteOutcome, affecting: tuple[str, ...]) -> list[object]:
+    def reason(self, search: _Search, chosen: Chosen, key: str) -> list[object]:
+        """[what is lost without it, who loses it, kinds of place, repairs it depends on]."""
+        full, less = search.found[chosen], search.found[_without(chosen, key)]
+        categories = {item.id: item.category for item in self.instance.destinations}
+
+        def loss(removed: str, *also: str) -> float:
+            return (
+                search.found[_without(chosen, *also)].access
+                - search.found[_without(chosen, removed, *also)].access
+            )
+
+        return [
+            loss(key),
+            sorted(
+                p
+                for p, v in full.access_by_profile.items()
+                if v > less.access_by_profile[p]
+            ),
+            sorted({categories[end] for _, _, end in full.opened - less.opened}),
+            [
+                self.repairs[other]
+                for other in chosen
+                if other != key and loss(key) > loss(key, other)
+            ],
+        ]
+
+    def outcome(self, outcome: RouteOutcome, blocking: tuple[str, ...]) -> list[object]:
         """[status, reason, cost, metres, signed edges, barriers on the route, barriers avoided]."""
         starts = {edge.id: edge.u for edge in self.instance.edges}
         path: list[int] = []
@@ -279,7 +396,7 @@ class _Exporter:
             ]
             path.append(index + 1 if starts[edge_id] == node else -index - 1)
         on_route = {barrier.id for barrier in outcome.barriers_on_route}
-        avoided = [b for b in affecting if b not in on_route] if path else []
+        avoided = [b for b in blocking if b not in on_route] if path else []
         return [
             outcome.status.value,
             outcome.reason.value if outcome.reason else None,
@@ -290,88 +407,81 @@ class _Exporter:
             [self.barriers[barrier] for barrier in avoided],
         ]
 
-    def trips(
-        self, starts: list[str], ends: list[str], selections: list[tuple[str, ...]]
-    ) -> list[dict[str, object]]:
-        """Every saved start, end and traveler: today's route and the route after each plan."""
-        nodes = {item.id: item.node_id for item in (*self.instance.origins, *self.instance.destinations)}
-        places = {item.id: i for i, item in enumerate(self.instance.destinations)}
-        rows = []
-        for start, end, profile in product(starts, ends, self.instance.profiles):
-            row: dict[str, object] = {"start": start, "end": places[end], "profile": profile.id}
-            # `street` follows any distance (the planner's map); `reach` stops at the profile's
-            # own walking limit (the route analysis page).
-            for key, compare in (
-                (
-                    "street",
-                    lambda chosen: compare_node_routes(
-                        self.instance, NodeRouteQuery(nodes[start], nodes[end], profile.id), chosen
-                    ),
-                ),
-                (
-                    "reach",
-                    lambda chosen: compare_routes(
-                        self.instance, RouteQuery(start, end, profile.id), chosen, city=True
-                    ),
-                ),
-            ):
-                results = [compare(chosen) for chosen in selections]
-                blocking = tuple(
-                    b.id for b in results[0].affecting_barriers if b.blocks_profile
-                )
-                row[key] = {
-                    "threshold_m": results[0].threshold_m,
-                    "affecting": [self.barriers[b.id] for b in results[0].affecting_barriers],
-                    "current": self.outcome(results[0].current, blocking),
-                    "after": [self.outcome(item.after_repairs, blocking) for item in results],
-                }
-                row["limitations"] = results[0].limitations
-            rows.append(row)
-        return rows
+    def trip(
+        self, task: RouteTask, both: tuple[list[RouteComparison], list[RouteComparison]]
+    ) -> dict[str, object]:
+        """Today's route and the route after each plan; most plans leave most trips unchanged."""
+        routes: list[list[object]] = []
+
+        def index(outcome: RouteOutcome, blocking: tuple[str, ...]) -> int:
+            route = self.outcome(outcome, blocking)
+            if route not in routes:
+                routes.append(route)
+            return routes.index(route)
+
+        def compared(results: list[RouteComparison]) -> dict[str, object]:
+            affecting = results[0].affecting_barriers
+            blocking = tuple(
+                barrier.id for barrier in affecting if barrier.blocks_profile
+            )
+            return {
+                "threshold_m": results[0].threshold_m,
+                "affecting": [self.barriers[barrier.id] for barrier in affecting],
+                "current": index(results[0].current, blocking),
+                "after": [index(item.after_repairs, blocking) for item in results],
+            }
+
+        street, reach = both
+        return {
+            "start": task.origin,
+            "end": self.places[task.destination],
+            "profile": task.profile,
+            "street": compared(street),
+            "reach": compared(reach),
+            "routes": routes,
+            "limitations": reach[0].limitations,
+        }
 
 
 def export(city: str) -> dict[str, object]:
     dataset, pilot = _load(city)
     exporter = _Exporter(dataset, pilot)
     instance = _if_the_map_is_right(pilot.network.instance)
-    network = replace(pilot.network, instance=instance)
-    gains = _gains(instance)
-    costs = {repair.id: float(repair.cost) for repair in instance.repairs}
-    budgets = sorted({0.0, *(sum(costs[key] for key in chosen) for chosen in gains)})
-    selections: list[tuple[str, ...]] = [()]
-    steps: list[dict[str, object]] = []
-    best: MethodPlanView | None = None
-    for budget in budgets:
-        plans = _method_plans(network, gains, budget)
-        best = plans[0]
-        chosen = tuple(sorted(best.selected_repair_ids))
-        if chosen not in selections:
-            selections.append(chosen)
-        steps.append(
-            {
-                "from_budget": budget,
-                "selection": selections.index(chosen),
-                "opened": exporter.opened(best),
-                "plans": [exporter.plan(plan) for plan in plans],
-            }
-        )
-        print(city, budget, [(p.method.value, len(p.selected_repair_ids), p.delta_a) for p in plans], flush=True)
-    assert best is not None
-    everything = evaluate(instance, tuple(sorted(costs)), _params(sum(costs.values())))
-    starts, ends = _trip_ends(pilot, best)
-    trips = exporter.trips(starts, ends, selections)
+    networks = (pilot.network.instance, instance)
+    with ProcessPoolExecutor(
+        WORKERS, get_context("fork"), _start_worker, networks
+    ) as pool:
+        search = _Search(instance, pool)
+        plans = search.plans()
+        everything = tuple(sorted(search.costs))
+        search.check([everything])
+        for chosen in plans:
+            print(
+                city, search.cost(chosen), search.found[chosen].gain, chosen, flush=True
+            )
+        # A trip counts once for every plan that opens it, so the ones opened early come first.
+        opened = [trip for chosen in plans for trip in search.found[chosen].opened]
+        starts, ends = _trip_ends(pilot, opened)
+        tasks = [
+            RouteTask(start, end, profile.id, tuple(plans))
+            for start, end, profile in product(starts, ends, instance.profiles)
+        ]
+        trips = [
+            exporter.trip(task, both)
+            for task, both in zip(tasks, pool.map(_routes, tasks), strict=True)
+        ]
     return {
         "dataset": dataset.value,
         "computed_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "engine_version": ENGINE_VERSION,
-        "snapshot_id": network_snapshot_id(network),
-        "sets_checked": len(gains),
-        "helpful_alone": sum(gain > 0 for ids, gain in gains.items() if len(ids) == 1),
-        "accessibility_before": everything.before.total,
-        "gain_from_every_repair": everything.delta_a_expected,
+        "snapshot_id": network_snapshot_id(replace(pilot.network, instance=instance)),
+        "sets_checked": len(search.found),
+        "helpful_alone": sum(search.found[(key,)].gain > 0 for key in search.costs),
+        "access_before": search.found[()].access,
+        "gain_from_every_repair": search.found[everything].gain,
         "cost_perturbation_fraction": COST_PERTURBATION_FRACTION,
         "network": exporter.network(),
-        "steps": steps,
+        "plans": [exporter.plan(search, chosen) for chosen in plans],
         "trips": trips,
         "shapes": {str(key): shape for key, shape in sorted(exporter.shapes.items())},
     }
@@ -381,7 +491,9 @@ def main() -> None:
     city, folder = sys.argv[1], Path(sys.argv[2])
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / f"{city}.json"
-    target.write_text(json.dumps(export(city), separators=(",", ":"), ensure_ascii=False))
+    target.write_text(
+        json.dumps(export(city), separators=(",", ":"), ensure_ascii=False)
+    )
     print(f"{target}: {target.stat().st_size / 1024:.0f} KB")
 
 

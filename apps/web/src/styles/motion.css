@@ -200,6 +200,7 @@
     top: 0;
     left: 50%;
     white-space: pre;
+    text-align: center;
     transform: translate(-50%, calc(var(--digit) * -1em));
     transition: transform 0.7s var(--ease-spring);
     transition-delay: calc(var(--place) * 35ms);
@@ -311,6 +312,70 @@
     animation: af-pulse 1.5s var(--ease-out-long) 3 both;
   }
 }
+/* One ring runs out from something that just landed. */
+@keyframes af-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+@utility af-ring {
+  animation: af-ring 0.9s var(--ease-out-long) both;
+  animation-delay: calc(var(--i, 0) * 110ms + 620ms);
+}
+/* A camera flash, once. */
+@keyframes af-flash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+}
+@utility af-flash {
+  animation: af-flash 0.45s ease-out both;
+}
+/* A rubber stamp comes down hard. */
+@keyframes af-stamp {
+  from {
+    opacity: 0;
+    transform: scale(2.3) rotate(-24deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.88);
+  }
+}
+@utility af-stamp {
+  animation: af-stamp 0.42s ease-out both;
+}
+/* A magnifier passes over the report and comes to rest beside it. */
+@keyframes af-inspect {
+  from {
+    opacity: 0;
+    transform: translate(-70px, 40px);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  62% {
+    transform: translate(86px, 14px);
+  }
+  to {
+    transform: translate(-24px, 74px);
+  }
+}
+@utility af-inspect {
+  transform: translate(-24px, 74px);
+  animation: af-inspect 1.3s ease-in-out both;
+}
 /* A repaired barrier leaves the map: it swells, then is gone. */
 @keyframes af-pop-off {
   35% {
@@ -366,6 +431,13 @@
 }
 
 /* ---- Scroll ---- */
+/* Holds every animation inside at its first frame until the section is on screen; without
+   JavaScript the noscript style in app/layout.tsx lets them play. */
+@utility af-wait {
+  & * {
+    animation-play-state: paused;
+  }
+}
 /* Reveals are driven by components/motion/Reveal.tsx. Each one starts hidden and low, and comes
    up once; the noscript style in app/layout.tsx shows them when there is no JavaScript. */
 @utility af-reveal {

@@ -95,7 +95,12 @@ function barrierGeometry({ model, barriers }: SceneCity): InstancedBufferGeometr
     "spot",
     new InstancedBufferAttribute(
       new Float32Array(
-        spots.flatMap(([x, z], order) => [x, z, FIRST_LANDING_S + order * LANDING_STAGGER_S, order]),
+        spots.flatMap(([x, z], order) => [
+          x,
+          z,
+          FIRST_LANDING_S + order * LANDING_STAGGER_S,
+          order,
+        ]),
       ),
       4,
     ),

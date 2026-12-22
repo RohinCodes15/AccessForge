@@ -44,7 +44,6 @@ export function BlockStoryPlan({ progress }: Progress) {
     <svg
       viewBox="-318 -92 736 494"
       className="block size-full [mask-image:radial-gradient(farthest-side,black_80%,transparent)]"
-      preserveAspectRatio="xMidYMid slice"
     >
       <StoryCorner />
       {LIT_WINDOWS.map((path, index) => (

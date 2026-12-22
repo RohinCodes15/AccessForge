@@ -36,7 +36,20 @@ function addWalls(mesh: Growing, points: readonly Point[], row: BuildingRow): vo
     const length = Math.hypot(nextX - x, nextZ - z);
     if (!length) return;
     const first = mesh.position.length / 3;
-    mesh.position.push(x, row.base, z, nextX, row.base, nextZ, nextX, row.top, nextZ, x, row.top, z);
+    mesh.position.push(
+      x,
+      row.base,
+      z,
+      nextX,
+      row.base,
+      nextZ,
+      nextX,
+      row.top,
+      nextZ,
+      x,
+      row.top,
+      z,
+    );
     const normal = [-(nextZ - z) / length, 0, (nextX - x) / length];
     mesh.normal.push(...normal, ...normal, ...normal, ...normal);
     // Metres along the wall place the windows.

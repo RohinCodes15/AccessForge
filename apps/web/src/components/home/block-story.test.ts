@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 import costs from "../../../../../data/costs/repair_costs.json";
 import {
+  BLOCKED_AT,
+  drop,
   HOME,
+  LEG_STARTS,
   LIBRARY,
+  LIT_WINDOWS,
+  STORY_BARRIERS,
+  STORY_PEOPLE,
   STAGE_COUNT,
   STORY_COST,
   UNIT_COSTS,
@@ -42,5 +48,27 @@ describe("The repair story", () => {
 
   it("gives items their turns one after another", () => {
     expect([0, 1, 2].map((index) => turn(0.5, index, 3))).toEqual([1, 0.5, 0]);
+  });
+
+  it("stops the trip on the sidewalk before the first missing ramp", () => {
+    const stop = positionAt(BLOCKED_AT);
+
+    expect(stop.x).toBe(HOME.x);
+    expect(stop.y).toBeGreaterThan(STORY_BARRIERS[0].y);
+    expect(BLOCKED_AT).toBeLessThan(LEG_STARTS[1]!);
+  });
+
+  it("lets a barrier fall, bounce once and come to rest", () => {
+    expect(drop(0)).toBe(1);
+    expect(drop(0.55)).toBeCloseTo(0);
+    expect(drop(0.75)).toBeGreaterThan(0.05);
+    expect(drop(1)).toBeCloseTo(0);
+  });
+
+  it("lights one window for each person it counts", () => {
+    const windows = LIT_WINDOWS.join("").match(/z/g) ?? [];
+
+    expect(windows).toHaveLength(STORY_PEOPLE);
+    expect(new Set(LIT_WINDOWS.join("").split("z"))).toHaveProperty("size", STORY_PEOPLE + 1);
   });
 });

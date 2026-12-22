@@ -1,68 +1,59 @@
 "use client";
 
-import { domMax } from "motion/react";
-import { useId, useState, useSyncExternalStore } from "react";
-import { MotionRoot } from "@/components/motion/MotionRoot";
-import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
-import { RepairRouteFigure } from "./RepairRouteFigure";
-import { SCENARIOS, type Scenario } from "./repair-scenarios";
-import { StoryStepList } from "./StoryStepList";
-import { ScenarioPicker } from "./ScenarioPicker";
-import { ScrollStage } from "./ScrollStage";
+import { useState, type ReactNode } from "react";
+import { Odometer } from "@/components/ui/Odometer";
+import { Segments } from "@/components/ui/Segments";
+import { dollars, UNIT_COSTS } from "./block-story";
+import { SCENARIOS, type ScenarioId } from "./repair-scenarios";
+import { StreetRide } from "./StreetRide";
 
-// Scroll steps through the story only where the stage fits on screen, with a mouse or trackpad,
-// and with motion allowed. Touch scrolling keeps its native momentum, so touch screens and
-// everywhere else get the radio buttons.
-export const STAGE_QUERY =
-  "(min-width: 48rem) and (min-height: 40rem) and (hover: hover) and (pointer: fine)";
+const CHOICES = SCENARIOS.map(({ id, label }) => ({ value: id, label }));
 
-export function RepairStory() {
-  const [scenario, setScenario] = useState<Scenario>(SCENARIOS[0]);
-  const name = useId();
-  const fitsStage = useMediaQuery(STAGE_QUERY);
-  const reduceMotion = usePrefersReducedMotion();
-
+/** Repair neither corner, one, or both, and watch how far the same trip gets. */
+export function RepairStory({ skyline }: { readonly skyline?: ReactNode }) {
+  const [chosen, setChosen] = useState<ScenarioId>("today");
+  const scenario = SCENARIOS.find(({ id }) => id === chosen) ?? SCENARIOS[0];
+  const isOpen = scenario.id === "both";
   return (
-    <MotionRoot features={domMax}>
-      {fitsStage && !reduceMotion ? (
-        <ScrollStage name={name} scenario={scenario} onScenario={setScenario} />
-      ) : (
-        <StackedStory name={name} scenario={scenario} onScenario={setScenario} />
-      )}
-    </MotionRoot>
-  );
-}
-
-type StoryProps = {
-  readonly name: string;
-  readonly scenario: Scenario;
-  readonly onScenario: (scenario: Scenario) => void;
-};
-
-// Buttons drive the story; the figure plays a timed run for each pick.
-function StackedStory({ name, scenario, onScenario }: StoryProps) {
-  return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-14">
-      <div>
-        <ScenarioPicker name={name} scenario={scenario} onChange={onScenario} />
-        <StoryStepList scenario={scenario} className="mt-6" />
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6 pb-6">
+        <Segments
+          label="Choose a scenario"
+          segments={CHOICES}
+          value={chosen}
+          onChange={setChosen}
+          className="w-full sm:w-auto"
+        />
+        <dl className="flex gap-10 *:flex *:flex-col-reverse">
+          <div>
+            <dt className="text-small text-muted">spent on ramps</dt>
+            <dd className="af-display text-h2">
+              <Odometer text={dollars(scenario.fixed * UNIT_COSTS.curb_ramp)} />
+            </dd>
+          </div>
+          <div>
+            <dt className="text-small text-muted">{isOpen ? "trip opened" : "trips opened"}</dt>
+            <dd className={`af-display text-h2 ${isOpen ? "text-success" : "text-blocked"}`}>
+              <Odometer text={isOpen ? "1" : "0"} />
+            </dd>
+          </div>
+        </dl>
       </div>
-      <div className="lg:sticky lg:top-24 lg:self-start">
-        <RepairRouteFigure fixed={scenario.fixed} summary={scenario.summary} />
-      </div>
-    </div>
-  );
-}
-
-export function useMediaQuery(query: string): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
-      const list = window.matchMedia?.(query);
-      list?.addEventListener("change", onChange);
-      return () => list?.removeEventListener("change", onChange);
-    },
-    () => window.matchMedia?.(query).matches ?? false,
-    // Server and first paint: the stacked layout, driven by the buttons.
-    () => false,
+      <StreetRide fixed={scenario.fixed} summary={scenario.summary} skyline={skyline} />
+      <ol className="mt-12 grid gap-8 md:grid-cols-3 md:gap-10">
+        {SCENARIOS.map(({ id, label, detail }) => {
+          const isActive = id === scenario.id;
+          return (
+            <li key={id} aria-current={isActive ? "step" : undefined}>
+              <span className="block h-1 overflow-hidden rounded-full bg-raised">
+                {isActive ? <span className="af-fill block h-full rounded-full bg-lamp" /> : null}
+              </span>
+              <h3 className={`af-h3 mt-5 ${isActive ? "text-lamp-hot" : ""}`}>{label}</h3>
+              <p className={`mt-2 ${isActive ? "text-ink" : "text-muted"}`}>{detail}</p>
+            </li>
+          );
+        })}
+      </ol>
+    </>
   );
 }
