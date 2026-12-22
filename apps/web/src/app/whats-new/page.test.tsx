@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 describe("WhatsNewPage", () => {
-  it("renders headings and items from docs/PATCH_NOTES.md with no axe violations", async () => {
+  it("renders user-facing sections from docs/PATCH_NOTES.md with no axe violations", async () => {
     const { container } = render(
       <AppShell>
         <WhatsNewPage />
@@ -19,13 +19,11 @@ describe("WhatsNewPage", () => {
     );
 
     expect(screen.getByRole("heading", { level: 1, name: "What's new" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "What's new" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Why it matters" })).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { level: 2, name: /Three-city picker and barrier maps/ }),
+      screen.getByRole("heading", { level: 2, name: "What still doesn't work" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { level: 2, name: /Real barrier data and barrier API/ }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/GET \/cities\/\{slug\}\/barriers/)).toBeInTheDocument();
     expect(await axeViolations(container)).toEqual([]);
   });
 
