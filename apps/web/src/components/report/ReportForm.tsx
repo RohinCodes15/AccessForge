@@ -1,15 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { m } from "motion/react";
-import { useEffect, useRef, useState, type FormEvent, type Ref } from "react";
 import {
-  MOTION_DURATION_S,
-  MOTION_EASE_ENTER,
-  MOTION_OFFSET_PX,
-} from "@/components/motion/motion-tokens";
-import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
-import type { LngLat } from "@/lib/barriers";
+  Camera,
+  Eye,
+  EyeOff,
+  LoaderCircle,
+  MapPin,
+  MessageSquareText,
+  Signal,
+  TrafficCone,
+} from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import type { BarrierType, LngLat } from "@/lib/barriers";
+import { BARRIER_TYPES } from "@/lib/barriers";
 import {
   MAX_DESCRIPTION_LENGTH,
   parseLocation,
@@ -21,9 +25,10 @@ import type { PhotoSuggestion } from "@/lib/photo-model";
 import { isReportId, reportStatusLabel, submitPhotoReport, submitReport } from "@/lib/reports-api";
 import { PhotoField } from "./PhotoField";
 import { PhotoSuggest } from "./PhotoSuggest";
-import { FieldError, INPUT_CLASS } from "./ReportField";
+import { Receipt, type SentReport } from "./Receipt";
+import { FieldError } from "./ReportField";
 import { ReportLocation } from "./ReportLocation";
-import { ReportProgress, type ProgressItem } from "./ReportProgress";
+import { nextStep, ReportProgress, type ProgressItem } from "./ReportProgress";
 import { SeverityScale } from "./SeverityScale";
 import { StepStatus } from "./StepStatus";
 import { TypeChoice } from "./TypeChoice";
@@ -65,118 +70,83 @@ function stepChecks(
     }));
 }
 
-function ReportDescription({
-  draft,
-  errors,
-  onEdit,
+function Description({
+  value,
+  error,
+  onChange,
 }: {
-  readonly draft: ReportDraft;
-  readonly errors: ReportErrors;
-  readonly onEdit: (field: keyof ReportDraft, value: string) => void;
+  readonly value: string;
+  readonly error?: string;
+  readonly onChange: (value: string) => void;
 }) {
-  const share = draft.description.length / MAX_DESCRIPTION_LENGTH;
+  const share = value.length / MAX_DESCRIPTION_LENGTH;
   const isNearLimit = share >= DESCRIPTION_WARN_SHARE;
   return (
-    <>
-      <TypeChoice
-        value={draft.type}
-        error={errors.type}
-        onChange={(type) => onEdit("type", type)}
+    <div>
+      <label htmlFor="report-description" className="af-h3">
+        Description
+      </label>
+      <p id="description-help" className="mt-1.5 max-w-[62ch] text-small text-muted">
+        Say what is in the way and where on the sidewalk it is. Leave out names and private
+        information. Up to {MAX_DESCRIPTION_LENGTH} characters.
+      </p>
+      <textarea
+        id="report-description"
+        required
+        rows={4}
+        maxLength={MAX_DESCRIPTION_LENGTH}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="af-input mt-4 block"
+        aria-invalid={Boolean(error)}
+        aria-describedby={`description-help${error ? " report-description-error" : ""}`}
       />
-      <div>
-        <label htmlFor="report-description" className="font-medium text-ink">
-          Description
-        </label>
-        <p id="description-help" className="mt-1 text-sm text-muted">
-          Describe the barrier, without names or private information. Up to {MAX_DESCRIPTION_LENGTH}{" "}
-          characters.
-        </p>
-        <textarea
-          id="report-description"
-          required
-          rows={4}
-          maxLength={MAX_DESCRIPTION_LENGTH}
-          value={draft.description}
-          onChange={(event) => onEdit("description", event.target.value)}
-          className={INPUT_CLASS}
-          aria-invalid={Boolean(errors.description)}
-          aria-describedby={`description-help${errors.description ? " report-description-error" : ""}`}
-        />
-        {/* Visual only: the help text already states the limit, and maxLength enforces it. */}
-        <div aria-hidden="true" className="mt-2 flex items-center gap-3">
-          <div className="h-1 flex-1 overflow-hidden rounded-full bg-line">
-            <div
-              className={`h-full origin-left rounded-full transition-[transform,background-color] duration-150 ${isNearLimit ? "bg-warning" : "bg-accent"}`}
-              style={{ transform: `scaleX(${share})` }}
-            />
-          </div>
-          <span
-            className={`text-xs tabular-nums ${isNearLimit ? "font-semibold text-warning" : "text-muted"}`}
-          >
-            {draft.description.length} / {MAX_DESCRIPTION_LENGTH}
-          </span>
+      {/* Visual only: the help text already states the limit, and maxLength enforces it. */}
+      <div aria-hidden="true" className="mt-2.5 flex items-center gap-3">
+        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/12">
+          <div
+            className={`h-full origin-left rounded-full transition-transform duration-200 ease-out ${isNearLimit ? "bg-blocked" : "bg-lamp"}`}
+            style={{ transform: `scaleX(${share})` }}
+          />
         </div>
-        <FieldError id="report-description-error" error={errors.description} />
+        <span
+          className={`text-caption tabular-nums ${isNearLimit ? "font-bold text-blocked" : "text-muted"}`}
+        >
+          {value.length} of {MAX_DESCRIPTION_LENGTH}
+        </span>
       </div>
-    </>
+      <FieldError id="report-description-error" error={error} />
+    </div>
   );
 }
 
-type Receipt = { readonly id: string; readonly status: string; readonly hasPhoto: boolean };
+const AUDIENCES = [
+  {
+    who: "Anyone can see",
+    what: "The barrier type, severity and location, as soon as you submit. Check the pin.",
+    Mark: Eye,
+  },
+  {
+    who: "Only reviewers can see",
+    what: "Your photo. Your description too, until a reviewer confirms the report.",
+    Mark: EyeOff,
+  },
+] as const;
 
-function Confirmation({
-  receipt,
-  confirmationRef,
-}: {
-  readonly receipt: Receipt;
-  readonly confirmationRef: Ref<HTMLHeadingElement>;
-}) {
-  const reduceMotion = usePrefersReducedMotion();
+/** Who can see what, right where the report is sent. */
+function Audience() {
   return (
-    <m.div
-      role="status"
-      aria-label="Report submitted"
-      initial={{ opacity: 0, y: MOTION_OFFSET_PX }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: MOTION_DURATION_S.slow, ease: MOTION_EASE_ENTER }}
-      className="flex gap-4 rounded-xl border border-success bg-success-soft p-5 text-ink"
-    >
-      <svg aria-hidden="true" viewBox="0 0 32 32" className="size-9 shrink-0">
-        <circle cx="16" cy="16" r="15" className="fill-success" />
-        <m.path
-          d="M9.5 16.5 14 21l8.5-9"
-          fill="none"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="stroke-surface"
-          initial={{ pathLength: reduceMotion ? 1 : 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{
-            duration: reduceMotion ? 0 : MOTION_DURATION_S.slow,
-            ease: MOTION_EASE_ENTER,
-          }}
-        />
-      </svg>
-      <div>
-        <h2 ref={confirmationRef} tabIndex={-1} className="font-semibold">
-          Report submitted
-        </h2>
-        <p>
-          {receipt.status === "Status unavailable"
-            ? "Your report was saved. Status unavailable."
-            : `Your report was saved with status ${receipt.status}.`}{" "}
-          {receipt.hasPhoto ? "Only reviewers can open your photo." : ""}
-        </p>
-        <p className="break-all">Report ID: {receipt.id}</p>
-        <Link
-          className="af-link inline-flex min-h-11 items-center"
-          href={`/report/track?id=${receipt.id}`}
-        >
-          Track this report
-        </Link>
-      </div>
-    </m.div>
+    <dl className="grid gap-5 sm:grid-cols-2">
+      {AUDIENCES.map(({ who, what, Mark }) => (
+        <div key={who} className="relative pl-9">
+          <dt className="font-bold text-ink">
+            <Mark aria-hidden="true" className="absolute top-0.5 left-0 size-6 text-accent" />
+            {who}
+          </dt>
+          <dd className="mt-1 text-small text-muted">{what}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -186,23 +156,54 @@ function progressItems(
   hasPhoto: boolean,
 ): readonly ProgressItem[] {
   return [
-    { label: "Barrier type", target: "report-type", isDone: draft.type !== "" },
+    {
+      label: "Photo (optional)",
+      target: "report-photo",
+      Mark: Camera,
+      isDone: hasPhoto,
+      isOptional: true,
+    },
+    {
+      label: "Barrier type",
+      target: "report-type",
+      Mark: TrafficCone,
+      isDone: draft.type !== "",
+    },
+    { label: "Severity", target: "report-severity", Mark: Signal, isDone: severity !== "" },
     {
       label: "Description",
       target: "report-description",
+      Mark: MessageSquareText,
       isDone: draft.description.trim() !== "",
     },
     {
       label: "Location",
       target: "report-latitude",
+      Mark: MapPin,
       isDone: parseLocation(draft.latitude, draft.longitude) !== null,
     },
-    { label: "Severity", target: "report-severity", isDone: severity !== "" },
-    { label: "Photo (optional)", target: "report-photo", isDone: hasPhoto, isOptional: true },
   ];
 }
 
+/** One report after another: each starts with an empty form. */
 export function ReportForm() {
+  const [round, setRound] = useState(0);
+  return (
+    <SingleReport
+      key={round}
+      isAnother={round > 0}
+      onAgain={() => setRound((count) => count + 1)}
+    />
+  );
+}
+
+function SingleReport({
+  isAnother,
+  onAgain,
+}: {
+  readonly isAnother: boolean;
+  readonly onAgain: () => void;
+}) {
   const [severity, setSeverity] = useState("");
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState("");
@@ -214,7 +215,8 @@ export function ReportForm() {
   const [isPreparing, setIsPreparing] = useState(false);
   const [suggestion, setSuggestion] = useState<PhotoSuggestion | null>(null);
   const [attempts, setAttempts] = useState(0);
-  const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const [receipt, setReceipt] = useState<SentReport | null>(null);
+  const [pointedType, setPointedType] = useState<BarrierType | null>(null);
   const confirmed = receipt !== null;
   const summaryRef = useRef<HTMLDivElement>(null);
   const confirmationRef = useRef<HTMLHeadingElement>(null);
@@ -222,12 +224,16 @@ export function ReportForm() {
   // Field errors as they stood at the last submit; the alert lists their steps until resubmitted.
   const [submitErrors, setSubmitErrors] = useState<ReportErrors>({});
   const toaster = usePromiseToast();
-  const reduceMotion = usePrefersReducedMotion();
   const items = progressItems(draft, severity, photo !== null);
   const checks = stepChecks(submitErrors, items, photoProblem);
   useEffect(() => {
     if (attempts) (confirmed ? confirmationRef : summaryRef).current?.focus();
   }, [attempts, confirmed]);
+  useEffect(() => {
+    // The button that asked for another report is gone, so its focus moves to the first field.
+    if (isAnother) document.getElementById("report-photo")?.focus();
+  }, [isAnother]);
+  const chosenType = BARRIER_TYPES.find((type) => type === draft.type) ?? null;
 
   function edit(field: keyof ReportDraft, value: string) {
     setDraft((previous) => ({ ...previous, [field]: value }));
@@ -332,34 +338,44 @@ export function ReportForm() {
     }
   }
   return (
-    <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_15rem]">
-      <form
-        ref={formRef}
-        noValidate
-        onSubmit={check}
-        className="space-y-8"
-        aria-label="Barrier report"
-      >
-        {checks.length > 0 ? <ValidationAlert checks={checks} alertRef={summaryRef} /> : null}
-        {receipt ? <Confirmation receipt={receipt} confirmationRef={confirmationRef} /> : null}
-        <p className="text-sm text-muted">
-          All fields except the photo are required. Submitting saves a real, pending report. The
-          description is shown publicly only after a reviewer confirms it. Do not include personal
-          information.
+    <form
+      ref={formRef}
+      noValidate
+      onSubmit={check}
+      className="space-y-10 sm:space-y-12"
+      aria-label="Barrier report"
+    >
+      <ReportProgress items={items} />
+      {checks.length > 0 ? (
+        // A new key shakes the summary again when the report is submitted unfixed.
+        <ValidationAlert key={attempts} checks={checks} alertRef={summaryRef} />
+      ) : null}
+      {receipt ? (
+        <Receipt receipt={receipt} headingRef={confirmationRef} onAgain={onAgain} />
+      ) : null}
+      {failure ? (
+        <p
+          ref={summaryRef}
+          tabIndex={-1}
+          role="alert"
+          className="af-shake scroll-mt-48 rounded-card bg-blocked-soft p-6 text-ink ring-1 ring-blocked/60 ring-inset"
+        >
+          {failure}{" "}
+          <Link href="/barriers" className="af-link">
+            Check the reports list before retrying
+          </Link>
+          .
         </p>
-        {failure ? (
-          <p ref={summaryRef} tabIndex={-1} role="alert" className="text-ink">
-            {failure}{" "}
-            <Link href="/barriers" className="af-link">
-              Check the reports list before retrying
-            </Link>
-            .
-          </p>
-        ) : null}
-        <fieldset disabled={sending || confirmed} className="min-w-0 space-y-8">
-          {/* First, so a suggestion fills in the fields that follow. */}
+      ) : null}
+      <fieldset
+        disabled={sending || confirmed}
+        className="grid min-w-0 gap-x-14 gap-y-12 disabled:opacity-60 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+      >
+        {/* First, so a suggestion fills in the fields that follow. Stays beside them on wide screens. */}
+        <div className="min-w-0 lg:sticky lg:top-40 lg:self-start">
           <PhotoField
             error={photoProblem}
+            aim={pointedType ?? chosenType}
             onError={changePhoto}
             onPhotoChange={(next) => {
               setPhoto(next);
@@ -380,27 +396,41 @@ export function ReportForm() {
               />
             ) : null}
           </PhotoField>
-          <ReportDescription draft={draft} errors={errors} onEdit={edit} />
-          <ReportLocation draft={draft} errors={errors} onEdit={edit} onSelect={chooseLocation} />
+        </div>
+        <div className="min-w-0 space-y-12">
+          <TypeChoice
+            value={draft.type}
+            suggested={suggestion?.type}
+            error={errors.type}
+            onChange={(type) => edit("type", type)}
+            onPoint={setPointedType}
+          />
           <SeverityScale value={severity} error={errors.severity} onChange={chooseSeverity} />
-          {confirmed ? null : <StepStatus items={items} />}
-          <button type="submit" className="af-button-primary min-w-44">
-            {sending ? (
-              <span
-                aria-hidden="true"
-                // Under reduced motion the ring stays still; the button text says it is working.
-                className={`size-4 rounded-full border-2 border-surface/40 border-t-surface ${reduceMotion ? "" : "animate-spin"}`}
-              />
-            ) : null}
-            {sending ? "Submitting…" : confirmed ? "Report submitted" : "Submit report"}
-          </button>
-        </fieldset>
-      </form>
-      {/* Pinned beside the form on wide screens; phones keep the single column. */}
-      <div className="hidden lg:sticky lg:top-24 lg:block">
-        <ReportProgress items={items} />
-      </div>
+          <Description
+            value={draft.description}
+            error={errors.description}
+            onChange={(value) => edit("description", value)}
+          />
+          <ReportLocation draft={draft} errors={errors} onEdit={edit} onSelect={chooseLocation} />
+          <div className="af-card p-6 sm:p-7">
+            <Audience />
+            <div className="af-divider mt-6 flex flex-wrap items-center justify-between gap-4 border-t pt-6">
+              {confirmed ? null : <StepStatus items={items} />}
+              <button
+                type="submit"
+                data-lit={nextStep(items) === null || undefined}
+                className="af-button-primary min-w-44"
+              >
+                {sending ? (
+                  <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />
+                ) : null}
+                {sending ? "Submitting…" : confirmed ? "Report submitted" : "Submit report"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </fieldset>
       <Toaster toaster={toaster} />
-    </div>
+    </form>
   );
 }

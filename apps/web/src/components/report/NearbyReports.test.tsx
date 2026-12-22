@@ -33,10 +33,9 @@ it("checks pages on request, showing only nearby same-type matches and no descri
   await user.click(screen.getByRole("button", { name: "Check nearby reports" }));
   expect(await screen.findByText("Checked 1 of 2 reports. 0 nearby.")).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Check older reports" }));
-  expect(await screen.findByRole("link", { name: /about 0 m · Pending/ })).toHaveAttribute(
-    "href",
-    `/report/track?id=${id}`,
-  );
+  expect(
+    await screen.findByRole("link", { name: /^Report 9b647da6, about 0 m away Pending/ }),
+  ).toHaveAttribute("href", `/report/track?id=${id}`);
   expect(screen.queryByText("Private text")).toBeNull();
   expect(fetch.mock.calls.every(([, options]) => options.credentials === "omit")).toBe(true);
   expect(fetch.mock.calls.map(([url]) => url)).toEqual([

@@ -7,7 +7,7 @@ import { nextStep, readyText, type ProgressItem } from "./ReportProgress";
 export function StepStatus({ items }: { readonly items: readonly ProgressItem[] }) {
   const next = nextStep(items);
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-small">
       <p aria-live="polite" aria-atomic="true" className="font-semibold text-ink tabular-nums">
         {readyText(items)}.{next ? null : " Ready to submit."}
       </p>

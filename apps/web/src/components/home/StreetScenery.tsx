@@ -155,8 +155,8 @@ function Tree({ x }: { readonly x: number }) {
   return (
     <g transform={`translate(${x} ${sidewalk})`}>
       <path d="M0 0v-52" className="stroke-line" strokeWidth={6} />
-      <circle cy={-80} r={33} className="fill-[#164a41]" />
-      <circle cx={-9} cy={-88} r={21} className="fill-[#1f6354]" />
+      <circle cy={-80} r={33} className="fill-leaf" />
+      <circle cx={-9} cy={-88} r={21} className="fill-leaf-lit" />
     </g>
   );
 }

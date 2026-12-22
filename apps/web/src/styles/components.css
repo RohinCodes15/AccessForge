@@ -47,12 +47,23 @@
     linear-gradient(
       180deg in oklab,
       var(--color-abyss),
-      #0a2f3f 46%,
-      #1f5162 66%,
-      #6f6b78 82%,
-      #cf8574 94%,
-      #f0a27c
+      var(--color-dusk-high) 46%,
+      var(--color-dusk) 66%,
+      var(--color-dusk-haze) 82%,
+      var(--color-dusk-low) 94%,
+      var(--color-dusk-glow)
     );
+}
+
+/* The sky of a street picture whose horizon is two fifths down (components/report/BarrierView.tsx). */
+@utility af-sky {
+  background: linear-gradient(
+    180deg in oklab,
+    var(--color-abyss),
+    var(--color-dusk) calc(var(--horizon, 41%) - 14%),
+    var(--color-dusk-low) calc(var(--horizon, 41%) - 2%),
+    var(--color-dusk-glow) calc(var(--horizon, 41%) + 2%)
+  );
 }
 
 /* The same evening behind the home page's 3D city: the last light stands along its far edge, and
@@ -64,8 +75,8 @@
     linear-gradient(
       180deg in oklab,
       var(--color-abyss),
-      #0a2f3f 26%,
-      #1f5162 44%,
+      var(--color-dusk-high) 26%,
+      var(--color-dusk) 44%,
       #17404f 54%,
       var(--color-canvas) 74%
     );
@@ -75,7 +86,7 @@
       linear-gradient(
         180deg in oklab,
         var(--color-abyss) 34%,
-        #1f5162 48%,
+        var(--color-dusk) 48%,
         #17404f 54%,
         var(--color-canvas) 72%
       );
@@ -247,6 +258,11 @@
   }
   &:hover:not(:disabled)::after {
     opacity: 1;
+  }
+  /* The light swells once everything needed for this action is there. */
+  &[data-lit]:not(:disabled)::before {
+    opacity: 0.85;
+    transform: scale(1.12, 1.35);
   }
   &:disabled {
     background: var(--color-raised);
@@ -494,6 +510,24 @@
     width: 3rem;
     height: 3rem;
     border: 0;
+  }
+}
+
+/* ---- Viewfinder ---- */
+/* One of the camera's four corner brackets (components/report/Viewfinder.tsx). --x and --y point
+   from it toward the middle. The brackets snap open on arrival and close in on a dropped photo. */
+@utility af-corner {
+  position: absolute;
+  width: 2.5rem;
+  height: 2.5rem;
+  z-index: 1;
+  border-color: var(--color-ink);
+  pointer-events: none;
+  animation: af-focus 0.8s var(--ease-spring) 0.35s backwards;
+  transition: transform 460ms var(--ease-spring);
+  [data-closing] > & {
+    border-color: var(--color-lamp);
+    transform: translate(calc(var(--x) * 1.1rem), calc(var(--y) * 1.1rem));
   }
 }
 

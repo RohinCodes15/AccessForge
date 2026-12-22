@@ -3,7 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { ActionButton } from "@/components/ui/ActionButton";
 import { useActionStatus } from "@/components/motion/use-action-status";
-import { FieldError, INPUT_CLASS } from "@/components/report/ReportField";
+import { FieldError } from "@/components/report/ReportField";
 
 export const FEEDBACK_TOPICS = {
   usability: "Something is hard to use",
@@ -90,7 +90,7 @@ export function FeedbackForm({ label = "Pilot feedback", initialTopic }: Props) 
           id="feedback-topic"
           value={topic}
           onChange={(event) => setTopic(event.target.value as Topic | "")}
-          className={INPUT_CLASS}
+          className="af-input mt-2"
           aria-invalid={Boolean(errors.topic)}
           aria-describedby={errors.topic ? "feedback-topic-error" : undefined}
         >
@@ -113,7 +113,7 @@ export function FeedbackForm({ label = "Pilot feedback", initialTopic }: Props) 
           maxLength={MAX_MESSAGE_LENGTH}
           value={message}
           onChange={(event) => setMessage(event.target.value)}
-          className={INPUT_CLASS}
+          className="af-input mt-2"
           aria-invalid={Boolean(errors.message)}
           aria-describedby={`feedback-message-help${errors.message ? " feedback-message-error" : ""}`}
         />

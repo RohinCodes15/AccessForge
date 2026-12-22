@@ -16,7 +16,7 @@ const STEPS = [
 export function Lifecycle({ current }: { readonly current?: VerificationState }) {
   const reached = current ? STEPS.findIndex((step) => step === current) : STEPS.length;
   return (
-    <ol className="flex flex-col gap-0 sm:flex-row">
+    <ol className="isolate flex flex-col gap-0 sm:flex-row">
       {STEPS.map((step, index) => {
         const { label, symbol } = STATE_DISPLAY[step];
         const isLit = index <= reached;
@@ -30,7 +30,7 @@ export function Lifecycle({ current }: { readonly current?: VerificationState })
               // The stretch of street from the step before.
               <span
                 aria-hidden="true"
-                className={`absolute bottom-[calc(100%-0.375rem)] left-[1.1875rem] h-6 w-0.5 sm:top-[1.1875rem] sm:right-1/2 sm:bottom-auto sm:left-[-50%] sm:h-0.5 sm:w-full ${
+                className={`absolute -z-10 bottom-[calc(100%-0.375rem)] left-[1.1875rem] h-6 w-0.5 sm:top-[1.1875rem] sm:right-1/2 sm:bottom-auto sm:left-[-50%] sm:h-0.5 sm:w-full ${
                   isLit ? "bg-lamp" : "bg-line"
                 }`}
               />

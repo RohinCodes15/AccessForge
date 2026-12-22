@@ -34,6 +34,16 @@
   --color-modeled: #cbb8ff;
   --color-modeled-soft: #26314f;
 
+  /* The evening itself, in skies and street pictures; never behind text. */
+  --color-dusk-high: #0a2f3f;
+  --color-dusk: #1f5162;
+  --color-dusk-haze: #6f6b78;
+  --color-dusk-low: #cf8574;
+  --color-dusk-glow: #f0a27c;
+  --color-leaf: #164a41;
+  --color-leaf-lit: #1f6354;
+  --color-soil: #5c4a38;
+
   /* Severity 1 to 5. A severity is always written with its number, in on-severity. */
   --color-severity-1: #ffe3c4;
   --color-severity-2: #ffc39c;

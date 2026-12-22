@@ -115,6 +115,10 @@
   transform-origin: 50% 0;
   animation: af-pop 0.42s var(--ease-spring) both;
 }
+/* A toast comes up from the edge of the screen. */
+@utility af-toast {
+  animation: af-sheet-in 0.5s var(--ease-spring) both;
+}
 /* A native <dialog> that springs in and fades out. Older browsers just show and hide it. */
 @utility af-dialog {
   opacity: 0;
@@ -381,6 +385,31 @@
 @utility af-flash {
   animation: af-flash 0.45s ease-out both;
 }
+/* A camera's corner brackets hunt inward, then settle. */
+@keyframes af-focus {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--x) * 3.5rem), calc(var(--y) * 3.5rem));
+  }
+}
+/* A bar of light passes down a photo for as long as the model looks at it. */
+@keyframes af-scan {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(30%);
+  }
+}
+@utility af-scan {
+  background: linear-gradient(
+    180deg,
+    transparent 40%,
+    color-mix(in srgb, var(--color-modeled) 45%, transparent) 98%,
+    var(--color-ink) 100%
+  );
+  animation: af-scan 1.5s ease-in-out infinite;
+}
 /* A rubber stamp comes down hard. */
 @keyframes af-stamp {
   from {
@@ -559,6 +588,7 @@
     transition-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
+  .af-scan,
   .af-skeleton::after,
   .af-fill::after,
   .af-pulse::after {

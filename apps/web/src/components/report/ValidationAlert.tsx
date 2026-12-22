@@ -1,20 +1,11 @@
-"use client";
-
 /**
- * Adapted from KokonutUI "Inline Alert" v1.0.0 (MIT), https://kokonutui.com.
+ * The list of checks is adapted from KokonutUI "Inline Alert" v1.0.0 (MIT), https://kokonutui.com.
  * Changes: checks are the report's real steps and pass only when the person fixes them (the
- * original passed them on a timer); no deploy phase, dismiss, or lucide icons; AccessForge
- * tokens; colour wipe, glyph swap, and tick drawing jump to their end state under reduced motion.
+ * original passed them on a timer); no deploy phase or dismiss. The look is AccessForge's own.
  */
 
-import { AnimatePresence, m } from "motion/react";
-import type { Ref } from "react";
-import {
-  MOTION_DURATION_S,
-  MOTION_EASE_ENTER,
-  MOTION_STAGGER_S,
-} from "@/components/motion/motion-tokens";
-import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
+import { Check, X } from "lucide-react";
+import type { CSSProperties, Ref } from "react";
 
 export type StepCheck = {
   readonly name: string;
@@ -32,8 +23,8 @@ type Props = {
 
 const HEADING_ID = "report-errors-heading";
 
+/** What stopped the report, step by step. Each row turns green as soon as it is fixed. */
 export function ValidationAlert({ checks, alertRef }: Props) {
-  const reduceMotion = usePrefersReducedMotion();
   const left = checks.filter((check) => !check.isOk);
   const fixedShare = (checks.length - left.length) / checks.length;
   const isAllFixed = left.length === 0;
@@ -48,78 +39,56 @@ export function ValidationAlert({ checks, alertRef }: Props) {
       role="group"
       tabIndex={-1}
       aria-labelledby={HEADING_ID}
-      className="relative overflow-hidden rounded-lg border-2 border-warning text-ink"
+      className="af-shake relative isolate scroll-mt-48 overflow-hidden rounded-card bg-blocked-soft p-6 text-ink ring-1 ring-blocked/60 ring-inset"
     >
-      <div aria-hidden="true" className="absolute inset-0 bg-warning-soft" />
-      {/* Green wipes in as steps are fixed. */}
-      <m.div
+      {/* Green runs in from the left as steps are fixed. */}
+      <span
         aria-hidden="true"
-        className="absolute inset-0 bg-success-soft"
-        initial={false}
-        animate={{ clipPath: `inset(0% ${(1 - fixedShare) * 100}% 0% 0%)` }}
-        transition={{
-          duration: reduceMotion ? 0 : MOTION_DURATION_S.interactive,
-          ease: MOTION_EASE_ENTER,
-        }}
+        className="absolute inset-0 -z-10 origin-left bg-success-soft transition-transform duration-500 ease-out-long"
+        style={{ transform: `scaleX(${fixedShare})` }}
       />
-      <div className="relative flex gap-3 p-4">
-        <StatusDot isOk={isAllFixed} reduceMotion={reduceMotion} />
-        <div className="min-w-0 flex-1">
-          <h2 id={HEADING_ID} className="font-semibold">
-            Please correct your report
-          </h2>
-          {/* Announced when the summary appears; later edits update the polite line below. */}
-          <p role="alert" className="sr-only">
-            {`Please correct your report. ${checks.map((check) => check.detail).join(" ")}`}
-          </p>
-          <p aria-live="polite" className="text-sm text-muted tabular-nums">
-            {message}
-          </p>
-          <ul className="mt-2 space-y-2">
-            {checks.map((check, index) => (
-              <CheckRow
-                key={check.target}
-                check={check}
-                delay={reduceMotion ? 0 : index * MOTION_STAGGER_S}
-                reduceMotion={reduceMotion}
-              />
-            ))}
-          </ul>
-        </div>
-      </div>
+      <h2 id={HEADING_ID} className="af-h3">
+        Please correct your report
+      </h2>
+      {/* Announced when the summary appears; later edits update the polite line below. */}
+      <p role="alert" className="sr-only">
+        {`Please correct your report. ${checks.map((check) => check.detail).join(" ")}`}
+      </p>
+      <p aria-live="polite" className="mt-1 text-small tabular-nums">
+        {message}
+      </p>
+      <ul className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+        {checks.map((check, index) => (
+          <CheckRow key={check.target} check={check} index={index} />
+        ))}
+      </ul>
     </div>
   );
 }
 
-// Rows arrive one after another when the summary opens, then each turns green once fixed.
-function CheckRow({
-  check,
-  delay,
-  reduceMotion,
-}: {
-  readonly check: StepCheck;
-  readonly delay: number;
-  readonly reduceMotion: boolean;
-}) {
+function CheckRow({ check, index }: { readonly check: StepCheck; readonly index: number }) {
+  const Mark = check.isOk ? Check : X;
   return (
-    <m.li
-      className="flex items-start gap-2.5"
-      initial={reduceMotion ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: MOTION_DURATION_S.fast, delay }}
-    >
-      <StatusDot isOk={check.isOk} reduceMotion={reduceMotion} small />
-      <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-baseline justify-between gap-x-2">
-          <span className="font-medium">{check.name}</span>
-          <span className={`text-sm font-semibold ${check.isOk ? "text-success" : "text-warning"}`}>
+    <li className="af-unfold flex items-start gap-3" style={{ "--i": index } as CSSProperties}>
+      <span
+        // A new key replays the spring when the row changes state.
+        key={String(check.isOk)}
+        aria-hidden="true"
+        className={`af-spring-in flex size-7 shrink-0 items-center justify-center rounded-full text-canvas ${check.isOk ? "bg-success" : "bg-blocked"}`}
+      >
+        <Mark className="size-4" strokeWidth={3.5} />
+      </span>
+      <div className="min-w-0">
+        <p>
+          <span className="font-bold">{check.name}</span>{" "}
+          <span className={`text-small ${check.isOk ? "text-success" : "text-blocked"}`}>
             {check.isOk ? "Done" : "Not done yet"}
           </span>
-        </span>
+        </p>
         {check.isOk ? null : (
           <a
             href={`#${check.target}`}
-            className="block text-sm underline"
+            className="inline-block py-0.5 text-small underline decoration-2 underline-offset-4"
             onClick={(event) => {
               event.preventDefault();
               document.getElementById(check.target)?.focus();
@@ -128,62 +97,7 @@ function CheckRow({
             {check.detail}
           </a>
         )}
-      </span>
-    </m.li>
-  );
-}
-
-// Warning "!" or a tick that draws itself; the row's text carries the state, not the colour.
-function StatusDot({
-  isOk,
-  reduceMotion,
-  small = false,
-}: {
-  readonly isOk: boolean;
-  readonly reduceMotion: boolean;
-  readonly small?: boolean;
-}) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 20 20"
-      className={`${small ? "mt-0.5 size-4" : "size-6"} shrink-0`}
-    >
-      <circle
-        cx="10"
-        cy="10"
-        r="10"
-        className={`transition-colors duration-300 motion-reduce:transition-none ${isOk ? "fill-success" : "fill-warning"}`}
-      />
-      <AnimatePresence initial={false} mode="popLayout">
-        {isOk ? (
-          <m.path
-            key="tick"
-            d="M6 10.5 8.8 13 14 7.5"
-            fill="none"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="stroke-surface"
-            initial={{ pathLength: reduceMotion ? 1 : 0 }}
-            animate={{ pathLength: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0 } }}
-            transition={{
-              duration: reduceMotion ? 0 : MOTION_DURATION_S.interactive,
-              ease: "easeOut",
-            }}
-          />
-        ) : (
-          <path
-            key="bang"
-            d="M10 5.5v5.5M10 14.2v.1"
-            fill="none"
-            strokeWidth="2"
-            strokeLinecap="round"
-            className="stroke-surface"
-          />
-        )}
-      </AnimatePresence>
-    </svg>
+      </div>
+    </li>
   );
 }
