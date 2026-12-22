@@ -16,7 +16,8 @@ router = APIRouter(prefix="/cities", tags=["cities"])
 CACHE_SECONDS = 3600
 DEFAULT_LIMIT = 1000
 MAX_LIMIT = 5000
-DEFAULT_BARRIERS_DIR = Path(__file__).resolve().parents[3] / "data" / "barriers"
+BARRIERS_RELATIVE_PATH = Path("data") / "barriers"
+DEFAULT_BARRIERS_DIR = Path(__file__).resolve().parents[3] / BARRIERS_RELATIVE_PATH
 MODELED_NOTE = (
     "Barrier records combine public municipal, crowdsourced, and OSM-inferred "
     "sources. OSM-inferred records are modeled/estimated and are not "
@@ -145,7 +146,11 @@ _BARRIER_TYPE_ALIASES: dict[str, BarrierType] = {
 
 def _barriers_dir(request: Request) -> Path:
     configured = getattr(request.app.state, "barriers_dir", None)
-    return Path(configured) if configured is not None else DEFAULT_BARRIERS_DIR
+    if configured is not None:
+        return Path(configured)
+    if DEFAULT_BARRIERS_DIR.is_dir():
+        return DEFAULT_BARRIERS_DIR
+    return Path.cwd() / BARRIERS_RELATIVE_PATH
 
 
 def _discover_city_files(barriers_dir: Path, slug: str) -> tuple[Path, ...]:

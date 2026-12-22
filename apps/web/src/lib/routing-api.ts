@@ -102,6 +102,7 @@ export type StreetRouteQuery = {
   readonly profile: string;
   readonly budget: number;
   readonly snapshotId?: string;
+  readonly equityWeighting?: boolean;
 };
 
 /** The network changed since the snapshot the caller expected. */
@@ -203,6 +204,7 @@ export function fetchStreetRoute(
     destination_lon: String(query.end.lng),
     profile: query.profile,
     budget: String(query.budget),
+    ...(query.equityWeighting === false ? { equity_weighting: "false" } : {}),
     ...(query.snapshotId ? { snapshot_id: query.snapshotId } : {}),
   });
   return getRoute(

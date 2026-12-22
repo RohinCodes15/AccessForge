@@ -3,6 +3,9 @@
 /*
 !/api
 !/requirements.txt
+!/data
+/data/*
+!/data/barriers
 !/services
 /services/*
 !/services/api

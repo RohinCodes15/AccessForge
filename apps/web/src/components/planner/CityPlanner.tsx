@@ -71,10 +71,11 @@ async function fetchPlanAt(
   dollars: number,
   snapshotId: string | undefined,
   signal: AbortSignal,
+  equityWeighting: boolean,
 ): Promise<Plan> {
   await new Promise((resolve) => setTimeout(resolve, SLIDER_REST_MS));
   signal.throwIfAborted();
-  const plan = await fetchPlan(dataset, dollars, signal);
+  const plan = await fetchPlan(dataset, dollars, signal, equityWeighting);
   if (plan.snapshot_id !== snapshotId)
     throw new Error("The city's data changed while loading. Try again.");
   return plan;
@@ -82,11 +83,12 @@ async function fetchPlanAt(
 
 export function CityPlanner() {
   const [slug, setSlug] = useState(DEFAULT_SLUG);
+  const [equityWeighting, setEquityWeighting] = useState(true);
   const [attempt, setAttempt] = useState(0);
   const city = CITIES.find((item) => item.slug === slug) ?? CITIES[0];
   const dataset: CityDataset = `city:${city.slug}`;
-  const { data: largest, error } = useLoaded(`${dataset} ${attempt}`, (signal) =>
-    fetchPlan(dataset, MAX_DOLLARS, signal),
+  const { data: largest, error } = useLoaded(`${dataset} ${attempt} ${equityWeighting}`, (signal) =>
+    fetchPlan(dataset, MAX_DOLLARS, signal, equityWeighting),
   );
   const reload = () => setAttempt((count) => count + 1);
   return (
@@ -112,10 +114,25 @@ export function CityPlanner() {
           ))}
         </select>
       </label>
+      <label className="flex min-h-11 items-center gap-3">
+        <input
+          type="checkbox"
+          checked={equityWeighting}
+          onChange={(event) => setEquityWeighting(event.target.checked)}
+        />
+        Prioritize repairs near clinics, transit stops, and schools
+      </label>
       {error ? (
         <PlanError message={error} onRetry={reload} />
       ) : largest ? (
-        <CityPlan key={dataset} city={city} dataset={dataset} largest={largest} onReload={reload} />
+        <CityPlan
+          key={dataset}
+          city={city}
+          dataset={dataset}
+          largest={largest}
+          onReload={reload}
+          equityWeighting={equityWeighting}
+        />
       ) : (
         <p role="status" className="text-muted">
           Loading the plans for {city.name}…
@@ -162,11 +179,13 @@ function CityPlan({
   dataset,
   largest,
   onReload,
+  equityWeighting,
 }: {
   readonly city: City;
   readonly dataset: CityDataset;
   /** The plan for the full budget; it loads first and sets the network on screen. */
   readonly largest: Plan;
+  readonly equityWeighting: boolean;
   readonly onReload: () => void;
 }) {
   const [dollars, setDollars] = useState(MAX_DOLLARS);
@@ -176,7 +195,7 @@ function CityPlan({
   const { data: smaller, error: planError } = useLoaded<Plan | null>(String(dollars), (signal) =>
     dollars === MAX_DOLLARS
       ? Promise.resolve(null)
-      : fetchPlanAt(dataset, dollars, snapshotId, signal),
+      : fetchPlanAt(dataset, dollars, snapshotId, signal, equityWeighting),
   );
   const plan = dollars === MAX_DOLLARS ? largest : smaller;
   const chosenIds = plan ? recommended(plan).selected_repair_ids : NO_REPAIRS;
@@ -189,7 +208,10 @@ function CityPlan({
     JSON.stringify([budget, start, end]),
     async (signal) =>
       start && end && budget !== undefined
-        ? fetchStreetRoute({ dataset, start, end, profile: PROFILE, budget, snapshotId }, signal)
+        ? fetchStreetRoute(
+            { dataset, start, end, profile: PROFILE, budget, snapshotId, equityWeighting },
+            signal,
+          )
         : null,
   );
   const routes = useMemo(
@@ -299,13 +321,6 @@ function PlanSummary({
         That can also mean nobody has recorded one yet.
       </p>
     );
-  if (!recommended(largest).selected_repair_ids.length)
-    return (
-      <p role="status" className="font-medium text-ink">
-        The planning service found no repairs that improve modeled access here for up to{" "}
-        {formatDollars(MAX_DOLLARS)}.
-      </p>
-    );
   if (!plan)
     return (
       <p role="status" className="font-medium text-ink">
@@ -317,7 +332,7 @@ function PlanSummary({
   if (!count)
     return (
       <p role="status" className="font-medium text-ink">
-        No repair that improves modeled access fits {formatDollars(dollars)}. Nothing is chosen.
+        The planner selected no repairs at {formatDollars(dollars)}.
       </p>
     );
   const cost = repairsCost(network, best.selected_repair_ids);

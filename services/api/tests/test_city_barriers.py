@@ -8,6 +8,7 @@ from conftest import UNIT_DATABASE_URL
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from accessforge_api import barriers
 from accessforge_api.config import Settings
 from accessforge_api.main import create_app
 
@@ -179,3 +180,19 @@ def test_unknown_city_slug_returns_404(slug: str) -> None:
 
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "http_error"
+
+
+def test_installed_api_reads_barriers_from_the_deployment_root(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    assets = tmp_path / barriers.BARRIERS_RELATIVE_PATH
+    assets.parent.mkdir()
+    assets.symlink_to(barriers.DEFAULT_BARRIERS_DIR, target_is_directory=True)
+    monkeypatch.setattr(barriers, "DEFAULT_BARRIERS_DIR", tmp_path / "missing")
+    monkeypatch.chdir(tmp_path)
+    with TestClient(make_app()) as client:
+        response = client.get("/cities/fremont/barriers", params={"limit": 1})
+
+    assert response.status_code == 200
+    assert response.json()["data"]["total"] > 0

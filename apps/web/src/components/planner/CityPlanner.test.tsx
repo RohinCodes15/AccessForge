@@ -166,7 +166,7 @@ describe("CityPlanner", () => {
     );
 
     setBudget(1000);
-    expect(await screen.findByText(/improves modeled access fits \$1,000/)).toBeInTheDocument();
+    expect(await screen.findByText(/selected no repairs at \$1,000/)).toBeInTheDocument();
     expect(chosenMarkers()).toEqual([]);
     expect(chosenRows()).toEqual([]);
   });
@@ -275,7 +275,7 @@ describe("CityPlanner", () => {
     );
     render(<CityPlanner />);
 
-    expect(await screen.findByText(/found no repairs that improve modeled access/)).toBeVisible();
+    expect(await screen.findByText(/The planner selected no repairs/)).toBeVisible();
     expect(screen.queryByText(/improves modeled access fits/)).not.toBeInTheDocument();
   });
 
@@ -333,5 +333,27 @@ describe("Dollar costs", () => {
     expect(
       tripPast({ ...network, nodes, destinations: [aside, ...network.destinations] }, "r1"),
     ).toEqual({ origin: "home", destination: "clinic" });
+  });
+});
+
+it("uses the same equity setting for the city plan and before/after route", async () => {
+  await renderPlanner();
+  const toggle = screen.getByRole("checkbox", { name: /prioritize repairs/i });
+  expect(toggle).toBeChecked();
+
+  await userEvent.click(toggle);
+
+  await waitFor(() => {
+    const requests = fetchMock.mock.calls.map(([url]) => String(url));
+    expect(
+      requests.some(
+        (url) => url.includes("/planning/plans") && url.includes("equity_weighting=false"),
+      ),
+    ).toBe(true);
+    expect(
+      requests.some(
+        (url) => url.includes("/routing/city-analysis") && url.includes("equity_weighting=false"),
+      ),
+    ).toBe(true);
   });
 });
