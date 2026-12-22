@@ -178,7 +178,7 @@ function EndSelect({
         {isNextOnMap ? (
           <span className="ml-auto flex items-center gap-1.5 text-caption font-semibold text-accent">
             <MapPin aria-hidden="true" className="size-4" />
-            Or click the map
+            Or pick on the map
           </span>
         ) : null}
       </span>

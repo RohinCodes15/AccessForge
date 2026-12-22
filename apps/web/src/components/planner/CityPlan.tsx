@@ -213,7 +213,7 @@ export function CityPlan({
           {DAY.format(new Date(saved.computed_at))}. They give repairs near clinics, transit stops
           and schools more weight.
           {hasMap
-            ? " Trips run between the listed homes and places; a click on the map picks the nearest one."
+            ? " Trips run between the listed homes and places; pick a spot on the map and the nearest one is used."
             : ""}
         </Notice>
       ) : null}

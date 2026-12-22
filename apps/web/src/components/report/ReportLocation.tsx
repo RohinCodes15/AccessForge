@@ -30,8 +30,8 @@ export function ReportLocation({ draft, errors, onEdit, onSelect }: Props) {
     <fieldset className="min-w-0">
       <legend className="af-h3">Location</legend>
       <p id="location-help" className="mt-1.5 max-w-[62ch] text-small text-muted">
-        Click the map to drop the pin. With a keyboard, focus the map, pan with the arrow keys, then
-        choose “Use map center”. You can also type the coordinates.
+        Tap or click the map to drop the pin. With a keyboard, focus the map, pan with the arrow
+        keys, then choose “Use map center”. You can also type the coordinates.
       </p>
       <div className="mt-4 overflow-hidden rounded-card shadow-card ring-1 ring-ink/12">
         <BarrierMap

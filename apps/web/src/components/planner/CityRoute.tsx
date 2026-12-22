@@ -60,10 +60,10 @@ export function StopPicker({
     <div className="space-y-5">
       <div>
         <p aria-hidden="true" className="mb-2 text-small font-semibold text-ink">
-          Click the map to set your
+          Use the map to set your
         </p>
         <Segments
-          label="Click the map to set your"
+          label="Use the map to set your"
           segments={STOP_KEYS.map((key) => ({ value: key, label: STOP_LABELS[key] }))}
           value={active}
           onChange={onActiveChange}
