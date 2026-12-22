@@ -43,6 +43,7 @@ export function ReportLocation({ draft, errors, onEdit, onSelect }: Props) {
           placeTypes={placeTypes}
           className="h-80 sm:h-[26rem]"
           isFlyover
+          isInPage
         />
       </div>
       <details className="group mt-3">

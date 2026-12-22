@@ -386,45 +386,35 @@ describe("BarrierMap cityscape", () => {
     expect(map.setSky).toHaveBeenCalledOnce();
   });
 
-  it("leaves the wheel to the page where the map is one field of a form", async () => {
-    // Arrange & Act
-    render(<BarrierMap barriers={[]} selectedId={null} onSelect={() => {}} />);
-    const browsing = await createdMap();
-    render(
-      <BarrierMap
-        barriers={[]}
-        selectedId={null}
-        onSelect={() => {}}
-        onLocationSelect={() => {}}
-      />,
-    );
-    await waitFor(() => expect(fakeMapControl.instances).toHaveLength(2));
-
-    // Assert
-    expect(browsing.options.cooperativeGestures).toBe(false);
-    expect(fakeMapControl.instances[1].options.cooperativeGestures).toBe(true);
-  });
-
-  it("lets one finger move the location picker on a touch screen", async () => {
+  it.each([
+    { map: "a map that fills its page", isTouch: false, props: {}, scrolls: false },
+    { map: "a map inside a page", isTouch: false, props: { isInPage: true }, scrolls: true },
+    { map: "a map inside a page", isTouch: true, props: { isInPage: true }, scrolls: true },
+    {
+      map: "a location picker",
+      isTouch: false,
+      props: { isInPage: true, onLocationSelect: () => {} },
+      scrolls: true,
+    },
+    {
+      map: "a location picker",
+      isTouch: true,
+      props: { isInPage: true, onLocationSelect: () => {} },
+      scrolls: false,
+    },
+  ])("$map, touch $isTouch: the page scrolls past it: $scrolls", async (row) => {
     // Arrange
     vi.stubGlobal("matchMedia", (query: string) => ({
-      matches: query.includes("coarse"),
+      matches: row.isTouch && query.includes("coarse"),
       addEventListener: () => {},
       removeEventListener: () => {},
     }));
 
     // Act
-    render(
-      <BarrierMap
-        barriers={[]}
-        selectedId={null}
-        onSelect={() => {}}
-        onLocationSelect={() => {}}
-      />,
-    );
+    render(<BarrierMap barriers={[]} selectedId={null} onSelect={() => {}} {...row.props} />);
 
     // Assert
-    expect((await createdMap()).options.cooperativeGestures).toBe(false);
+    expect((await createdMap()).options.cooperativeGestures).toBe(row.scrolls);
     vi.unstubAllGlobals();
   });
 
@@ -592,17 +582,9 @@ describe("BarrierMap flyover", () => {
     expect(screen.queryByRole("button", { name: "Skip animation" })).not.toBeInTheDocument();
   });
 
-  it("flies on while someone scrolls the page past the location picker", async () => {
+  it("flies on while someone scrolls the page past the map", async () => {
     // Arrange
-    render(
-      <BarrierMap
-        barriers={[]}
-        selectedId={null}
-        onSelect={() => {}}
-        onLocationSelect={() => {}}
-        isFlyover
-      />,
-    );
+    render(<BarrierMap barriers={[]} selectedId={null} onSelect={() => {}} isInPage isFlyover />);
     const map = await createdMap();
     act(() => map.emit("load"));
 

@@ -81,7 +81,9 @@ describe("ReportForm", () => {
   it("opens the location map with the same zoom-in flyover as the homepage", async () => {
     const { map } = await loadedForm();
 
-    expect(map.options).toEqual(expect.objectContaining({ pitch: 0, zoom: 11.5 }));
+    expect(map.options).toEqual(
+      expect.objectContaining({ pitch: 0, zoom: 11.5, cooperativeGestures: true }),
+    );
     expect(map.flyTo).toHaveBeenCalledWith(expect.objectContaining({ pitch: 70 }));
   });
 

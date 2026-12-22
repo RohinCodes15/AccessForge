@@ -62,12 +62,15 @@ export function LiveReports({
   initialFilter = NO_FILTER,
   review,
   header,
+  isInPage,
 }: {
   readonly initialFilter?: BarrierFilter;
   /** Reviewer-only controls for the selected report; `reload` refreshes the queue. */
   readonly review?: (report: Barrier, reload: () => void) => ReactNode;
   /** The page's name and controls. */
   readonly header: ReactNode;
+  /** Comes after other parts of its page, which then scrolls past the map. */
+  readonly isInPage?: boolean;
 }) {
   const [filter, setFilter] = useState<BarrierFilter>(initialFilter);
   const [page, setPage] = useState(1);
@@ -169,6 +172,7 @@ export function LiveReports({
         detailActions: detail && review ? review(detail, reload) : undefined,
       }}
       header={header}
+      isInPage={isInPage}
       status={
         hasNoReports ? (
           <NoReportsYet />

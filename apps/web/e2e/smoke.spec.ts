@@ -50,6 +50,18 @@ for (const width of VIEWPORT_WIDTHS) {
   });
 }
 
+for (const path of ["/planner", "/routes", "/report", "/verify"]) {
+  test(`the wheel scrolls ${path} past the map inside it`, async ({ page }) => {
+    await page.goto(path);
+    await page.locator(".maplibregl-canvas").hover();
+    const start = await page.evaluate(() => window.scrollY);
+
+    await page.mouse.wheel(0, 300);
+
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(start);
+  });
+}
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 

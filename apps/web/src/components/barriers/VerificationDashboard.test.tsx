@@ -59,7 +59,10 @@ it("defaults to pending and shows report facts, provenance, and read-only access
   ).toHaveTextContent("Only signed-in reviewers can verify or reject them");
   expect(screen.queryByRole("button", { name: /approve|reject/i })).not.toBeInTheDocument();
   await waitFor(() => expect(fakeMapControl.instances).toHaveLength(1));
-  act(() => fakeMapControl.instances[0].emit("load"));
+  const [map] = fakeMapControl.instances;
+  // The queue comes under a card, so the wheel must not stop at its map.
+  expect(map.options.cooperativeGestures).toBe(true);
+  act(() => map.emit("load"));
   expect(await axeViolations(container)).toEqual([]);
 });
 

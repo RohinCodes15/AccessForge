@@ -40,6 +40,8 @@ type BarrierMapProps = {
   readonly inset?: MapInset;
   /** Opens with a 3D camera flyover instead of framing the markers. */
   readonly isFlyover?: boolean;
+  /** Stands between other parts of its page, so the page scrolls past it. */
+  readonly isInPage?: boolean;
   /** City to open on. Without it the map opens on Fremont and locks to the pilot streets. */
   readonly center?: LngLat;
 };
@@ -62,6 +64,7 @@ export function BarrierMap({
   placeTypes: { hiddenTypes, setPlaces },
   inset = NO_INSET,
   isFlyover = false,
+  isInPage = false,
   center,
 }: BarrierMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -76,8 +79,8 @@ export function BarrierMap({
       isFlyover,
       // The location picker stays top-down, so a tap lands where it looks like it lands.
       isTilted: !isPicker,
-      // It is one field of a long form. One finger still aims it, for hands that cannot use two.
-      isCooperative: isPicker && !isTouch,
+      // One finger still aims the picker, for hands that cannot use two.
+      isCooperative: isInPage && !(isPicker && isTouch),
     },
   );
   const isPilotMap = center === undefined;

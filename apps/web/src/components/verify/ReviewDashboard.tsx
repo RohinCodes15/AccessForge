@@ -56,6 +56,7 @@ export function ReviewDashboard() {
       </div>
       <div className={reviewer ? "print:hidden" : undefined}>
         <LiveReports
+          isInPage
           initialFilter={{ type: "all", state: "unverified" }}
           header={
             <>

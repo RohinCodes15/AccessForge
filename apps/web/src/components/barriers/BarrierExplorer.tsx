@@ -57,6 +57,7 @@ export function BarrierExplorer({
   footer,
   places,
   noun = "sample barriers.",
+  isInPage,
   center,
 }: {
   readonly barriers: readonly Barrier[];
@@ -77,6 +78,8 @@ export function BarrierExplorer({
   readonly places?: ReactNode;
   /** What `barriers` are, ending the "Showing x of y" line. */
   readonly noun?: string;
+  /** Comes after other parts of its page, which then scrolls past the map. */
+  readonly isInPage?: boolean;
   readonly center?: LngLat;
 }) {
   const [localFilter, setFilter] = useState<BarrierFilter>(NO_FILTER);
@@ -138,6 +141,7 @@ export function BarrierExplorer({
             placeTypes={placeTypes}
             inset={inset}
             isFlyover
+            isInPage={isInPage}
             center={center}
           />
         </>
@@ -205,7 +209,7 @@ function TabPanel({
       hidden={tab !== selected}
       // Scrolls on its own beside the map, so the keyboard has to be able to reach it.
       tabIndex={0}
-      className="af-fade relative min-h-0 flex-1 pt-5 -outline-offset-4 lg:overflow-y-auto lg:overscroll-contain lg:px-5 lg:pb-12 lg:mask-b-from-[calc(100%-3rem)]"
+      className="af-fade relative min-h-0 flex-1 pt-5 -outline-offset-4 lg:overflow-y-auto lg:px-5 lg:pb-12 lg:mask-b-from-[calc(100%-3rem)]"
     >
       {children}
     </div>
