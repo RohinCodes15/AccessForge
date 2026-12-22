@@ -312,7 +312,7 @@ describe("CityPlanner", () => {
     expect(await screen.findByText(/Chosen: 2 repairs,/)).toBeInTheDocument();
   });
 
-  it("shows the saved plan, with its date, when the service is offline", async () => {
+  it("shows the saved plan, with its date, when the service has none", async () => {
     // Arrange
     const file = readFileSync("public/plans/fremont.json", "utf8");
     fetchMock.mockImplementation(async (url: string) =>
@@ -323,7 +323,7 @@ describe("CityPlanner", () => {
     const { container } = render(<CityPlanner />);
 
     // Assert: the pair of repairs that only help together, and a lamp at its price.
-    expect(await screen.findByText(/live planning service is offline/)).toHaveTextContent(/20\d\d/);
+    expect(await screen.findByText(/worked out in advance on/)).toHaveTextContent(/20\d\d/);
     expect(screen.getByText(/Chosen: 2 repairs, .*Typical cost \$8,872/)).toBeInTheDocument();
     const lamps = () => container.querySelectorAll('[style*="--at"][data-lit]');
     expect(lamps()).toHaveLength(1);

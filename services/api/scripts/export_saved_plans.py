@@ -35,11 +35,13 @@ from accessforge_engine.optimization import COST_PERTURBATION_FRACTION, ENGINE_V
 
 from accessforge_api.config import Settings
 from accessforge_api.database import make_engine
-from accessforge_api.pilot_network import PilotNetwork, load_pilot_network
+from accessforge_api.mapped_barriers import with_mapped_barriers
+from accessforge_api.pilot_network import STEPS_TYPE, PilotNetwork, load_pilot_network
 from accessforge_api.pilot_plans import CITY_METRIC_SRIDS
 from accessforge_api.planning_adapter import (
     DEMO_SEED,
     _network_view,
+    if_the_map_is_right,
     network_snapshot_id,
 )
 from accessforge_api.planning_schemas import PlanningDataset
@@ -93,14 +95,7 @@ def _load(city: str) -> tuple[PlanningDataset, PilotNetwork]:
     pilot = load_pilot_network(engine, srid) if srid else load_pilot_network(engine)
     if pilot is None:
         raise SystemExit(f"No network is loaded for {city}.")
-    return dataset, pilot
-
-
-def _if_the_map_is_right(instance: ProblemInstance) -> ProblemInstance:
-    return replace(
-        instance,
-        barriers=tuple(replace(b, presence_prob=1.0) for b in instance.barriers),
-    )
+    return dataset, with_mapped_barriers(pilot, city)
 
 
 # Forked workers inherit the network, whose read-only attribute maps cannot be pickled.
@@ -265,7 +260,7 @@ def _trip_ends(pilot: PilotNetwork, opened: list[Trip]) -> tuple[list[str], list
 
 def _short_trips(instance: ProblemInstance, places: set[str]) -> list[tuple[str, str]]:
     graph = build_graph(
-        _if_the_map_is_right(instance),
+        if_the_map_is_right(instance),
         WHEELCHAIR,
         directed=False,
         present_barrier_ids=None,
@@ -302,7 +297,7 @@ class _Exporter:
             self.pilot.network, self.pilot.destination_names, self.pilot.cost_sources
         )
         at = self.pilot.coordinates
-        sources = [source.model_dump() for source in view.repairs[0].cost_sources]
+        sources = list(dict.fromkeys(s for r in view.repairs for s in r.cost_sources))
         return {
             "nodes": [
                 [round(node.x_m, 1), round(node.y_m, 1)]
@@ -328,10 +323,11 @@ class _Exporter:
                     r.cost,
                     r.cost_low,
                     r.cost_high,
+                    [sources.index(source) for source in r.cost_sources],
                 ]
                 for r in view.repairs
             ],
-            "cost_sources": sources,
+            "cost_sources": [source.model_dump() for source in sources],
             "origins": [
                 [o.id, self.nodes[o.node_id], o.weight, o.group] for o in view.origins
             ],
@@ -442,13 +438,17 @@ class _Exporter:
 
 def export(city: str) -> dict[str, object]:
     dataset, pilot = _load(city)
-    if any(b.presence_prob == 1 for b in pilot.network.instance.barriers):
+    # Stairs always count as present; only a report can be confirmed by someone.
+    if any(
+        b.presence_prob == 1 and b.type != STEPS_TYPE
+        for b in pilot.network.instance.barriers
+    ):
         # The file has no place for a barrier someone has confirmed; the website reads all as unverified.
         raise SystemExit(
             f"{city} has confirmed barriers, which a saved plan cannot show."
         )
     exporter = _Exporter(dataset, pilot)
-    instance = _if_the_map_is_right(pilot.network.instance)
+    instance = if_the_map_is_right(pilot.network.instance)
     networks = (pilot.network.instance, instance)
     with ProcessPoolExecutor(
         WORKERS, get_context("fork"), _start_worker, networks

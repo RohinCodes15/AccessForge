@@ -209,16 +209,20 @@ export function CityPlan({
       {hasMap ? <PlanMapKey /> : null}
       {opening.bundled_network && (
         <p className="text-small text-muted">
-          This plan uses a bundled OpenStreetMap focus area with modeled sample origins. It counts
-          only stairs and raised curbs tagged in OpenStreetMap, not the barriers on the city&apos;s
-          own map.
+          This plan covers about 2 by 2 kilometers of OpenStreetMap streets. Its homes are sample
+          points, not real addresses.
         </p>
       )}
+      <p className="text-small text-muted">
+        In this plan stairs, raised curbs and mapped barriers rated 3 or higher block a wheelchair
+        route. Milder and unrated barriers stay on the city&apos;s map but do not change the plan.
+        An obstacle or broken surface is priced at the benchmark for grinding one raised joint, so
+        the real repair may cost far more.
+      </p>
       {saved ? (
         <Notice label="Saved plan">
-          The live planning service is offline, so these are the plans the same engine worked out on{" "}
-          {DAY.format(new Date(saved.computed_at))}. They give repairs near clinics, transit stops
-          and schools more weight.
+          These plans were worked out in advance on {DAY.format(new Date(saved.computed_at))}. They
+          give repairs near clinics, transit stops and schools more weight.
           {hasMap
             ? " Trips run between the listed homes and places; pick a spot on the map and the nearest one is used."
             : ""}

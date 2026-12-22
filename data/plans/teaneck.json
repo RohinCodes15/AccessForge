@@ -1,0 +1,160 @@
+{
+ "city": "teaneck",
+ "snapshot_id": "055fff9361622a53166be882096e8637a9e8b737ad3241d0a892c9f4b1654bcc",
+ "weighted": [
+  {
+   "budget": 250,
+   "repair_ids": [
+    "repair:map:ps-teaneck-24320",
+    "repair:map:ps-teaneck-4634"
+   ]
+  },
+  {
+   "budget": 500,
+   "repair_ids": [
+    "repair:map:ps-teaneck-19802",
+    "repair:map:ps-teaneck-22240",
+    "repair:map:ps-teaneck-24320",
+    "repair:map:ps-teaneck-24589",
+    "repair:map:ps-teaneck-4634"
+   ]
+  },
+  {
+   "budget": 750,
+   "repair_ids": [
+    "repair:map:ps-teaneck-19802",
+    "repair:map:ps-teaneck-22240",
+    "repair:map:ps-teaneck-24320",
+    "repair:map:ps-teaneck-3232",
+    "repair:map:ps-teaneck-3253",
+    "repair:map:ps-teaneck-3255",
+    "repair:map:ps-teaneck-4634"
+   ]
+  },
+  {
+   "budget": 1000,
+   "repair_ids": [
+    "repair:map:ps-teaneck-1656",
+    "repair:map:ps-teaneck-19802",
+    "repair:map:ps-teaneck-22240",
+    "repair:map:ps-teaneck-24320",
+    "repair:map:ps-teaneck-24589",
+    "repair:map:ps-teaneck-3232",
+    "repair:map:ps-teaneck-3253",
+    "repair:map:ps-teaneck-3255",
+    "repair:map:ps-teaneck-4634"
+   ]
+  },
+  {
+   "budget": 5500,
+   "repair_ids": [
+    "repair:map:ps-teaneck-1656",
+    "repair:map:ps-teaneck-18959",
+    "repair:map:ps-teaneck-19802",
+    "repair:map:ps-teaneck-22240",
+    "repair:map:ps-teaneck-23870",
+    "repair:map:ps-teaneck-24320",
+    "repair:map:ps-teaneck-24589",
+    "repair:map:ps-teaneck-3232",
+    "repair:map:ps-teaneck-3253",
+    "repair:map:ps-teaneck-3255",
+    "repair:map:ps-teaneck-4634"
+   ]
+  },
+  {
+   "budget": 10000,
+   "repair_ids": [
+    "repair:map:ps-teaneck-1656",
+    "repair:map:ps-teaneck-18959",
+    "repair:map:ps-teaneck-19802",
+    "repair:map:ps-teaneck-22238",
+    "repair:map:ps-teaneck-22240",
+    "repair:map:ps-teaneck-23870",
+    "repair:map:ps-teaneck-24320",
+    "repair:map:ps-teaneck-24589",
+    "repair:map:ps-teaneck-3232",
+    "repair:map:ps-teaneck-3253",
+    "repair:map:ps-teaneck-3255",
+    "repair:map:ps-teaneck-4634"
+   ]
+  }
+ ],
+ "unweighted": [
+  {
+   "budget": 250,
+   "repair_ids": [
+    "repair:map:ps-teaneck-22240",
+    "repair:map:ps-teaneck-4634"
+   ]
+  },
+  {
+   "budget": 500,
+   "repair_ids": [
+    "repair:map:ps-teaneck-1656",
+    "repair:map:ps-teaneck-19802",
+    "repair:map:ps-teaneck-22240",
+    "repair:map:ps-teaneck-24320",
+    "repair:map:ps-teaneck-4634"
+   ]
+  },
+  {
+   "budget": 750,
+   "repair_ids": [
+    "repair:map:ps-teaneck-19802",
+    "repair:map:ps-teaneck-22240",
+    "repair:map:ps-teaneck-24320",
+    "repair:map:ps-teaneck-3232",
+    "repair:map:ps-teaneck-3253",
+    "repair:map:ps-teaneck-3255",
+    "repair:map:ps-teaneck-4634"
+   ]
+  },
+  {
+   "budget": 1000,
+   "repair_ids": [
+    "repair:map:ps-teaneck-1656",
+    "repair:map:ps-teaneck-19802",
+    "repair:map:ps-teaneck-22240",
+    "repair:map:ps-teaneck-24320",
+    "repair:map:ps-teaneck-24589",
+    "repair:map:ps-teaneck-3232",
+    "repair:map:ps-teaneck-3253",
+    "repair:map:ps-teaneck-3255",
+    "repair:map:ps-teaneck-4634"
+   ]
+  },
+  {
+   "budget": 5500,
+   "repair_ids": [
+    "repair:map:ps-teaneck-1656",
+    "repair:map:ps-teaneck-18959",
+    "repair:map:ps-teaneck-19802",
+    "repair:map:ps-teaneck-22240",
+    "repair:map:ps-teaneck-23870",
+    "repair:map:ps-teaneck-24320",
+    "repair:map:ps-teaneck-24589",
+    "repair:map:ps-teaneck-3232",
+    "repair:map:ps-teaneck-3253",
+    "repair:map:ps-teaneck-3255",
+    "repair:map:ps-teaneck-4634"
+   ]
+  },
+  {
+   "budget": 10000,
+   "repair_ids": [
+    "repair:map:ps-teaneck-1656",
+    "repair:map:ps-teaneck-18959",
+    "repair:map:ps-teaneck-19802",
+    "repair:map:ps-teaneck-21962",
+    "repair:map:ps-teaneck-22240",
+    "repair:map:ps-teaneck-23870",
+    "repair:map:ps-teaneck-24320",
+    "repair:map:ps-teaneck-24589",
+    "repair:map:ps-teaneck-3232",
+    "repair:map:ps-teaneck-3253",
+    "repair:map:ps-teaneck-3255",
+    "repair:map:ps-teaneck-4634"
+   ]
+  }
+ ]
+}

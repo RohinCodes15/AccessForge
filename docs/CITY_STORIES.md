@@ -1,6 +1,6 @@
 # City Stories
 
-AccessForge maps real Project Sidewalk barriers in eight cities—Washington, DC, Seattle, Chicago, St. Louis, Columbus, Paterson, Pittsburgh, and Teaneck—plus an OpenStreetMap fallback for Fremont. Its repair plans are modeled on OpenStreetMap streets, and in the newly added cities they do not use the Project Sidewalk barriers yet. The three stories below highlight the real-world legal, maintenance, and budget pressures behind three of the newly added cities.
+AccessForge maps real Project Sidewalk barriers in eight cities—Washington, DC, Seattle, Chicago, St. Louis, Columbus, Paterson, Pittsburgh, and Teaneck—plus an OpenStreetMap fallback for Fremont. Its repair plans are modeled on OpenStreetMap streets, and count the Project Sidewalk barriers that volunteers rated 3 or higher. The three stories below highlight the real-world legal, maintenance, and budget pressures behind three of the newly added cities.
 
 > All facts below come from the linked public reporting and municipal records. AccessForge's own barrier counts, repair cost estimates, and route scores are modeled planning estimates, not official ADA inspections or contractor bids.
 

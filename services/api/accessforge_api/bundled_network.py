@@ -1,7 +1,9 @@
 """Read an attributed, offline OSM street extract."""
 
 import json
+from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
 from accessforge_engine.contract import (
     Barrier,
@@ -17,17 +19,37 @@ from accessforge_engine.synthetic import SyntheticNetwork
 from .pilot_network import PROFILES, STEPS_SEVERITY, PilotNetwork
 
 NETWORKS_PATH = Path("data") / "networks"
+PLANS_PATH = Path("data") / "plans"
 REPO_ROOT = Path(__file__).resolve().parents[3]
 MAX_SAMPLE_ORIGINS = 24
+MAX_CITIES = 16
+
+
+def _bundled_file(folder: Path, slug: str) -> Path | None:
+    paths = (root / folder / f"{slug}.json" for root in (REPO_ROOT, Path.cwd()))
+    return next((path for path in paths if path.is_file()), None)
 
 
 def load_bundled_network(slug: str) -> PilotNetwork | None:
     """Return None when no reviewed extract was bundled for the city."""
-    for root in (REPO_ROOT, Path.cwd()):
-        path = root / NETWORKS_PATH / f"{slug}.json"
-        if path.is_file():
-            return _read_network(path, slug)
-    return None
+    path = _bundled_file(NETWORKS_PATH, slug)
+    return _read_network(path, slug) if path else None
+
+
+@lru_cache(maxsize=MAX_CITIES)
+def _bundled_plans(slug: str) -> dict[str, list[dict[str, Any]]]:
+    path = _bundled_file(PLANS_PATH, slug)
+    if path is None:
+        raise ValueError(f"No plans were worked out for {slug}")
+    plans: dict[str, list[dict[str, Any]]] = json.loads(path.read_text("utf-8"))
+    return plans
+
+
+def bundled_choice(slug: str, budget: float, equity_weighting: bool) -> tuple[str, ...]:
+    """The repairs scripts/plan_bundled_cities.py chose for the largest budget within this one."""
+    plans = _bundled_plans(slug)["weighted" if equity_weighting else "unweighted"]
+    affordable = [plan["repair_ids"] for plan in plans if plan["budget"] <= budget]
+    return tuple(affordable[-1]) if affordable else ()
 
 
 def _read_network(path: Path, slug: str) -> PilotNetwork:

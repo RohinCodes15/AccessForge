@@ -251,8 +251,8 @@ function DataNotice({
       <p className="mt-1">Modeled path. Not checked on site and not a safe route.</p>
       {savedAt ? (
         <p className="mt-1">
-          The live service is offline, so these are routes the same engine worked out on{" "}
-          {DAY.format(new Date(savedAt))} between some of the homes and places.
+          These routes were worked out in advance on {DAY.format(new Date(savedAt))} between some of
+          the homes and places.
         </p>
       ) : null}
       {/* Full provenance stays one click away; the visible line keeps the key caveats. */}
@@ -262,7 +262,7 @@ function DataNotice({
         </summary>
         <p className="max-w-[78ch] text-muted">
           {isCityDataset(dataset)
-            ? "Streets and destinations come from OpenStreetMap, homes from the 2020 Census. The raised curbs are mapped in OpenStreetMap and not checked on site."
+            ? "Streets, stairs, raised curbs and destinations come from OpenStreetMap. Where Project Sidewalk covers the city, its barriers rated 3 or higher count too. Homes come from the 2020 Census or are sample points. AccessForge has not checked the barriers on site."
             : "Streets, barriers and destinations here are generated."}{" "}
           A route is a modeled path over this network. It is not checked on site and is not a
           safe-route determination.

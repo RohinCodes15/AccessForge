@@ -1,0 +1,52 @@
+{
+ "city": "st-louis",
+ "snapshot_id": "db1f54e07f4a6bd6348fa495c1244acfe8de7cc797037f936e4d591029e8ee68",
+ "weighted": [
+  {
+   "budget": 250,
+   "repair_ids": [
+    "repair:map:ps-st-louis-99461"
+   ]
+  },
+  {
+   "budget": 4750,
+   "repair_ids": [
+    "repair:map:ps-st-louis-42650",
+    "repair:map:ps-st-louis-42683",
+    "repair:map:ps-st-louis-99461"
+   ]
+  },
+  {
+   "budget": 9000,
+   "repair_ids": [
+    "repair:map:ps-st-louis-67541",
+    "repair:map:ps-st-louis-67544",
+    "repair:map:ps-st-louis-99461"
+   ]
+  }
+ ],
+ "unweighted": [
+  {
+   "budget": 250,
+   "repair_ids": [
+    "repair:map:ps-st-louis-99461"
+   ]
+  },
+  {
+   "budget": 4750,
+   "repair_ids": [
+    "repair:map:ps-st-louis-42650",
+    "repair:map:ps-st-louis-42683",
+    "repair:map:ps-st-louis-99461"
+   ]
+  },
+  {
+   "budget": 9000,
+   "repair_ids": [
+    "repair:map:ps-st-louis-67541",
+    "repair:map:ps-st-louis-67544",
+    "repair:map:ps-st-louis-99461"
+   ]
+  }
+ ]
+}

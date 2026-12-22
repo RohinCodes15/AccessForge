@@ -428,7 +428,7 @@ describe("on a city's map while the live service is down", () => {
   it("says so, and draws the saved trip once it is checked", async () => {
     const user = userEvent.setup();
     const map = await openSavedFremont();
-    expect(screen.getByText(/The live service is offline/)).toBeInTheDocument();
+    expect(screen.getByText(/worked out in advance on/)).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Start" })).toBeInTheDocument();
 
     await checkRoute(user);

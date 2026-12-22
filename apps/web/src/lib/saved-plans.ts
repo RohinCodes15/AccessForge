@@ -88,6 +88,8 @@ export type SavedPlans = {
       cost: number,
       low: number,
       high: number,
+      /** Indexes into `cost_sources`. */
+      sources: readonly number[],
     ])[];
     readonly cost_sources: readonly { tier: string; name: string; url: string }[];
     readonly origins: readonly (readonly [
@@ -117,8 +119,7 @@ const FILES: Readonly<Record<string, string>> = {
   "city:dc": "dc",
   "city:seattle": "seattle",
 };
-const NOT_SAVED =
-  "The planning service is offline and this trip was not saved. Choose one of the listed places.";
+const NOT_SAVED = "This trip was not worked out in advance. Choose one of the listed places.";
 
 const nodeId = (index: number) => `n${index}`;
 const edgeId = (index: number) => `e${index}`;
@@ -167,13 +168,13 @@ function savedNetwork(saved: SavedPlans): Network {
       type,
       severity,
     })),
-    repairs: repairs.map(([fixes, cost, cost_low, cost_high], index) => ({
+    repairs: repairs.map(([fixes, cost, cost_low, cost_high, sources], index) => ({
       id: repairId(index),
       barrier_ids: fixes.map(barrierId),
       cost,
       cost_low,
       cost_high,
-      cost_sources,
+      cost_sources: sources.map((source) => cost_sources[source]!),
     })),
     origins: origins.map(([id, node, weight, group]) => ({
       id,

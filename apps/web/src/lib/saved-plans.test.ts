@@ -29,6 +29,21 @@ describe("the saved plans", () => {
     expect(enough.accessibility_after).toBe(FREMONT.access_before + enough.delta_a);
   });
 
+  it.each(CITIES.map((city) => [city.dataset, city] as const))(
+    "recommend repairs in %s at $10,000, each with the sources of its own price",
+    (_name, saved) => {
+      const plan = savedPlan(saved, 10_000);
+      const { selected_repair_ids: chosen } = recommended(plan);
+
+      expect(chosen.length).toBeGreaterThan(0);
+      for (const id of chosen) {
+        const { cost, cost_sources } = plan.network.repairs.find((repair) => repair.id === id)!;
+        const isRamp = cost_sources!.some(({ name }) => /curb ramp/i.test(name));
+        expect(isRamp).toBe(cost > 1_000);
+      }
+    },
+  );
+
   it("say which repairs only help together", () => {
     const [first, second] = recommended(savedPlan(FREMONT, PAIR_COST)).explanations;
 
@@ -124,7 +139,9 @@ describe("the saved plans", () => {
   it("explain a trip that was not saved", () => {
     const query = { start: "nowhere", end: "d0", profile: "wheelchair", budget: 0 };
 
-    expect(() => savedStreetRoute(FREMONT, query)).toThrow(/this trip was not saved/);
+    expect(() => savedStreetRoute(FREMONT, query)).toThrow(
+      /this trip was not worked out in advance/i,
+    );
   });
 });
 

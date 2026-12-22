@@ -6,13 +6,14 @@ No selection logic here.
 import hashlib
 import json
 from collections.abc import Mapping
-from dataclasses import fields, is_dataclass
+from dataclasses import fields, is_dataclass, replace
 from enum import Enum
 from functools import lru_cache
 from math import fsum
 
 from accessforge_engine import EvaluationMetrics, SolveParams, evaluate, solve
 from accessforge_engine.baselines import BASELINE_METHODS, select_baseline
+from accessforge_engine.contract import ProblemInstance
 from accessforge_engine.evaluation import evaluate_route_impacts
 from accessforge_engine.optimization import (
     COST_PERTURBATION_FRACTION,
@@ -186,6 +187,14 @@ def _method_plan(
     return plan, metrics
 
 
+def if_the_map_is_right(instance: ProblemInstance) -> ProblemInstance:
+    """Every recorded barrier counts as present; nobody has checked them on site."""
+    return replace(
+        instance,
+        barriers=tuple(replace(b, presence_prob=1.0) for b in instance.barriers),
+    )
+
+
 def network_snapshot_id(network: SyntheticNetwork) -> str:
     """SHA-256 of the exact instance and engine version that plans and routes evaluate."""
     payload = {"engine_version": ENGINE_VERSION, "instance": network.instance}
@@ -219,14 +228,19 @@ def _city_greedy_plan(
     budget: float,
     time_limit_s: float,
     priority_repair_ids: frozenset[str],
+    chosen: tuple[str, ...] | None,
 ) -> tuple[MethodPlanView, EvaluationMetrics]:
     method = PlanningMethod.greedy
     params = SolveParams(
         budget, method.value, DEMO_SCENARIOS, DEMO_SEED, None, time_limit_s
     )
-    selected, metrics = greedy_with_deadline(
-        network.instance, params, priority_repair_ids=priority_repair_ids
-    )
+    if chosen is None:
+        selected, metrics = greedy_with_deadline(
+            network.instance, params, priority_repair_ids=priority_repair_ids
+        )
+    else:
+        selected = chosen
+        metrics = evaluate(if_the_map_is_right(network.instance), chosen, params)
     return MethodPlanView(
         method=method,
         selected_repair_ids=selected,
@@ -249,9 +263,12 @@ def build_plan(
     *,
     priority_repair_ids: frozenset[str] = frozenset(),
     cost_sources: Mapping[str, tuple[CostSource, ...]] | None = None,
+    chosen: tuple[str, ...] | None = None,
 ) -> PlanView:
+    """`chosen` is a plan worked out earlier; without it the engine searches now."""
     if (
-        not priority_repair_ids
+        chosen is None
+        and not priority_repair_ids
         and len(network.instance.repairs) <= SMALL_PLAN_MAX_REPAIRS
         and len(network.instance.edges) <= SMALL_PLAN_MAX_EDGES
     ):
@@ -261,7 +278,9 @@ def build_plan(
         )
     else:
         results = (
-            _city_greedy_plan(network, budget, time_limit_s, priority_repair_ids),
+            _city_greedy_plan(
+                network, budget, time_limit_s, priority_repair_ids, chosen
+            ),
         )
     return PlanView(
         dataset=dataset,

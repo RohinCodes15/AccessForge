@@ -17,7 +17,8 @@ from types import MappingProxyType
 
 from sqlalchemy import Engine
 
-from .bundled_network import load_bundled_network
+from .bundled_network import bundled_choice, load_bundled_network
+from .mapped_barriers import with_mapped_barriers
 from .pilot_network import PilotNetwork, load_pilot_network
 from .planning_adapter import build_plan
 from .planning_schemas import PlanningDataset, PlanView
@@ -71,6 +72,7 @@ def compute_snapshot(
 def _build_snapshot(
     pilot: PilotNetwork, dataset: PlanningDataset, barriers_as_of: datetime | None
 ) -> PilotSnapshot:
+    pilot = with_mapped_barriers(pilot, _slug(dataset))
     budgets = (0.0,) if pilot.bundled else PILOT_BUDGETS
     plans = {
         budget: build_plan(
@@ -80,6 +82,7 @@ def _build_snapshot(
             PILOT_TIME_LIMIT_S,
             pilot.destination_names,
             cost_sources=pilot.cost_sources,
+            chosen=() if pilot.bundled else None,
         ).model_copy(update={"barriers_as_of": barriers_as_of})
         for budget in budgets
     }
@@ -104,6 +107,14 @@ def _build_snapshot(
         pilot,
         _located(weighted, pilot.coordinates),
         _located(plans, pilot.coordinates),
+    )
+
+
+def _slug(dataset: PlanningDataset) -> str:
+    return (
+        "fremont"
+        if dataset == PlanningDataset.fremont_pilot
+        else dataset.value.removeprefix("city:")
     )
 
 
@@ -241,7 +252,7 @@ def pilot_snapshot(
 
 @lru_cache(maxsize=3)
 def _bundled_snapshot(dataset: PlanningDataset) -> PilotSnapshot | None:
-    pilot = load_bundled_network(dataset.value.removeprefix("city:"))
+    pilot = load_bundled_network(_slug(dataset))
     return _build_snapshot(pilot, dataset, None) if pilot is not None else None
 
 
@@ -274,6 +285,9 @@ def pilot_plan(
             if equity_weighting
             else frozenset(),
             cost_sources=pilot.cost_sources,
+            chosen=bundled_choice(_slug(dataset), budget, equity_weighting)
+            if pilot.bundled
+            else None,
         ).model_copy(
             update={"barriers_as_of": next(iter(plans.values())).barriers_as_of}
         )

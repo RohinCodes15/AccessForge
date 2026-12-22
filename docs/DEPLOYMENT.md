@@ -7,11 +7,15 @@ Status on 2026-12-22: the web app is live at `https://accessforge-zeta.vercel.ap
 | Part | Washington, DC | Seattle | Fremont |
 |---|---|---|---|
 | City page (`/city/dc`, `/city/seattle`, `/city/fremont`) | Works | Works | Works |
-| Barrier map | Works, 40 imported barriers | Works, 9 imported barriers | Works, 56 barriers read from OpenStreetMap tags |
+| Barrier map | Works, 40 imported barriers | Works, 9 imported barriers | Works, 132 barriers read from OpenStreetMap tags |
 | City planner (`/planner`) | Saved plans | Saved plans | Saved plans |
 | Route on real streets (`/planner`, `/routes`) | Saved trips | Saved trips | Saved trips |
 
-The six cities added on 2026-12-22 (Chicago, Columbus, Paterson, Pittsburgh, St. Louis and Teaneck) have a city page with Project Sidewalk barriers. Their plans and routes come live from the API, which reads a small OpenStreetMap focus area from `data/networks`. Those plans count only stairs and raised curbs tagged in OpenStreetMap, not the Project Sidewalk barriers, and select no repair in any of the six cities at $10,000.
+The six cities added on 2026-12-22 (Chicago, Columbus, Paterson, Pittsburgh, St. Louis and Teaneck) have a city page with Project Sidewalk barriers. Their routes come live from the API, which reads a small OpenStreetMap focus area from `data/networks` and the repairs chosen for each budget from `data/plans`.
+
+**Which barriers a plan counts.** In every city: stairs and raised curbs tagged in OpenStreetMap, and the Project Sidewalk barriers on the city's map that are rated 3 or higher and lie within 15 m of a street (`services/api/accessforge_api/mapped_barriers.py`). Barriers without a rating are left out, which includes every missing sidewalk and Fremont's other map tags. A severe obstacle or surface problem is priced at $99, the benchmark for grinding one raised joint, so a real repair may cost far more.
+
+**After the barriers, a street network or the engine changes**, work the plans out again: `services/api/scripts/plan_bundled_cities.py` for the six new cities (a test fails until you do) and `services/api/scripts/export_saved_plans.py` for the other three.
 
 - `scripts/verify-deployment.sh` passes. Every page fits a window 1440 and 390 pixels wide.
 - `/barriers`, `/verify`, `/trips` and `/pilot` load and say that there is nothing to show yet: the live database holds no reports and no trips.
@@ -20,7 +24,7 @@ The six cities added on 2026-12-22 (Chicago, Columbus, Paterson, Pittsburgh, St.
 
 **Why city plans and routes are saved ones.** The API answers 503 for Washington, DC, Seattle and Fremont and logs `no city network loaded; plans unavailable`. The live database has no street network. Migrate it, then import each city with `pipelines/ingest` (see its README).
 
-**Saved plans, since the `[R1-D]` build.** While the API answers 503 for a city, `/planner` and `/routes` show engine results saved in `apps/web/public/plans`, and the page says so with their date. They cover budgets up to $10,000 and trips between the listed homes and places. Any other trip still needs the city database. After the street network or the engine changes, write them again with `services/api/scripts/export_saved_plans.py`.
+**Saved plans, since the `[R1-D]` build.** While the API answers 503 for a city, `/planner` and `/routes` show engine results saved in `apps/web/public/plans`, and the page says that they were worked out in advance, with their date. They cover budgets up to $10,000 and trips between the listed homes and places. Any other trip still needs the city database.
 
 **Keep the engine out of the root `requirements.txt`.** `services/api/pyproject.toml` already brings it in. Listing it twice made every API build from `e973eff` on fail with `Requirements contain conflicting URLs for package accessforge-engine`.
 
