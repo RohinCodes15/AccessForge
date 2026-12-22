@@ -230,10 +230,9 @@ def pilot_snapshot(
         PlanningDataset.city_fremont: _refresher,
     }.get(canonical)
     if refresher is not None:
-        try:
-            return refresher.snapshot()
-        except PlanNotReadyError:
-            pass
+        # Not ready must stay an error here: the website then shows this city's saved
+        # plans, which cover more homes and streets than the bundled extract.
+        return refresher.snapshot()
     fallback = _bundled_snapshot(canonical)
     if fallback is None:
         raise PlanNotReadyError

@@ -7,10 +7,8 @@ from test_api import application
 from accessforge_api import pilot_plans
 from accessforge_api.bundled_network import load_bundled_network
 
+SAVED_CITIES = ("dc", "seattle", "fremont")
 CITIES = (
-    "dc",
-    "seattle",
-    "fremont",
     "chicago",
     "st-louis",
     "columbus",
@@ -20,12 +18,24 @@ CITIES = (
 )
 
 
-@pytest.mark.parametrize("slug", CITIES)
-def test_cold_city_plan_and_route_finish_within_ten_seconds(
+@pytest.mark.parametrize("slug", SAVED_CITIES)
+def test_city_with_saved_plans_stays_unavailable_without_its_database(
     slug: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     for name in ("_refresher", "_dc_refresher", "_seattle_refresher"):
         monkeypatch.setattr(pilot_plans, name, pilot_plans._Refresher(lambda _: None))
+    assert load_bundled_network(slug) is not None
+
+    with TestClient(application()) as client:
+        plan = client.get(
+            "/planning/plans", params={"dataset": f"city:{slug}", "budget": 0}
+        )
+
+    assert plan.status_code == 503
+
+
+@pytest.mark.parametrize("slug", CITIES)
+def test_cold_city_plan_and_route_finish_within_ten_seconds(slug: str) -> None:
     pilot_plans._bundled_snapshot.cache_clear()
     network = load_bundled_network(slug)
     assert network is not None and network.destination_names

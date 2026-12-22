@@ -209,7 +209,9 @@ export function CityPlan({
       {hasMap ? <PlanMapKey /> : null}
       {opening.bundled_network && (
         <p className="text-small text-muted">
-          This plan uses a bundled OpenStreetMap focus area with modeled sample origins.
+          This plan uses a bundled OpenStreetMap focus area with modeled sample origins. It counts
+          only stairs and raised curbs tagged in OpenStreetMap, not the barriers on the city&apos;s
+          own map.
         </p>
       )}
       {saved ? (

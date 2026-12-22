@@ -11,16 +11,18 @@ Status on 2026-12-22: the web app is live at `https://accessforge-zeta.vercel.ap
 | City planner (`/planner`) | Saved plans | Saved plans | Saved plans |
 | Route on real streets (`/planner`, `/routes`) | Saved trips | Saved trips | Saved trips |
 
+The six cities added on 2026-12-22 (Chicago, Columbus, Paterson, Pittsburgh, St. Louis and Teaneck) have a city page with Project Sidewalk barriers. Their plans and routes come live from the API, which reads a small OpenStreetMap focus area from `data/networks`. Those plans count only stairs and raised curbs tagged in OpenStreetMap, not the Project Sidewalk barriers, and select no repair in any of the six cities at $10,000.
+
 - `scripts/verify-deployment.sh` passes. Every page fits a window 1440 and 390 pixels wide.
 - `/barriers`, `/verify`, `/trips` and `/pilot` load and say that there is nothing to show yet: the live database holds no reports and no trips.
 - `/report` was filled in but nothing was sent, so sending a report to the live database is not tested. Firefox and a real iPhone or Mac Safari are not tested either.
 - The photo suggestion on `/report` runs in both browsers, but it is weak on ordinary photos: it gave no suggestion for four whole photos of damaged sidewalks, and called two close-ups of grass and roots a broken surface.
 
-**Why city plans and routes are saved ones.** The API answers 503 for all three cities and logs `no city network loaded; plans unavailable`. The live database has no street network. Migrate it, then import each city with `pipelines/ingest` (see its README).
+**Why city plans and routes are saved ones.** The API answers 503 for Washington, DC, Seattle and Fremont and logs `no city network loaded; plans unavailable`. The live database has no street network. Migrate it, then import each city with `pipelines/ingest` (see its README).
 
 **Saved plans, since the `[R1-D]` build.** While the API answers 503 for a city, `/planner` and `/routes` show engine results saved in `apps/web/public/plans`, and the page says so with their date. They cover budgets up to $10,000 and trips between the listed homes and places. Any other trip still needs the city database. After the street network or the engine changes, write them again with `services/api/scripts/export_saved_plans.py`.
 
-**The live API is older than `main`.** It still runs `3c97eea`. Its builds since then, `e973eff` among them, fail: `Requirements contain conflicting URLs for package accessforge-engine`. The root `requirements.txt` asks for the engine as a normal install, while `services/api/pyproject.toml` asks for it as editable.
+**Keep the engine out of the root `requirements.txt`.** `services/api/pyproject.toml` already brings it in. Listing it twice made every API build from `e973eff` on fail with `Requirements contain conflicting URLs for package accessforge-engine`.
 
 ### Deploying
 

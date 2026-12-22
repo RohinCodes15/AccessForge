@@ -25,7 +25,7 @@ AccessForge helps communities map sidewalk barriers and choose the combination o
 ## What still doesn't work
 
 - **Arbitrary city lookup is not built yet:** You can explore eight real-data cities (Washington, DC, Seattle, Chicago, St. Louis, Columbus, Paterson, Pittsburgh, and Teaneck) plus Fremont's map-tag fallback, but you cannot type in any city in the world yet.
-- **Live city plans show saved results:** The live database does not hold every city's street network yet. Until it does, the planner and the route page show results that the AccessForge engine worked out ahead of time, with their date, and say so on the page.
+- **Live city plans are limited:** The live database does not hold any city's street network yet. Until it does, Washington, DC, Seattle and Fremont show results that the AccessForge engine worked out ahead of time, with their date. The six newer cities are planned live on a small OpenStreetMap focus area that counts only tagged stairs and raised curbs, not the Project Sidewalk barriers on their maps. None of the six gets a recommended repair yet.
 - **Fremont's barriers are read from map tags:** They are inferred from OpenStreetMap tags, and nobody has checked them on site.
 - **On-device photo suggestions are often wrong:** The optional barrier type and severity suggestion is experimental and should always be checked before submitting.
 - **No city partnerships or measured field outcomes yet:** AccessForge is an independent project, and repair statuses reflect reviewer records rather than official city work orders.

@@ -56,6 +56,8 @@ export function RepairList({
 }
 
 function summary(plan: Plan | null | undefined, network: Network, dollars: number): string {
+  if (!network.repairs.length && network.barriers.length)
+    return "The barriers recorded on this network have no priced repair, so there is nothing to choose. That does not mean the streets are clear.";
   if (!network.repairs.length)
     return "No recorded barrier blocks wheelchair users on this network, so there is nothing to repair. That can also mean nobody has recorded one yet.";
   if (!plan) return `Planning for ${formatDollars(dollars)}…`;

@@ -1,3 +1,4 @@
-# Vercel installs both local packages for the ASGI entry in api/index.py.
-accessforge-engine @ ./services/engine
+# Vercel installs the API for the ASGI entry in api/index.py. accessforge-api brings in
+# accessforge-engine through its own [tool.uv.sources] entry. Do not list the engine here too:
+# uv refuses the same folder both as a normal and as an editable install.
 accessforge-api @ ./services/api
