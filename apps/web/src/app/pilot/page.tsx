@@ -16,7 +16,9 @@ export default function Page() {
         A preview of what a Fremont pilot would report: how many barriers people have submitted, how
         many a reviewer has checked, and what the numbers can and cannot tell you.
       </PageHeader>
-      <PilotDashboard feedbackEmail={feedbackEmail} />
+      <div className="af-page py-14 sm:py-20">
+        <PilotDashboard feedbackEmail={feedbackEmail} />
+      </div>
     </>
   );
 }

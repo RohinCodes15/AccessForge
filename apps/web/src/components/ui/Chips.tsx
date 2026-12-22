@@ -9,15 +9,17 @@ export type ChipOption<Value extends string> = {
 type ChoiceChipsProps<Value extends string> = {
   readonly legend: string;
   readonly options: readonly ChipOption<Value>[];
-  readonly value: Value;
+  /** Empty when nothing is picked yet. */
+  readonly value: Value | "";
   readonly onChange: (value: Value) => void;
+  readonly describedBy?: string;
 };
 
 /** Pick one of a few: a radio group drawn as chips. Arrow keys move between them. */
 export function ChoiceChips<Value extends string>(props: ChoiceChipsProps<Value>) {
   return (
-    <fieldset className="min-w-0">
-      <legend className="mb-2 text-small font-semibold text-muted">{props.legend}</legend>
+    <fieldset className="min-w-0" aria-describedby={props.describedBy}>
+      <legend className="mb-2 text-small font-semibold text-ink">{props.legend}</legend>
       <div className="flex flex-wrap gap-2">
         <Options {...props} />
       </div>

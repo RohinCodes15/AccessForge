@@ -472,6 +472,36 @@
   }
 }
 
+/* A license plate settles on its bolts after its card is pointed at (components/about). */
+@keyframes af-swing {
+  20% {
+    transform: rotate(4deg);
+  }
+  45% {
+    transform: rotate(-3deg);
+  }
+  70% {
+    transform: rotate(1.5deg);
+  }
+}
+@utility af-plate {
+  transform-origin: top;
+  .group:hover &,
+  .group:focus-within & {
+    animation: af-swing 0.9s ease-out;
+  }
+}
+/* A focus ring moves over three buttons, each a step of 6rem from the last. */
+@keyframes af-tab {
+  33% {
+    transform: translateX(6rem);
+  }
+  66%,
+  100% {
+    transform: translateX(12rem);
+  }
+}
+
 /* ---- Answers to an action ---- */
 /* Something did not work: a short shake, like a locked door. */
 @keyframes af-shake {
