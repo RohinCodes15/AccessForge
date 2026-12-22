@@ -180,37 +180,63 @@ function openCluster(map: MapLibreMap, locations: readonly LngLat[], isAnimated:
   });
 }
 
-/** Arranges the markers for the current view. Returns the cluster markers it added. */
+/** Arranges the markers for the current view, lazily mounting unclustered markers only. */
 export function arrangeMarkers(
   map: MapLibreMap,
   MarkerClass: typeof Marker,
-  markers: ReadonlyMap<string, Marker>,
+  markers: Map<string, Marker>,
   locations: ReadonlyMap<string, LngLat>,
+  createMarker: (id: string) => Marker | null,
   selectedId: string | null,
   isAnimated: boolean,
 ): readonly Marker[] {
   const focused = document.activeElement;
   // The selected and the focused marker never vanish into a group.
-  const pinned = new Set(
-    [...markers]
-      .filter(([id, marker]) => id === selectedId || marker.getElement() === focused)
-      .map(([id]) => id),
-  );
+  const pinned = new Set<string>();
+  if (selectedId && locations.has(selectedId)) pinned.add(selectedId);
+  markers.forEach((marker, id) => {
+    if (marker.getElement() === focused) pinned.add(id);
+  });
+
   const points = [...locations].map(([id, { lng, lat }]) => {
     const { x, y } = map.project([lng, lat]);
     return { id, x, y };
   });
-  return layoutMarkers(points, pinned, map.getZoom() < SPREAD_ZOOM).flatMap(({ ids, offset }) => {
-    const members = ids.flatMap((id) => markers.get(id) ?? []);
-    const isCluster = members.length > 1;
-    members.forEach((marker) => {
-      marker.getElement().hidden = isCluster;
-      if (!isCluster) marker.setOffset([...offset]);
-    });
-    if (!isCluster) return [];
+
+  const visibleSingles = new Set<string>();
+  const clusters: Marker[] = [];
+
+  for (const { ids, offset } of layoutMarkers(points, pinned, map.getZoom() < SPREAD_ZOOM)) {
+    const isCluster = ids.length > 1;
+    if (!isCluster) {
+      const id = ids[0]!;
+      visibleSingles.add(id);
+      let marker = markers.get(id);
+      if (!marker) {
+        const created = createMarker(id);
+        if (!created) continue;
+        markers.set(id, created);
+        marker = created;
+      }
+      marker.getElement().hidden = false;
+      marker.setOffset([...offset]);
+      continue;
+    }
     const places = ids.flatMap((id) => locations.get(id) ?? []);
+    if (places.length === 0) continue;
     const { lng, lat } = meanLocation(places);
     const element = createClusterElement(ids.length, () => openCluster(map, places, isAnimated));
-    return [new MarkerClass({ element, offset: [...offset] }).setLngLat([lng, lat]).addTo(map)];
-  });
+    clusters.push(
+      new MarkerClass({ element, offset: [...offset] }).setLngLat([lng, lat]).addTo(map),
+    );
+  }
+
+  // Unmount clustered markers so thousands of hidden buttons do not bloat the DOM.
+  for (const [id, marker] of markers) {
+    if (!visibleSingles.has(id)) {
+      marker.remove();
+      markers.delete(id);
+    }
+  }
+  return clusters;
 }

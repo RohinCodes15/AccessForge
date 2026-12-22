@@ -1,0 +1,122 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  engine:
+    name: Engine tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: services/engine/uv.lock
+      - name: Install dependencies
+        run: uv sync --frozen --extra dev
+      - name: Run pytest, ruff, and mypy
+        run: |
+          uv run --extra dev pytest
+          uv run --extra dev ruff check .
+          uv run --extra dev mypy accessforge_engine
+
+  api:
+    name: API tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: services/api/uv.lock
+      - name: Install dependencies
+        run: uv sync --frozen --extra dev
+      - name: Run unit tests, ruff, and mypy
+        run: |
+          uv run --extra dev pytest -m "not integration"
+          uv run --extra dev ruff check accessforge_api tests migrations
+          uv run --extra dev mypy accessforge_api
+
+  ingest:
+    name: Ingestion tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pipelines/ingest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: pipelines/ingest/uv.lock
+      - name: Install dependencies
+        run: uv sync --frozen --extra dev
+      - name: Run unit tests, ruff, and mypy
+        run: |
+          uv run --extra dev pytest -m "not integration"
+          uv run --extra dev ruff check accessforge_ingest tests
+          uv run --extra dev mypy accessforge_ingest
+
+  barriers:
+    name: Barrier validator & pipeline tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Validate barrier files
+        run: python -m pipelines.barriers.validate
+      - name: Run barrier pipeline tests
+        run: |
+          python -m unittest discover -s pipelines/barriers/tests -v
+          python -m unittest pipelines/barriers/test_osm_tags.py -v
+
+  web:
+    name: Web checks & build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - uses: actions/cache@v4
+        with:
+          path: apps/web/.next/cache
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('apps/web/package-lock.json') }}-${{ hashFiles('apps/web/src/**') }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-${{ hashFiles('apps/web/package-lock.json') }}-
+            ${{ runner.os }}-nextjs-
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint, format, typecheck, and unit tests
+        run: |
+          npm run lint
+          npm run format:check
+          npm run typecheck
+          npm run test
+      - name: Production build
+        run: npm run build

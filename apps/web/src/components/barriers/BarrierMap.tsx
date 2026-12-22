@@ -251,7 +251,7 @@ export function BarrierMap({
   center,
 }: BarrierMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const markersRef = useRef<ReadonlyMap<string, Marker>>(new Map());
+  const markersRef = useRef<Map<string, Marker>>(new Map());
   // The location picker stays top-down, so a tap lands where it looks like it lands.
   const { loaded, status, hasTileError } = useMapInstance(
     containerRef,
@@ -296,19 +296,10 @@ export function BarrierMap({
     return () => controller.abort();
   }, [loaded, isPilotMap]);
 
-  // Markers are real buttons in DOM order: reachable with Tab, operable with Enter or Space.
+  // Fit bounds when barriers load on a non-flyover map, and clear mounted markers on barrier change.
   useEffect(() => {
     if (!loaded) return;
-    const markers = new Map(
-      barriers.map((barrier, index) => {
-        const element = createMarkerElement(barrier, index);
-        element.addEventListener("click", () => selectBarrier(barrier.id));
-        const marker = new loaded.MarkerClass({ element })
-          .setLngLat([barrier.location.lng, barrier.location.lat])
-          .addTo(loaded.map);
-        return [barrier.id, marker] as const;
-      }),
-    );
+    const markers = markersRef.current;
     if (barriers.length && !ownsCamera()) {
       loaded.map.fitBounds(pointBounds(barriers.map((barrier) => barrier.location)), {
         padding: FIT_PADDING,
@@ -316,22 +307,27 @@ export function BarrierMap({
         animate: false,
       });
     }
-    markersRef.current = markers;
-    return () => markers.forEach((marker) => marker.remove());
+    return () => {
+      markers.forEach((marker) => marker.remove());
+      markers.clear();
+    };
   }, [loaded, barriers]);
 
-  useEffect(() => {
-    const byId = new Map(barriers.map((barrier) => [barrier.id, barrier]));
-    markersRef.current.forEach((marker, id) => {
-      const barrier = byId.get(id);
-      if (barrier) styleMarker(marker.getElement(), barrier, id === selectedId);
-    });
-  }, [loaded, barriers, selectedId]);
-
-  // Markers that would cover each other are grouped or nudged apart whenever the view settles.
+  // Markers that would cover each other are grouped or lazily mounted whenever the view settles.
   useEffect(() => {
     if (!loaded) return;
+    const byId = new Map(barriers.map((barrier, index) => [barrier.id, { barrier, index }]));
     const locations = new Map(barriers.map((barrier) => [barrier.id, barrier.location]));
+    const createMarker = (id: string): Marker | null => {
+      const entry = byId.get(id);
+      if (!entry) return null;
+      const element = createMarkerElement(entry.barrier, entry.index);
+      styleMarker(element, entry.barrier, id === selectedId);
+      element.addEventListener("click", () => selectBarrier(id));
+      return new loaded.MarkerClass({ element })
+        .setLngLat([entry.barrier.location.lng, entry.barrier.location.lat])
+        .addTo(loaded.map);
+    };
     let clusters: readonly Marker[] = [];
     const arrange = () => {
       clusters.forEach((marker) => marker.remove());
@@ -340,9 +336,14 @@ export function BarrierMap({
         loaded.MarkerClass,
         markersRef.current,
         locations,
+        createMarker,
         selectedId,
         !prefersReducedMotion(),
       );
+      markersRef.current.forEach((marker, id) => {
+        const entry = byId.get(id);
+        if (entry) styleMarker(marker.getElement(), entry.barrier, id === selectedId);
+      });
     };
     arrange();
     loaded.map.on("moveend", arrange);
@@ -353,12 +354,14 @@ export function BarrierMap({
   }, [loaded, barriers, selectedId]);
 
   useEffect(() => {
-    const selected = selectedId ? markersRef.current.get(selectedId) : undefined;
-    if (!loaded || !selected) return;
-    const center = selected.getLngLat();
+    const selectedBarrier = selectedId
+      ? barriers.find((barrier) => barrier.id === selectedId)
+      : undefined;
+    if (!loaded || !selectedBarrier) return;
+    const target: [number, number] = [selectedBarrier.location.lng, selectedBarrier.location.lat];
     const showSelected = () =>
       loaded.map.easeTo({
-        center,
+        center: target,
         zoom: Math.max(loaded.map.getZoom(), SELECT_ZOOM),
         animate: !prefersReducedMotion(),
       });
@@ -368,7 +371,7 @@ export function BarrierMap({
     return () => {
       loaded.map.off("resize", showSelected);
     };
-  }, [loaded, selectedId]);
+  }, [loaded, barriers, selectedId]);
 
   // Selecting a barrier lights up the footpaths around it; clearing the selection clears them.
   const showsReach = !isPreview && onLocationSelect === undefined;

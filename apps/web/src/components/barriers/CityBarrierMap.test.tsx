@@ -30,8 +30,6 @@ const rows = () =>
   within(screen.getByRole("region", { name: "List of barriers" })).queryAllByRole("heading", {
     level: 3,
   });
-// A marker's accessible name starts with the barrier's name, which heads its list row.
-const markerNames = () => markers().map((marker) => marker.ariaLabel!.split(".")[0]);
 const rowNames = () => rows().map((row) => row.textContent);
 
 beforeEach(() => {
@@ -101,7 +99,6 @@ describe("CityBarrierMap", () => {
   });
 
   it("closes with Escape while focus is still on the marker", async () => {
-    fakeMapControl.zoom = SPREAD_ZOOM;
     await renderCity("seattle");
     await userEvent.click(markers()[0]);
     expect(screen.getByText("Selected barrier")).toBeInTheDocument();
