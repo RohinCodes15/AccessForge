@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0.0",
+  "city": "seattle",
+  "city_name": "Seattle, WA",
+  "yearly_budget_usd": 50000,
+  "currency": "USD",
+  "modeled": true,
+  "disclaimer": "Modeled planning scenario based on crowdsourced Project Sidewalk labels and municipal unit-cost benchmarks; not an official ADA inspection or safe-route guarantee.",
+  "why_it_matters": "Prioritizing missing curb ramps and broken pavement between King Street Station, Central Library, and Harborview Medical Center opens First Hill hospital and civic access for wheelchair and mobility-aid users.",
+  "routes": [
+    {
+      "id": "seattle-king-street-to-harborview",
+      "label": "King Street Station to Harborview Medical Center",
+      "profile": "wheelchair",
+      "start": {
+        "name": "King Street Station",
+        "category": "transit_station",
+        "address": "303 S Jackson St, Seattle, WA 98104",
+        "latitude": 47.598317,
+        "longitude": -122.329848,
+        "official_site": "https://www.seattle.gov/transportation/projects-and-programs/programs/transit-program/king-street-station"
+      },
+      "end": {
+        "name": "Harborview Medical Center",
+        "category": "hospital",
+        "address": "325 9th Ave, Seattle, WA 98104",
+        "latitude": 47.603963,
+        "longitude": -122.324116,
+        "official_site": "https://www.uwmedicine.org/locations/harborview-medical-center"
+      },
+      "expected_effect": "Modeled wheelchair reach improves after repairing missing curb ramps and surface problems along the S Jackson St to 9th Ave ascent."
+    },
+    {
+      "id": "seattle-central-library-to-harborview",
+      "label": "Seattle Public Library - Central Library to Harborview Medical Center",
+      "profile": "wheelchair",
+      "start": {
+        "name": "Seattle Public Library - Central Library",
+        "category": "library",
+        "address": "1000 Fourth Ave, Seattle, WA 98104",
+        "latitude": 47.606485,
+        "longitude": -122.332968,
+        "official_site": "https://www.spl.org/hours-and-locations/central-library"
+      },
+      "end": {
+        "name": "Harborview Medical Center",
+        "category": "hospital",
+        "address": "325 9th Ave, Seattle, WA 98104",
+        "latitude": 47.603963,
+        "longitude": -122.324116,
+        "official_site": "https://www.uwmedicine.org/locations/harborview-medical-center"
+      },
+      "expected_effect": "Modeled wheelchair reach improves after repairing high-severity curb ramps and surface hazards linking Downtown to First Hill."
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0.0",
+  "city": "fremont",
+  "city_name": "Fremont, CA",
+  "yearly_budget_usd": 25000,
+  "currency": "USD",
+  "modeled": true,
+  "disclaimer": "Modeled planning scenario based on OSM-inferred fallback barriers and municipal unit-cost benchmarks; not an official ADA inspection or safe-route guarantee.",
+  "why_it_matters": "Even without an official city barrier dataset, repairing OSM-inferred raised kerbs and missing sidewalks around Fremont BART connects transit riders directly to Washington Health and Fremont Main Library.",
+  "routes": [
+    {
+      "id": "fremont-bart-to-main-library",
+      "label": "Fremont BART Station to Fremont Main Library",
+      "profile": "wheelchair",
+      "start": {
+        "name": "Fremont BART Station",
+        "category": "transit_station",
+        "address": "2000 BART Way, Fremont, CA 94536",
+        "latitude": 37.557489,
+        "longitude": -121.97662,
+        "official_site": "https://www.bart.gov/stations/frmt"
+      },
+      "end": {
+        "name": "Fremont Main Library",
+        "category": "library",
+        "address": "2400 Stevenson Blvd, Fremont, CA 94538",
+        "latitude": 37.551,
+        "longitude": -121.9711,
+        "official_site": "https://aclibrary.org/locations/frm/"
+      },
+      "expected_effect": "Modeled wheelchair reach improves after resolving OSM-inferred raised kerbs and missing-sidewalk links along Civic Center Dr and Stevenson Blvd."
+    },
+    {
+      "id": "fremont-bart-to-washington-health",
+      "label": "Fremont BART Station to Washington Health",
+      "profile": "wheelchair",
+      "start": {
+        "name": "Fremont BART Station",
+        "category": "transit_station",
+        "address": "2000 BART Way, Fremont, CA 94536",
+        "latitude": 37.557489,
+        "longitude": -121.97662,
+        "official_site": "https://www.bart.gov/stations/frmt"
+      },
+      "end": {
+        "name": "Washington Health",
+        "category": "hospital",
+        "address": "2000 Mowry Ave, Fremont, CA 94538",
+        "latitude": 37.5575,
+        "longitude": -121.9781,
+        "official_site": "https://www.washingtonhealth.com/services/primary-care/"
+      },
+      "expected_effect": "Modeled wheelchair reach improves after addressing OSM-inferred raised kerbs and station-entrance obstructions between BART Way and Mowry Ave."
+    }
+  ]
+}

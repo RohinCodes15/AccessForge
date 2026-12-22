@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0.0",
+  "city": "dc",
+  "city_name": "Washington, DC",
+  "yearly_budget_usd": 50000,
+  "currency": "USD",
+  "modeled": true,
+  "disclaimer": "Modeled planning scenario based on crowdsourced Project Sidewalk labels and municipal unit-cost benchmarks; not an official ADA inspection or safe-route guarantee.",
+  "why_it_matters": "Targeted curb-ramp and sidewalk repairs along downtown Washington, DC corridors reconnect rail commuters, students, and patients between Union Station, the central library, School Without Walls, and GWU Hospital on a realistic annual municipal budget.",
+  "routes": [
+    {
+      "id": "dc-union-to-mlk-library",
+      "label": "Washington Union Station to Martin Luther King Jr. Memorial Library",
+      "profile": "wheelchair",
+      "start": {
+        "name": "Washington Union Station",
+        "category": "transit_station",
+        "address": "50 Massachusetts Ave NE, Washington, DC 20002",
+        "latitude": 38.897,
+        "longitude": -77.006,
+        "official_site": "https://www.amtrak.com/stations/was"
+      },
+      "end": {
+        "name": "Martin Luther King Jr. Memorial Library",
+        "category": "library",
+        "address": "901 G St NW, Washington, DC 20001",
+        "latitude": 38.8986,
+        "longitude": -77.0247,
+        "official_site": "https://www.dclibrary.org/plan-visit/martin-luther-king-jr-memorial-library"
+      },
+      "expected_effect": "Modeled wheelchair reach improves after repairing missing curb ramps and obstructions along the Union Station to G St NW corridor."
+    },
+    {
+      "id": "dc-sww-to-gwu-hospital",
+      "label": "School Without Walls High School to The George Washington University Hospital",
+      "profile": "wheelchair",
+      "start": {
+        "name": "School Without Walls High School",
+        "category": "school",
+        "address": "2130 G St NW, Washington, DC 20037",
+        "latitude": 38.8997,
+        "longitude": -77.0481,
+        "official_site": "https://profiles.dcps.dc.gov/"
+      },
+      "end": {
+        "name": "The George Washington University Hospital",
+        "category": "hospital",
+        "address": "900 23rd St NW, Washington, DC 20037",
+        "latitude": 38.9012,
+        "longitude": -77.0506,
+        "official_site": "https://gwhospital.com/about/contact-us/"
+      },
+      "expected_effect": "Modeled wheelchair reach improves after fixing missing curb ramps and sidewalk obstacles between G St NW and 23rd St NW."
+    }
+  ]
+}
