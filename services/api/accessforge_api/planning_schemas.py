@@ -20,6 +20,12 @@ class PlanningDataset(str, Enum):
     city_fremont = "city:fremont"
     city_dc = "city:dc"
     city_seattle = "city:seattle"
+    city_chicago = "city:chicago"
+    city_st_louis = "city:st-louis"
+    city_columbus = "city:columbus"
+    city_paterson = "city:paterson"
+    city_pittsburgh = "city:pittsburgh"
+    city_teaneck = "city:teaneck"
     corridor = "corridor"
     grid_scattered = "grid_scattered"
     grid_clustered = "grid_clustered"
@@ -146,6 +152,7 @@ class MethodPlanView(FrozenInput):
 class PlanView(FrozenInput):
     dataset: PlanningDataset
     equity_weighting: bool = False
+    bundled_network: bool = False
     currency: Literal["USD"] | None = None
     synthetic: bool
     budget: float

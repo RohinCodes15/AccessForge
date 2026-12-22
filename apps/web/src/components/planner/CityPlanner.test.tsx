@@ -62,7 +62,7 @@ afterEach(() => {
 describe("CityPlanner", () => {
   it("asks for the chosen city's dollar plan and its route on the same snapshot", async () => {
     await renderPlanner();
-    await userEvent.click(screen.getByRole("radio", { name: "Seattle" }));
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "City" }), "seattle");
 
     await waitFor(() =>
       expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(

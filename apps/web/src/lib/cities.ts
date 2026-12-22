@@ -1,6 +1,7 @@
 import type { LngLat } from "./barriers";
 import { CITY_BARRIERS } from "./city-barriers";
 import demoPlaces from "./demo-places.json";
+import networkPlaces from "./network-places.json";
 
 export type DemoPlace = (typeof demoPlaces.cities)["fremont"]["places"][number];
 export type City = {
@@ -33,6 +34,7 @@ export const CITIES: readonly City[] = [
   city("dc", demoPlaces.cities.washington_dc),
   city("seattle", demoPlaces.cities.seattle),
   city("fremont", demoPlaces.cities.fremont),
+  ...networkPlaces.map((item) => city(item.slug, item)),
 ];
 
 export function findCity(slug: string): City | undefined {

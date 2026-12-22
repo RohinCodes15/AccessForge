@@ -121,6 +121,7 @@ def test_pilot_plan_still_computing_answers_503_with_retry_after() -> None:
     idle = pilot_plans._Refresher(lambda _: None)  # never publishes a snapshot
     with (
         patch.object(pilot_plans, "_refresher", idle),
+        patch.object(pilot_plans, "_bundled_snapshot", return_value=None),
         TestClient(application()) as client,
     ):
         response = client.get(

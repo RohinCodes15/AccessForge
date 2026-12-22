@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import OverviewPage from "@/app/page";
+import { CITIES } from "@/lib/cities";
 
 const push = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ push }) }));
@@ -30,8 +31,8 @@ beforeEach(() => {
 });
 
 describe("Choosing a city on the home page", () => {
-  it("links to all three cities before anything is typed", () => {
-    expect(signs()).toEqual(["/city/dc", "/city/seattle", "/city/fremont"]);
+  it("links to all registered cities before anything is typed", () => {
+    expect(signs()).toEqual(CITIES.map(({ slug }) => `/city/${slug}`));
     expect(screen.getByRole("link", { name: /Fremont, CA/ })).toHaveTextContent(
       /\d+\s*barriers mapped/,
     );
@@ -66,7 +67,7 @@ describe("Choosing a city on the home page", () => {
   it("keeps every city card when no name matches, and says how to go on", async () => {
     await userEvent.type(box(), "Boston{Enter}");
 
-    expect(signs()).toEqual(["/city/dc", "/city/seattle", "/city/fremont"]);
+    expect(signs()).toEqual(CITIES.map(({ slug }) => `/city/${slug}`));
     expect(
       screen.getByText("No city or place matches that name. Check the spelling or choose a card."),
     ).toBeInTheDocument();

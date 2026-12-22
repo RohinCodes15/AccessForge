@@ -111,7 +111,12 @@ def analyze_street_route(
         recommended_cost=plan.total_cost,
         threshold_m=comparison.threshold_m,
         affecting_barriers=comparison.affecting_barriers,
-        limitations=comparison.limitations,
+        limitations=comparison.limitations
+        + (
+            ("Uses a small bundled OpenStreetMap extract with modeled sample origins.",)
+            if network.bundled
+            else ()
+        ),
         current=_street_outcome(
             comparison.current, network, edge_starts, comparison.affecting_barriers
         ),

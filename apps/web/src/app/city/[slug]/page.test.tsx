@@ -36,7 +36,7 @@ describe("City page", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(name);
     expect(screen.getByRole("link", { name: place })).toBeInTheDocument();
     const picker = within(screen.getByRole("navigation", { name: "Choose a city" }));
-    expect(picker.getAllByRole("link")).toHaveLength(3);
+    expect(picker.getAllByRole("link")).toHaveLength(9);
     expect(picker.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
     const [{ center }] = map.flyTo.mock.calls[0];
     expect(center[0]).toBeCloseTo(lng, 1);
@@ -48,7 +48,17 @@ describe("City page", () => {
   });
 
   it("prerenders exactly dc, seattle, and fremont, and rejects other cities", async () => {
-    expect(generateStaticParams().map(({ slug }) => slug)).toEqual(["dc", "seattle", "fremont"]);
+    expect(generateStaticParams().map(({ slug }) => slug)).toEqual([
+      "dc",
+      "seattle",
+      "fremont",
+      "chicago",
+      "st-louis",
+      "columbus",
+      "paterson",
+      "pittsburgh",
+      "teaneck",
+    ]);
     await expect(page("paris")).rejects.toThrow("NOT_FOUND");
   });
 });

@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.0.0",
+  "source": "project_sidewalk",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "selection_criteria": "2 km x 2 km focus box in each city's best-covered Project Sidewalk neighborhoods near clinics, schools, and transit; cities under 500 barriers swapped for teaneck.",
+  "min_barrier_threshold": 500,
+  "swapped_out": [
+    {
+      "slug": "richmond",
+      "name": "Richmond, VA",
+      "base_url": "https://sidewalk-richmond.cs.washington.edu",
+      "reason": "Only 4.8 km explored citywide and 99 deduplicated barriers in best-covered downtown box (below 500-barrier minimum); swapped for teaneck."
+    }
+  ],
+  "cities": [
+    {
+      "slug": "chicago",
+      "name": "Chicago, IL",
+      "base_url": "https://sidewalk-chicago.cs.washington.edu",
+      "neighborhoods": [
+        "Little Italy, UIC",
+        "Illinois Medical District",
+        "Near West Side"
+      ],
+      "nearby_anchors": [
+        "UI Health Hospital & Clinics",
+        "Rush University Medical Center",
+        "Jesse Brown VA Medical Center",
+        "University of Illinois Chicago (UIC)",
+        "CTA Pink Line (Polk) & Blue Line (Illinois Medical District, Racine)"
+      ],
+      "bbox": [-87.686, 41.86, -87.662, 41.878],
+      "center": [-87.674, 41.869],
+      "box_width_km": 2.0,
+      "box_height_km": 2.0
+    },
+    {
+      "slug": "st-louis",
+      "name": "St. Louis, MO",
+      "base_url": "https://sidewalk-st-louis.cs.washington.edu",
+      "neighborhoods": [
+        "Central West End (Ward 10)",
+        "Forest Park Southeast"
+      ],
+      "nearby_anchors": [
+        "Barnes-Jewish Hospital",
+        "St. Louis Children's Hospital",
+        "Washington University School of Medicine",
+        "Central West End MetroLink Station",
+        "St. Louis Public Library - Schlafly Branch"
+      ],
+      "bbox": [-90.274, 38.634, -90.251, 38.652],
+      "center": [-90.2625, 38.643],
+      "box_width_km": 2.0,
+      "box_height_km": 2.0
+    },
+    {
+      "slug": "columbus",
+      "name": "Columbus, OH",
+      "base_url": "https://sidewalk-columbus.cs.washington.edu",
+      "neighborhoods": [
+        "Downtown",
+        "Discovery District"
+      ],
+      "nearby_anchors": [
+        "OhioHealth Grant Medical Center",
+        "Columbus Metropolitan Library (Main Library)",
+        "Columbus State Community College & downtown schools",
+        "COTA Downtown Transit Hub (High St & Broad St)"
+      ],
+      "bbox": [-83.012, 39.956, -82.989, 39.974],
+      "center": [-83.0005, 39.965],
+      "box_width_km": 2.0,
+      "box_height_km": 2.0
+    },
+    {
+      "slug": "paterson",
+      "name": "Paterson, NJ",
+      "base_url": "https://sidewalk-paterson.cs.washington.edu",
+      "neighborhoods": [
+        "Broadway & Main",
+        "Downtown Paterson",
+        "VanHouten & Carroll"
+      ],
+      "nearby_anchors": [
+        "St. Joseph's University Medical Center",
+        "Paterson Free Public Library",
+        "Paterson Public Schools",
+        "NJ Transit Paterson Station & Broadway Bus Terminal"
+      ],
+      "bbox": [-74.18, 40.909, -74.156, 40.927],
+      "center": [-74.168, 40.918],
+      "box_width_km": 2.0,
+      "box_height_km": 2.0
+    },
+    {
+      "slug": "pittsburgh",
+      "name": "Pittsburgh, PA",
+      "base_url": "https://sidewalk-pittsburgh.cs.washington.edu",
+      "neighborhoods": [
+        "Shadyside",
+        "North Oakland"
+      ],
+      "nearby_anchors": [
+        "UPMC Shadyside",
+        "UPMC Presbyterian & Magee clinics",
+        "Carnegie Library of Pittsburgh (Main) & University of Pittsburgh",
+        "Pittsburgh Regional Transit East Busway & Fifth Ave corridor"
+      ],
+      "bbox": [-79.956, 40.443, -79.932, 40.461],
+      "center": [-79.944, 40.452],
+      "box_width_km": 2.0,
+      "box_height_km": 2.0
+    },
+    {
+      "slug": "teaneck",
+      "name": "Teaneck, NJ",
+      "base_url": "https://sidewalk-teaneck.cs.washington.edu",
+      "neighborhoods": [
+        "Teaneck High School",
+        "Andreas Park",
+        "Windsor Park"
+      ],
+      "nearby_anchors": [
+        "Holy Name Medical Center",
+        "Teaneck High School",
+        "Teaneck Public Library",
+        "NJ Transit Cedar Lane & Teaneck Rd bus corridors"
+      ],
+      "bbox": [-74.022, 40.882, -73.998, 40.9],
+      "center": [-74.01, 40.891],
+      "box_width_km": 2.0,
+      "box_height_km": 2.0
+    }
+  ]
+}

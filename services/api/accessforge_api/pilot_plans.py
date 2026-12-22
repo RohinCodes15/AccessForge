@@ -12,10 +12,12 @@ from collections import OrderedDict
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from functools import lru_cache
 from types import MappingProxyType
 
 from sqlalchemy import Engine
 
+from .bundled_network import load_bundled_network
 from .pilot_network import PilotNetwork, load_pilot_network
 from .planning_adapter import build_plan
 from .planning_schemas import PlanningDataset, PlanView
@@ -63,6 +65,13 @@ def compute_snapshot(
     )
     if pilot is None:
         return None
+    return _build_snapshot(pilot, dataset, barriers_as_of)
+
+
+def _build_snapshot(
+    pilot: PilotNetwork, dataset: PlanningDataset, barriers_as_of: datetime | None
+) -> PilotSnapshot:
+    budgets = (0.0,) if pilot.bundled else PILOT_BUDGETS
     plans = {
         budget: build_plan(
             pilot.network,
@@ -72,7 +81,7 @@ def compute_snapshot(
             pilot.destination_names,
             cost_sources=pilot.cost_sources,
         ).model_copy(update={"barriers_as_of": barriers_as_of})
-        for budget in PILOT_BUDGETS
+        for budget in budgets
     }
     weighted = dict(plans)
     if pilot.priority_repair_ids:
@@ -87,7 +96,7 @@ def compute_snapshot(
                     priority_repair_ids=pilot.priority_repair_ids,
                     cost_sources=pilot.cost_sources,
                 ).model_copy(update={"barriers_as_of": barriers_as_of})
-                for budget in PILOT_BUDGETS
+                for budget in budgets
                 if budget > 0
             }
         )
@@ -210,11 +219,31 @@ def pilot_snapshot(
     dataset: PlanningDataset = PlanningDataset.city_fremont,
 ) -> PilotSnapshot:
     """Raises PlanNotReadyError before the first snapshot is ready."""
-    if dataset == PlanningDataset.city_dc:
-        return _dc_refresher.snapshot()
-    if dataset == PlanningDataset.city_seattle:
-        return _seattle_refresher.snapshot()
-    return _refresher.snapshot()
+    canonical = (
+        PlanningDataset.city_fremont
+        if dataset == PlanningDataset.fremont_pilot
+        else dataset
+    )
+    refresher = {
+        PlanningDataset.city_dc: _dc_refresher,
+        PlanningDataset.city_seattle: _seattle_refresher,
+        PlanningDataset.city_fremont: _refresher,
+    }.get(canonical)
+    if refresher is not None:
+        try:
+            return refresher.snapshot()
+        except PlanNotReadyError:
+            pass
+    fallback = _bundled_snapshot(canonical)
+    if fallback is None:
+        raise PlanNotReadyError
+    return fallback
+
+
+@lru_cache(maxsize=3)
+def _bundled_snapshot(dataset: PlanningDataset) -> PilotSnapshot | None:
+    pilot = load_bundled_network(dataset.value.removeprefix("city:"))
+    return _build_snapshot(pilot, dataset, None) if pilot is not None else None
 
 
 def pilot_plan(
@@ -255,5 +284,9 @@ def pilot_plan(
             if len(snapshot.custom_plans) > CUSTOM_BUDGET_CACHE_SIZE:
                 snapshot.custom_plans.popitem(last=False)
     return plan.model_copy(
-        update={"dataset": dataset, "equity_weighting": equity_weighting}
+        update={
+            "dataset": dataset,
+            "equity_weighting": equity_weighting,
+            "bundled_network": snapshot.network.bundled,
+        }
     )

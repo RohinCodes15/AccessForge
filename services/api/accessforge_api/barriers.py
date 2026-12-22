@@ -123,6 +123,24 @@ SUPPORTED_CITIES: dict[str, CityConfig] = {
         name="Fremont, CA",
         default_sources=("osm_inferred",),
     ),
+    "chicago": CityConfig(
+        slug="chicago", name="Chicago, IL", default_sources=("project_sidewalk",)
+    ),
+    "st-louis": CityConfig(
+        slug="st-louis", name="St. Louis, MO", default_sources=("project_sidewalk",)
+    ),
+    "columbus": CityConfig(
+        slug="columbus", name="Columbus, OH", default_sources=("project_sidewalk",)
+    ),
+    "paterson": CityConfig(
+        slug="paterson", name="Paterson, NJ", default_sources=("project_sidewalk",)
+    ),
+    "pittsburgh": CityConfig(
+        slug="pittsburgh", name="Pittsburgh, PA", default_sources=("project_sidewalk",)
+    ),
+    "teaneck": CityConfig(
+        slug="teaneck", name="Teaneck, NJ", default_sources=("project_sidewalk",)
+    ),
 }
 
 _BARRIER_TYPE_ALIASES: dict[str, BarrierType] = {

@@ -4,7 +4,6 @@ import { useState } from "react";
 import { CITIES } from "@/lib/cities";
 import { MAX_DOLLARS } from "@/lib/city-planning";
 import { fetchPlan, type CityDataset } from "@/lib/planning-api";
-import { Segments } from "@/components/ui/Segments";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
 import { CityPlan } from "./CityPlan";
@@ -15,9 +14,6 @@ const DEFAULT_SLUG = "fremont";
 const CHOICES = CITIES.toSorted(
   (a, b) => Number(b.slug === DEFAULT_SLUG) - Number(a.slug === DEFAULT_SLUG),
 );
-/** "Washington, DC" is too long for a third of a phone. */
-const shortName = (name: string) => name.split(",")[0]!;
-
 export function CityPlanner() {
   const [slug, setSlug] = useState(DEFAULT_SLUG);
   const [equityWeighting, setEquityWeighting] = useState(true);
@@ -38,13 +34,20 @@ export function CityPlanner() {
         bid, or a safe route.
       </p>
       <div className="mt-6 mb-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-        <Segments
-          label="City"
-          segments={CHOICES.map((item) => ({ value: item.slug, label: shortName(item.name) }))}
-          value={slug}
-          onChange={setSlug}
-          className="w-full sm:w-auto sm:min-w-96"
-        />
+        <label className="af-label w-full sm:w-auto">
+          City
+          <select
+            className="af-select"
+            value={slug}
+            onChange={(event) => setSlug(event.target.value)}
+          >
+            {CHOICES.map((item) => (
+              <option key={item.slug} value={item.slug}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </label>
         {/* Saved plans were worked out one way only. */}
         {opening?.saved ? null : (
           <Switch isOn={equityWeighting} onToggle={setEquityWeighting}>

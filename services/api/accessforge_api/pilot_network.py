@@ -94,6 +94,7 @@ class PilotNetwork:
     edge_geojson: Mapping[str, str] = field(default_factory=dict)
     priority_repair_ids: frozenset[str] = frozenset()
     cost_sources: Mapping[str, tuple[CostSource, ...]] = field(default_factory=dict)
+    bundled: bool = False
 
 
 def load_pilot_network(

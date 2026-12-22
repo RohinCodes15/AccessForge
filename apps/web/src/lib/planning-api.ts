@@ -7,6 +7,12 @@ export const DATASETS = [
   "fremont_pilot",
   "city:dc",
   "city:seattle",
+  "city:chicago",
+  "city:st-louis",
+  "city:columbus",
+  "city:paterson",
+  "city:pittsburgh",
+  "city:teaneck",
   "corridor",
   "grid_scattered",
   "grid_clustered",
@@ -29,6 +35,12 @@ export const DATASET_LABELS: Record<Dataset, string> = {
   "city:fremont": "Fremont streets (OpenStreetMap)",
   "city:dc": "Washington, DC streets (OpenStreetMap)",
   "city:seattle": "Seattle streets (OpenStreetMap)",
+  "city:chicago": "Chicago, IL streets (OpenStreetMap)",
+  "city:st-louis": "St. Louis, MO streets (OpenStreetMap)",
+  "city:columbus": "Columbus, OH streets (OpenStreetMap)",
+  "city:paterson": "Paterson, NJ streets (OpenStreetMap)",
+  "city:pittsburgh": "Pittsburgh, PA streets (OpenStreetMap)",
+  "city:teaneck": "Teaneck, NJ streets (OpenStreetMap)",
   corridor: "Two-barrier corridor",
   grid_scattered: "Street grid, scattered barriers",
   grid_clustered: "Street grid, clustered barriers",
@@ -39,6 +51,12 @@ export const DATASET_NOTES: Record<Dataset, string> = {
   "city:fremont": "Modeled plans for the ingested Fremont network. Enter a budget in USD.",
   "city:dc": "Modeled plans for the ingested Washington, DC network. Enter a budget in USD.",
   "city:seattle": "Modeled plans for the ingested Seattle network. Enter a budget in USD.",
+  "city:chicago": "Modeled plans for Chicago, IL. Enter a budget in USD.",
+  "city:st-louis": "Modeled plans for St. Louis, MO. Enter a budget in USD.",
+  "city:columbus": "Modeled plans for Columbus, OH. Enter a budget in USD.",
+  "city:paterson": "Modeled plans for Paterson, NJ. Enter a budget in USD.",
+  "city:pittsburgh": "Modeled plans for Pittsburgh, PA. Enter a budget in USD.",
+  "city:teaneck": "Modeled plans for Teaneck, NJ. Enter a budget in USD.",
   corridor:
     "One home, one clinic, and two step barriers in a row. Fixing only one of them opens nothing for a wheelchair user.",
   grid_scattered: "A 4 by 3 block grid with eight barriers placed at random.",
@@ -125,6 +143,7 @@ export type Network = {
 };
 export type Plan = {
   readonly equity_weighting?: boolean;
+  readonly bundled_network?: boolean;
   readonly currency?: "USD" | null;
   readonly snapshot_id?: string;
   /** Fremont pilot only: the plan includes every barrier recorded before this time (ISO 8601). */
