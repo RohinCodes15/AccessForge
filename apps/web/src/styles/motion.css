@@ -522,18 +522,6 @@
   animation: af-shake 0.36s ease-out both;
 }
 
-/* ---- Small loops that stop ---- */
-/* The "modeled" mark drifts side to side, then rests. */
-@keyframes af-drift {
-  50% {
-    transform: translateX(2px);
-  }
-}
-@utility af-drift {
-  display: inline-block;
-  animation: af-drift 1.4s ease-in-out 1s 3 both;
-}
-
 /* ---- Scroll ---- */
 /* Holds every animation inside at its first frame until the section is on screen; without
    JavaScript the noscript style in app/layout.tsx lets them play. */

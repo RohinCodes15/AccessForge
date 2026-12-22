@@ -31,7 +31,10 @@ const outline = ([, ...numbers]) => {
 for (const file of readdirSync(FOLDER).filter((name) => name.endsWith(".json"))) {
   const { radius, streets } = JSON.parse(readFileSync(new URL(file, FOLDER)));
   const groups = Object.entries(STROKES).map(([kind, strokes]) => {
-    const path = streets.filter(([width]) => width === Number(kind)).map(outline).join("");
+    const path = streets
+      .filter(([width]) => width === Number(kind))
+      .map(outline)
+      .join("");
     const id = `s${kind}`;
     const lines = strokes.map(
       ([color, width, opacity]) =>

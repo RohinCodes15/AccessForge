@@ -31,15 +31,14 @@ import networkx as nx
 from accessforge_engine import SolveParams, evaluate
 from accessforge_engine.contract import ProblemInstance
 from accessforge_engine.graph import build_graph
+from accessforge_engine.optimization import COST_PERTURBATION_FRACTION, ENGINE_VERSION
 
 from accessforge_api.config import Settings
 from accessforge_api.database import make_engine
 from accessforge_api.pilot_network import PilotNetwork, load_pilot_network
 from accessforge_api.pilot_plans import CITY_METRIC_SRIDS
 from accessforge_api.planning_adapter import (
-    COST_PERTURBATION_FRACTION,
     DEMO_SEED,
-    ENGINE_VERSION,
     _network_view,
     network_snapshot_id,
 )
@@ -146,10 +145,8 @@ class RouteTask(NamedTuple):
 def _routes(task: RouteTask) -> tuple[list[RouteComparison], list[RouteComparison]]:
     """The trip at any distance (the planner's map), then within the profile's own limit."""
     assert _as_mapped is not None
-    at = {
-        item.id: item.node_id
-        for item in (*_as_mapped.origins, *_as_mapped.destinations)
-    }
+    at = {home.id: home.node_id for home in _as_mapped.origins}
+    at |= {place.id: place.node_id for place in _as_mapped.destinations}
     street = NodeRouteQuery(at[task.origin], at[task.destination], task.profile)
     reach = RouteQuery(task.origin, task.destination, task.profile)
     return (

@@ -65,7 +65,8 @@ async function model(slug, center, template) {
     (lng - center.lng) * METRES_PER_DEGREE * Math.cos((center.lat * Math.PI) / 180),
     (lat - center.lat) * METRES_PER_DEGREE,
   ];
-  const whole = (points) => points.flatMap(([x, y]) => [x, y].map((v) => Math.round(v * DECIMETRES)));
+  const whole = (points) =>
+    points.flatMap(([x, y]) => [x, y].map((v) => Math.round(v * DECIMETRES)));
   const buildings = [];
   const streets = [];
   const seen = new Set();
@@ -74,12 +75,17 @@ async function model(slug, center, template) {
       const url = template.replace("{z}", ZOOM).replace("{x}", x).replace("{y}", y);
       const response = await fetch(url);
       if (!response.ok) throw new Error(`${url} answered ${response.status}`);
-      const { layers } = new VectorTile(new PbfReader(new Uint8Array(await response.arrayBuffer())));
+      const { layers } = new VectorTile(
+        new PbfReader(new Uint8Array(await response.arrayBuffer())),
+      );
       const features = (name) =>
-        Array.from({ length: layers[name]?.length ?? 0 }, (_, index) => layers[name].feature(index));
+        Array.from({ length: layers[name]?.length ?? 0 }, (_, index) =>
+          layers[name].feature(index),
+        );
       for (const feature of features("building")) {
         const { geometry } = feature.toGeoJSON(x, y, ZOOM);
-        const polygons = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
+        const polygons =
+          geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
         for (const [outer] of polygons) {
           let ring = simplified(outer.slice(0, -1).map(local), 0.6);
           if (ring.length < 3 || Math.abs(area(ring)) < MIN_AREA_M2) continue;
@@ -98,7 +104,8 @@ async function model(slug, center, template) {
         const width = STREETS[feature.properties.class];
         if (!width || feature.properties.brunnel === "tunnel") continue;
         const { geometry } = feature.toGeoJSON(x, y, ZOOM);
-        const lines = geometry.type === "LineString" ? [geometry.coordinates] : geometry.coordinates;
+        const lines =
+          geometry.type === "LineString" ? [geometry.coordinates] : geometry.coordinates;
         for (const line of lines) {
           const points = line.map(local).filter(([px, py]) => Math.hypot(px, py) < RADIUS_M * 1.25);
           if (points.length > 1) streets.push([width, ...whole(points)]);

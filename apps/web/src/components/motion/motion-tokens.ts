@@ -8,9 +8,6 @@ export const MOTION_EASE_ENTER = [0.16, 1, 0.3, 1] as const;
 export const MOTION_EASE_EXIT = [0.7, 0, 0.84, 0] as const;
 /** Hover and press feedback: direct, no overshoot. */
 export const MOTION_EASE_PRESS = [0.2, 0, 0, 1] as const;
-export const MOTION_STAGGER_S = 0.08;
-export const MOTION_OFFSET_PX = 16;
-export const MOTION_VIEWPORT_AMOUNT = 0.2;
 // Layout moves (sliding pills, resizing boxes): no bounce, settled within the interactive limit.
 export const MOTION_SPRING = {
   type: "spring",
