@@ -15,6 +15,9 @@ const MiniMap = dynamic(() => import("./MiniMap").then((module) => module.MiniMa
 const DOT_SHARE = 0.026;
 /** Below this width a card has no room for a live map and the map's credit beside its words. */
 const SMALL_CARD_QUERY = "(width < 80rem)";
+/** Clears the streets behind the words, like the halo of a label on a map. */
+const CLEAR_GROUND =
+  "relative w-fit before:absolute before:inset-0 before:-z-10 before:bg-surface before:shadow-[0_0_0.5rem_0.5rem_var(--color-surface)]";
 
 /**
  * A featured city: its streets at night with every mapped barrier lit. It leans toward the pointer
@@ -68,15 +71,17 @@ export function CityCard({
         onPointerLeave={() => setIsPointedAt(false)}
         onFocus={show}
         onBlur={() => setIsPointedAt(false)}
-        className="relative flex h-full min-h-20 flex-col justify-center rounded-[inherit] px-5 py-3.5 -outline-offset-4 sm:min-h-32 sm:justify-end lg:min-h-36 lg:px-6 lg:py-5"
+        className="relative isolate flex h-full min-h-20 flex-col justify-center rounded-[inherit] px-5 py-3.5 -outline-offset-4 sm:min-h-32 sm:justify-end lg:min-h-36 lg:px-6 lg:py-5"
       >
         <ViewTransition name={cityTitleTransition(city.slug)} share="af-morph" default="none">
           {/* Sized by the card, so no name breaks where three stand side by side. */}
-          <span className="af-display block w-fit text-[min(1.375rem,8.8cqi)] leading-none lg:text-[1.75rem]">
+          <span
+            className={`af-display block text-[min(1.375rem,8.8cqi)] leading-none lg:text-[1.75rem] ${CLEAR_GROUND}`}
+          >
             {city.name}
           </span>
         </ViewTransition>
-        <span className="mt-1.5 block text-small leading-snug text-muted">
+        <span className={`mt-1.5 block text-small leading-snug text-muted ${CLEAR_GROUND}`}>
           {city.barrierCount === undefined ? null : (
             <>
               <Odometer
