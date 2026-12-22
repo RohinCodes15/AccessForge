@@ -105,11 +105,13 @@ export function Rider({
 /** The repair crew drives up to the corner, stops while the ramp is cut, and drives off. */
 export function Truck({ corner }: { readonly corner: number }) {
   if (usePrefersReducedMotion()) return null;
-  const STOPS_AT = corner - 100;
+  // Past the edge, so it never parks over the rider who waits there.
+  const STOPS_AT = corner + 60;
   return (
     <m.g
+      data-truck=""
       initial={{ x: STOPS_AT + 900 }}
-      animate={{ x: [STOPS_AT + 900, STOPS_AT, STOPS_AT, STOPS_AT - 1200] }}
+      animate={{ x: [STOPS_AT + 900, STOPS_AT, STOPS_AT, STOPS_AT - 1360] }}
       transition={{ duration: 3, times: [0, 0.2, 0.4, 1], ease: ["easeOut", "linear", "easeIn"] }}
     >
       <g transform={`translate(0 ${LEVEL.road + 40})`}>

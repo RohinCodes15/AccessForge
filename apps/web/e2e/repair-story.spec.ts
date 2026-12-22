@@ -21,6 +21,21 @@ const riderShare = (page: Page) =>
     return (rider.x + rider.width / 2 - view.x) / view.width;
   });
 
+/** Scrolls through the section without a click, and returns the scenarios in the order they played. */
+const scrollThrough = async (page: Page, wheel: number) => {
+  const played: string[] = [];
+  const steps = page.locator('section[aria-labelledby="story-heading"] li[aria-current="step"] h3');
+  for (let turn = 0; turn < 60; turn += 1) {
+    const label = (await steps.textContent()) ?? "";
+    if (label !== played.at(-1)) played.push(label);
+    if (played.length === 3) break;
+    await page.mouse.wheel(0, wheel);
+    await page.waitForTimeout(80);
+  }
+  return played;
+};
+const SCENARIO_LABELS = ["Today", "Fix one corner", "Fix both corners"];
+
 test.describe("desktop with motion", () => {
   test.use({ viewport: DESKTOP });
 
@@ -40,7 +55,77 @@ test.describe("desktop with motion", () => {
     await expect(page.locator("[data-confetti]")).toBeAttached({ timeout: RIDE_MS });
   });
 
-  test("scrolling past never locks the page or changes the scenario", async ({ page }) => {
+  test("the ride waits until the rider can be seen, lasts, and plays again on return", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    /** Puts this share of the street's height above the bottom edge of the window. */
+    const showStreet = (share: number) =>
+      street(page).evaluate((element, visible) => {
+        const { top, height } = element.getBoundingClientRect();
+        window.scrollBy({ top: top + height * visible - innerHeight, behavior: "instant" });
+      }, share);
+    const AT_HOME = 0.27;
+    const AT_FIRST_CORNER = 0.38;
+    const POLL = { timeout: RIDE_MS, intervals: [100] };
+
+    // The rider's wheels are still below the window.
+    await showStreet(0.6);
+    await page.waitForTimeout(1_500);
+    expect(await riderShare(page)).toBeLessThan(AT_HOME);
+
+    const startedAt = Date.now();
+    await showStreet(1.1);
+    await expect.poll(() => riderShare(page), POLL).toBeGreaterThan(AT_FIRST_CORNER);
+    expect(Date.now() - startedAt).toBeGreaterThan(1_200);
+
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await expect.poll(() => riderShare(page), POLL).toBeLessThan(AT_HOME);
+    await showStreet(1.1);
+    await expect.poll(() => riderShare(page), POLL).toBeGreaterThan(AT_FIRST_CORNER);
+  });
+
+  test("the repair truck never parks over the rider", async ({ page }) => {
+    await page.goto("/");
+    await street(page).scrollIntoViewIfNeeded();
+    await page.waitForTimeout(4_000);
+
+    await choose(page, "Fix one corner");
+    const gap = await page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          // Parked once it has stood still for this many frames.
+          const STILL_FRAMES = 3;
+          let last = Number.NaN;
+          let still = 0;
+          const check = () => {
+            const truck = document.querySelector("[data-truck]")?.getBoundingClientRect();
+            still = truck && truck.right > 0 && truck.left === last ? still + 1 : 0;
+            last = truck?.left ?? Number.NaN;
+            if (!truck || still < STILL_FRAMES) return void requestAnimationFrame(check);
+            const rider = document.querySelector("[data-rider]")!.getBoundingClientRect();
+            resolve(truck.left - rider.right);
+          };
+          check();
+        }),
+    );
+    expect(gap).toBeGreaterThan(0);
+  });
+
+  test("scrolling alone plays the whole story, forwards and back", async ({ page }) => {
+    await page.goto("/");
+    await street(page).scrollIntoViewIfNeeded();
+    await page.mouse.move(DESKTOP.width / 2, DESKTOP.height / 2);
+
+    expect(await scrollThrough(page, 100)).toEqual(SCENARIO_LABELS);
+    await expect(page.locator("[data-confetti]")).toBeAttached({ timeout: RIDE_MS });
+    // The street is wider than its panel, so check the panel.
+    await expect(street(page).locator("..")).toBeInViewport({ ratio: 0.99 });
+
+    expect(await scrollThrough(page, -100)).toEqual(SCENARIO_LABELS.toReversed());
+  });
+
+  test("scrolling past never locks the page", async ({ page }) => {
     await page.goto("/");
     await street(page).scrollIntoViewIfNeeded();
     const before = await page.evaluate(() => window.scrollY);
@@ -49,7 +134,6 @@ test.describe("desktop with motion", () => {
     await page.mouse.wheel(0, 1200);
 
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before + 800);
-    await expect(page.getByRole("radio", { name: "Today" })).toBeChecked();
   });
 
   test("keyboard: arrows change the scenario and Tab leaves for the next section", async ({
@@ -84,13 +168,22 @@ test.describe("reduced motion", () => {
     await page.goto("/");
     await choose(page, "Fix both corners");
 
-    await expect.poll(() => riderShare(page), { timeout: AT_ONCE_MS }).toBeGreaterThan(0.8);
+    await expect.poll(() => riderShare(page), { timeout: AT_ONCE_MS }).toBeGreaterThan(0.75);
     await expect(page.locator("[data-confetti]")).toHaveCount(0);
   });
 });
 
 test.describe("phone", () => {
   test.use({ viewport: PHONE });
+
+  test("scrolling alone plays the whole story", async ({ page }) => {
+    await page.goto("/");
+    await street(page).scrollIntoViewIfNeeded();
+    await page.mouse.move(PHONE.width / 2, PHONE.height / 2);
+
+    expect(await scrollThrough(page, 100)).toEqual(SCENARIO_LABELS);
+    await expect(page.locator("[data-confetti]")).toBeAttached({ timeout: RIDE_MS });
+  });
 
   test("the street slides along so the rider stays in the picture", async ({ page }) => {
     await page.goto("/");

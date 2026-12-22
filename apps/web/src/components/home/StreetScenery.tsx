@@ -4,11 +4,13 @@ import { LEVEL, RAMP_LENGTH, STREETS, WORLD } from "./street-ride";
 // What stands along the playable street. Each light comes on as the rider reaches it.
 
 const { sidewalk, road } = LEVEL;
+/** On a wide, short panel the street goes on past the clinic, up to the panel's edge. */
+const STREET_END = WORLD.width + 1200;
 /** The sidewalk, block by block: where it is flat, and where each end meets the street. */
 const BLOCKS = [
   { from: -40, to: STREETS[0].from },
   { from: STREETS[0].to, to: STREETS[1].from },
-  { from: STREETS[1].to, to: WORLD.width + 40 },
+  { from: STREETS[1].to, to: STREET_END },
 ] as const;
 const LAMPS = [356, 700, 846, 1158, 1424] as const;
 const TREES = [54, 408, 1440] as const;
@@ -50,7 +52,7 @@ export function StreetScenery({ x }: { readonly x: MotionValue<number> }) {
 function Ground() {
   return (
     <>
-      <rect x={-40} y={road} width={WORLD.width + 80} height={100} className="fill-abyss" />
+      <rect x={-40} y={road} width={STREET_END + 40} height={100} className="fill-abyss" />
       {BLOCKS.map(({ from, to }, index) => {
         const start = index === 0 ? from : from + RAMP_LENGTH;
         const end = index === BLOCKS.length - 1 ? to : to - RAMP_LENGTH;
@@ -74,7 +76,7 @@ function Ground() {
         )),
       )}
       <path
-        d={`M-40 ${road + 52}H${WORLD.width + 40}`}
+        d={`M-40 ${road + 52}H${STREET_END}`}
         className="stroke-ink/25"
         strokeWidth={4}
         strokeDasharray="46 38"
