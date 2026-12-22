@@ -40,10 +40,11 @@ export function PhoneMenu({ pathname }: { readonly pathname: string }) {
         aria-expanded={isOpen}
         aria-controls={PHONE_MENU_ID}
         onClick={() => setIsOpen(true)}
-        className="af-button-secondary min-h-11 px-4 text-small"
+        className="af-button-secondary min-h-11 px-4 text-small max-[23rem]:px-3"
       >
         <Menu aria-hidden="true" className="size-5" />
-        Menu
+        {/* The narrowest phones have room for the icon only. */}
+        <span className="max-[23rem]:sr-only">Menu</span>
       </button>
       <dialog
         ref={dialogRef}

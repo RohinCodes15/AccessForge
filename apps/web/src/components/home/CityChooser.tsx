@@ -43,10 +43,11 @@ export function CityChooser({
 
   return (
     <div className="af-dusk-horizon relative isolate flex min-h-[max(100svh,42rem)] flex-col overflow-hidden">
-      {/* The words keep a dark sky of their own where the city stands behind them. */}
+      {/* The words keep a dark sky of their own where the city stands behind them. Above the city it
+          is as long as the words, whatever the height of the screen. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-abyss from-38% to-transparent to-72% sm:to-58% lg:bg-linear-to-r lg:from-22% lg:to-62%"
+        className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-abyss from-[22rem] to-transparent to-[29rem] sm:from-[24rem] sm:to-[31rem] lg:bg-linear-to-r lg:from-22% lg:to-62%"
       />
       {/* The city runs into the dark street of the story below it. */}
       <div

@@ -66,7 +66,8 @@ export function ReportProgress({ items }: { readonly items: readonly ProgressIte
             </li>
           ))}
         </ol>
-        <p className="pr-2.5 text-caption font-bold whitespace-nowrap text-ink tabular-nums sm:pr-0 sm:text-small">
+        {/* On the narrowest phones the lamps need the whole bar, and show the same by themselves. */}
+        <p className="pr-2.5 text-caption font-bold whitespace-nowrap text-ink tabular-nums max-[23rem]:sr-only sm:pr-0 sm:text-small">
           {readyText(items)}
         </p>
       </nav>

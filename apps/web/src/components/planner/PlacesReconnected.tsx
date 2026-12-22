@@ -45,7 +45,7 @@ export function PlacesReconnected({
   const isGain = count > 0 || gain > 0;
   return (
     <div className="relative">
-      <p className="relative flex items-end gap-3.5">
+      <p className="relative flex flex-wrap items-end gap-x-3.5">
         {/* The light the number gives off, once there is something to celebrate. */}
         <span
           aria-hidden="true"

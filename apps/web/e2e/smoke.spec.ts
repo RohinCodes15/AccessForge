@@ -4,6 +4,8 @@ import { NAV_ITEMS, REPORT_HREF } from "../src/lib/navigation";
 
 const VIEWPORT_WIDTHS = [320, 375, 390, 768, 1024, 1440] as const;
 const VIEWPORT_HEIGHT = 800;
+/** From here on the bar shows its links, and no menu button. */
+const BAR_LINKS_FROM = 1024;
 const DESKTOP_WIDTH = 1440;
 const MOBILE_WIDTH = 375;
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -26,6 +28,13 @@ for (const width of VIEWPORT_WIDTHS) {
           item.heading ?? item.label,
         );
         expect(await horizontalOverflow(page)).toBe(0);
+        // The bar is fixed, so what it cuts off does not count as overflow.
+        await expect(page.getByRole("button", { name: "Search pages" })).toBeInViewport({
+          ratio: 1,
+        });
+        if (width < BAR_LINKS_FROM) {
+          await expect(page.getByRole("button", { name: "Menu" })).toBeInViewport({ ratio: 1 });
+        }
         // Entrance fades blend colours mid-animation; check contrast on the settled page.
         await page.waitForFunction(() =>
           document
