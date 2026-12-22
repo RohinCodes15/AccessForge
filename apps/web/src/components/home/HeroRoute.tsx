@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { MOTION_DURATION_S } from "@/components/motion/motion-tokens";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 
-// A route line under the headline word "reconnect": it draws itself once, then a marker travels it.
+// A route line under the word "reconnect": it draws itself once, then a marker travels it.
 // Anime.js owns only this SVG; Motion never animates these elements, so the two never conflict.
 const ROUTE_PATH = "M4 16 C60 6 110 22 160 12 S260 6 296 14";
 const ROUTE_END_TRANSFORM = "translate(296px, 14px)";

@@ -295,22 +295,6 @@ body {
   }
 }
 
-/* Pointer-following glow behind a hero. Moves only with the visitor's pointer, never by itself.
-   --glow-x / --glow-y are set by components/home/HeroGlow.tsx. */
-@utility af-glow {
-  background:
-    radial-gradient(
-      28rem circle at var(--glow-x, 70%) var(--glow-y, 30%),
-      rgb(10 107 98 / 0.22),
-      transparent 70%
-    ),
-    radial-gradient(
-      22rem circle at calc(100% - var(--glow-x, 70%)) calc(100% - var(--glow-y, 30%)),
-      rgb(242 194 48 / 0.2),
-      transparent 70%
-    );
-}
-
 /* Scroll reveals start transparent; printed pages must never hide content. */
 @media print {
   * {

@@ -14,7 +14,7 @@ test.describe("reduced motion", () => {
   test("shows the headline route finished, with no drawing", async ({ page }) => {
     await page.goto("/");
 
-    const heroRoute = page.locator("h1 svg");
+    const heroRoute = page.locator("#pitch-heading svg");
     await expect(heroRoute).toHaveCSS("opacity", "1");
   });
 

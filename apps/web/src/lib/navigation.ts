@@ -15,8 +15,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
     href: "/",
     group: "Start",
     label: "Overview",
-    description: "What AccessForge does and what works today.",
-    heading: "Fix the barriers that reconnect the most routes",
+    description: "Choose a city, and see what AccessForge does.",
+    heading: "Which city are you exploring?",
   },
   {
     href: "/barriers",
