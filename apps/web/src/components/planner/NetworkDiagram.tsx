@@ -1,4 +1,5 @@
 import { repairName, type Network } from "@/lib/planning-api";
+import { pushApart } from "./push-apart";
 
 const SCALE = 3.2; // SVG units per modeled meter; grid blocks are 25 m.
 /** Drawing size in SVG units at which marks keep their plain size; larger networks grow them. */
@@ -6,6 +7,8 @@ const PLAIN_SPAN = 420;
 const PADDING = 28;
 const NODE_RADIUS = 5;
 const MARKER = 9;
+/** Barriers on corners a few meters apart still get a mark each, this far from center to center. */
+const MARKER_GAP = 21;
 /** How far A and B rise above the drawing's usual edge. */
 const TRIP_END_HEIGHT = 12;
 /** A route lights up this much later at each corner. */
@@ -63,6 +66,14 @@ export function NetworkDiagram({
     network.barriers.flatMap((barrier) =>
       barrier.node_id ? [[barrier.node_id, barrier] as const] : [],
     ),
+  );
+  const cornerBarriers = [...barrierOnNode].flatMap(([nodeId, barrier]) => {
+    const point = at.get(nodeId);
+    return point ? [{ nodeId, barrier, point }] : [];
+  });
+  const marks = pushApart(
+    cornerBarriers.map(({ point }) => point),
+    MARKER_GAP * grow,
   );
   const origins = new Set(network.origins.map((origin) => origin.node_id));
   const destinations = new Set(network.destinations.map((item) => item.node_id));
@@ -141,9 +152,8 @@ export function NetworkDiagram({
             <Dot key={node.id} {...point} size={NODE_RADIUS * grow} isHome={letter === "H"} />
           ) : null;
         })}
-        {[...barrierOnNode].map(([nodeId, barrier]) => {
-          const point = at.get(nodeId);
-          if (!point) return null;
+        {cornerBarriers.map(({ nodeId, barrier }, index) => {
+          const point = marks[index]!;
           const isFixed = selected.includes(repairOf.get(barrier.id) ?? "");
           return (
             <g key={nodeId} className={isFixed ? "text-success" : "text-blocked"}>

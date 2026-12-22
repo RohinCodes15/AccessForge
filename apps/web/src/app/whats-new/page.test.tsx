@@ -20,7 +20,7 @@ describe("WhatsNewPage", () => {
     );
 
     expect(screen.getByRole("heading", { level: 1, name: "What's new" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "What's new" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "New in December" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Why it matters" })).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { level: 2, name: "What still doesn't work" }),

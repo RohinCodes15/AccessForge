@@ -38,7 +38,7 @@ const setBudget = (dollars: number) =>
 const chosenRows = () =>
   within(screen.getByRole("table", { name: /Every repair on the map/ }))
     .queryAllByRole("row", { name: /✓ Chosen/ })
-    .map((row) => within(row).getByRole("rowheader").textContent);
+    .map((row) => within(row).getByText(/^Repair \d+$/).textContent);
 const chosenMarkers = () =>
   screen
     .queryAllByRole("img", { name: /, chosen$/ })
@@ -153,7 +153,7 @@ describe("CityPlanner", () => {
     expect(cells("Distance")).toEqual(["No route", "50 m"]);
     expect(cells("Barriers avoided")).toEqual([
       "No route",
-      "2: Missing curb ramp (Repair 1), repaired; Missing curb ramp (Repair 2), repaired",
+      "2: Missing curb ramp, repaired (Repair 1, Repair 2)",
     ]);
     expect(cells("Barriers still on the route")).toEqual(["No route", "None recorded"]);
     expect(screen.getByText(/12 m from A and 0 m from B/)).toBeInTheDocument();

@@ -36,7 +36,7 @@ export function ImpactPanel({
         </div>
       </div>
       <CostBar plan={plan} chosenIds={chosenIds} isUpdating={isUpdating} />
-      <dl className="grid grid-cols-2 gap-5">
+      <dl className="grid grid-cols-2 items-end gap-5">
         <Figure
           label="Modeled access before"
           value={formatNumber(Math.round(plan.accessibility_before))}

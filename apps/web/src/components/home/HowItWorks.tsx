@@ -34,10 +34,8 @@ const STEP_GAP_S = 0.9;
 
 /** Three lamps on one street come on in turn, each over one step. Pointing at a step replays it. */
 export function HowItWorks() {
-  const ref = useRef<HTMLOListElement>(null);
-  const isShown = useInView(ref, { once: true, amount: 0.35 });
   return (
-    <ol ref={ref} className={`grid gap-y-14 md:grid-cols-3 ${isShown ? "" : "af-wait"}`}>
+    <ol className="grid gap-y-14 md:grid-cols-3">
       {STEPS.map((step, index) => (
         <Step key={step.href} index={index} {...step} />
       ))}
@@ -53,11 +51,16 @@ function Step({
   text,
   scene: Scene,
 }: (typeof STEPS)[number] & { readonly index: number }) {
+  const ref = useRef<HTMLLIElement>(null);
+  const isShown = useInView(ref, { once: true, amount: 0.6 });
   const [replays, setReplays] = useState(0);
-  const start = replays === 0 ? index * STEP_GAP_S : 0;
-  const after: After = (seconds) => ({ animationDelay: `${start + seconds}s` });
+  const after: After = (seconds) => ({ animationDelay: `calc(var(--turn) + ${seconds}s)` });
   return (
     <li
+      ref={ref}
+      style={{ "--in-line": `${index * STEP_GAP_S}s` } as CSSProperties}
+      // Side by side the lamps come on in turn; one above another, each when it is reached.
+      className={`[--turn:0s] ${replays ? "" : "md:[--turn:var(--in-line)]"} ${isShown ? "" : "af-wait"}`}
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") setReplays((count) => count + 1);
       }}

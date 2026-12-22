@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { TH } from "./result-styles";
+import { repairName, repairSummary, type Network } from "@/lib/planning-api";
+import { TD, TH } from "./result-styles";
 
 /** A result table that scrolls inside its own frame, by keyboard too, and never widens the page. */
 export function ScrollTable({
@@ -41,6 +42,18 @@ export function ScrollTable({
         <tbody>{children}</tbody>
       </table>
     </div>
+  );
+}
+
+/** The first cell of a repair's row: its name, and what it fixes under it. */
+export function RepairHeader({ network, id }: { readonly network: Network; readonly id: string }) {
+  return (
+    <th scope="row" className={`${TD} text-left font-normal`}>
+      <span className="block font-semibold whitespace-nowrap text-ink">
+        {repairName(network, id)}
+      </span>
+      {repairSummary(network, id)}
+    </th>
   );
 }
 

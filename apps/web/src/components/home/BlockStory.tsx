@@ -64,7 +64,7 @@ export function BlockStory() {
         </h2>
         <div
           aria-hidden="true"
-          className="sticky top-0 z-10 -mx-5 bg-canvas pt-20 pb-3 sm:-mx-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:-mr-8 lg:ml-0 min-[90rem]:-mr-24 lg:flex lg:h-dvh lg:flex-col lg:justify-center lg:pt-16 lg:pb-6"
+          className="sticky top-0 z-10 -mx-5 bg-canvas pt-20 pb-3 after:absolute after:inset-x-0 after:top-full after:h-10 after:bg-linear-to-b after:from-canvas after:to-transparent sm:-mx-8 lg:after:hidden lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:-mr-8 lg:ml-0 min-[90rem]:-mr-24 lg:flex lg:h-dvh lg:flex-col lg:justify-center lg:pt-16 lg:pb-6"
         >
           <div className="h-[34svh] lg:h-[66svh]">
             <BlockStoryPlan progress={progress} />

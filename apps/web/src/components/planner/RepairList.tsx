@@ -1,14 +1,7 @@
 import { formatDollars, repairsCost } from "@/lib/city-planning";
-import {
-  formatNumber,
-  recommended,
-  repairName,
-  repairSummary,
-  type Network,
-  type Plan,
-} from "@/lib/planning-api";
+import { formatNumber, recommended, type Network, type Plan } from "@/lib/planning-api";
 import { TD } from "./result-styles";
-import { ScrollTable } from "./ScrollTable";
+import { RepairHeader, ScrollTable } from "./ScrollTable";
 
 /** Every repair on the map in words, with what the plan chose and why the count is what it is. */
 export function RepairList({
@@ -41,7 +34,7 @@ export function RepairList({
       <ScrollTable
         label="Repairs on the map"
         caption="Every repair on the map, chosen repairs first"
-        headings={["Repair", "Plan", "Barrier", "Typical cost"]}
+        headings={["Repair", "Plan", "Typical cost"]}
         className="mt-4 max-h-96 min-h-0 lg:max-h-none lg:flex-1 lg:basis-0"
       >
         {chosenFirst.map(({ id }) => {
@@ -49,13 +42,10 @@ export function RepairList({
           const isChosen = chosenIds.includes(id);
           return (
             <tr key={id} className={isChosen ? "af-unfold bg-lamp-soft text-ink" : "text-muted"}>
-              <th scope="row" className={`${TD} text-left font-semibold whitespace-nowrap`}>
-                {repairName(network, id)}
-              </th>
+              <RepairHeader network={network} id={id} />
               <td className={`${TD} whitespace-nowrap ${isChosen ? "font-bold text-accent" : ""}`}>
                 {isChosen ? "✓ Chosen" : "Not chosen"}
               </td>
-              <td className={TD}>{repairSummary(network, id)}</td>
               <td className={`${TD} tabular-nums`}>{formatDollars(cost.typical)}</td>
             </tr>
           );

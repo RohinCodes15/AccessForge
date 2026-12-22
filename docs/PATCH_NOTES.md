@@ -4,7 +4,7 @@ AccessForge helps communities map sidewalk barriers and choose the combination o
 
 > AccessForge outputs are modeled planning estimates. They are not official ADA inspections, contractor bids, or safe-route guarantees.
 
-## What's new
+## New in December
 
 - **A new look, lit by street lamps:** Every page is redesigned around one idea: a lamp comes on where a repair opens the way. The home page opens on a 3D model of real streets, repairs light up on the map as you move the budget, and every animation becomes an instant change when your device asks for less motion.
 - **City-first home page:** Start right from the home page by picking or searching for Washington, DC, Seattle, or Fremont.

@@ -13,7 +13,7 @@ import { MethodComparison } from "./MethodComparison";
 import { NetworkDiagram } from "./NetworkDiagram";
 import { PlacesReconnected } from "./PlacesReconnected";
 import { PERCENT, TD } from "./result-styles";
-import { GainBar, ScrollTable } from "./ScrollTable";
+import { GainBar, RepairHeader, ScrollTable } from "./ScrollTable";
 
 const CARD = "af-card p-5 sm:p-7";
 
@@ -103,7 +103,7 @@ function Stat({
   readonly note: string;
 }) {
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4">
+    <div className="flex flex-col gap-x-6 gap-y-1 py-4 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between">
       <dt className="font-semibold text-ink">{label}</dt>
       <dd className="af-h2 text-[1.625rem] leading-none sm:text-[2rem]">
         <Odometer text={value} />
@@ -195,17 +195,14 @@ function Candidates({
       <ScrollTable
         label="Repair candidates"
         caption="All repair candidates in this network"
-        headings={["Repair", "Fixes", "Cost", "In plan"]}
+        headings={["Repair", "Cost", "In plan"]}
         className="mt-4 max-h-96"
       >
         {plan.network.repairs.map((repair) => {
           const isChosen = chosen.includes(repair.id);
           return (
             <tr key={repair.id} className={isChosen ? "bg-lamp-soft text-ink" : "text-muted"}>
-              <th scope="row" className={`${TD} text-left font-semibold whitespace-nowrap`}>
-                {repairName(plan.network, repair.id)}
-              </th>
-              <td className={TD}>{repairSummary(plan.network, repair.id)}</td>
+              <RepairHeader network={plan.network} id={repair.id} />
               <td className={`${TD} tabular-nums`}>
                 {money(repair.cost)}
                 {repair.cost_low && repair.cost_high ? (

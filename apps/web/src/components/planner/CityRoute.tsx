@@ -249,11 +249,18 @@ function barrierNames(
 ): string {
   if (route.status === "no_route") return "No route";
   if (!barriers.length) return "None recorded";
-  const names = barriers.map((barrier) => {
+  const named = barriers.map((barrier) => {
     const repair = network.repairs.find((item) => item.barrier_ids.includes(barrier.id));
     const type = BARRIER_TYPE_LABELS[barrier.type as BarrierType] ?? "Steps";
-    const name = repair ? `${type} (${repairName(network, repair.id)})` : type;
-    return how ? `${name}, ${how(barrier.id)}` : name;
+    return {
+      kind: how ? `${type}, ${how(barrier.id)}` : type,
+      repairs: repair ? [repairName(network, repair.id)] : [],
+    };
   });
-  return `${barriers.length}: ${names.join("; ")}`;
+  // Each kind is said once, with all its repairs after it.
+  const kinds = [...new Set(named.map(({ kind }) => kind))].map((kind) => {
+    const repairs = named.flatMap((item) => (item.kind === kind ? item.repairs : []));
+    return repairs.length ? `${kind} (${repairs.join(", ")})` : kind;
+  });
+  return `${barriers.length}: ${kinds.join("; ")}`;
 }

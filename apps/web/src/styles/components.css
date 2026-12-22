@@ -539,6 +539,19 @@
 :root:active-view-transition .af-bar {
   view-transition-name: site-bar;
 }
+/* What scrolls under the bar fades out first, so it never shows in the gap above it. */
+.af-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -1.25rem;
+  background: linear-gradient(var(--color-canvas) 40%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease-out;
+}
+.af-bar[data-scrolled]::before {
+  opacity: 0.94;
+}
 .af-bar-body {
   position: relative;
   isolation: isolate;
