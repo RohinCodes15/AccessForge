@@ -1,10 +1,12 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const CITY_SIGNS = [
   { name: /^Washington, DC/, href: "/city/dc" },
   { name: /^Seattle, WA/, href: "/city/seattle" },
   { name: /^Fremont, CA/, href: "/city/fremont" },
 ];
+/** The cards on the first screen; every city has another one further down. */
+const cards = (page: Page) => page.getByRole("navigation", { name: "Featured cities" });
 const MAP_LOAD_TIMEOUT_MS = 20_000;
 
 for (const viewport of [
@@ -21,13 +23,13 @@ for (const viewport of [
         ratio: 1,
       });
       for (const { name } of CITY_SIGNS)
-        await expect(page.getByRole("link", { name })).toBeInViewport({ ratio: 1 });
+        await expect(cards(page).getByRole("link", { name })).toBeInViewport({ ratio: 1 });
     });
 
     for (const { name, href } of CITY_SIGNS) {
       test(`the sign opens ${href}`, async ({ page }) => {
         await page.goto("/");
-        await page.getByRole("link", { name }).click();
+        await cards(page).getByRole("link", { name }).click();
         await expect(page).toHaveURL(href);
       });
     }
@@ -48,7 +50,7 @@ test.describe("a featured city on a wide screen", () => {
     page,
   }) => {
     await page.goto("/");
-    const card = page
+    const card = cards(page)
       .getByRole("listitem")
       .filter({ has: page.getByRole("link", { name: /^Fremont, CA/ }) });
     await card.getByRole("link").hover();

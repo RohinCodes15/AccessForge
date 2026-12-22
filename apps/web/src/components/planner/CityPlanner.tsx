@@ -12,7 +12,7 @@ import { PlanError } from "./PlanError";
 import { useLoaded } from "./use-loaded";
 
 const DEFAULT_SLUG = "fremont";
-const CHOICES = CITIES.toSorted(
+const CHOICES = CITIES.filter(({ hasPlan }) => hasPlan).toSorted(
   (a, b) => Number(b.slug === DEFAULT_SLUG) - Number(a.slug === DEFAULT_SLUG),
 );
 /** "Washington, DC" is too long for a third of a phone. */

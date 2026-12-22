@@ -26,7 +26,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     href: "/city/fremont",
     group: "Explore",
     label: "Cities",
-    description: "Barriers and places on the map in Fremont, Washington, DC, and Seattle.",
+    description: "Barriers and places on the map, city by city.",
     heading: "Fremont, CA",
     isInBar: true,
   },

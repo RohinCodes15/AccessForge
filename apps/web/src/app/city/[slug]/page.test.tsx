@@ -1,3 +1,5 @@
+import { readdirSync } from "node:fs";
+import { CITIES } from "@/lib/cities";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -36,7 +38,7 @@ describe("City page", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(name);
     expect(screen.getByRole("link", { name: place })).toBeInTheDocument();
     const picker = within(screen.getByRole("navigation", { name: "Choose a city" }));
-    expect(picker.getAllByRole("link")).toHaveLength(3);
+    expect(picker.getAllByRole("link")).toHaveLength(CITIES.length);
     expect(picker.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
     const [{ center }] = map.flyTo.mock.calls[0];
     expect(center[0]).toBeCloseTo(lng, 1);
@@ -47,8 +49,22 @@ describe("City page", () => {
     expect(await axeViolations(container)).toEqual([]);
   });
 
-  it("prerenders exactly dc, seattle, and fremont, and rejects other cities", async () => {
-    expect(generateStaticParams().map(({ slug }) => slug)).toEqual(["dc", "seattle", "fremont"]);
+  it("shows a city that has barriers but no listed places", async () => {
+    render(await page("chicago"));
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Chicago, IL");
+    expect(screen.getByText(/Showing 601 of 601/)).toBeInTheDocument();
+    expect(screen.queryByText(/Places in Chicago/)).not.toBeInTheDocument();
+  });
+
+  it("prerenders every city with a barrier file, and rejects other cities", async () => {
+    const files = readdirSync("src/lib/city-barriers").map((file) => file.replace(".json", ""));
+
+    expect(
+      generateStaticParams()
+        .map(({ slug }) => slug)
+        .toSorted(),
+    ).toEqual(files.toSorted());
     await expect(page("paris")).rejects.toThrow("NOT_FOUND");
   });
 });

@@ -2,7 +2,13 @@ import type { Map as MapLibreMap, Marker as MapLibreMarker } from "maplibre-gl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Barrier } from "@/lib/barriers";
 import { SAMPLE_BARRIERS } from "@/lib/sample-barriers";
-import { FakeMap, Marker, fakeMapControl, resetFakeMaplibre } from "@/test/fake-maplibre";
+import {
+  FakeMap,
+  Marker,
+  fakeBounds,
+  fakeMapControl,
+  resetFakeMaplibre,
+} from "@/test/fake-maplibre";
 import { createMarkerElement } from "./barrier-marker";
 import { createMarkerArranger } from "./marker-arranger";
 
@@ -26,9 +32,7 @@ function setUp(isAnimated = true) {
   const markers = new Map(
     BARRIERS.map((barrier, index) => {
       const element = createMarkerElement(barrier, index);
-      const marker = new Marker({ element })
-        .setLngLat([barrier.location.lng, 0])
-        .addTo(map as never);
+      const marker = new Marker({ element }).setLngLat([barrier.location.lng, 0]);
       return [barrier.id, marker as unknown as MapLibreMarker];
     }),
   );
@@ -43,7 +47,7 @@ function setUp(isAnimated = true) {
   const clusters = () => [
     ...container.querySelectorAll<HTMLElement>("[aria-label*='close together']"),
   ];
-  const shown = () => BARRIERS.filter(({ id }) => !markers.get(id)!.getElement().hidden);
+  const shown = () => BARRIERS.filter(({ id }) => markers.get(id)!.getElement().isConnected);
   const pin = (id: string) => markers.get(id)!.getElement().firstElementChild as HTMLElement;
   return { map, arranger, clusters, shown, pin };
 }
@@ -119,6 +123,19 @@ describe("createMarkerArranger", () => {
 
     expect(shown()).toHaveLength(3);
     expect(pin("b0")).not.toHaveClass("af-split");
+  });
+
+  it("keeps markers off the map while they are far outside the view", () => {
+    const { map, arranger, shown } = setUp();
+    fakeMapControl.zoom = NEAR;
+    map.getBounds.mockReturnValue(fakeBounds(-0.5, -1, 0.5, 1));
+    arranger.settle();
+    expect(shown().map(({ id }) => id)).toEqual(["b0"]);
+
+    map.getBounds.mockReturnValue(fakeBounds(1.5, -1, 2.5, 1));
+    arranger.settle();
+
+    expect(shown().map(({ id }) => id)).toEqual(["b2"]);
   });
 
   it("removes its clusters when the map is done with it", () => {

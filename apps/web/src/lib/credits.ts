@@ -67,7 +67,10 @@ export const DATA_SOURCES: readonly DataSource[] = [
       href: "https://creativecommons.org/publicdomain/zero/1.0/",
       asks: "No conditions",
     },
-    uses: ["Barriers in Washington, DC and Seattle"],
+    uses: [
+      "Barriers in every city except Fremont",
+      "Label counts and the share of each city that is mapped",
+    ],
     caveat: "Volunteers label street photos. The labels are not city inspections.",
   },
   {
@@ -79,6 +82,16 @@ export const DATA_SOURCES: readonly DataSource[] = [
     license: PUBLIC_DOMAIN,
     uses: ["Where trips start, and how many people live there"],
     caveat: "A count per block from 2020. It says nothing about any one person.",
+  },
+  {
+    name: "Cartographic boundaries",
+    href: "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html",
+    by: "US Census Bureau, packaged by us-atlas (ISC)",
+    drawing: MAP_SHEET,
+    tone: "text-muted",
+    license: PUBLIC_DOMAIN,
+    uses: ["The outline of the states on the home page"],
+    caveat: "Simplified for a small picture. Not for measuring.",
   },
   {
     name: "OpenFreeMap",

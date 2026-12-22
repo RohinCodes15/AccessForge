@@ -34,13 +34,22 @@ export function resetFakeMaplibre(): void {
   fakeMapControl.instances = [];
 }
 
+export const fakeBounds = (west = -180, south = -90, east = 180, north = 90) => ({
+  contains: (): boolean => true,
+  getWest: () => west,
+  getSouth: () => south,
+  getEast: () => east,
+  getNorth: () => north,
+});
+
 export class FakeMap {
   readonly container: HTMLElement;
   readonly easeTo = vi.fn();
   readonly fitBounds = vi.fn();
   readonly setMaxBounds = vi.fn();
   readonly setPadding = vi.fn();
-  readonly getBounds = vi.fn(() => ({ contains: (): boolean => true }));
+  /** The whole world is on screen. */
+  readonly getBounds = vi.fn(() => fakeBounds());
   /** The one tile of the whole world: everything is on screen. */
   readonly coveringTiles = () => [{ canonical: { x: 0, y: 0, z: 0 } }];
   readonly cameraForBounds = vi.fn(() => ({ zoom: 15 }));

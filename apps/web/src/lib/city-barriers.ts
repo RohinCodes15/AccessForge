@@ -1,6 +1,7 @@
 import { BARRIER_TYPES, type Barrier, type BarrierType } from "./barriers";
-import data from "./city-barriers.json";
+import type { City } from "./cities";
 
+/** A volunteer's label, as scripts/build-city-data.mjs keeps it. */
 type Label = {
   readonly id: number;
   readonly label: string;
@@ -71,7 +72,7 @@ function isBarrierType(type: string): type is BarrierType {
 }
 
 /** A barrier read from OpenStreetMap tags. A mapper wrote the tag; nobody checked the street. */
-function fromOpenStreetMap(feature: MappedFeature): Barrier {
+function fromOpenStreetMap(city: string, feature: MappedFeature): Barrier {
   const { ref, type, reasons, lng, lat, street, retrieved } = feature;
   if (!isBarrierType(type)) throw new Error(`Unknown barrier type from OpenStreetMap: ${type}`);
   return {
@@ -83,7 +84,7 @@ function fromOpenStreetMap(feature: MappedFeature): Barrier {
     source: "open_map_data",
     dataKind: "imported",
     location: { lng, lat },
-    locationDescription: `${street ?? "Fremont"}, ${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+    locationDescription: `${street ?? city}, ${lat.toFixed(5)}, ${lng.toFixed(5)}`,
     reportedOn: retrieved.slice(0, 10),
     description: `Inferred from OpenStreetMap: ${reasons.join(", ")}. Nobody has checked it on site.`,
     evidence: [
@@ -98,9 +99,15 @@ function fromOpenStreetMap(feature: MappedFeature): Barrier {
   };
 }
 
-/** The barriers we have for each city, by slug. */
-export const CITY_BARRIERS: Readonly<Record<string, readonly Barrier[]>> = {
-  dc: data.dc.map((label) => toBarrier("dc", label)),
-  seattle: data.seattle.map((label) => toBarrier("seattle", label)),
-  fremont: data.fremont.map(fromOpenStreetMap),
-};
+/** One line of src/lib/city-barriers/<slug>.json. */
+export type CityRow = Label | MappedFeature;
+
+/** The rows are a third of the size of the barriers they stand for, so they travel instead. */
+export function toBarriers(
+  { slug, name }: Pick<City, "slug" | "name">,
+  rows: readonly CityRow[],
+): readonly Barrier[] {
+  return rows.map((row) =>
+    "label" in row ? toBarrier(slug, row) : fromOpenStreetMap(name.split(",")[0]!, row),
+  );
+}

@@ -1,10 +1,15 @@
 // Draws each demo city's streets at night as a small picture for the home page cards:
 //   node scripts/build-city-plans.mjs
+// Also draws the city's barriers as dots to lay over it, <slug>-dots.svg.
 // Reads the models scripts/build-city-models.mjs wrote (OpenStreetMap, ODbL) and writes
 // public/city-models/<slug>.svg, in metres from the model's middle. Rerun after the models change.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const DECIMETRES = 10;
+const METRES_PER_DEGREE = 111_320;
+/** How wide a barrier's dot is, in metres on the ground. */
+const DOT_M = 18;
+const BARRIERS = new URL("../src/lib/city-barriers/", import.meta.url);
 const FOLDER = new URL("../public/city-models/", import.meta.url);
 /** By street class, narrowest first: the glow and the line, as [colour, width in metres, opacity]. */
 const STROKES = {
@@ -28,8 +33,23 @@ const outline = ([, ...numbers]) => {
   return `M${points.map((point) => point.join(" ")).join("L")}`;
 };
 
+/** Every barrier inside the picture. A line of no length with round ends is a dot. */
+function dots(slug, center, radius) {
+  const barriers = JSON.parse(readFileSync(new URL(`${slug}.json`, BARRIERS)));
+  const perLng = METRES_PER_DEGREE * Math.cos((center.lat * Math.PI) / 180);
+  const path = barriers
+    .map(({ lng, lat }) => [
+      Math.round((lng - center.lng) * perLng),
+      Math.round((center.lat - lat) * METRES_PER_DEGREE),
+    ])
+    .filter(([x, y]) => Math.hypot(x, y) < radius)
+    .map(([x, y]) => `M${x} ${y}h0`)
+    .join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-radius} ${-radius} ${radius * 2} ${radius * 2}"><path d="${path}" stroke="#ff8b78" stroke-width="${DOT_M}" stroke-linecap="round"/></svg>\n`;
+}
+
 for (const file of readdirSync(FOLDER).filter((name) => name.endsWith(".json"))) {
-  const { radius, streets } = JSON.parse(readFileSync(new URL(file, FOLDER)));
+  const { slug, center, radius, streets } = JSON.parse(readFileSync(new URL(file, FOLDER)));
   const groups = Object.entries(STROKES).map(([kind, strokes]) => {
     const path = streets
       .filter(([width]) => width === Number(kind))
@@ -50,5 +70,6 @@ for (const file of readdirSync(FOLDER).filter((name) => name.endsWith(".json")))
     "</g></svg>\n",
   ].join("");
   writeFileSync(new URL(file.replace(".json", ".svg"), FOLDER), svg);
+  writeFileSync(new URL(file.replace(".json", "-dots.svg"), FOLDER), dots(slug, center, radius));
   console.log(file, `${(svg.length / 1024).toFixed(1)} KB`);
 }

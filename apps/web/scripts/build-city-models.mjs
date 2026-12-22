@@ -1,4 +1,4 @@
-// Builds the small 3D models of each demo city shown behind the home page headline:
+// Builds the small 3D models of each city in src/lib/city-index.json, shown behind the home page headline:
 //   node scripts/build-city-models.mjs
 // Real building outlines, heights and streets from OpenStreetMap (ODbL), through OpenFreeMap's
 // vector tiles. Written to public/city-models/<slug>.json in whole decimetres around a middle
@@ -19,20 +19,18 @@ const DEFAULT_HEIGHT_M = 5;
 const STREETS = { motorway: 3, trunk: 3, primary: 3, secondary: 2, tertiary: 2, minor: 1 };
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
-const barriers = read("../src/lib/city-barriers.json");
 const { cities } = read("../src/lib/demo-places.json");
 const mean = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
-const middle = (points) => ({
-  lng: mean(points.map(({ lng }) => lng)),
-  lat: mean(points.map(({ lat }) => lat)),
-});
 const station = cities.fremont.places.find(({ category }) => category === "transit_station");
 const CENTERS = {
-  dc: middle(barriers.dc),
-  seattle: middle(barriers.seattle),
-  // Fremont has no barriers of its own yet, so its model stands around the station.
+  ...Object.fromEntries(
+    read("../src/lib/city-index.json").map(({ slug, center }) => [slug, center]),
+  ),
+  // Fremont's barriers are cut to the blocks around this model, so it stands around the station.
   fremont: { lng: station.longitude, lat: station.latitude },
 };
+/** Name cities to draw only those: node scripts/build-city-models.mjs chicago teaneck */
+const wanted = process.argv.slice(2);
 
 const column = (lng) => ((lng + 180) / 360) * TILES_ACROSS;
 const row = (lat) =>
@@ -120,6 +118,7 @@ const { tiles } = await (await fetch(TILEJSON_URL)).json();
 const folder = new URL("../public/city-models/", import.meta.url);
 mkdirSync(folder, { recursive: true });
 for (const [slug, center] of Object.entries(CENTERS)) {
+  if (wanted.length && !wanted.includes(slug)) continue;
   const city = await model(slug, center, tiles[0]);
   const text = JSON.stringify(city);
   writeFileSync(new URL(`${slug}.json`, folder), text);

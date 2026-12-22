@@ -1,5 +1,6 @@
 import { BlockStory } from "@/components/home/BlockStory";
 import { CityChooser } from "@/components/home/CityChooser";
+import { CityCoverage } from "@/components/home/CityCoverage";
 import { CityLights } from "@/components/home/CityLights";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { RepairStory } from "@/components/home/RepairStory";
@@ -8,6 +9,7 @@ import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { Badge } from "@/components/ui/Badge";
 import { KineticTitle } from "@/components/ui/KineticTitle";
 import { Skyline } from "@/components/ui/Skyline";
+import { CITIES } from "@/lib/cities";
 import { CITY_OPTIONS } from "@/lib/city-options";
 import { findNavItem } from "@/lib/navigation";
 
@@ -44,6 +46,7 @@ export default function OverviewPage() {
         </CityChooser>
       </section>
 
+      <CityCoverage cities={CITIES} />
       <BlockStory />
 
       <section aria-labelledby="story-heading" className="bg-surface/60 py-20 lg:py-28">

@@ -6,7 +6,7 @@ import { improvedTrip, repairsCost, tripPast } from "@/lib/city-planning";
 import { axeViolations } from "@/test/axe";
 import { STREET, cityPlan, planFor, streetRoute } from "@/test/city-plan";
 import corridorPlan from "@/test/corridor-plan.json";
-import { fakeMapControl, resetFakeMaplibre } from "@/test/fake-maplibre";
+import { fakeBounds, fakeMapControl, resetFakeMaplibre } from "@/test/fake-maplibre";
 import { CityPlanner } from "./CityPlanner";
 
 vi.mock("maplibre-gl", () => import("@/test/fake-maplibre"));
@@ -106,7 +106,7 @@ describe("CityPlanner", () => {
     // Arrange: part of the trip is out of view.
     await renderPlanner();
     const [map] = fakeMapControl.instances;
-    map.getBounds.mockReturnValue({ contains: () => false });
+    map.getBounds.mockReturnValue({ ...fakeBounds(), contains: () => false });
     if (isMoved) act(() => map.emit("movestart", { originalEvent: new Event("mousemove") }));
     map.fitBounds.mockClear();
 

@@ -7,8 +7,9 @@ const push = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ push }) }));
 
 const box = () => screen.getByRole("searchbox", { name: "Find your city" });
+const cards = () => within(screen.getByRole("navigation", { name: "Featured cities" }));
 const signs = () =>
-  screen
+  cards()
     .getAllByRole("link")
     .filter((link) => link.getAttribute("href")?.startsWith("/city/"))
     // jsdom loads no stylesheet, so read the class that hides an arm.
@@ -18,7 +19,7 @@ const signs = () =>
 /** The city standing behind the headline. */
 const lit = () =>
   signs().filter((href) =>
-    screen
+    cards()
       .getAllByRole("link")
       .find((link) => link.getAttribute("href") === href)
       ?.closest("[data-lit]"),
@@ -30,10 +31,10 @@ beforeEach(() => {
 });
 
 describe("Choosing a city on the home page", () => {
-  it("links to all three cities before anything is typed", () => {
+  it("links to the cities with a repair plan before anything is typed", () => {
     expect(signs()).toEqual(["/city/dc", "/city/seattle", "/city/fremont"]);
-    expect(screen.getByRole("link", { name: /Fremont, CA/ })).toHaveTextContent(
-      /\d+\s*barriers mapped/,
+    expect(cards().getByRole("link", { name: /Fremont, CA/ })).toHaveTextContent(
+      /\d+\s*barriers on the map/,
     );
   });
 
@@ -48,6 +49,13 @@ describe("Choosing a city on the home page", () => {
 
     expect(signs()).toEqual([href]);
     expect(push).toHaveBeenCalledExactlyOnceWith(href);
+  });
+
+  it("opens a city without a card, and leaves the cards in place", async () => {
+    await userEvent.type(box(), "chicago{Enter}");
+
+    expect(signs()).toEqual(["/city/dc", "/city/seattle", "/city/fremont"]);
+    expect(push).toHaveBeenCalledExactlyOnceWith("/city/chicago");
   });
 
   it("names the city a place is in", async () => {
@@ -116,7 +124,7 @@ describe("Choosing a city on the home page", () => {
   it("raises the city of the card someone points at", () => {
     expect(lit()).toEqual(["/city/seattle"]);
 
-    fireEvent.pointerEnter(screen.getByRole("link", { name: /Washington, DC/ }), {
+    fireEvent.pointerEnter(cards().getByRole("link", { name: /Washington, DC/ }), {
       pointerType: "mouse",
     });
 
