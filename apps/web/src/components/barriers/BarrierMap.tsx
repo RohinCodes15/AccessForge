@@ -141,9 +141,11 @@ export function BarrierMap({
       barriers.map((barrier, index) => {
         const element = createMarkerElement(barrier, index);
         element.addEventListener("click", () => selectBarrier(barrier.id));
-        const marker = new loaded.MarkerClass({ element })
-          .setLngLat([barrier.location.lng, barrier.location.lat])
-          .addTo(loaded.map);
+        // The arranger below puts it on the map while it can be seen.
+        const marker = new loaded.MarkerClass({ element }).setLngLat([
+          barrier.location.lng,
+          barrier.location.lat,
+        ]);
         return [barrier.id, marker] as const;
       }),
     );

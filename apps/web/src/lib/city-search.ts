@@ -16,6 +16,8 @@ export type CityOption = {
   /** One short fact shown under the name; it follows `barrierCount` when there is one. */
   readonly detail: string;
   readonly barrierCount?: number;
+  /** Has a card on the first screen of the home page. */
+  readonly isFeatured?: boolean;
   readonly places: readonly string[];
   /** Where the card's small map looks, and the barriers it marks. */
   readonly center: LngLat;

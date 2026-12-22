@@ -1,3 +1,5 @@
+import cityIndex from "./city-index.json";
+
 export const NAV_GROUPS = ["Explore", "Plan", "About"] as const;
 export type NavGroup = (typeof NAV_GROUPS)[number];
 
@@ -26,7 +28,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
     href: "/city/fremont",
     group: "Explore",
     label: "Cities",
-    description: "Barriers and places on the map in Fremont, Washington, DC, and Seattle.",
+    // Names every city, so searching the pages for one finds its map.
+    description: `Barriers on the map in ${cityIndex.map(({ name }) => name).join("; ")}.`,
     heading: "Fremont, CA",
     isInBar: true,
   },

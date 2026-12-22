@@ -1,7 +1,7 @@
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import type { LngLat } from "@/lib/barriers";
 import { STEM_PX } from "./barrier-marker";
-import { SPREAD_ZOOM, layoutMarkers, type MarkerGroup } from "./marker-layout";
+import { SPREAD_ZOOM, isGroupingAt, layoutMarkers, type MarkerGroup } from "./marker-layout";
 
 // Keeps the map's markers and clusters matched to the view. When a cluster breaks up, its markers
 // slide out from where it stood; when markers join, the new cluster springs up in their place.
@@ -9,8 +9,15 @@ import { SPREAD_ZOOM, layoutMarkers, type MarkerGroup } from "./marker-layout";
 const CLUSTER_FIT_PADDING_PX = 64;
 /** Grouping is checked at most this often while a zoom runs. */
 const REGROUP_INTERVAL_MS = 80;
+/** How far past the edges markers are kept, in screens, so a short drag uncovers no gap. */
+const VIEW_MARGIN = 0.5;
 type Offset = readonly [number, number];
-type Cluster = { readonly marker: Marker; readonly at: LngLat; readonly offset: Offset };
+type Cluster = {
+  readonly ids: readonly string[];
+  readonly marker: Marker;
+  readonly at: LngLat;
+  readonly offset: Offset;
+};
 type ArrangerOptions = {
   readonly map: MapLibreMap;
   readonly MarkerClass: typeof Marker;
@@ -55,12 +62,15 @@ function openCluster(map: MapLibreMap, locations: readonly LngLat[], isAnimated:
   map.easeTo({
     center: [center.lng, center.lat],
     // Always at least one step closer, so pressing repeatedly ends with separate markers.
-    zoom: Math.min(SPREAD_ZOOM, Math.max(camera?.zoom ?? 0, map.getZoom() + 1)),
+    zoom: Math.max(Math.min(SPREAD_ZOOM, camera?.zoom ?? 0), map.getZoom() + 1),
     animate: isAnimated,
   });
 }
 
-/** Restarts one entrance on a marker's inner pin, never on the element MapLibre moves. */
+/**
+ * Chooses the entrance of a marker that was put on the map just now. It plays on the inner pin,
+ * never on the element MapLibre moves.
+ */
 function enter(
   marker: Marker,
   animation: "af-split" | "af-spring-in",
@@ -72,16 +82,29 @@ function enter(
   pin.style.animationDelay = "";
   pin.style.setProperty("--split-x", `${from[0]}px`);
   pin.style.setProperty("--split-y", `${from[1]}px`);
-  // Reading the size makes the browser notice the removal, so the animation starts again.
-  void pin.offsetWidth;
   pin.classList.add(animation);
 }
 
 /** Where MapLibre draws a marker's centre: moved aside to clear its neighbours, and up by its stem. */
 const lifted = ([x, y]: Offset): [number, number] => [x, y - STEM_PX];
 
+/** Tells which places are on the screen or just off it. */
+function viewOf(map: MapLibreMap): (at: LngLat) => boolean {
+  const bounds = map.getBounds();
+  const [west, south] = [bounds.getWest(), bounds.getSouth()];
+  const [east, north] = [bounds.getEast(), bounds.getNorth()];
+  const marginX = (east - west) * VIEW_MARGIN;
+  const marginY = (north - south) * VIEW_MARGIN;
+  return ({ lng, lat }) =>
+    lng > west - marginX && lng < east + marginX && lat > south - marginY && lat < north + marginY;
+}
+
 const keyOf = (ids: readonly string[]) => [...ids].sort().join("|");
 
+/**
+ * Puts on the map the markers there is something to see of, and takes off the rest: MapLibre moves
+ * every marker it holds in every frame, and a city can have thousands.
+ */
 export function createMarkerArranger({
   map,
   MarkerClass,
@@ -91,6 +114,8 @@ export function createMarkerArranger({
   isAnimated,
 }: ArrangerOptions) {
   let clusters: ReadonlyMap<string, Cluster> = new Map();
+  /** The cluster each clustered barrier is in. */
+  let clusterOf: ReadonlyMap<string, Cluster> = new Map();
   let grouping: string | null = null;
   let checkedAt = 0;
 
@@ -102,18 +127,20 @@ export function createMarkerArranger({
         .filter(([id, marker]) => id === selectedId || marker.getElement() === focused)
         .map(([id]) => id),
     );
-    const points = [...locations].map(([id, { lng, lat }]) => {
-      const { x, y } = map.project([lng, lat]);
-      return { id, x, y };
-    });
-    return layoutMarkers(points, pinned, map.getZoom() < SPREAD_ZOOM);
+    const isInView = viewOf(map);
+    const points = [...locations]
+      .filter(([id, at]) => pinned.has(id) || isInView(at))
+      .map(([id, { lng, lat }]) => {
+        const { x, y } = map.project([lng, lat]);
+        return { id, x, y };
+      });
+    return layoutMarkers(points, pinned, isGroupingAt(map.getZoom(), points.length));
   }
 
   /** Pixels from a group's new place back to the cluster its markers were in, if they were. */
   function splitFrom(ids: readonly string[], at: LngLat, offset: Offset): Offset | null {
-    const before = [...clusters].find(([key]) => key.split("|").includes(ids[0]!));
-    if (!before || before[0].split("|").length <= ids.length) return null;
-    const [, cluster] = before;
+    const cluster = clusterOf.get(ids[0]!);
+    if (!cluster || cluster.ids.length <= ids.length) return null;
     const from = map.project([cluster.at.lng, cluster.at.lat]);
     const to = map.project([at.lng, at.lat]);
     return [
@@ -137,7 +164,7 @@ export function createMarkerArranger({
       .addTo(map);
     const from = splitFrom(ids, at, offset);
     if (isAnimated) enter(marker, from ? "af-split" : "af-spring-in", from ?? undefined);
-    return [key, { marker, at, offset }];
+    return [key, { ids, marker, at, offset }];
   }
 
   function placeSingle({ ids, offset }: MarkerGroup): void {
@@ -146,26 +173,30 @@ export function createMarkerArranger({
     const at = id === undefined ? undefined : locations.get(id);
     if (!marker || !at) return;
     const element = marker.getElement();
-    const from = element.hidden ? splitFrom(ids, at, offset) : null;
-    element.hidden = false;
     marker.setOffset(lifted(offset));
-    if (from && isAnimated) enter(marker, "af-split", from);
+    if (element.isConnected) return;
+    marker.addTo(map);
+    const from = splitFrom(ids, at, offset);
+    // The first markers drop in by themselves (barrier-marker.ts).
+    if (isAnimated && grouping !== null)
+      enter(marker, from ? "af-split" : "af-spring-in", from ?? undefined);
   }
 
   function arrange(groups: readonly MarkerGroup[]): void {
     const next = new Map(groups.filter(({ ids }) => ids.length > 1).map(placeCluster));
-    groups.forEach((group) => {
-      if (group.ids.length === 1) placeSingle(group);
-      else
-        group.ids.forEach((id) => {
-          const marker = markers.get(id);
-          if (marker) marker.getElement().hidden = true;
-        });
+    const singles = groups.filter(({ ids }) => ids.length === 1);
+    singles.forEach(placeSingle);
+    const shown = new Set(singles.map(({ ids }) => ids[0]));
+    markers.forEach((marker, id) => {
+      if (!shown.has(id) && marker.getElement().isConnected) marker.remove();
     });
     clusters.forEach(({ marker }, key) => {
       if (!next.has(key)) marker.remove();
     });
     clusters = next;
+    clusterOf = new Map(
+      [...next.values()].flatMap((cluster) => cluster.ids.map((id) => [id, cluster] as const)),
+    );
     grouping = groups
       .map(({ ids }) => keyOf(ids))
       .sort()
@@ -192,6 +223,7 @@ export function createMarkerArranger({
     dispose(): void {
       clusters.forEach(({ marker }) => marker.remove());
       clusters = new Map();
+      clusterOf = new Map();
     },
   };
 }

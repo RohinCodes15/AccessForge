@@ -1,17 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { ViewTransition, type ReactNode } from "react";
+import { useMemo, ViewTransition, type ReactNode } from "react";
 import { cityTitleTransition } from "@/components/home/fly-transition";
 import { KineticTitle } from "@/components/ui/KineticTitle";
 import { CITIES, type City } from "@/lib/cities";
-import { CITY_BARRIERS } from "@/lib/city-barriers";
+import { toBarriers, type CityRow } from "@/lib/city-barriers";
 import { BarrierExplorer } from "./BarrierExplorer";
 import { CityPlaces } from "./CityPlaces";
 
 /** Where a city's barriers come from, how far they reach, and that nobody has checked them. */
-const PROVENANCE: Readonly<Record<string, ReactNode>> = {
-  fremont: (
+const PROVENANCE: Readonly<Record<City["source"], ReactNode>> = {
+  open_map_data: (
     <>
       Inferred from{" "}
       <a href="https://www.openstreetmap.org/copyright" className="af-link">
@@ -20,27 +20,29 @@ const PROVENANCE: Readonly<Record<string, ReactNode>> = {
       tags around downtown. Tags can be wrong or out of date.
     </>
   ),
-  dc: <ProjectSidewalkNote />,
-  seattle: <ProjectSidewalkNote />,
-};
-
-function ProjectSidewalkNote() {
-  return (
+  project_sidewalk: (
     <>
       Marked by volunteers on street photos for{" "}
       <a href="https://projectsidewalk.org" className="af-link">
         Project Sidewalk
       </a>{" "}
-      (CC0). They cover a few blocks, and the photos are years old.
+      (CC0). They cover only part of the city, and the photos can be years old.
     </>
-  );
-}
+  ),
+};
 
 /** One city's barriers on a map with the matching list. */
-export function CityBarrierMap({ city }: { readonly city: City }) {
+export function CityBarrierMap({
+  city,
+  rows,
+}: {
+  readonly city: City;
+  readonly rows: readonly CityRow[];
+}) {
+  const barriers = useMemo(() => toBarriers(city, rows), [city, rows]);
   return (
     <BarrierExplorer
-      barriers={CITY_BARRIERS[city.slug] ?? []}
+      barriers={barriers}
       noun="imported barriers."
       center={city.center}
       header={
@@ -51,12 +53,12 @@ export function CityBarrierMap({ city }: { readonly city: City }) {
             </h1>
           </ViewTransition>
           <p className="mt-2 text-caption text-muted">
-            {PROVENANCE[city.slug]} AccessForge has not checked these barriers.
+            {PROVENANCE[city.source]} AccessForge has not checked these barriers.
           </p>
           <CitySwitch current={city.slug} />
         </>
       }
-      places={<CityPlaces city={city} />}
+      places={city.places.length ? <CityPlaces city={city} /> : null}
     />
   );
 }

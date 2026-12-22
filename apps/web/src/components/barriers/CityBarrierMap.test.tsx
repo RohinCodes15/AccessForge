@@ -1,10 +1,11 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SOURCE_CODES, SOURCE_LABELS, type Barrier } from "@/lib/barriers";
-import { CITY_BARRIERS } from "@/lib/city-barriers";
+import { CITY_BARRIERS } from "@/test/city-barriers";
 import { findCity } from "@/lib/cities";
+import { loadCityRows } from "@/lib/city-rows";
 import { axeViolations } from "@/test/axe";
 import { fakeMapControl, resetFakeMaplibre } from "@/test/fake-maplibre";
 import { BarrierExplorer } from "./BarrierExplorer";
@@ -19,7 +20,7 @@ async function loadMap() {
 }
 
 async function renderCity(slug: string) {
-  const view = render(<CityBarrierMap city={findCity(slug)!} />);
+  const view = render(<CityBarrierMap city={findCity(slug)!} rows={await loadCityRows(slug)} />);
   await loadMap();
   return view;
 }
@@ -58,7 +59,7 @@ describe("CityBarrierMap", () => {
 
   it("shows every barrier as soon as the style arrives, before any flight", async () => {
     // Arrange
-    render(<CityBarrierMap city={findCity("dc")!} />);
+    render(<CityBarrierMap city={findCity("dc")!} rows={await loadCityRows("dc")} />);
     await waitFor(() => expect(fakeMapControl.instances).toHaveLength(1));
     const [map] = fakeMapControl.instances;
 
@@ -74,7 +75,7 @@ describe("CityBarrierMap", () => {
   it("keeps the city loaded and the camera still when the flight is interrupted", async () => {
     // Arrange
     fakeMapControl.zoom = undefined;
-    render(<CityBarrierMap city={findCity("dc")!} />);
+    render(<CityBarrierMap city={findCity("dc")!} rows={await loadCityRows("dc")} />);
     await loadMap();
     const [map] = fakeMapControl.instances;
     expect(map.flyTo).toHaveBeenCalledWith(expect.objectContaining({ duration: 2000 }));
@@ -88,8 +89,16 @@ describe("CityBarrierMap", () => {
 
     // Assert
     expect(screen.queryByRole("button", { name: "Skip animation" })).not.toBeInTheDocument();
-    // Far out, most are grouped behind a number, but every marker is there.
-    expect(document.querySelectorAll("[data-barrier-id]")).toHaveLength(CITY_BARRIERS.dc.length);
+    // Far out, most are grouped behind a number, but every barrier is counted.
+    const grouped = [...document.querySelectorAll(".af-cluster")].map((item) =>
+      Number(item.textContent),
+    );
+    expect(
+      grouped.reduce(
+        (sum, count) => sum + count,
+        document.querySelectorAll("[data-barrier-id]").length,
+      ),
+    ).toBe(CITY_BARRIERS.dc.length);
     expect(rows()).toHaveLength(CITY_BARRIERS.dc.length);
     expect(map.flyTo).toHaveBeenCalledOnce();
     [map.jumpTo, map.easeTo, map.fitBounds, map.setMaxBounds].forEach((move) =>
@@ -213,19 +222,31 @@ describe("Barrier sources", () => {
 describe("Imported city data", () => {
   type Feature = { properties: { label_id: number; label_type: string; correct: boolean | null } };
 
-  // Fails when data/barriers/ changes without rerunning scripts/build-city-barriers.mjs.
-  it.each(["dc", "seattle"])("holds every usable barrier label for %s, and no ramps", (slug) => {
-    // Arrange
-    const raw = JSON.parse(readFileSync(`../../data/barriers/${slug}_barriers.geojson`, "utf8"));
+  const FOLDER = "../../data/barriers";
+  const files = readdirSync(FOLDER)
+    .filter((file) => /json$/.test(file))
+    .map((file) => ({
+      slug: file.replace(/(_barriers)?\.(geo)?json$/, ""),
+      raw: JSON.parse(readFileSync(`${FOLDER}/${file}`, "utf8")),
+    }));
 
-    // Act
-    const expected = (raw.features as Feature[])
-      .filter(({ properties }) => !["CurbRamp", "Other"].includes(properties.label_type))
-      .filter(({ properties }) => properties.correct !== false)
-      .map(({ properties }) => `project-sidewalk-${slug}-${properties.label_id}`);
-
-    // Assert
-    expect(CITY_BARRIERS[slug].map(({ id }) => id)).toEqual(expected);
-    expect(CITY_BARRIERS[slug].every(({ state }) => state === "unverified")).toBe(true);
+  // These fail when data/barriers/ changes without rerunning scripts/build-city-data.mjs.
+  it.each(files)("$slug has a page of its own", ({ slug }) => {
+    expect(findCity(slug)?.barrierCount).toBe(CITY_BARRIERS[slug]!.length);
   });
+
+  it.each(files.filter(({ raw }) => raw.features))(
+    "holds every usable barrier label for $slug, and no ramps",
+    ({ slug, raw }) => {
+      // Act
+      const expected = (raw.features as Feature[])
+        .filter(({ properties }) => !["CurbRamp", "Other"].includes(properties.label_type))
+        .filter(({ properties }) => properties.correct !== false)
+        .map(({ properties }) => `project-sidewalk-${slug}-${properties.label_id}`);
+
+      // Assert
+      expect(CITY_BARRIERS[slug].map(({ id }) => id)).toEqual(expected);
+      expect(CITY_BARRIERS[slug].every(({ state }) => state === "unverified")).toBe(true);
+    },
+  );
 });

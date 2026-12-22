@@ -1,0 +1,149 @@
+[
+  {
+    "slug": "dc",
+    "name": "Washington, DC",
+    "source": "project_sidewalk",
+    "center": {
+      "lng": -77.042399,
+      "lat": 38.90774
+    },
+    "barrierCount": 40,
+    "hasPlan": true,
+    "citywide": {
+      "labels": 249174,
+      "barriers": 96186,
+      "mappedPercent": 96,
+      "retrieved": "2026-12-22T17:47:45Z"
+    }
+  },
+  {
+    "slug": "seattle",
+    "name": "Seattle, WA",
+    "source": "project_sidewalk",
+    "center": {
+      "lng": -122.331998,
+      "lat": 47.613328
+    },
+    "barrierCount": 9,
+    "hasPlan": true,
+    "citywide": {
+      "labels": 263487,
+      "barriers": 152063,
+      "mappedPercent": 99,
+      "retrieved": "2026-12-22T17:47:45Z"
+    }
+  },
+  {
+    "slug": "fremont",
+    "name": "Fremont, CA",
+    "source": "open_map_data",
+    "center": {
+      "lng": -121.975488,
+      "lat": 37.558392
+    },
+    "barrierCount": 56,
+    "hasPlan": true
+  },
+  {
+    "slug": "chicago",
+    "name": "Chicago, IL",
+    "source": "project_sidewalk",
+    "center": {
+      "lng": -87.674103,
+      "lat": 41.869432
+    },
+    "barrierCount": 601,
+    "hasPlan": false,
+    "citywide": {
+      "labels": 180862,
+      "barriers": 56453,
+      "mappedPercent": 12,
+      "retrieved": "2026-12-22T17:47:45Z"
+    }
+  },
+  {
+    "slug": "columbus",
+    "name": "Columbus, OH",
+    "source": "project_sidewalk",
+    "center": {
+      "lng": -82.999468,
+      "lat": 39.966052
+    },
+    "barrierCount": 1907,
+    "hasPlan": false,
+    "citywide": {
+      "labels": 41242,
+      "barriers": 21346,
+      "mappedPercent": 84,
+      "retrieved": "2026-12-22T17:47:45Z"
+    }
+  },
+  {
+    "slug": "paterson",
+    "name": "Paterson, NJ",
+    "source": "project_sidewalk",
+    "center": {
+      "lng": -74.168302,
+      "lat": 40.918471
+    },
+    "barrierCount": 872,
+    "hasPlan": false,
+    "citywide": {
+      "labels": 30652,
+      "barriers": 7280,
+      "mappedPercent": 99,
+      "retrieved": "2026-12-22T17:47:45Z"
+    }
+  },
+  {
+    "slug": "pittsburgh",
+    "name": "Pittsburgh, PA",
+    "source": "project_sidewalk",
+    "center": {
+      "lng": -79.946616,
+      "lat": 40.453081
+    },
+    "barrierCount": 739,
+    "hasPlan": false,
+    "citywide": {
+      "labels": 25827,
+      "barriers": 14630,
+      "mappedPercent": 23,
+      "retrieved": "2026-12-22T17:47:45Z"
+    }
+  },
+  {
+    "slug": "st-louis",
+    "name": "St. Louis, MO",
+    "source": "project_sidewalk",
+    "center": {
+      "lng": -90.260539,
+      "lat": 38.644397
+    },
+    "barrierCount": 757,
+    "hasPlan": false,
+    "citywide": {
+      "labels": 109921,
+      "barriers": 75097,
+      "mappedPercent": 71,
+      "retrieved": "2026-12-22T17:47:45Z"
+    }
+  },
+  {
+    "slug": "teaneck",
+    "name": "Teaneck, NJ",
+    "source": "project_sidewalk",
+    "center": {
+      "lng": -74.007316,
+      "lat": 40.890967
+    },
+    "barrierCount": 2628,
+    "hasPlan": false,
+    "citywide": {
+      "labels": 23399,
+      "barriers": 12090,
+      "mappedPercent": 99,
+      "retrieved": "2026-12-22T17:47:45Z"
+    }
+  }
+]

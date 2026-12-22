@@ -8,3 +8,5 @@ src/lib/photo-model-heads.json
 # Written by scripts, on one line to keep the downloads small.
 public/city-models
 public/plans
+src/lib/city-barriers
+src/lib/city-points.json

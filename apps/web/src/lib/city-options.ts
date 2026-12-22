@@ -1,7 +1,7 @@
 import { CITIES, type City } from "./cities";
-import { CITY_BARRIERS } from "./city-barriers";
 import { modelPoint, type CityModel } from "./city-model";
 import { CITY_MODELS } from "./city-models";
+import cityPoints from "./city-points.json";
 import type { CityOption, CityPlan } from "./city-search";
 
 const REGIONS: Readonly<Record<string, string>> = {
@@ -9,14 +9,11 @@ const REGIONS: Readonly<Record<string, string>> = {
   seattle: "Washington State",
   fremont: "California Bay Area",
 };
-const COORDINATE_DIGITS = 5;
+const POINTS = cityPoints as unknown as Readonly<Record<string, CityOption["points"]>>;
 const MODELS: Readonly<Record<string, CityModel>> = CITY_MODELS;
 /** The card's picture frames the barriers with this much street around them. */
 const FRAME_MARGIN = 2.2;
 const WIDEST_FRAME = 1.15;
-
-const point = (lng: number, lat: number) =>
-  [Number(lng.toFixed(COORDINATE_DIGITS)), Number(lat.toFixed(COORDINATE_DIGITS))] as const;
 
 function cityPlan(slug: string, points: CityOption["points"]): CityPlan | undefined {
   const model = MODELS[slug];
@@ -33,21 +30,19 @@ function cityPlan(slug: string, points: CityOption["points"]): CityPlan | undefi
   };
 }
 
-function cityOption({ slug, name, places, center }: City): CityOption {
-  const barriers = CITY_BARRIERS[slug];
-  const points = barriers
-    ? barriers.map(({ location }) => point(location.lng, location.lat))
-    : places.map(({ longitude, latitude }) => point(longitude, latitude));
+function cityOption({ slug, name, places, center, barrierCount, hasPlan }: City): CityOption {
+  const points = POINTS[slug] ?? [];
   return {
     slug,
     name,
     region: REGIONS[slug] ?? "",
-    detail: barriers ? "barriers mapped" : "OSM focus area",
-    barrierCount: barriers?.length,
+    detail: "barriers on the map",
+    barrierCount,
+    isFeatured: hasPlan,
     places: places.map((place) => place.name),
     center,
     points,
-    plan: cityPlan(slug, points),
+    plan: hasPlan ? cityPlan(slug, points) : undefined,
   };
 }
 

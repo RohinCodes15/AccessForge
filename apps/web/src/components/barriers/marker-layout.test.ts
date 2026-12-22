@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CITY_BARRIERS } from "@/lib/city-barriers";
-import { MARKER_GAP_PX, layoutMarkers } from "./marker-layout";
+import { CITY_BARRIERS } from "@/test/city-barriers";
+import { MARKER_GAP_PX, SPREAD_ZOOM, isGroupingAt, layoutMarkers } from "./marker-layout";
 
 const NONE = new Set<string>();
 const at = (id: string, x: number, y: number) => ({ id, x, y });
@@ -11,12 +11,23 @@ function closestPx(points: ReturnType<typeof at>[], pinned = NONE): number {
     const point = byId.get(ids[0]!)!;
     return [point.x + offset[0], point.y + offset[1]] as const;
   });
-  return Math.min(
-    ...placed.flatMap((a, i) =>
-      placed.slice(i + 1).map((b) => Math.hypot(a[0] - b[0], a[1] - b[1])),
-    ),
-  );
+  // Sorted from left to right, so the search can stop once the rest is too far right to matter.
+  const sorted = placed.toSorted((a, b) => a[0] - b[0]);
+  let closest = Infinity;
+  sorted.forEach(([x, y], i) => {
+    for (let j = i + 1; j < sorted.length && sorted[j]![0] - x < closest; j += 1)
+      closest = Math.min(closest, Math.hypot(sorted[j]![0] - x, sorted[j]![1] - y));
+  });
+  return closest;
 }
+
+describe("isGroupingAt", () => {
+  it("gives each barrier its own marker up close, unless a crowd is in view", () => {
+    expect(isGroupingAt(SPREAD_ZOOM - 1, 5)).toBe(true);
+    expect(isGroupingAt(SPREAD_ZOOM, 56)).toBe(false);
+    expect(isGroupingAt(SPREAD_ZOOM, 500)).toBe(true);
+  });
+});
 
 describe("layoutMarkers", () => {
   it("groups markers that would overlap and leaves distant ones alone", () => {

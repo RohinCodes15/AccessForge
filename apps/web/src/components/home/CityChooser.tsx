@@ -27,7 +27,9 @@ export function CityChooser({
   const [previewed, setPreviewed] = useState(OPENING_CITY);
   const found = searchCities(cities, query);
   // A name nobody recognises leaves every card in view, so there is always a way on.
-  const shown = new Set((found.cities.length ? found.cities : cities).map(({ slug }) => slug));
+  const featured = cities.filter(({ isFeatured }) => isFeatured);
+  const foundCards = featured.filter((item) => found.cities.includes(item));
+  const shown = new Set((foundCards.length ? foundCards : featured).map(({ slug }) => slug));
   const [only] = found.cities;
   const city =
     query.trim() && only && found.cities.length === 1
@@ -71,7 +73,7 @@ export function CityChooser({
         </div>
         <nav aria-label="Featured cities">
           <ul className="grid gap-2.5 sm:grid-cols-3 sm:gap-4 lg:gap-5">
-            {cities.map((item) => (
+            {featured.map((item) => (
               // Hidden cards keep their place, so the others never move while someone is typing.
               <li
                 key={item.slug}

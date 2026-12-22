@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CITIES } from "@/lib/cities";
 import { MAX_DOLLARS } from "@/lib/city-planning";
-import { fetchPlan, type CityDataset } from "@/lib/planning-api";
+import { DATASET_LABELS, fetchPlan, type CityDataset } from "@/lib/planning-api";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
 import { CityPlan } from "./CityPlan";
@@ -11,9 +11,11 @@ import { PlanError } from "./PlanError";
 import { useLoaded } from "./use-loaded";
 
 const DEFAULT_SLUG = "fremont";
-const CHOICES = CITIES.toSorted(
+/** The cities whose streets the planning service has. */
+const CHOICES = CITIES.filter(({ slug }) => `city:${slug}` in DATASET_LABELS).toSorted(
   (a, b) => Number(b.slug === DEFAULT_SLUG) - Number(a.slug === DEFAULT_SLUG),
 );
+
 export function CityPlanner() {
   const [slug, setSlug] = useState(DEFAULT_SLUG);
   const [equityWeighting, setEquityWeighting] = useState(true);

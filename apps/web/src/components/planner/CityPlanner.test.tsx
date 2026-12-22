@@ -2,11 +2,12 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import userEvent from "@testing-library/user-event";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CITIES } from "@/lib/cities";
 import { improvedTrip, repairsCost, tripPast } from "@/lib/city-planning";
 import { axeViolations } from "@/test/axe";
 import { STREET, cityPlan, planFor, streetRoute } from "@/test/city-plan";
 import corridorPlan from "@/test/corridor-plan.json";
-import { fakeMapControl, resetFakeMaplibre } from "@/test/fake-maplibre";
+import { fakeBounds, fakeMapControl, resetFakeMaplibre } from "@/test/fake-maplibre";
 import { CityPlanner } from "./CityPlanner";
 
 vi.mock("maplibre-gl", () => import("@/test/fake-maplibre"));
@@ -60,6 +61,15 @@ afterEach(() => {
 });
 
 describe("CityPlanner", () => {
+  it("offers every city, also the ones without saved plans", async () => {
+    await renderPlanner();
+
+    const cities = within(screen.getByRole("combobox", { name: "City" })).getAllByRole("option");
+    expect(cities.map((option) => option.getAttribute("value")).toSorted()).toEqual(
+      CITIES.map(({ slug }) => slug).toSorted(),
+    );
+  });
+
   it("asks for the chosen city's dollar plan and its route on the same snapshot", async () => {
     await renderPlanner();
     await userEvent.selectOptions(screen.getByRole("combobox", { name: "City" }), "seattle");
@@ -106,7 +116,7 @@ describe("CityPlanner", () => {
     // Arrange: part of the trip is out of view.
     await renderPlanner();
     const [map] = fakeMapControl.instances;
-    map.getBounds.mockReturnValue({ contains: () => false });
+    map.getBounds.mockReturnValue({ ...fakeBounds(), contains: () => false });
     if (isMoved) act(() => map.emit("movestart", { originalEvent: new Event("mousemove") }));
     map.fitBounds.mockClear();
 

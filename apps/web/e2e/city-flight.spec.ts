@@ -59,7 +59,14 @@ async function openAndInterrupt(page: Page, interruption: Interruption): Promise
 async function expectCityLoaded(page: Page): Promise<void> {
   await expect(page.getByText("Showing 40 of 40 imported barriers.")).toBeVisible();
   await expect(page.getByRole("button", { name: /^View details for/ })).toHaveCount(40);
-  await expect(page.locator("[data-barrier-id]")).toHaveCount(40);
+  // Each barrier has a marker of its own or is counted in a group's number.
+  await expect
+    .poll(async () => {
+      const grouped = await page.locator(".af-cluster").allTextContents();
+      const alone = await page.locator("[data-barrier-id]").count();
+      return grouped.reduce((sum, count) => sum + Number(count), alone);
+    })
+    .toBe(40);
   await page.getByRole("tab", { name: "Places" }).click();
   for (const place of ["Healthcare", "Schools", "Groceries"])
     await expect(

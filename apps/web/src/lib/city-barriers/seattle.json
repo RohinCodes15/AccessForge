@@ -1,0 +1,11 @@
+[
+{"id":94729,"label":"Obstacle","lng":-122.332939,"lat":47.612999,"severity":3,"isAgreed":true,"tags":["sign"],"area":"Central Business District","photographed":"2019-05","labeled":"2020-04-16T15:58:12.702Z"},
+{"id":94730,"label":"Obstacle","lng":-122.332939,"lat":47.613049,"severity":2,"isAgreed":true,"tags":["sign"],"area":"Central Business District","photographed":"2019-05","labeled":"2020-04-16T15:58:32.217Z"},
+{"id":134172,"label":"Obstacle","lng":-122.330561,"lat":47.612793,"severity":null,"isAgreed":true,"tags":[],"area":"Broadway","photographed":"2019-06","labeled":"2021-02-19T08:26:30.12Z"},
+{"id":134177,"label":"NoSidewalk","lng":-122.330492,"lat":47.612847,"severity":null,"isAgreed":false,"tags":[],"area":"Broadway","photographed":"2019-06","labeled":"2021-02-19T08:27:05.73Z"},
+{"id":153688,"label":"Obstacle","lng":-122.330848,"lat":47.613956,"severity":null,"isAgreed":true,"tags":["fire hydrant"],"area":"Central Business District","photographed":"2019-05","labeled":"2021-05-13T01:54:46.521Z"},
+{"id":155038,"label":"Obstacle","lng":-122.332602,"lat":47.613996,"severity":1,"isAgreed":true,"tags":["sign"],"area":"Central Business District","photographed":"2019-06","labeled":"2021-05-17T13:11:35.625Z"},
+{"id":162466,"label":"SurfaceProblem","lng":-122.332627,"lat":47.613409,"severity":2,"isAgreed":true,"tags":["bumpy"],"area":"Central Business District","photographed":"2019-06","labeled":"2021-07-08T19:51:13.304Z"},
+{"id":175095,"label":"SurfaceProblem","lng":-122.332528,"lat":47.613438,"severity":1,"isAgreed":true,"tags":["cracks"],"area":"Central Business District","photographed":"2019-06","labeled":"2021-07-25T15:51:32.877Z"},
+{"id":175787,"label":"Obstacle","lng":-122.332448,"lat":47.613468,"severity":1,"isAgreed":false,"tags":["trash/recycling can"],"area":"Central Business District","photographed":"2019-06","labeled":"2021-07-27T18:23:38.527Z"}
+]

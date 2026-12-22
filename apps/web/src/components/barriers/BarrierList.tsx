@@ -1,5 +1,5 @@
 import { ChevronRight } from "lucide-react";
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { IconTile } from "@/components/ui/Icon";
 import { StatePanel } from "@/components/ui/StatePanel";
@@ -19,7 +19,12 @@ type BarrierListProps = {
   readonly onSelect: (id: string) => void;
 };
 
+/** Rows shown at first and with each press: a large city has thousands. */
+const PAGE_ROWS = 60;
+
 export function BarrierList({ barriers, selectedId, onSelect }: BarrierListProps) {
+  const [limit, setLimit] = useState(PAGE_ROWS);
+  const left = barriers.length - limit;
   if (barriers.length === 0) {
     return (
       <StatePanel kind="empty" isBare headingLevel="h3" title="No barriers match these filters.">
@@ -28,17 +33,28 @@ export function BarrierList({ barriers, selectedId, onSelect }: BarrierListProps
     );
   }
   return (
-    <ul className="space-y-1">
-      {barriers.map((barrier, index) => (
-        <BarrierRow
-          key={barrier.id}
-          index={index}
-          barrier={barrier}
-          isSelected={barrier.id === selectedId}
-          onSelect={onSelect}
-        />
-      ))}
-    </ul>
+    <>
+      <ul className="space-y-1">
+        {barriers.slice(0, limit).map((barrier, index) => (
+          <BarrierRow
+            key={barrier.id}
+            index={index % PAGE_ROWS}
+            barrier={barrier}
+            isSelected={barrier.id === selectedId}
+            onSelect={onSelect}
+          />
+        ))}
+      </ul>
+      {left > 0 ? (
+        <button
+          type="button"
+          className="af-button-secondary mt-4 w-full"
+          onClick={() => setLimit(limit + PAGE_ROWS)}
+        >
+          List {Math.min(left, PAGE_ROWS)} more of {left.toLocaleString("en-US")} left
+        </button>
+      ) : null}
+    </>
   );
 }
 
