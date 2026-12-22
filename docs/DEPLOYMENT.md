@@ -1,6 +1,28 @@
 # Running and deploying AccessForge
 
-Status on 2026-12-21: the web app is live at `https://accessforge-zeta.vercel.app` (Vercel project `accessforge`), with the API at `https://accessforge-api.vercel.app` (project `accessforge-api`, Neon Postgres). The live web build dates from 2026-11-24. The production section below is still a checklist, not a tested runbook.
+Status on 2026-12-21: the web app is live at `https://accessforge-zeta.vercel.app` (Vercel project `accessforge`), with the API at `https://accessforge-api.vercel.app` (project `accessforge-api`, Neon Postgres). The live web build is commit `e973eff` or later from `main`. The production section below is still a checklist, not a tested runbook.
+
+### What works on the live site (checked in Chromium on 2026-12-21, commit `e973eff`)
+
+| Part | Washington, DC | Seattle | Fremont |
+|---|---|---|---|
+| City picker (`/city/dc`, `/city/seattle`, `/city/fremont`) | Works | Works | Works |
+| Barrier map | Works, 40 imported barriers | Works, 9 imported barriers | Map loads, but shows no barriers: none are imported on the page |
+| City planner (`/planner`) | **Does not load** | **Does not load** | **Does not load** |
+| Route on real streets (`/planner`, `/routes`) | **Does not load** | **Does not load** | **Does not load** |
+
+- The home page and its map load. In one run the map took about 7 seconds.
+- The planner and route check work on the synthetic "Two-barrier corridor" network.
+- `/barriers`, `/report`, `/trips`, `/pilot`, and `/whats-new` return 200; they were not tested further.
+
+**Why city plans and routes fail.** The API answers 503 for all three cities and logs `no city network loaded; plans unavailable`. The live database has no street network. Migrate it, then import each city with `pipelines/ingest` (see its README).
+
+**The live API is older than `main`.** It still runs `3c97eea`. Its build of `e973eff` failed: `Requirements contain conflicting URLs for package accessforge-engine`. The root `requirements.txt` asks for the engine as a normal install, while `services/api/pyproject.toml` asks for it as editable.
+
+### Deploying
+
+- **Website:** push to `main`. The Vercel project `accessforge` has Root Directory `apps/web`. Do not run `vercel deploy` from inside `apps/web`, because Vercel would then look for `apps/web/apps/web`.
+- **API:** push to `main`. The project `accessforge-api` builds from the repository root.
 
 ## 1. What you need
 
@@ -137,7 +159,7 @@ It checks web → API → database, the pilot and synthetic labels, security hea
 - Every page now says, when JavaScript is off, that maps and reports need it.
 - The map waits at most 20 seconds (`MAP_LOAD_TIMEOUT_MS` in `BarrierMap.tsx`). It then shows what has arrived with a missing-tiles notice, or the "could not be loaded" message if the basemap style never came. Report requests already stopped after 15 seconds.
 
-**The fix is not live until the web app is redeployed to production.** Pushing a branch does not do that: recent preview builds of the `accessforge` project all failed. The latest log says `No Next.js version detected`, because the project's Root Directory is `.` while the app is in `apps/web`. Set Root Directory to `apps/web` in the Vercel project settings, then deploy.
+**The fix has been live since 2026-12-21.** Earlier builds of the `accessforge` project failed because its Root Directory was the repository root while the app is in `apps/web`. It is now `apps/web`.
 
 **To check it again:**
 
