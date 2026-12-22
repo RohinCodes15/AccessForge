@@ -20,6 +20,8 @@ import { SourceBadge } from "./SourceBadge";
 const FILTERS_ID = "barrier-filters";
 /** Matches the `xl` classes below: from here the details sit beside the map, not over the page. */
 const SIDE_PANEL_QUERY = "(min-width: 80rem)";
+/** Keeps long imported city barrier lists responsive while preserving full keyboard/table access. */
+const LOCAL_LIST_PAGE_SIZE = 50;
 
 type Remote = {
   readonly filter: BarrierFilter;
@@ -54,13 +56,32 @@ export function BarrierExplorer({
   readonly center?: LngLat;
 }) {
   const [localFilter, setFilter] = useState<BarrierFilter>(NO_FILTER);
+  const [localPage, setLocalPage] = useState(1);
   const filter = remote?.filter ?? localFilter;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // Stable identity while the filter is unchanged, so the map keeps its markers (and focus).
   const visible = useMemo(() => filterBarriers(barriers, filter), [barriers, filter]);
+  const totalPages = Math.max(1, Math.ceil(visible.length / LOCAL_LIST_PAGE_SIZE));
+  const currentPage = Math.min(localPage, totalPages);
+  const isLocalPaginated = !remote && visible.length > LOCAL_LIST_PAGE_SIZE;
+  const listItems = useMemo(
+    () =>
+      isLocalPaginated
+        ? visible.slice(
+            (currentPage - 1) * LOCAL_LIST_PAGE_SIZE,
+            currentPage * LOCAL_LIST_PAGE_SIZE,
+          )
+        : visible,
+    [isLocalPaginated, visible, currentPage],
+  );
   const selected =
     visible.find((barrier) => barrier.id === (remote ? remote.selectedId : selectedId)) ?? null;
   const remoteDetail = selected && remote?.detail?.id === selected.id ? remote.detail : null;
+
+  function handleLocalFilter(next: BarrierFilter) {
+    setFilter(next);
+    setLocalPage(1);
+  }
 
   const mapRef = useRef<HTMLElement>(null);
   const openerRef = useRef<Element | null>(null);
@@ -118,10 +139,40 @@ export function BarrierExplorer({
       </section>
       <ResultsPanel
         summary={`Showing ${visible.length} of ${barriers.length} ${remote ? "reports on this page." : noun}`}
-        filters={<BarrierFilters filter={filter} onChange={remote?.onFilter ?? setFilter} />}
-        footer={footer}
+        filters={
+          <BarrierFilters filter={filter} onChange={remote?.onFilter ?? handleLocalFilter} />
+        }
+        footer={
+          footer ??
+          (isLocalPaginated ? (
+            <nav
+              aria-label="Barrier list pages"
+              className="flex items-center justify-between gap-2"
+            >
+              <button
+                type="button"
+                className="af-button-secondary px-3 text-sm"
+                disabled={currentPage <= 1}
+                onClick={() => setLocalPage((page) => Math.max(1, page - 1))}
+              >
+                Previous
+              </button>
+              <span className="text-xs font-medium text-muted">
+                Page {currentPage} of {totalPages}
+              </span>
+              <button
+                type="button"
+                className="af-button-secondary px-3 text-sm"
+                disabled={currentPage >= totalPages}
+                onClick={() => setLocalPage((page) => Math.min(totalPages, page + 1))}
+              >
+                Next
+              </button>
+            </nav>
+          ) : null)
+        }
       >
-        <BarrierList barriers={visible} selectedId={selected?.id ?? null} onSelect={select} />
+        <BarrierList barriers={listItems} selectedId={selected?.id ?? null} onSelect={select} />
       </ResultsPanel>
     </div>
   );

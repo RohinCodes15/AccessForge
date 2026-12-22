@@ -1,0 +1,202 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.024712345678, 38.898612345678]
+      },
+      "properties": {
+        "label_id": 1001,
+        "user_id": "private-user-uuid-1",
+        "label_type": "NoCurbRamp",
+        "severity": 4,
+        "correct": true,
+        "time_created": "2019-06-14T18:22:10.123Z",
+        "image_capture_date": "2018-07",
+        "region_name": "Downtown",
+        "tags": ["missing tactile warning"],
+        "pano_id": "unused-pano-1",
+        "camera_heading": 182.4,
+        "canvas_x": 312,
+        "validations": [{"correct": true}]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.024722, 38.898615]
+      },
+      "properties": {
+        "label_id": 1002,
+        "user_id": "private-user-uuid-2",
+        "label_type": "NoCurbRamp",
+        "severity": 2,
+        "correct": null,
+        "time_created": "2019-07-01T10:00:00Z",
+        "image_capture_date": "2018-07",
+        "region_name": "Downtown",
+        "tags": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.0481001, 38.8997009]
+      },
+      "properties": {
+        "label_id": 1003,
+        "user_id": "private-user-uuid-3",
+        "label_type": "CurbRamp",
+        "severity": 3,
+        "correct": true,
+        "time_created": "2020-02-11T12:15:00Z",
+        "image_capture_date": "2019-05",
+        "region_name": "Foggy Bottom",
+        "tags": ["steep"]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.0495, 38.9005]
+      },
+      "properties": {
+        "label_id": 1004,
+        "user_id": "private-user-uuid-4",
+        "label_type": "CurbRamp",
+        "severity": 2,
+        "correct": true,
+        "time_created": "2020-02-11T12:16:00Z",
+        "region_name": "Foggy Bottom",
+        "tags": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.0501, 38.9010]
+      },
+      "properties": {
+        "label_id": 1005,
+        "user_id": "private-user-uuid-5",
+        "label_type": "CurbRamp",
+        "severity": null,
+        "correct": true,
+        "time_created": "2020-02-11T12:17:00Z",
+        "region_name": "Foggy Bottom",
+        "tags": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.0155, 38.8975]
+      },
+      "properties": {
+        "label_id": 1006,
+        "user_id": "private-user-uuid-6",
+        "label_type": "Obstacle",
+        "severity": 3,
+        "correct": null,
+        "time_created": "2021-04-02T09:30:00Z",
+        "image_capture_date": "2020-09",
+        "region_name": "Capitol Hill",
+        "tags": ["pole"]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.0110, 38.8980]
+      },
+      "properties": {
+        "label_id": 1007,
+        "user_id": "private-user-uuid-7",
+        "label_type": "SurfaceProblem",
+        "severity": 5,
+        "correct": true,
+        "time_created": "2021-05-19T14:45:00Z",
+        "image_capture_date": "2020-10",
+        "region_name": "Capitol Hill",
+        "tags": ["cracks", "uneven/slanted"]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.0080, 38.8972]
+      },
+      "properties": {
+        "label_id": 1008,
+        "user_id": "private-user-uuid-8",
+        "label_type": "NoSidewalk",
+        "severity": null,
+        "correct": null,
+        "time_created": "2021-08-10T11:00:00Z",
+        "image_capture_date": "2021-01",
+        "region_name": "Near Northeast",
+        "tags": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.0300, 38.9020]
+      },
+      "properties": {
+        "label_id": 1009,
+        "user_id": "private-user-uuid-9",
+        "label_type": "Obstacle",
+        "severity": 4,
+        "correct": false,
+        "time_created": "2021-08-11T11:00:00Z",
+        "region_name": "Downtown",
+        "tags": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.0310, 38.9030]
+      },
+      "properties": {
+        "label_id": 1010,
+        "user_id": "private-user-uuid-10",
+        "label_type": "Other",
+        "severity": 2,
+        "correct": true,
+        "time_created": "2021-08-12T11:00:00Z",
+        "region_name": "Downtown",
+        "tags": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.0900, 38.9500]
+      },
+      "properties": {
+        "label_id": 1011,
+        "user_id": "private-user-uuid-11",
+        "label_type": "Obstacle",
+        "severity": 4,
+        "correct": true,
+        "time_created": "2021-08-13T11:00:00Z",
+        "region_name": "Tenleytown",
+        "tags": []
+      }
+    }
+  ]
+}

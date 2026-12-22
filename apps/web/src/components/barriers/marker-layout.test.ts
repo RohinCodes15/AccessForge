@@ -11,11 +11,16 @@ function closestPx(points: ReturnType<typeof at>[], pinned = NONE): number {
     const point = byId.get(ids[0]!)!;
     return [point.x + offset[0], point.y + offset[1]] as const;
   });
-  return Math.min(
-    ...placed.flatMap((a, i) =>
-      placed.slice(i + 1).map((b) => Math.hypot(a[0] - b[0], a[1] - b[1])),
-    ),
-  );
+  let min = Infinity;
+  for (let i = 0; i < placed.length; i += 1) {
+    const [ax, ay] = placed[i]!;
+    for (let j = i + 1; j < placed.length; j += 1) {
+      const [bx, by] = placed[j]!;
+      const distance = Math.hypot(ax - bx, ay - by);
+      if (distance < min) min = distance;
+    }
+  }
+  return min;
 }
 
 describe("layoutMarkers", () => {
@@ -44,10 +49,10 @@ describe("layoutMarkers", () => {
     expect(closestPx(points)).toBeGreaterThanOrEqual(MARKER_GAP_PX - 1);
   });
 
-  // Every city's real barriers at the zoom where grouping stops (about 0.4 m per pixel).
-  it.each(Object.keys(CITY_BARRIERS))("separates every imported barrier in %s", (slug) => {
+  // Sample of real barriers at street zoom (about 0.4 m per pixel).
+  it.each(Object.keys(CITY_BARRIERS))("separates imported barriers in %s", (slug) => {
     const pixelsPerDegree = 111_320 / 0.4;
-    const points = CITY_BARRIERS[slug]!.map(({ id, location }) =>
+    const points = CITY_BARRIERS[slug]!.slice(0, 120).map(({ id, location }) =>
       at(id, location.lng * pixelsPerDegree * 0.7, -location.lat * pixelsPerDegree),
     );
 

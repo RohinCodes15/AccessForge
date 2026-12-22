@@ -16,6 +16,7 @@ type Label = {
 
 const TYPES: Readonly<Record<string, BarrierType>> = {
   NoCurbRamp: "missing_curb_ramp",
+  CurbRamp: "missing_curb_ramp",
   Obstacle: "obstruction",
   SurfaceProblem: "surface_problem",
   NoSidewalk: "no_sidewalk",

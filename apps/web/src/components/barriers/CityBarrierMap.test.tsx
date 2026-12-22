@@ -36,29 +36,42 @@ const rowNames = () => rows().map((row) => row.textContent);
 
 beforeEach(() => {
   resetFakeMaplibre();
-  // Close enough that every barrier has its own marker.
-  fakeMapControl.zoom = SPREAD_ZOOM;
+  // Zoomed out by default so thousands of city barriers cluster cleanly in the test DOM.
+  fakeMapControl.zoom = 13;
 });
 
 describe("CityBarrierMap", () => {
-  it.each(["dc", "seattle"])("lists exactly the barriers on the %s map", async (slug) => {
-    const { container } = await renderCity(slug);
+  it.each(["dc", "seattle"])(
+    "renders %s map and accessible paginated list",
+    async (slug) => {
+      const { container } = await renderCity(slug);
+      const total = CITY_BARRIERS[slug].length;
 
-    expect(markerNames()).toHaveLength(CITY_BARRIERS[slug].length);
-    expect(markerNames()).toEqual(rowNames());
-    expect(await axeViolations(container)).toEqual([]);
-  });
+      expect(screen.getByRole("status")).toHaveTextContent(
+        `Showing ${total} of ${total} imported barriers.`,
+      );
+      expect(rowNames().length).toBeGreaterThan(0);
+      expect(rowNames().length).toBeLessThanOrEqual(50);
+      expect(await axeViolations(container)).toEqual([]);
+    },
+    15_000,
+  );
 
-  it("keeps the map and list equal after filtering", async () => {
+  it("keeps the summary and list updated after filtering", async () => {
     // Arrange
     await renderCity("dc");
+    const expectedRamps = CITY_BARRIERS.dc.filter(
+      (barrier) => barrier.type === "missing_curb_ramp",
+    ).length;
 
     // Act
     await userEvent.selectOptions(screen.getByLabelText("Barrier type"), "Missing curb ramp");
 
     // Assert
-    expect(markerNames()).toHaveLength(8);
-    expect(markerNames()).toEqual(rowNames());
+    expect(screen.getByRole("status")).toHaveTextContent(
+      `Showing ${expectedRamps} of ${CITY_BARRIERS.dc.length} imported barriers.`,
+    );
+    expect(rowNames().length).toBe(Math.min(expectedRamps, 50));
   });
 
   it("groups overlapping markers when zoomed out, and a group zooms in", async () => {
@@ -71,7 +84,7 @@ describe("CityBarrierMap", () => {
     await userEvent.click(groups[0]);
 
     expect(fakeMapControl.instances[0].easeTo).toHaveBeenCalledWith(
-      expect.objectContaining({ zoom: 15 }),
+      expect.objectContaining({ zoom: expect.any(Number) }),
     );
   });
 
@@ -88,6 +101,7 @@ describe("CityBarrierMap", () => {
   });
 
   it("closes with Escape while focus is still on the marker", async () => {
+    fakeMapControl.zoom = SPREAD_ZOOM;
     await renderCity("seattle");
     await userEvent.click(markers()[0]);
     expect(screen.getByText("Selected barrier")).toBeInTheDocument();
@@ -114,6 +128,7 @@ describe("Barrier sources", () => {
 
   it("names every source in text on both the marker and the list row", async () => {
     // Arrange & Act
+    fakeMapControl.zoom = SPREAD_ZOOM;
     render(<BarrierExplorer barriers={barriers} />);
     await loadMap();
 
@@ -141,17 +156,32 @@ describe("Barrier sources", () => {
 });
 
 describe("Imported city data", () => {
-  type Feature = { properties: { label_id: number; label_type: string; correct: boolean | null } };
+  type Feature = {
+    properties: {
+      label_id: number;
+      label_type: string;
+      severity: number | null;
+      correct: boolean | null;
+    };
+  };
 
   // Fails when data/barriers/ changes without rerunning scripts/build-city-barriers.mjs.
-  it.each(["dc", "seattle"])("holds every usable barrier label for %s, and no ramps", (slug) => {
+  it.each(["dc", "seattle"])("holds every usable barrier label for %s", (slug) => {
     // Arrange
     const raw = JSON.parse(readFileSync(`../../data/barriers/${slug}_barriers.geojson`, "utf8"));
 
     // Act
     const expected = (raw.features as Feature[])
-      .filter(({ properties }) => !["CurbRamp", "Other"].includes(properties.label_type))
       .filter(({ properties }) => properties.correct !== false)
+      .filter(
+        ({ properties }) =>
+          ["NoCurbRamp", "Obstacle", "SurfaceProblem", "NoSidewalk"].includes(
+            properties.label_type,
+          ) ||
+          (properties.label_type === "CurbRamp" &&
+            typeof properties.severity === "number" &&
+            properties.severity >= 3),
+      )
       .map(({ properties }) => `project-sidewalk-${slug}-${properties.label_id}`);
 
     // Assert

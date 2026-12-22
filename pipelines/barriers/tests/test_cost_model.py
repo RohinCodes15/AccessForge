@@ -68,7 +68,6 @@ class TestCostModel(unittest.TestCase):
 
         self.assertTrue(summary["modeled"])
         self.assertGreater(summary["barrier_count"], 0)
-        self.assertGreater(summary["skipped_non_barrier"], 0)
         self.assertEqual(
             summary["barrier_count"] + summary["skipped_non_barrier"] + summary["skipped_rejected"],
             len(collection["features"]),
@@ -80,6 +79,20 @@ class TestCostModel(unittest.TestCase):
         for src in summary["sources"]:
             self.assertTrue(src["name"])
             self.assertTrue(src["url"].startswith("https://"))
+
+    def test_estimate_feature_collection_skips_passable_ramps_and_rejected(self) -> None:
+        sample = {
+            "type": "FeatureCollection",
+            "features": [
+                {"type": "Feature", "properties": {"label_type": "CurbRamp", "severity": 1}},
+                {"type": "Feature", "properties": {"label_type": "Obstacle", "severity": 3, "correct": False}},
+                {"type": "Feature", "properties": {"label_type": "NoCurbRamp", "severity": 4}},
+            ],
+        }
+        summary = estimate_feature_collection_costs(sample, costs=self.costs)
+        self.assertEqual(summary["barrier_count"], 1)
+        self.assertEqual(summary["skipped_non_barrier"], 1)
+        self.assertEqual(summary["skipped_rejected"], 1)
 
 
 if __name__ == "__main__":

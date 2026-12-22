@@ -226,7 +226,7 @@ def estimate_feature_collection_costs(
             skipped_rejected += 1
             continue
 
-        barrier_type = str(props.get("label_type") or "Other")
+        barrier_type = str(props.get("label_type") or props.get("barrier_type") or "Other")
         raw_severity = props.get("severity")
         severity = int(raw_severity) if raw_severity is not None else None
 

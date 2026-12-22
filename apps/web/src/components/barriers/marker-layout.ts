@@ -22,6 +22,10 @@ export type MarkerGroup = {
 };
 type Group = { readonly ids: readonly string[]; readonly x: number; readonly y: number };
 
+function cellKey(cx: number, cy: number): string {
+  return `${cx},${cy}`;
+}
+
 function merged(a: Group, b: Group): Group {
   const total = a.ids.length + b.ids.length;
   const mean = (p: number, q: number) => (p * a.ids.length + q * b.ids.length) / total;
@@ -29,16 +33,47 @@ function merged(a: Group, b: Group): Group {
 }
 
 function grouped(points: readonly Group[]): readonly Group[] {
-  const next = points.reduce<readonly Group[]>((groups, point) => {
-    const near = groups.findIndex(
-      (group) => Math.hypot(group.x - point.x, group.y - point.y) < MARKER_GAP_PX,
-    );
-    return near < 0
-      ? [...groups, point]
-      : groups.map((group, index) => (index === near ? merged(group, point) : group));
-  }, []);
+  const groups: Group[] = [];
+  const grid = new Map<string, number[]>();
+
+  for (const point of points) {
+    const cx = Math.floor(point.x / MARKER_GAP_PX);
+    const cy = Math.floor(point.y / MARKER_GAP_PX);
+    let near = -1;
+    for (let dx = -1; dx <= 1 && near < 0; dx += 1) {
+      for (let dy = -1; dy <= 1 && near < 0; dy += 1) {
+        const bucket = grid.get(cellKey(cx + dx, cy + dy));
+        if (!bucket) continue;
+        for (const index of bucket) {
+          const group = groups[index]!;
+          if (Math.hypot(group.x - point.x, group.y - point.y) < MARKER_GAP_PX) {
+            near = index;
+            break;
+          }
+        }
+      }
+    }
+    if (near < 0) {
+      const idx = groups.length;
+      groups.push(point);
+      const key = cellKey(cx, cy);
+      const bucket = grid.get(key);
+      if (bucket) bucket.push(idx);
+      else grid.set(key, [idx]);
+    } else {
+      const updated = merged(groups[near]!, point);
+      groups[near] = updated;
+      const newKey = cellKey(
+        Math.floor(updated.x / MARKER_GAP_PX),
+        Math.floor(updated.y / MARKER_GAP_PX),
+      );
+      const bucket = grid.get(newKey);
+      if (!bucket) grid.set(newKey, [near]);
+      else if (!bucket.includes(near)) bucket.push(near);
+    }
+  }
   // Merging moves a group's centre, which can bring it within reach of another.
-  return next.length < points.length ? grouped(next) : next;
+  return groups.length < points.length ? grouped(groups) : groups;
 }
 
 /** Groups (or only spreads) markers so no two centres are closer than MARKER_GAP_PX. */
@@ -51,30 +86,47 @@ export function layoutMarkers(
   const isPinned = (group: Group) => group.ids.some((id) => pinned.has(id));
   const free = singles.filter((group) => !isPinned(group));
   const groups = [...singles.filter(isPinned), ...(isGrouping ? grouped(free) : free)];
+  const pinnedFlags = groups.map(isPinned);
   const xs = groups.map((group) => group.x);
   const ys = groups.map((group) => group.y);
+
   for (let pass = 0; pass < SPREAD_PASSES; pass += 1) {
     let hasMoved = false;
-    groups.forEach((a, i) => {
-      groups.slice(i + 1).forEach((b, step) => {
-        const j = i + 1 + step;
-        const dx = xs[j]! - xs[i]!;
-        const dy = ys[j]! - ys[i]!;
-        const distance = Math.hypot(dx, dy);
-        if (distance >= MARKER_GAP_PX - 0.5) return;
-        const shareA = isPinned(a) ? 0 : isPinned(b) ? 1 : 0.5;
-        const shareB = isPinned(b) ? 0 : 1 - shareA;
-        if (shareA + shareB === 0) return;
-        // Points at the very same spot have no direction between them; give each its own.
-        const angle = distance > 0.01 ? Math.atan2(dy, dx) : j * GOLDEN_ANGLE;
-        const push = MARKER_GAP_PX - distance;
-        xs[i]! -= Math.cos(angle) * push * shareA;
-        ys[i]! -= Math.sin(angle) * push * shareA;
-        xs[j]! += Math.cos(angle) * push * shareB;
-        ys[j]! += Math.sin(angle) * push * shareB;
-        hasMoved = true;
-      });
-    });
+    const grid = new Map<string, number[]>();
+    for (let i = 0; i < groups.length; i += 1) {
+      const key = cellKey(Math.floor(xs[i]! / MARKER_GAP_PX), Math.floor(ys[i]! / MARKER_GAP_PX));
+      const bucket = grid.get(key);
+      if (bucket) bucket.push(i);
+      else grid.set(key, [i]);
+    }
+    for (let i = 0; i < groups.length; i += 1) {
+      const cx = Math.floor(xs[i]! / MARKER_GAP_PX);
+      const cy = Math.floor(ys[i]! / MARKER_GAP_PX);
+      for (let dx = -1; dx <= 1; dx += 1) {
+        for (let dy = -1; dy <= 1; dy += 1) {
+          const bucket = grid.get(cellKey(cx + dx, cy + dy));
+          if (!bucket) continue;
+          for (const j of bucket) {
+            if (j <= i) continue;
+            const dxPx = xs[j]! - xs[i]!;
+            const dyPx = ys[j]! - ys[i]!;
+            const distance = Math.hypot(dxPx, dyPx);
+            if (distance >= MARKER_GAP_PX - 0.5) continue;
+            const shareA = pinnedFlags[i] ? 0 : pinnedFlags[j] ? 1 : 0.5;
+            const shareB = pinnedFlags[j] ? 0 : 1 - shareA;
+            if (shareA + shareB === 0) continue;
+            // Points at the very same spot have no direction between them; give each its own.
+            const angle = distance > 0.01 ? Math.atan2(dyPx, dxPx) : j * GOLDEN_ANGLE;
+            const push = MARKER_GAP_PX - distance;
+            xs[i]! -= Math.cos(angle) * push * shareA;
+            ys[i]! -= Math.sin(angle) * push * shareA;
+            xs[j]! += Math.cos(angle) * push * shareB;
+            ys[j]! += Math.sin(angle) * push * shareB;
+            hasMoved = true;
+          }
+        }
+      }
+    }
     if (!hasMoved) break;
   }
   return groups.map(({ ids, x, y }, index) => ({
@@ -100,12 +152,20 @@ function createClusterElement(count: number, onOpen: () => void): HTMLButtonElem
 }
 
 function openCluster(map: MapLibreMap, locations: readonly LngLat[], isAnimated: boolean): void {
-  const lngs = locations.map((point) => point.lng);
-  const lats = locations.map((point) => point.lat);
+  let minLng = Infinity;
+  let maxLng = -Infinity;
+  let minLat = Infinity;
+  let maxLat = -Infinity;
+  for (const point of locations) {
+    if (point.lng < minLng) minLng = point.lng;
+    if (point.lng > maxLng) maxLng = point.lng;
+    if (point.lat < minLat) minLat = point.lat;
+    if (point.lat > maxLat) maxLat = point.lat;
+  }
   const camera = map.cameraForBounds(
     [
-      [Math.min(...lngs), Math.min(...lats)],
-      [Math.max(...lngs), Math.max(...lats)],
+      [minLng, minLat],
+      [maxLng, maxLat],
     ],
     { padding: CLUSTER_FIT_PADDING_PX },
   );
