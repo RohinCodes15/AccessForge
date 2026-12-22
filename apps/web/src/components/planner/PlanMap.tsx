@@ -91,7 +91,6 @@ export function PlanMap({
     containerRef,
     false,
     false,
-    false,
     center,
   );
   const positions = useMemo(() => nodePositions(network), [network]);

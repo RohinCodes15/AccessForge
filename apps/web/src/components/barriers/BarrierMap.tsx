@@ -7,9 +7,7 @@ import type { Barrier, LngLat } from "@/lib/barriers";
 import { FREMONT_CENTER, MAX_FIT_ZOOM } from "@/lib/basemap";
 import { fetchStreets, lockBounds, streetBounds } from "@/lib/network-api";
 import { MapLocationSelection } from "./MapLocationSelection";
-import { MapKey } from "./MapKey";
 import { MapOverlay } from "./MapOverlay";
-import { PlaceFilters } from "./PlaceFilters";
 import { PlaceTag } from "./PlaceTag";
 import { SkipFlightButton } from "./SkipFlightButton";
 import { createMarkerElement, styleMarker } from "./barrier-marker";
@@ -24,7 +22,7 @@ import {
   type DestinationHover,
 } from "./map-destinations";
 import { FIT_PADDING, pointBounds, prefersReducedMotion, useMapInstance } from "./use-map-instance";
-import { usePlaceTypes, type PlaceTypes } from "./use-place-types";
+import type { PlaceTypes } from "./use-place-types";
 
 export type MapInset = { readonly top: number; readonly left: number; readonly bottom: number };
 type BarrierMapProps = {
@@ -35,18 +33,14 @@ type BarrierMapProps = {
   readonly location?: LngLat | null;
   /** Size and shape of the map itself. */
   readonly className?: string;
-  /** Place switches shown somewhere else on the page. Without them the map brings its own key. */
-  readonly placeTypes?: PlaceTypes;
+  /** The place switches, which stand somewhere else on the page. */
+  readonly placeTypes: PlaceTypes;
   /** Pixels covered by other parts of the page, so the camera centres on what is left. */
   readonly inset?: MapInset;
   /** Opens with a 3D camera flyover instead of framing the markers. */
   readonly isFlyover?: boolean;
   /** City to open on. Without it the map opens on Fremont and locks to the pilot streets. */
   readonly center?: LngLat;
-  /** Selecting a marker leaves the map, so no selection highlight is drawn or keyed. */
-  readonly isPreview?: boolean;
-  /** Leaves the mouse wheel to the page, for maps inside a scroll-driven story. */
-  readonly isWheelZoomOff?: boolean;
 };
 
 const NO_INSET: MapInset = { top: 0, left: 0, bottom: 0 };
@@ -63,12 +57,10 @@ export function BarrierMap({
   onSelect,
   onLocationSelect,
   location = null,
-  className = "h-80 rounded-card sm:h-[28rem]",
-  placeTypes: sharedPlaceTypes,
+  className = "h-80",
+  placeTypes: { hiddenTypes, setPlaces },
   inset = NO_INSET,
   isFlyover = false,
-  isPreview = false,
-  isWheelZoomOff = false,
   center,
 }: BarrierMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -79,7 +71,6 @@ export function BarrierMap({
     containerRef,
     isFlyover,
     onLocationSelect === undefined,
-    isWheelZoomOff,
     { lng: centerLng, lat: centerLat },
   );
   const isPilotMap = center === undefined;
@@ -210,7 +201,7 @@ export function BarrierMap({
   }, [loaded, selectedId]);
 
   // Selecting a barrier lights up the footpaths around it; clearing the selection clears them.
-  const showsReach = !isPreview && onLocationSelect === undefined;
+  const showsReach = onLocationSelect === undefined;
   const reachCenter = barriers.find((barrier) => barrier.id === selectedId)?.location;
   const reachLng = showsReach ? reachCenter?.lng : undefined;
   const reachLat = showsReach ? reachCenter?.lat : undefined;
@@ -223,9 +214,6 @@ export function BarrierMap({
 
   // Places people travel to are coloured by type and counted for the key whenever the map settles,
   // and as soon as the landing's own tiles arrive, wherever the flyover has got to by then.
-  const ownPlaceTypes = usePlaceTypes();
-  const placeTypes = sharedPlaceTypes ?? ownPlaceTypes;
-  const { hiddenTypes, setPlaces } = placeTypes;
   useEffect(() => {
     if (!loaded) return;
     let landing: readonly LandingTile[] = [];
@@ -255,7 +243,7 @@ export function BarrierMap({
     ? Math.min(...barriers.map((barrier) => metersBetween(hover, barrier.location)))
     : Infinity;
 
-  const map = (
+  return (
     <div className={`relative isolate overflow-hidden bg-abyss ${className}`}>
       {/* Sized by height, not inset: MapLibre forces position: relative on this element. */}
       <div
@@ -280,14 +268,6 @@ export function BarrierMap({
           Some map tiles failed to load. Markers and the list still work.
         </p>
       ) : null}
-    </div>
-  );
-  if (sharedPlaceTypes) return map;
-  return (
-    <div className="space-y-4">
-      {map}
-      <PlaceFilters {...placeTypes} />
-      <MapKey showsReach={showsReach} />
     </div>
   );
 }

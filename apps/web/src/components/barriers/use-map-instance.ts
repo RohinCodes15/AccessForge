@@ -49,7 +49,6 @@ export function useMapInstance(
   containerRef: RefObject<HTMLDivElement | null>,
   isFlyover: boolean,
   isTilted: boolean,
-  isWheelZoomOff: boolean,
   { lng, lat }: LngLat,
 ) {
   const [loaded, setLoaded] = useState<LoadedMap | null>(null);
@@ -99,7 +98,6 @@ export function useMapInstance(
         pixelRatio: Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO),
         // Hold more tiles so panning back does not re-parse buildings.
         maxTileCacheZoomLevels: TILE_CACHE_ZOOM_LEVELS,
-        scrollZoom: !isWheelZoomOff,
       });
       instance = map;
       let isShown = false;
@@ -152,7 +150,7 @@ export function useMapInstance(
       clearTimeout(deadline);
       instance?.remove();
     };
-  }, [containerRef, isFlyover, isTilted, isWheelZoomOff, lng, lat, attempt]);
+  }, [containerRef, isFlyover, isTilted, lng, lat, attempt]);
 
   function retry(): void {
     setStatus("loading");

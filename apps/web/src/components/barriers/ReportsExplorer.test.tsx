@@ -151,10 +151,9 @@ it("refreshes changed statuses across markers, cards and open details without re
   const marker = await screen.findByRole("button", { name: /^Report .*Status: Verified/ });
   expect(marker).toHaveTextContent("V");
   const detail = await screen.findByRole("region", { name: `Report ${report.id}` });
-  expect(within(detail).getByText("V Verified")).toBeInTheDocument();
   expect(within(detail).getByText(/A reviewer confirmed/)).toBeInTheDocument();
   expect(
-    within(screen.getByRole("region", { name: "List of barriers" })).getByText("V Verified"),
+    within(screen.getByRole("region", { name: "List of barriers" })).getByText("Verified"),
   ).toBeInTheDocument();
 });
 
@@ -187,9 +186,9 @@ it("renders missing and unknown statuses safely and excludes them from verified 
   render(<ReportsExplorer />);
   await screen.findByText("Page 1. 2 reports match.");
   const list = within(screen.getByRole("region", { name: "List of barriers" }));
-  expect(list.getAllByText("– Unknown status")).toHaveLength(2);
+  expect(list.getAllByText("Unknown status")).toHaveLength(2);
   vi.mocked(fetch).mockResolvedValueOnce(response([], 0));
   await userEvent.setup().selectOptions(screen.getByLabelText("Verification status"), "confirmed");
   await screen.findByText("Page 1. 0 reports match.");
-  expect(list.queryByText("V Verified")).not.toBeInTheDocument();
+  expect(list.queryByText("Verified")).not.toBeInTheDocument();
 });

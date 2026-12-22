@@ -26,14 +26,14 @@ export function PhoneMenu({ pathname }: { readonly pathname: string }) {
   }, [isOpen]);
 
   function closeOnEscape(event: KeyboardEvent) {
-    if (event.key !== "Escape") return;
+    if (event.key !== "Escape" || !isOpen) return;
     event.preventDefault();
     setIsOpen(false);
     buttonRef.current?.focus();
   }
 
   return (
-    <div className="lg:hidden">
+    <div className="lg:hidden" onKeyDown={closeOnEscape}>
       <button
         ref={buttonRef}
         type="button"
@@ -49,7 +49,6 @@ export function PhoneMenu({ pathname }: { readonly pathname: string }) {
         ref={dialogRef}
         id={PHONE_MENU_ID}
         aria-label="Menu"
-        onKeyDown={closeOnEscape}
         onClose={() => setIsOpen(false)}
         className="af-phone-menu m-0 h-dvh max-h-none w-screen max-w-none bg-canvas p-0 text-ink"
       >

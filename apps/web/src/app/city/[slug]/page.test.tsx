@@ -1,4 +1,5 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeMapControl, resetFakeMaplibre } from "@/test/fake-maplibre";
 import { axeViolations } from "@/test/axe";
@@ -29,6 +30,7 @@ describe("City page", () => {
 
     // Act
     act(() => map.emit("load"));
+    await userEvent.click(screen.getByRole("tab", { name: "Places" }));
 
     // Assert
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(name);

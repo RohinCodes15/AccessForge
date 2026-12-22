@@ -164,7 +164,7 @@ function BarrierFacts({ barrier }: { readonly barrier: Barrier }) {
   return (
     <>
       <p className="flex flex-wrap gap-2">
-        <Badge label={`${state.symbol} ${state.label}`} tone={state.tone} />
+        <Badge label={state.label} symbol={state.symbol} tone={state.tone} />
         <Badge label={KIND_LABELS[barrier.dataKind ?? "sample"]} />
       </p>
       <p className="mt-3 text-small text-muted">{state.explanation}</p>

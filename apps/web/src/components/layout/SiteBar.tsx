@@ -94,7 +94,9 @@ export function SiteBar() {
 
 function DesktopNav({ pathname }: { readonly pathname: string }) {
   const { listRef, lampX } = useLampPosition(pathname);
-  const isMoreCurrent = MORE_ITEMS.some((item) => isCurrentPath(pathname, item.href));
+  // The home page has the brand for its link, so there the lamp stays off.
+  const isMoreCurrent =
+    pathname !== "/" && MORE_ITEMS.some((item) => isCurrentPath(pathname, item.href));
   return (
     <nav aria-label="Main" className="ml-2 hidden lg:block">
       <ul ref={listRef} className="relative flex items-center">

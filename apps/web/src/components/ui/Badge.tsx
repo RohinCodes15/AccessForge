@@ -19,9 +19,12 @@ const TONES: Record<BadgeTone, { readonly className: string; readonly Mark: Luci
 /** A status in words. The text always carries the meaning (WCAG 1.4.1). */
 export function Badge({
   label,
+  symbol,
   tone = "neutral",
 }: {
   readonly label: string;
+  /** The character that says the same on a map marker. It takes the icon's place. */
+  readonly symbol?: string;
   readonly tone?: BadgeTone;
 }) {
   const { className, Mark } = TONES[tone];
@@ -29,7 +32,16 @@ export function Badge({
     <span
       className={`inline-flex min-h-7 items-center gap-1.5 rounded-full px-2.5 text-caption font-bold ${className}`}
     >
-      <Mark aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.75} />
+      {symbol ? (
+        <span
+          aria-hidden="true"
+          className="-ml-1 grid size-4.5 shrink-0 place-items-center rounded-full bg-ink leading-none font-extrabold text-abyss"
+        >
+          {symbol}
+        </span>
+      ) : (
+        <Mark aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.75} />
+      )}
       {label}
     </span>
   );
