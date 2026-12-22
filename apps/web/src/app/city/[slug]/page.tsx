@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CityBarrierMap } from "@/components/barriers/CityBarrierMap";
+import { cityTitleTransition } from "@/components/home/fly-transition";
 import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { CITIES, findCity } from "@/lib/cities";
@@ -29,7 +30,7 @@ export default async function Page({ params }: Props) {
   if (!city) notFound();
   return (
     <>
-      <PageHeader title={city.name} eyebrow="Demo city">
+      <PageHeader title={city.name} eyebrow="Demo city" transitionName={cityTitleTransition(slug)}>
         Sidewalk barriers where we have data, and four public places people travel to. AccessForge
         has not checked the barriers or how accessible the places are.
       </PageHeader>
@@ -40,7 +41,7 @@ export default async function Page({ params }: Props) {
               <Link
                 href={`/city/${item.slug}`}
                 aria-current={item.slug === slug ? "page" : undefined}
-                className="af-button-secondary aria-[current=page]:border-accent aria-[current=page]:underline"
+                className="af-button-secondary aria-[current=page]:border-ink aria-[current=page]:bg-marker"
               >
                 {item.name}
               </Link>
@@ -59,7 +60,7 @@ export default async function Page({ params }: Props) {
                   {place.name}
                 </a>
                 <p>
-                  {CATEGORY_LABELS[place.category]} · {place.address}
+                  {CATEGORY_LABELS[place.category]}, {place.address}
                 </p>
               </li>
             ))}

@@ -16,7 +16,7 @@ export default function Page() {
         aria-label="Reporting notice"
         className="mb-8 rounded-lg border border-warning bg-warning-soft p-4 text-ink"
       >
-        <Badge label="Public reports · Pending verification" tone="warning" />
+        <Badge label="Public report, pending verification" tone="warning" />
         <p className="mt-2">
           The barrier type, severity, and location are public as soon as you submit. Your
           description stays private until a reviewer confirms the report. Confirm the location

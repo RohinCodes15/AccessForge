@@ -105,7 +105,7 @@ export function PhotoField({ error, onError, onPhotoChange, onPreparing, childre
         }}
         onDragLeave={() => setIsDragging(false)}
         onDrop={drop}
-        className={`mt-2 flex flex-col items-start gap-3 rounded-xl border-2 border-dashed p-4 transition-colors duration-150 sm:flex-row sm:items-center ${
+        className={`mt-2 flex flex-col items-start gap-3 rounded-xl border-2 border-dashed p-4 transition-colors duration-150 sm:flex-row sm:flex-wrap sm:items-center ${
           isDragging
             ? "border-accent bg-accent-soft"
             : error

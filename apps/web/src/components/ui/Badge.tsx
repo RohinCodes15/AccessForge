@@ -11,7 +11,7 @@ const TONE_CLASSES: Record<BadgeTone, string> = {
   modeled: "text-modeled underline decoration-dashed decoration-1 underline-offset-[5px]",
 };
 
-// A typeset label, not a pill: same small caps rhythm as the section eyebrows.
+// A typeset label, not a pill.
 // Tone is decoration only; the label text always carries the meaning (WCAG 1.4.1).
 export function Badge({
   label,
@@ -21,9 +21,7 @@ export function Badge({
   readonly tone?: BadgeTone;
 }) {
   return (
-    <span
-      className={`inline-flex items-center text-xs leading-5 font-bold tracking-[0.12em] uppercase ${TONE_CLASSES[tone]}`}
-    >
+    <span className={`inline-flex items-center text-sm leading-5 font-bold ${TONE_CLASSES[tone]}`}>
       {label}
     </span>
   );

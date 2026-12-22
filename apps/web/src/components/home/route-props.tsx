@@ -106,14 +106,17 @@ export function RoadBarricade({
           h={BARRICADE.h}
           faces={{
             south: { background: STRIPES },
-            east: { background: STRIPES, filter: "brightness(0.92)" },
+            // Shaded with a layer, not a filter: a filter stalls the first frame of the 3D scene.
+            east: {
+              background: `linear-gradient(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.08)), ${STRIPES}`,
+            },
             north: { background: ORANGE_SHADE },
             west: { background: STRIPES },
             roof: { background: ORANGE },
           }}
           roof={
             <span
-              className="size-[3px] rounded-full bg-marker shadow-[0_0_6px_2px_rgba(242,194,48,0.9)] motion-safe:animate-pulse"
+              className="size-[3px] rounded-full bg-marker shadow-[0_0_6px_2px_rgba(242,194,48,0.9)] [animation-iteration-count:3] motion-safe:animate-pulse"
               style={{ animationIterationCount: BLINKS }}
             />
           }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible, Fraunces } from "next/font/google";
+import { Atkinson_Hyperlegible, Barlow_Condensed } from "next/font/google";
 import { AppShell } from "@/components/layout/AppShell";
 import "./globals.css";
 
@@ -10,11 +10,11 @@ const bodyFont = Atkinson_Hyperlegible({
   weight: ["400", "700"],
 });
 
-// Editorial display face for headings only; body text stays hyperlegible.
-const headingFont = Fraunces({
+// Headings only. Drawn from California highway signs and plates, where the pilot city is.
+const headingFont = Barlow_Condensed({
   variable: "--font-heading",
   subsets: ["latin"],
-  axes: ["opsz", "SOFT"],
+  weight: ["500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -32,11 +32,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </noscript>
       </head>
       <body className="h-full">
-        {/* The prerendered "Loading…" text is only ever replaced by JavaScript. */}
+        {/* The prerendered grey placeholders are only ever replaced by JavaScript. */}
         <noscript>
           <p className="border-b border-warning bg-warning-soft p-4 font-semibold text-warning">
-            Maps, reports, and planning tools need JavaScript. Without it they stay on “Loading”.
-            Turn on JavaScript and reload this page.
+            Maps, reports, and planning tools need JavaScript. Without it they stay grey. Turn on
+            JavaScript and reload this page.
           </p>
         </noscript>
         <AppShell>{children}</AppShell>

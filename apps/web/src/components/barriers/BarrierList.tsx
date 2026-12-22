@@ -1,6 +1,7 @@
 import { EvidenceProvenanceList } from "./EvidenceProvenanceList";
 import { SourceBadge } from "./SourceBadge";
 import { Badge } from "@/components/ui/Badge";
+import { BarrierIcon } from "@/components/ui/BarrierIcon";
 import {
   BARRIER_TYPE_LABELS,
   verificationDisplay,
@@ -75,8 +76,10 @@ function BarrierRow({
           <Badge label={`${state.symbol} ${state.label}`} tone={state.tone} />
         </span>
       </div>
-      <p className="mt-0.5 text-sm text-muted">
-        {BARRIER_TYPE_LABELS[barrier.type]} · {severityLabel(barrier.severity)}
+      <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted">
+        <BarrierIcon type={barrier.type} className="size-4 text-ink" />
+        <span className="font-semibold text-ink">{BARRIER_TYPE_LABELS[barrier.type]}</span>
+        {severityLabel(barrier.severity)}
       </p>
       <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5">
         <SourceBadge source={barrier.source} />

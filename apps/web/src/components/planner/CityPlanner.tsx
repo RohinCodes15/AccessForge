@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import type { LngLat } from "@/lib/barriers";
 import { CITIES, type City } from "@/lib/cities";
 import {
-  DOLLAR_STEP,
   MAX_DOLLARS,
   formatDollars,
   improvedTrip,
@@ -24,6 +23,9 @@ import {
   type Plan,
 } from "@/lib/planning-api";
 import { fetchStreetRoute, type StreetRouteAnalysis } from "@/lib/routing-api";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { BudgetSlider } from "./BudgetSlider";
+import { ImpactPanel } from "./ImpactPanel";
 import {
   RouteComparison,
   STOP_LABELS,
@@ -134,11 +136,20 @@ export function CityPlanner() {
           equityWeighting={equityWeighting}
         />
       ) : (
-        <p role="status" className="text-muted">
-          Loading the plans for {city.name}…
-        </p>
+        <PlanSkeleton label={`Loading the plans for ${city.name}…`} />
       )}
     </section>
+  );
+}
+
+/** The planner's own outline: slider, numbers, map. */
+function PlanSkeleton({ label }: { readonly label: string }) {
+  return (
+    <div className="space-y-6">
+      <Skeleton label={label} className="h-44 rounded-xl" />
+      <div aria-hidden="true" className="af-skeleton h-52 rounded-xl" />
+      <div aria-hidden="true" className="af-skeleton h-80 rounded-2xl sm:h-[32rem]" />
+    </div>
   );
 }
 
@@ -198,6 +209,9 @@ function CityPlan({
       : fetchPlanAt(dataset, dollars, snapshotId, signal, equityWeighting),
   );
   const plan = dollars === MAX_DOLLARS ? largest : smaller;
+  // The numbers roll from the last finished plan to the next one, never through a gap.
+  const [shownPlan, setShownPlan] = useState(largest);
+  if (plan && plan !== shownPlan) setShownPlan(plan);
   const chosenIds = plan ? recommended(plan).selected_repair_ids : NO_REPAIRS;
   // The trip stays put while the slider moves, so before and after compare the same journey.
   const suggested = useMemo(() => suggestedStops(largest), [largest]);
@@ -230,6 +244,9 @@ function CityPlan({
   return (
     <div className="space-y-6">
       <BudgetSlider dollars={dollars} onChange={setDollars} />
+      {network.repairs.length && !planError ? (
+        <ImpactPanel plan={shownPlan} isUpdating={!plan} />
+      ) : null}
       {planError ? (
         <PlanError message={planError} onRetry={onReload} />
       ) : (
@@ -268,38 +285,6 @@ function CityPlan({
         </p>
       )}
       <RepairList network={network} chosenIds={chosenIds} />
-    </div>
-  );
-}
-
-function BudgetSlider({
-  dollars,
-  onChange,
-}: {
-  readonly dollars: number;
-  readonly onChange: (dollars: number) => void;
-}) {
-  return (
-    <div className="af-panel p-5">
-      <label htmlFor="city-budget" className="flex justify-between gap-4 font-semibold text-ink">
-        <span>Repair budget</span>
-        <output htmlFor="city-budget">{formatDollars(dollars)}</output>
-      </label>
-      <input
-        id="city-budget"
-        type="range"
-        min={0}
-        max={MAX_DOLLARS}
-        step={DOLLAR_STEP}
-        value={dollars}
-        aria-valuetext={formatDollars(dollars)}
-        aria-describedby="city-budget-note"
-        className="mt-2 h-11 w-full accent-accent"
-        onChange={(event) => onChange(Number(event.target.value))}
-      />
-      <p id="city-budget-note" className="text-sm text-muted">
-        Costs are modeled from typical US city prices per repair, not local bids.
-      </p>
     </div>
   );
 }

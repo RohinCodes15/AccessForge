@@ -23,7 +23,7 @@ export function FieldChecklist({
           <ol className="list-decimal space-y-2 pl-6">
             {visits.map(({ id, type, location }) => (
               <li key={id} className="break-inside-avoid">
-                <span className="font-medium">{BARRIER_TYPE_LABELS[type]}</span> · {location.lat},{" "}
+                <span className="font-medium">{BARRIER_TYPE_LABELS[type]}</span> at {location.lat},{" "}
                 {location.lng}
                 <br />
                 <span className="break-all">Report {id}</span>{" "}

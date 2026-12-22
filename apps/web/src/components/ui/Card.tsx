@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 type CardProps = {
-  readonly title: string;
+  readonly title: ReactNode;
   readonly headingLevel?: "h2" | "h3";
   readonly children: ReactNode;
 };

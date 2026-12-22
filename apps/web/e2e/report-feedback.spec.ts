@@ -12,7 +12,11 @@ const WIDTHS = [
 async function axeViolations(page: Page) {
   // Mid-fade colours are blends; check contrast once entrances have settled.
   await page.waitForFunction(() =>
-    document.getAnimations().every((animation) => animation.playState !== "running"),
+    document
+      .getAnimations()
+      // Scroll-linked headings count as running until the page is scrolled past them.
+      .filter((animation) => animation.timeline instanceof DocumentTimeline)
+      .every((animation) => animation.playState !== "running"),
   );
   return (await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()).violations;
 }

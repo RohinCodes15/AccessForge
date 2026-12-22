@@ -29,7 +29,7 @@ const C = {
   shirt: "#0f766e",
   skin: "#c98b5f",
   hair: "#2b2118",
-  teal: "#0f766e",
+  green: "#0b6e3c",
   amber: "#f2a516",
   cone: "#f97316",
 } as const;
@@ -281,7 +281,7 @@ function baseScene(): [HTMLCanvasElement, Context] {
 /** Scene 1: the trip ahead, from the sidewalk to the hospital across the street. */
 export function drawTripScene(): HTMLCanvasElement {
   const [canvas, context] = baseScene();
-  drawPlannedRoute(context, RIDER.start + 60, doorX(), C.teal);
+  drawPlannedRoute(context, RIDER.start + 60, doorX(), C.green);
   drawRider(context, RIDER.start, CURB_Y);
   return canvas;
 }
@@ -333,15 +333,15 @@ export function drawRepairScene(): HTMLCanvasElement {
   context.setLineDash([]);
   drawCone(context, ROAD.left - 60);
   drawCone(context, ROAD.right + 60);
-  badge(context, ROAD.left + 40, 380, "#1", C.teal);
+  badge(context, ROAD.left + 40, 380, "#1", C.green);
   return canvas;
 }
 
 /** Scene 4: ramps at both curbs; the rider has crossed and reached the hospital. */
 export function drawOpenScene(): HTMLCanvasElement {
   const [canvas, context] = baseScene();
-  drawRamp(context, ROAD.left, 1, C.teal);
-  drawRamp(context, ROAD.right, -1, C.teal);
+  drawRamp(context, ROAD.left, 1, C.green);
+  drawRamp(context, ROAD.right, -1, C.green);
   line(
     context,
     [

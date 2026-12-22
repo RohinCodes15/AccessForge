@@ -129,11 +129,7 @@ function NavSection({
     <div className={isStart ? "" : "mt-5"}>
       <p
         id={headingId}
-        className={
-          isStart
-            ? "sr-only"
-            : "px-3 pb-1.5 text-[0.6875rem] font-bold tracking-[0.14em] text-sidebar-muted uppercase"
-        }
+        className={isStart ? "sr-only" : "px-3 pb-1.5 text-sm font-semibold text-sidebar-muted"}
       >
         {group}
       </p>

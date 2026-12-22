@@ -33,6 +33,8 @@ for (const width of WIDTHS) {
 }
 
 test("a keyboard user can change the budget, rerun, and save a scenario", async ({ page }) => {
+  // Without a graphics card the planner's map draws about 4 frames a second, so clicks lag.
+  test.slow();
   const requested: string[] = [];
   await page.route("**/api/planning/plans?*", (route) => {
     requested.push(new URL(route.request().url()).search);
@@ -40,6 +42,7 @@ test("a keyboard user can change the budget, rerun, and save a scenario", async 
   });
   await page.goto("/planner");
   await expect(page.getByText("20 of 20")).toBeVisible();
+  await page.getByLabel("Network", { exact: true }).selectOption("corridor");
 
   const budget = page.getByLabel("Budget (cost units)");
   await budget.focus();

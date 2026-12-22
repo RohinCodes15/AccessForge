@@ -3,6 +3,7 @@
 import { m } from "motion/react";
 import { MOTION_SPRING } from "@/components/motion/motion-tokens";
 import { BARRIER_TYPES, BARRIER_TYPE_LABELS, type BarrierType } from "@/lib/barriers";
+import { BarrierIcon } from "@/components/ui/BarrierIcon";
 import { FieldError } from "./ReportField";
 
 type TypeChoiceProps = {
@@ -54,7 +55,7 @@ export function TypeChoice({ value, error, onChange }: TypeChoiceProps) {
                   isChecked ? "bg-ink text-marker" : "bg-canvas text-ink"
                 }`}
               >
-                <TypeIcon type={type} />
+                <BarrierIcon type={type} />
               </span>
               <span className="flex items-end justify-between gap-2">
                 {BARRIER_TYPE_LABELS[type]}
@@ -71,30 +72,5 @@ export function TypeChoice({ value, error, onChange }: TypeChoiceProps) {
       </div>
       <FieldError id={ERROR_ID} error={error} />
     </fieldset>
-  );
-}
-
-// Simple line pictograms, decorative: the label text names each type.
-const ICON_PATHS: Record<BarrierType, string> = {
-  missing_curb_ramp: "M3 17h7v-6h11M14 4l4 4m0-4-4 4",
-  surface_problem: "M3 18h18M7 18l2.5-5 2.5 3 2.5-6 2.5 8",
-  obstruction: "M12 4 17 18H7ZM5 18h14M9.5 12h5",
-  no_sidewalk: "M3 12h3m4 0h4m4 0h3M5 20 19 4",
-  steep_slope: "M3 19 21 7v12ZM16 15h2",
-};
-
-function TypeIcon({ type }: { readonly type: BarrierType }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="size-5"
-    >
-      <path d={ICON_PATHS[type]} />
-    </svg>
   );
 }

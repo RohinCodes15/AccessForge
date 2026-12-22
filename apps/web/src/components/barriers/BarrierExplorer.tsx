@@ -4,6 +4,8 @@ import { useMemo, useRef, useState, type ReactNode } from "react";
 import {
   NO_FILTER,
   BARRIER_SOURCES,
+  BARRIER_TYPES,
+  BARRIER_TYPE_LABELS,
   STATE_DISPLAY,
   VERIFICATION_STATES,
   filterBarriers,
@@ -11,6 +13,7 @@ import {
   type BarrierFilter,
   type LngLat,
 } from "@/lib/barriers";
+import { BarrierIcon } from "@/components/ui/BarrierIcon";
 import { BarrierDetails } from "./BarrierDetails";
 import { BarrierFilters } from "./BarrierFilters";
 import { BarrierList } from "./BarrierList";
@@ -167,10 +170,7 @@ function ResultsPanel({
         tabIndex={0}
         className="max-h-[70svh] flex-auto overflow-y-auto p-3"
       >
-        <h2
-          id="barrier-list-heading"
-          className="px-1 pb-2 text-xs font-semibold tracking-wide text-muted uppercase"
-        >
+        <h2 id="barrier-list-heading" className="px-1 pb-2 text-sm font-semibold text-muted">
           List of barriers
         </h2>
         {children}
@@ -201,6 +201,15 @@ function MapLegend() {
                 <span className="font-semibold text-ink">{STATE_DISPLAY[state].label}.</span>{" "}
                 {STATE_DISPLAY[state].explanation}
               </span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 font-semibold text-ink">Picture on each marker</p>
+        <ul className="mt-1 space-y-1">
+          {BARRIER_TYPES.map((type) => (
+            <li key={type} className="flex items-center gap-2 text-ink">
+              <BarrierIcon type={type} />
+              {BARRIER_TYPE_LABELS[type]}
             </li>
           ))}
         </ul>

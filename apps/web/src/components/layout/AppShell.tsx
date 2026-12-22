@@ -8,7 +8,7 @@ import { Navigation } from "./Navigation";
 
 export const MAIN_CONTENT_ID = "main-content";
 
-// Navy sidebar on wide screens, a top bar with a menu on small ones. Pages that render a
+// Asphalt sidebar on wide screens, a top bar with a menu on small ones. Pages that render a
 // `data-layout="wide"` workspace (the map views) drop the reading-width limit.
 export function AppShell({ children }: { readonly children: ReactNode }) {
   return (
@@ -24,7 +24,7 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
           Skip to main content
         </a>
         {/* Sticky only beside content on wide screens; on phones a sticky bar would hide focus. */}
-        {/* The teal page ring is under 3:1 on navy, so the sidebar uses its yellow indicator. */}
+        {/* The ink page ring would vanish on asphalt, so the sidebar uses its yellow indicator. */}
         <header className="relative z-30 bg-sidebar [&_:focus-visible]:outline-sidebar-accent text-sidebar-ink lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:overflow-y-auto print:hidden">
           <Navigation
             brand={
@@ -72,19 +72,11 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
               </div>
               <div>
                 <h2 className="af-eyebrow">Important notes</h2>
-                <ol className="mt-4 space-y-3 text-sm leading-relaxed text-muted">
-                  {DISCLAIMERS.map((text, index) => (
-                    <li key={text} className="flex gap-4">
-                      <span
-                        aria-hidden="true"
-                        className="w-6 shrink-0 font-display font-semibold text-ink tabular-nums"
-                      >
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      {text}
-                    </li>
+                <ul className="mt-4 list-disc space-y-3 pl-5 text-sm leading-relaxed text-muted marker:text-marker-deep">
+                  {DISCLAIMERS.map((text) => (
+                    <li key={text}>{text}</li>
                   ))}
-                </ol>
+                </ul>
               </div>
             </div>
           </footer>

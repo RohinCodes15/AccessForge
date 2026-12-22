@@ -272,7 +272,7 @@ function Buildings({ isOpen }: { readonly isOpen: boolean }) {
         width={18}
         height={6}
         rx={2}
-        className={`transition-colors duration-500 ${isOpen ? "fill-accent" : "fill-control"}`}
+        className={`transition-colors duration-500 ${isOpen ? "fill-success" : "fill-control"}`}
       />
     </g>
   );
@@ -312,7 +312,7 @@ function Curb({ x, isFixed }: { readonly x: number; readonly isFixed: boolean })
               r={11}
               strokeWidth={2.5}
               className={
-                isFixed ? "fill-accent stroke-surface" : "fill-warning-soft stroke-warning"
+                isFixed ? "fill-success stroke-surface" : "fill-warning-soft stroke-warning"
               }
             />
             {/* Drawn, not typed: SVG text here ran together as "Clinic××" in the page text. */}
@@ -497,7 +497,7 @@ function TripGraphic({
   readonly isOpen: boolean;
   readonly hasArrived: boolean;
 }) {
-  const tripClass = isOpen ? "stroke-accent" : "stroke-ink";
+  const tripClass = isOpen ? "stroke-success" : "stroke-ink";
 
   return (
     <g ref={ref} aria-hidden="true">
@@ -529,7 +529,7 @@ function TripGraphic({
           r={12}
           fill="none"
           strokeWidth={2}
-          className="stroke-accent"
+          className="stroke-success"
           initial={{ scale: 1, opacity: 0.9 }}
           animate={{ scale: 2.4, opacity: 0 }}
           transition={{ duration: 0.9, ease: "easeOut" }}

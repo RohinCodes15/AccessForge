@@ -25,12 +25,11 @@ test.describe("reduced motion", () => {
     await scenarios.getByText("Fix both corners").click();
 
     await expect(page.getByRole("img", { name: /whole trip is open/i })).toBeVisible();
-    // Three route segments, each fully drawn at once rather than over the 300ms token.
-    const routes = page.locator("figure svg path[stroke-width='6']");
-    await expect(routes).toHaveCount(3);
-    for (const route of await routes.all()) {
-      await expect(route).toHaveCSS("opacity", "1", { timeout: INSTANT_MS });
-    }
+    // The whole trip is drawn at once rather than along its length.
+    const trip = page.locator("figure svg line[stroke-width='4']");
+    await expect(trip).toHaveCSS("transform", /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/, {
+      timeout: INSTANT_MS,
+    });
   });
 });
 

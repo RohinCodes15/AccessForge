@@ -2,89 +2,16 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { improvedTrip, repairsCost, tripPast } from "@/lib/city-planning";
-import type { Plan } from "@/lib/planning-api";
 import { axeViolations } from "@/test/axe";
+import { STREET, cityPlan, planFor, streetRoute } from "@/test/city-plan";
 import corridorPlan from "@/test/corridor-plan.json";
-import corridorRoute from "@/test/corridor-route.json";
 import { fakeMapControl, resetFakeMaplibre } from "@/test/fake-maplibre";
 import { CityPlanner } from "./CityPlanner";
 
 vi.mock("maplibre-gl", () => import("@/test/fake-maplibre"));
 
-// The engine's corridor (home, two barriers in a row, clinic), placed on a map as curb ramps.
-const LONGITUDES = [-121.98, -121.979, -121.978];
-function cityPlan(dollars: number, chosen: readonly string[], gain: number): Plan {
-  const corridor = corridorPlan as unknown as Plan;
-  return {
-    ...corridor,
-    budget: dollars,
-    snapshot_id: "snapshot-1",
-    network: {
-      ...corridor.network,
-      nodes: corridor.network.nodes.map((node, index) => ({
-        ...node,
-        lng: LONGITUDES[index],
-        lat: 37.55,
-      })),
-      barriers: corridor.network.barriers.map((item) => ({ ...item, type: "missing_curb_ramp" })),
-      repairs: corridor.network.repairs.map((item) => ({
-        ...item,
-        cost: 4436,
-        cost_low: 2200,
-        cost_high: 25_000,
-      })),
-    },
-    // City-sized networks answer with the greedy method only.
-    plans: [
-      {
-        ...corridor.plans[0],
-        method: "B3",
-        selected_repair_ids: chosen,
-        delta_a: gain,
-        accessibility_after: 10 + gain,
-      },
-    ],
-  };
-}
-/** Like the API: spends up to the dollars asked for. */
-const planFor = (dollars: number) =>
-  dollars >= 8872
-    ? cityPlan(dollars, ["r0", "r1"], 10)
-    : cityPlan(dollars, dollars >= 4436 ? ["r0"] : [], dollars >= 4436 ? 4 : 0);
 const TWO = planFor(10_000);
 const fetchMock = vi.fn();
-
-// The street bends, so a straight line between nodes would not match it.
-const STREET = [
-  [
-    [-121.98, 37.55],
-    [-121.9795, 37.5501],
-    [-121.979, 37.55],
-  ],
-  [
-    [-121.979, 37.55],
-    [-121.978, 37.55],
-  ],
-];
-/** Like /routing/city-analysis: both repairs open the street, which is blocked until then. */
-function streetRoute(dollars: number) {
-  const { current, after_repairs: after, affecting_barriers: barriers } = corridorRoute;
-  const blocked = { ...current, geometry: null, barriers_avoided: [] };
-  const open = {
-    ...after,
-    geometry: { type: "MultiLineString", coordinates: STREET },
-    barriers_avoided: barriers.map((item) => ({ ...item, type: "missing_curb_ramp" })),
-  };
-  return {
-    ...corridorRoute,
-    threshold_m: null,
-    origin: { node_id: "a", coordinates: [-121.98, 37.55], snap_distance_m: 12 },
-    destination: { node_id: "c", coordinates: [-121.978, 37.55], snap_distance_m: 0 },
-    recommended_repair_ids: dollars >= 8872 ? ["r0", "r1"] : [],
-    current: blocked,
-    after_repairs: dollars >= 8872 ? open : blocked,
-  };
-}
 
 function answer(url: string): Response {
   const query = new URL(url, "http://localhost").searchParams;
@@ -263,6 +190,63 @@ describe("CityPlanner", () => {
 
     await userEvent.selectOptions(screen.getByLabelText(/listed start/), "home");
     await waitFor(() => expect(lastRoute().get("origin_lon")).toBe("-121.98"));
+  });
+
+  it("shows the map before and after the repairs", async () => {
+    await renderPlanner();
+    const isShown = (id: string) =>
+      fakeMapControl.instances[0].setLayoutProperty.mock.calls.findLast(
+        ([layer]) => layer === id,
+      )?.[2] === "visible";
+    expect(chosenMarkers()).toEqual(["Repair 1", "Repair 2"]);
+    await waitFor(() => expect(isShown("af-route-after")).toBe(true), { timeout: 3000 });
+
+    await userEvent.click(screen.getByRole("button", { name: "Before" }));
+
+    expect(screen.getByRole("button", { name: "Before" })).toHaveAttribute("aria-pressed", "true");
+    await waitFor(
+      () => {
+        expect(screen.getAllByRole("img", { name: /, chosen, before its repair$/ })).toHaveLength(
+          2,
+        );
+        expect(isShown("af-route-moving")).toBe(false);
+      },
+      { timeout: 3000 },
+    );
+    expect(isShown("af-route-after")).toBe(false);
+
+    await userEvent.click(screen.getByRole("button", { name: "After" }));
+    await waitFor(() => expect(isShown("af-route-after")).toBe(true), { timeout: 3000 });
+    expect(chosenMarkers()).toEqual(["Repair 1", "Repair 2"]);
+  });
+
+  it("switches before and after at once when motion is reduced", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("reduce"),
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+    }));
+    await renderPlanner();
+
+    await userEvent.click(screen.getByRole("button", { name: "Before" }));
+
+    expect(chosenMarkers()).toEqual([]);
+    expect(screen.getAllByRole("img", { name: /before its repair$/ })).toHaveLength(2);
+  });
+
+  it("rolls the places reconnected and fills the cost bar as the budget changes", async () => {
+    await renderPlanner();
+    const impact = screen.getByRole("region", { name: /^What \$/ });
+    expect(impact).toHaveTextContent(/1\s*place reconnected/);
+    expect(impact.querySelectorAll(".af-fill")).toHaveLength(2);
+
+    setBudget(4500);
+
+    await waitFor(() => expect(impact).toHaveTextContent(/0\s*places reconnected/));
+    expect(impact.querySelectorAll(".af-fill")).toHaveLength(1);
+    expect(impact).toHaveTextContent("Typical cost $4,436");
   });
 
   it("explains a point too far from any street, and draws no old route", async () => {

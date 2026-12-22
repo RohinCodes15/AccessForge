@@ -13,7 +13,8 @@ function RichText({ text }: { readonly text: string }) {
         if (token.kind === "strong") {
           return (
             <strong key={index} className="font-semibold text-ink">
-              {token.value}
+              {/* Bold text can hold code of its own. */}
+              <RichText text={token.value} />
             </strong>
           );
         }
@@ -21,7 +22,7 @@ function RichText({ text }: { readonly text: string }) {
           return (
             <code
               key={index}
-              className="rounded bg-canvas px-1.5 py-0.5 font-mono text-xs text-ink"
+              className="rounded bg-canvas px-1.5 py-0.5 font-mono text-xs [overflow-wrap:anywhere] text-ink"
             >
               {token.value}
             </code>
@@ -55,7 +56,7 @@ export default function WhatsNewPage() {
           </aside>
         ) : null}
         {notes.sections.map((section) => (
-          <Card key={section.heading} title={section.heading}>
+          <Card key={section.heading} title={<RichText text={section.heading} />}>
             {section.paragraphs.map((paragraph) => (
               <p key={paragraph} className="mb-2">
                 <RichText text={paragraph} />

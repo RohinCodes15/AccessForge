@@ -12,6 +12,7 @@ import {
   MOTION_EXIT_TRANSITION,
 } from "@/components/motion/motion-tokens";
 import { Badge } from "@/components/ui/Badge";
+import { BarrierIcon } from "@/components/ui/BarrierIcon";
 import {
   BARRIER_TYPE_LABELS,
   verificationDisplay,
@@ -20,8 +21,8 @@ import {
 } from "@/lib/barriers";
 
 const KIND_LABELS = {
-  report: "Submitted report · not an official inspection",
-  imported: "Imported label · not an official inspection",
+  report: "Submitted report, not an official inspection",
+  imported: "Imported label, not an official inspection",
   sample: "Fictional sample",
 } as const;
 const HEADING_ID = "barrier-details-heading";
@@ -44,7 +45,9 @@ export function BarrierDetails({
       aria-labelledby={HEADING_ID}
       aria-live="polite"
       // Stays in the page while empty, so screen readers announce the first selection too.
-      className={barrier ? `af-panel flex flex-col overflow-hidden ${className}` : "sr-only"}
+      className={
+        barrier ? `af-panel af-panel-in flex flex-col overflow-hidden ${className}` : "sr-only"
+      }
     >
       <div className="flex items-start justify-between gap-3 border-b border-line py-3 pr-3 pl-5">
         <div className="min-w-0">
@@ -156,18 +159,21 @@ function BarrierFacts({ barrier }: { readonly barrier: Barrier }) {
       <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
         {facts.map(([term, value]) => (
           <div key={term}>
-            <dt className="text-xs font-semibold tracking-wide text-muted uppercase">{term}</dt>
-            <dd className="text-ink">{value}</dd>
+            <dt className="text-sm font-semibold text-muted">{term}</dt>
+            <dd className="flex items-center gap-2 text-ink">
+              {term === "Type" ? <BarrierIcon type={barrier.type} /> : null}
+              {value}
+            </dd>
           </div>
         ))}
         <div>
-          <dt className="text-xs font-semibold tracking-wide text-muted uppercase">Source</dt>
+          <dt className="text-sm font-semibold text-muted">Source</dt>
           <dd>
             <SourceBadge source={barrier.source} />
           </dd>
         </div>
         <div className="col-span-2">
-          <dt className="text-xs font-semibold tracking-wide text-muted uppercase">Location</dt>
+          <dt className="text-sm font-semibold text-muted">Location</dt>
           <dd className="break-words text-ink">{barrier.locationDescription}</dd>
         </div>
       </dl>

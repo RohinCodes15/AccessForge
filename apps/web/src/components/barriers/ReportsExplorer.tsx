@@ -8,6 +8,7 @@ import { findNavItem } from "@/lib/navigation";
 import { fetchReport, fetchReports, PAGE_SIZE, reportBarrier } from "@/lib/reports-api";
 import { SAMPLE_BARRIERS, SAMPLE_DATA_NOTICE } from "@/lib/sample-barriers";
 import { BarrierExplorer } from "./BarrierExplorer";
+import { SkeletonRows } from "@/components/ui/Skeleton";
 
 const PAGE = findNavItem("/barriers");
 const MAX_PAGE = 10_000;
@@ -234,11 +235,11 @@ function ReportsStatus(props: ReportsStatusProps) {
       {hasStaleResult ? (
         <p role="status">Showing previously loaded reports; statuses may be out of date.</p>
       ) : null}
-      {isLoading ? <p role="status">Loading reports…</p> : null}
+      {isLoading ? <SkeletonRows label="Loading reports…" /> : null}
       {error ? (
         <ErrorNotice message={error} retryLabel="Retry reports" onRetry={props.onReload} />
       ) : null}
-      {isDetailLoading ? <p role="status">Loading report details…</p> : null}
+      {isDetailLoading ? <SkeletonRows label="Loading report details…" rows={2} /> : null}
       {detailError ? (
         <ErrorNotice
           message={detailError}

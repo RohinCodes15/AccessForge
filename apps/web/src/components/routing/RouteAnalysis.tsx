@@ -330,7 +330,12 @@ export function RouteAnalysis({
       </form>
 
       <div role="status" aria-live="polite">
-        {isLoading ? <p className="text-muted">Checking the modeled route…</p> : null}
+        {isLoading ? (
+          <>
+            <p className="sr-only">Checking the modeled route…</p>
+            <div aria-hidden="true" className="af-skeleton h-40 rounded-xl" />
+          </>
+        ) : null}
         {analysis && !isLoading ? (
           <p>
             Route check complete. Current network: {STATUS_WORDS[analysis.current.status]}.

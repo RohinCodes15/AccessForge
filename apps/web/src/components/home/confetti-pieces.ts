@@ -3,7 +3,7 @@
 
 export const CONFETTI_COLORS = [
   "fill-marker",
-  "fill-accent",
+  "fill-success",
   "fill-accent-soft",
   "fill-ink",
 ] as const;

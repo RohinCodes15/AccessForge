@@ -1,9 +1,8 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { MultiLineString } from "geojson";
-import type { GeoJSONSource, LineLayerSpecification, MapEventType } from "maplibre-gl";
-import { useEffect, useEffectEvent, useMemo, useRef } from "react";
+import type { MapEventType } from "maplibre-gl";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import {
   FIT_PADDING,
   MapOverlay,
@@ -15,46 +14,24 @@ import type { LngLat } from "@/lib/barriers";
 import { MAX_FIT_ZOOM } from "@/lib/basemap";
 import { nodePositions, repairPosition } from "@/lib/city-planning";
 import { repairName, type Network } from "@/lib/planning-api";
+import {
+  CHOSEN_CLASS,
+  OTHER_CLASS,
+  chosenPin,
+  lightUpDelay,
+  otherPin,
+  stopPin,
+  type ChosenPin,
+  type PlanView,
+} from "./plan-pins";
+import { useRouteLayers, type PlanRoutes } from "./use-route-layers";
 
 /** The two points of a trip, A and B on the map; either can still be missing. */
 export type Stops = { readonly start?: LngLat; readonly end?: LngLat };
-/** Street geometry of each route, or null when none exists. */
-export type PlanRoutes = {
-  readonly before: MultiLineString | null;
-  readonly after: MultiLineString | null;
-};
-const NO_LINE: MultiLineString = { type: "MultiLineString", coordinates: [] };
-
-// The routes differ by width and dash as well as colour, and both show where they overlap.
-const ROUTES = {
-  after: { source: "af-route-after", paint: { "line-color": "#0a6b62", "line-width": 9 } },
-  before: {
-    source: "af-route-before",
-    paint: { "line-color": "#f2c230", "line-width": 3.5, "line-dasharray": [2, 1.5] },
-  },
-} satisfies Record<string, { source: string; paint: LineLayerSpecification["paint"] }>;
-const CHOSEN_CLASS =
-  "z-10 rounded-md border-2 border-surface bg-ink px-2 py-1 text-xs font-bold whitespace-nowrap text-surface shadow-lift";
-const OTHER_CLASS = "size-4 rounded-full border-[3px] border-ink bg-surface";
-const STOP_CLASS =
-  "z-10 flex size-8 items-center justify-center rounded-full border-2 border-ink bg-surface text-sm font-bold text-ink shadow-lift";
-
-type Pin = {
-  readonly at: LngLat;
-  readonly label: string;
-  readonly text: string;
-  readonly className: string;
-  readonly anchor?: "left" | "right";
-};
-
-function pinElement({ label, text, className }: Pin): HTMLElement {
-  const element = document.createElement("div");
-  element.setAttribute("role", "img");
-  element.setAttribute("aria-label", label);
-  element.className = className;
-  element.textContent = text;
-  return element;
-}
+const VIEWS = [
+  { view: "before", label: "Before" },
+  { view: "after", label: "After" },
+] as const satisfies readonly { view: PlanView; label: string }[];
 
 export function PlanMap({
   network,
@@ -85,38 +62,44 @@ export function PlanMap({
   );
   const positions = useMemo(() => nodePositions(network), [network]);
 
+  const [view, setView] = useState<PlanView>("after");
+  const currentView = useEffectEvent(() => view);
+  const curtainRef = useRef<HTMLDivElement>(null);
+  const chosenPinsRef = useRef<readonly ChosenPin[]>([]);
+
   useEffect(() => {
     if (!loaded) return;
-    // Labels alternate sides, so two repairs at one crossing do not cover each other.
-    const pins = network.repairs.flatMap(({ id }): Pin[] => {
+    const addMarker = (element: HTMLElement, at: LngLat, anchor?: "left" | "right") =>
+      new loaded.MarkerClass({ element, anchor }).setLngLat([at.lng, at.lat]).addTo(loaded.map);
+    const placed = network.repairs.flatMap(({ id }) => {
       const at = repairPosition(network, positions, id);
-      if (!at) return [];
-      const name = repairName(network, id);
-      return chosenIds.includes(id)
-        ? [
-            {
-              at,
-              label: `${name}, chosen`,
-              text: `✓ ${name}`,
-              className: CHOSEN_CLASS,
-              anchor: chosenIds.indexOf(id) % 2 ? "left" : "right",
-            },
-          ]
-        : [{ at, label: `${name}, not chosen`, text: "", className: OTHER_CLASS }];
+      return at ? [{ id, at, name: repairName(network, id) }] : [];
     });
-    const ends: readonly Pin[] = [
-      ...(stops.start
-        ? [{ at: stops.start, label: "Start", text: "A", className: STOP_CLASS }]
-        : []),
-      ...(stops.end ? [{ at: stops.end, label: "End", text: "B", className: STOP_CLASS }] : []),
+    const others = placed
+      .filter(({ id }) => !chosenIds.includes(id))
+      .map(({ at, name }) => addMarker(otherPin(name), at));
+    // Lit in the order the planner picked them, so the map tells the same story as the cost bar.
+    const lit = placed
+      .filter(({ id }) => chosenIds.includes(id))
+      .map(({ id, at, name }) => {
+        const order = chosenIds.indexOf(id);
+        const pin = chosenPin(name, at, currentView(), lightUpDelay(order, chosenIds.length));
+        // Labels alternate sides, so two repairs at one crossing do not cover each other.
+        return { pin, marker: addMarker(pin.element, at, order % 2 ? "left" : "right") };
+      });
+    chosenPinsRef.current = lit.map(({ pin }) => pin);
+    const markers = [
+      ...others,
+      ...lit.map(({ marker }) => marker),
+      ...(stops.start ? [addMarker(stopPin("Start", "A"), stops.start)] : []),
+      ...(stops.end ? [addMarker(stopPin("End", "B"), stops.end)] : []),
     ];
-    const markers = [...pins, ...ends].map((pin) =>
-      new loaded.MarkerClass({ element: pinElement(pin), anchor: pin.anchor })
-        .setLngLat([pin.at.lng, pin.at.lat])
-        .addTo(loaded.map),
-    );
-    return () => markers.forEach((marker) => marker.remove());
+    return () => {
+      chosenPinsRef.current = [];
+      markers.forEach((marker) => marker.remove());
+    };
   }, [loaded, network, positions, chosenIds, stops]);
+  useRouteLayers(loaded?.map, routes, view, chosenPinsRef, curtainRef);
 
   const pick = useEffectEvent(({ lng, lat }: LngLat) => onPick({ lng, lat }));
   useEffect(() => {
@@ -127,24 +110,6 @@ export function PlanMap({
       loaded.map.off("click", choose);
     };
   }, [loaded]);
-
-  useEffect(() => {
-    if (!loaded) return;
-    for (const kind of ["after", "before"] as const) {
-      const { source, paint } = ROUTES[kind];
-      const data = {
-        type: "Feature",
-        properties: {},
-        geometry: routes?.[kind] ?? NO_LINE,
-      } as const;
-      const existing = loaded.map.getSource<GeoJSONSource>(source);
-      if (existing) existing.setData(data);
-      else {
-        loaded.map.addSource(source, { type: "geojson", data });
-        loaded.map.addLayer({ id: source, type: "line", source, paint });
-      }
-    }
-  }, [loaded, routes]);
 
   // Opens on the trip and what the plan changes; with nothing chosen, on every repair. After that
   // the camera moves only when part of the trip is out of view, so a click never shifts the map.
@@ -190,18 +155,43 @@ export function PlanMap({
     <div className="relative h-80 overflow-hidden rounded-2xl border border-line bg-canvas shadow-card sm:h-[32rem]">
       <div ref={containerRef} className="h-full w-full [&_canvas]:cursor-crosshair" />
       {status === "ready" ? null : <MapOverlay status={status} canEnterCoordinates={false} />}
+      {/* The curtain between before and after; moved only by use-route-layers. */}
+      <div
+        ref={curtainRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 -left-1 z-20 w-2 border-x-2 border-ink bg-marker opacity-0 transition-opacity duration-200"
+      />
+      {loaded && chosenIds.length ? (
+        <div
+          role="group"
+          aria-label="Show the map before or after repairs"
+          className="absolute top-3 right-3 z-20 flex rounded-lg border-2 border-ink bg-surface p-0.5"
+        >
+          {VIEWS.map((item) => (
+            <button
+              key={item.view}
+              type="button"
+              aria-pressed={view === item.view}
+              onClick={() => setView(item.view)}
+              className="min-h-10 rounded px-3.5 font-semibold text-ink hover:bg-accent-soft aria-pressed:bg-ink aria-pressed:text-surface sm:px-5"
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
       {loaded ? (
         // The keyboard way to pick: move the map with the arrow keys, then press this.
         <button
           type="button"
-          className="absolute bottom-3 left-3 min-h-11 rounded-md border border-accent bg-surface px-4 font-medium text-accent shadow"
+          className="af-button-secondary absolute bottom-12 left-3 max-w-[calc(100%-1.5rem)] px-4 sm:bottom-3"
           onClick={() => onPick(loaded.map.getCenter())}
         >
           Set {pickLabel} at map center
         </button>
       ) : null}
       {hasTileError ? (
-        <p className="absolute top-3 right-3 left-16 max-w-[16rem] rounded-lg border border-warning bg-warning-soft px-3 py-2 text-sm text-warning shadow-card">
+        <p className="absolute top-18 right-3 left-16 max-w-[16rem] rounded-lg border border-warning bg-warning-soft px-3 py-2 text-sm text-warning shadow-card">
           Some map tiles failed to load. The list still works.
         </p>
       ) : null}
@@ -242,7 +232,7 @@ export function PlanMapKey() {
       </li>
       <li className="flex items-center gap-2">
         <svg aria-hidden="true" viewBox="0 0 36 12" className="h-3 w-9">
-          <line x1="2" x2="34" y1="6" y2="6" strokeWidth="9" className="stroke-accent" />
+          <line x1="2" x2="34" y1="6" y2="6" strokeWidth="9" stroke="#0b8a4a" />
         </svg>
         Route after, wide and solid
       </li>

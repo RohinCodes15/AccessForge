@@ -231,7 +231,10 @@ export function RepairPlanner({
 
       <div role="status" aria-live="polite">
         {isLoading ? (
-          <p className="text-muted">Running the optimization engine…</p>
+          <>
+            <p className="sr-only">Running the optimization engine…</p>
+            <div aria-hidden="true" className="af-skeleton h-40 rounded-xl" />
+          </>
         ) : error ? null : plan ? (
           <p className="sr-only">
             Plan ready for {DATASET_LABELS[plan.dataset]} at budget {formatNumber(plan.budget)}.

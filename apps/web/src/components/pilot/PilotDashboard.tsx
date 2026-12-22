@@ -13,6 +13,7 @@ import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { dataUri } from "@/lib/planning-api";
 import { FeedbackForm } from "./FeedbackForm";
 import { fetchSummary, type ReportSummary } from "@/lib/reports-api";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 const PERCENT = 100;
 const TH = "border-b border-line px-3 py-2 text-left font-semibold text-ink";
@@ -135,9 +136,7 @@ export function PilotDashboard({ feedbackEmail }: { readonly feedbackEmail: stri
             </button>
           </div>
         ) : !summary ? (
-          <p role="status" className="mt-3 text-muted">
-            Loading report counts…
-          </p>
+          <Skeleton label="Loading report counts…" className="mt-4 h-28 rounded-xl" />
         ) : (
           <>
             <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">

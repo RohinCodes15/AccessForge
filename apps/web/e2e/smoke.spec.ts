@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { NAV_ITEMS } from "../src/lib/navigation";
 
-const VIEWPORT_WIDTHS = [320, 375, 768, 1440] as const;
+const VIEWPORT_WIDTHS = [320, 375, 390, 768, 1024, 1440] as const;
 const VIEWPORT_HEIGHT = 800;
 const DESKTOP_WIDTH = 1440;
 const MOBILE_WIDTH = 375;
@@ -28,7 +28,11 @@ for (const width of VIEWPORT_WIDTHS) {
         expect(await horizontalOverflow(page)).toBe(0);
         // Entrance fades blend colours mid-animation; check contrast on the settled page.
         await page.waitForFunction(() =>
-          document.getAnimations().every((animation) => animation.playState !== "running"),
+          document
+            .getAnimations()
+            // Scroll-linked headings count as running until the page is scrolled past them.
+            .filter((animation) => animation.timeline instanceof DocumentTimeline)
+            .every((animation) => animation.playState !== "running"),
         );
         const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
         expect(results.violations.map((violation) => violation.id)).toEqual([]);

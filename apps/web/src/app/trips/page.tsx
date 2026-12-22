@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { CommunityTrips } from "@/components/trips/CommunityTrips";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { findNavItem } from "@/lib/navigation";
+import { SkeletonRows } from "@/components/ui/Skeleton";
 
 const item = findNavItem("/trips");
 export const metadata: Metadata = { title: item.label };
@@ -14,7 +15,7 @@ export default function Page({
   return (
     <>
       <PageHeader title={item.label}>{item.description}</PageHeader>
-      <Suspense fallback={<p role="status">Loading community trips…</p>}>
+      <Suspense fallback={<SkeletonRows label="Loading community trips…" />}>
         {searchParams.then(({ trip }) => (
           <CommunityTrips initialTripId={Array.isArray(trip) ? "" : (trip ?? null)} />
         ))}

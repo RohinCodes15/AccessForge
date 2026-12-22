@@ -71,8 +71,8 @@ const windows = (wall: string, glass: string, across: "south" | "east"): CSSProp
   };
 };
 
-// Same teal ramp as the live 3D map (BUILDING_RAMP in map-flyover.ts), so the two read as one.
-const OFFICE = { wall: "#c4d9d6", shade: "#8db8b2", glass: "#5f8f99", roof: "#e3eaee" } as const;
+// Same concrete ramp as the live 3D map (BUILDING_RAMP in map-flyover.ts), so the two read as one.
+const OFFICE = { wall: "#e6e2d6", shade: "#d2ccba", glass: "#7b8794", roof: "#f3f1e9" } as const;
 
 export function Office({
   w,
@@ -93,7 +93,7 @@ export function Office({
         east: windows(OFFICE.shade, OFFICE.glass, "east"),
         roof: { background: OFFICE.roof, boxShadow: `inset 0 0 0 2px ${OFFICE.shade}` },
       }}
-      roof={<span className="size-3 rounded-sm bg-[#8db8b2]" />}
+      roof={<span className="size-3 rounded-sm bg-[#d2ccba]" />}
     />
   );
 }
@@ -103,7 +103,7 @@ const HOUSE = {
   shade: "#c9d3da",
   roof: "#b5533c",
   roofShade: "#8f3f2d",
-  door: "#0a6b62",
+  door: "#1f2329",
 } as const;
 const HOUSE_SIZE = { w: 34, d: 28, h: 12, ridge: 11, overhang: 2 } as const;
 

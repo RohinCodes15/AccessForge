@@ -16,12 +16,13 @@ export default defineConfig({
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
       // Root layout loads next/font, which only runs under Next; Playwright covers it.
-      // The 3D route scene needs WebGL, which jsdom lacks; Playwright renders it.
+      // The 3D route and city scenes need WebGL, which jsdom lacks; Playwright renders them.
       exclude: [
         "src/test/**",
         "src/**/*.test.{ts,tsx}",
         "src/app/layout.tsx",
         "src/components/home/RepairRouteScene.tsx",
+        "src/components/home/city-scene.ts",
       ],
       reporter: ["text", "html"],
       thresholds: {

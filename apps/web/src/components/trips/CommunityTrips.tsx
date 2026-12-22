@@ -8,6 +8,7 @@ import { SAMPLE_LANDMARKS, SAMPLE_TRIPS } from "@/lib/sample-trips";
 import ParticleButton from "@/components/kokonutui/particle-button";
 import { useActionStatus } from "@/components/motion/use-action-status";
 import { LandmarkSearch } from "./LandmarkSearch";
+import { SkeletonRows } from "@/components/ui/Skeleton";
 
 const purposes = {
   essential_services: "Reach essential services",
@@ -363,7 +364,7 @@ function SavedTrips({
 function SavedPage({ page, onPage }: { page: number; onPage: (p: number) => void }) {
   const { data, meta, error, reload } = useRead<Catalog>(`?page=${page}`);
   if (error) return <Failure message={error} retry={reload} />;
-  if (!data) return <p role="status">Loading saved trips…</p>;
+  if (!data) return <SkeletonRows label="Loading saved trips…" />;
   if (!Array.isArray(data.trips) || !meta?.limit)
     return <Failure message="Saved trips could not be read." retry={reload} />;
   return (
@@ -402,7 +403,7 @@ function Board() {
       {error ? (
         <SampleBoard />
       ) : !data ? (
-        <p role="status">Loading community trips…</p>
+        <SkeletonRows label="Loading community trips…" />
       ) : !Array.isArray(data.landmarks) || !Array.isArray(data.trips) || !meta?.limit ? (
         <Failure message="The trip catalog could not be read." retry={reload} />
       ) : !data.landmarks.length && !data.trips.length ? (
@@ -577,7 +578,7 @@ function TripEvidence({ detail }: { detail: Detail }) {
 function SelectedTrip({ id }: { id: string }) {
   const { data, error, reload } = useRead<Detail>(`/${id}`);
   if (error) return <Failure message={error} retry={reload} />;
-  if (!data) return <p role="status">Loading nominated trip…</p>;
+  if (!data) return <SkeletonRows label="Loading nominated trip…" />;
   if (data.id !== id) return <p role="alert">Could not match this trip to its record.</p>;
   return (
     <div className="space-y-5">

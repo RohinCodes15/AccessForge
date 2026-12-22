@@ -14,6 +14,7 @@ import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced
 import { useStepScroll } from "@/components/motion/use-step-scroll";
 import type { ParticleScene } from "./particle-scene";
 import { drawBlockedScene, drawOpenScene, drawRepairScene, drawTripScene } from "./story-pictures";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 // The planner's opening story, told in particles: a wheelchair user's trip to Washington Hospital
 // stops at a curb with no ramp, the planner picks that repair, the trip opens, and the story moves
@@ -184,14 +185,17 @@ export function AccessStory() {
             className={`relative aspect-[3/2] w-full overflow-hidden rounded-2xl border border-line bg-canvas shadow-lift ${showsMap ? "hidden" : ""}`}
           >
             <canvas ref={canvasRef} aria-hidden="true" className="block size-full" />
-            {status !== "ready" && (
+            {status === "loading" ? (
+              <Skeleton label="Loading the story…" className="absolute inset-0" />
+            ) : null}
+            {status !== "ready" && status !== "loading" && (
               <p
                 role="status"
                 className="pointer-events-none absolute inset-x-0 top-0 p-6 text-center text-sm text-muted"
               >
-                {status === "loading"
-                  ? "Loading the story…"
-                  : "This browser cannot show the animated story. The story reads the same as text; the planner below works the same."}
+                {
+                  "This browser cannot show the animated story. The story reads the same as text; the planner below works the same."
+                }
               </p>
             )}
             <StepDots count={parts.length} step={step} />

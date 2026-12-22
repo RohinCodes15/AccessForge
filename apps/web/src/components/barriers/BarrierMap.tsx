@@ -3,22 +3,18 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { MapEventType, Map as MapLibreMap, Marker } from "maplibre-gl";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode, type RefObject } from "react";
-import type { BadgeTone } from "@/components/ui/Badge";
-import {
-  SOURCE_CODES,
-  verificationDisplay,
-  barrierSummary,
-  type Barrier,
-  type LngLat,
-} from "@/lib/barriers";
+import type { Barrier, LngLat } from "@/lib/barriers";
 import { FREMONT_CENTER, FREMONT_ZOOM, MAX_FIT_ZOOM, basemap } from "@/lib/basemap";
+import { loadMapLibre } from "@/lib/load-maplibre";
 import { fetchStreets, lockBounds, streetBounds } from "@/lib/network-api";
 
 import { MapLocationSelection } from "./MapLocationSelection";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { MapKey } from "./MapKey";
 import { SkipFlightButton } from "./SkipFlightButton";
 import { loadLandingTiles, type LandingTile } from "./landing-tiles";
-import { arrangeMarkers } from "./marker-layout";
+import { createMarkerElement, styleMarker } from "./barrier-marker";
+import { createMarkerArranger } from "./marker-arranger";
 import {
   FLYOVER_MAX_PITCH,
   addCityscape,
@@ -66,67 +62,14 @@ const BASEMAP = basemap(process.env.NEXT_PUBLIC_MAPTILER_KEY);
 // Extra room at the bottom keeps markers clear of the legend and attribution.
 export const FIT_PADDING = { top: 64, right: 64, bottom: 112, left: 64 };
 
-// Fill colour follows the status tone; the symbol inside still carries the meaning (WCAG 1.4.1).
-const MARKER_TONE_CLASSES: Record<BadgeTone, string> = {
-  success: "border-surface bg-success text-surface",
-  warning: "border-surface bg-warning text-surface",
-  info: "border-surface bg-accent text-surface",
-  neutral: "border-ink bg-surface text-ink",
-  modeled: "border-surface bg-modeled text-surface",
-};
-const MARKER_BASE_CLASS =
-  "af-drop flex cursor-pointer items-center justify-center rounded-full border-[3px] text-base font-bold shadow-lift outline-offset-4 transition-[width,height] duration-200";
-// Drawn from an attribute so the status symbol and the source code do not read as one word.
-// The marker's accessible name carries the code as well (WCAG 2.5.3).
-const MARKER_SOURCE_CLASS =
-  "before:content-[attr(data-code)] absolute -right-2.5 -bottom-2.5 rounded border border-ink bg-surface px-1 text-[0.625rem] leading-4 text-ink";
-// Size, not `scale`: the scale property would also scale MapLibre's positioning transform
-// and push the pin off its location.
-const MARKER_SIZE_CLASS = "size-10";
-const MARKER_SELECTED_CLASS = "af-pulse z-10 size-12 ring-4 ring-ink";
 // Selecting a barrier zooms in to street level, but never zooms out a closer view.
 const SELECT_ZOOM = 16;
 // Browsing maps open tilted so the 3D buildings read as buildings.
 const BROWSE_TILT = { pitch: 50, bearing: -20 } as const;
-// Pins drop in one after another; the cap keeps a long list from making anyone wait.
-const DROP_STAGGER_MS = 60;
-const DROP_MAX_PINS = 12;
 const MAX_PIXEL_RATIO = 2;
 const TILE_CACHE_ZOOM_LEVELS = 8;
 /** MapLibre's "load" waits for every tile, so one stalled request would hold it back for good. */
 export const MAP_LOAD_TIMEOUT_MS = 20_000;
-
-function styleMarker(element: HTMLElement, barrier: Barrier, isSelected: boolean): void {
-  const tone = MARKER_TONE_CLASSES[verificationDisplay(barrier.state).tone];
-  // MapLibre's own classes position the marker on the map; dropping them leaves it in page flow.
-  const maplibre = [...element.classList].filter((name) => name.startsWith("maplibregl-"));
-  element.className = [
-    ...maplibre,
-    MARKER_BASE_CLASS,
-    tone,
-    isSelected ? MARKER_SELECTED_CLASS : MARKER_SIZE_CLASS,
-  ]
-    .join(" ")
-    .trim();
-  element.setAttribute("aria-pressed", String(isSelected));
-}
-
-function createMarkerElement(barrier: Barrier, index: number): HTMLButtonElement {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.style.animationDelay = `${Math.min(index, DROP_MAX_PINS) * DROP_STAGGER_MS}ms`;
-  button.setAttribute("aria-label", barrierSummary(barrier));
-  button.dataset.barrierId = barrier.id;
-  const symbol = document.createElement("span");
-  symbol.setAttribute("aria-hidden", "true");
-  symbol.textContent = verificationDisplay(barrier.state).symbol;
-  const source = document.createElement("span");
-  source.setAttribute("aria-hidden", "true");
-  source.className = MARKER_SOURCE_CLASS;
-  source.dataset.code = SOURCE_CODES[barrier.source];
-  button.append(symbol, source);
-  return button;
-}
 
 export function prefersReducedMotion(): boolean {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
@@ -175,12 +118,8 @@ export function useMapInstance(
     }
 
     async function initialise(container: HTMLElement): Promise<void> {
-      const maplibre = await import("maplibre-gl");
+      const maplibre = await loadMapLibre();
       if (isCancelled) return;
-      // Bundling moves maplibre away from its worker file; point it at the copy the bundler emits.
-      maplibre.setWorkerUrl(
-        new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href,
-      );
       // A flyover opens where its camera starts, so no tiles load for a view it leaves at once.
       const view = isFlyover
         ? { ...flyoverStartView(reduceMotion), maxPitch: FLYOVER_MAX_PITCH }
@@ -346,34 +285,27 @@ export function BarrierMap({
   }, [loaded, barriers]);
 
   useEffect(() => {
-    const byId = new Map(barriers.map((barrier) => [barrier.id, barrier]));
-    markersRef.current.forEach((marker, id) => {
-      const barrier = byId.get(id);
-      if (barrier) styleMarker(marker.getElement(), barrier, id === selectedId);
-    });
+    markersRef.current.forEach((marker, id) => styleMarker(marker.getElement(), id === selectedId));
   }, [loaded, barriers, selectedId]);
 
-  // Markers that would cover each other are grouped or nudged apart whenever the view settles.
+  // Markers that would cover each other are grouped or nudged apart. Clusters come apart while the
+  // zoom is still running; the finer nudging waits until the view settles.
   useEffect(() => {
     if (!loaded) return;
-    const locations = new Map(barriers.map((barrier) => [barrier.id, barrier.location]));
-    let clusters: readonly Marker[] = [];
-    const arrange = () => {
-      clusters.forEach((marker) => marker.remove());
-      clusters = arrangeMarkers(
-        loaded.map,
-        loaded.MarkerClass,
-        markersRef.current,
-        locations,
-        selectedId,
-        !prefersReducedMotion(),
-      );
-    };
-    arrange();
-    loaded.map.on("moveend", arrange);
+    const arranger = createMarkerArranger({
+      ...loaded,
+      markers: markersRef.current,
+      locations: new Map(barriers.map((barrier) => [barrier.id, barrier.location])),
+      selectedId,
+      isAnimated: !prefersReducedMotion(),
+    });
+    arranger.settle();
+    loaded.map.on("zoom", arranger.regroup);
+    loaded.map.on("moveend", arranger.settle);
     return () => {
-      loaded.map.off("moveend", arrange);
-      clusters.forEach((marker) => marker.remove());
+      loaded.map.off("zoom", arranger.regroup);
+      loaded.map.off("moveend", arranger.settle);
+      arranger.dispose();
     };
   }, [loaded, barriers, selectedId]);
 
@@ -538,14 +470,16 @@ export function MapOverlay({
 }) {
   if (status === "loading") {
     return (
-      <div
-        role="status"
-        className="absolute inset-0 flex items-center justify-center bg-canvas text-muted"
-      >
-        <span className="rounded-full bg-surface px-4 py-2 text-sm font-semibold shadow-card">
-          Loading map…
-        </span>
-      </div>
+      <Skeleton label="Loading map…" className="absolute inset-0">
+        {/* Grey streets, so the wait already looks like a map. */}
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" className="size-full">
+          <path
+            d="M-10 90L410 40M-10 210L410 170M90-10L130 310M270-10L300 310M-10 150L410 260"
+            className="stroke-surface"
+            strokeWidth="12"
+          />
+        </svg>
+      </Skeleton>
     );
   }
   return (

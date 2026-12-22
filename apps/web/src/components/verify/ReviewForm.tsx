@@ -10,6 +10,7 @@ import {
   type Review,
   type ReviewDecision,
 } from "@/lib/review-api";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 const BUTTON = "min-h-11 rounded-md border px-4 font-semibold disabled:opacity-60";
 const REASON_ERROR_ID = "review-reason-error";
@@ -75,7 +76,11 @@ export function ReviewForm({
     <div className="mt-5 border-t border-line pt-4">
       <h3 className="font-semibold text-ink">Review and repair history</h3>
       {history === null ? (
-        <p className="text-muted">{error ? "Unavailable." : "Loading review history…"}</p>
+        error ? (
+          <p className="text-muted">Unavailable.</p>
+        ) : (
+          <Skeleton label="Loading review history…" className="mt-2 h-14 rounded-lg" />
+        )
       ) : history.length === 0 ? (
         <p className="text-muted">No review has been recorded for this report.</p>
       ) : (

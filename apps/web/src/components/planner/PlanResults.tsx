@@ -9,6 +9,7 @@ import {
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { MethodComparison } from "./MethodComparison";
 import { NetworkDiagram } from "./NetworkDiagram";
+import { PlacesReconnected } from "./PlacesReconnected";
 import { PERCENT, TD, TH } from "./result-styles";
 
 // Result sections rise in one after another when a plan arrives, like a results reveal.
@@ -19,7 +20,7 @@ function Stat({ label, value, note }: { label: string; value: string; note: stri
   return (
     <SpotlightCard className="rounded-lg border border-line bg-surface p-4">
       <dt className="text-sm font-medium text-muted">{label}</dt>
-      <dd className="mt-1 text-2xl font-bold text-ink">{value}</dd>
+      <dd className="mt-1 font-display text-3xl leading-tight font-bold text-ink">{value}</dd>
       <dd className="mt-1 text-sm text-muted">{note}</dd>
     </SpotlightCard>
   );
@@ -44,6 +45,13 @@ export function PlanResults({ plan }: { readonly plan: Plan }) {
         <h2 id="plan-heading" className="af-h2">
           Recommended plan
         </h2>
+        <div className="mt-4 max-w-xl">
+          <PlacesReconnected
+            network={plan.network}
+            repairIds={best.selected_repair_ids}
+            planKey={`${plan.dataset}-${plan.budget}-${plan.snapshot_id}-${plan.equity_weighting}`}
+          />
+        </div>
         <dl className="mt-4 grid gap-4 sm:grid-cols-3">
           <Stat
             label="Budget used"

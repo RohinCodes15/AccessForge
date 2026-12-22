@@ -1,23 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type ReactNode, type SubmitEvent } from "react";
-import { searchCities, type CityMatches, type CityOption } from "@/lib/city-search";
+import { addTransitionType, startTransition, useState, type ReactNode } from "react";
+import { searchCities, suggestCities, type CityOption } from "@/lib/city-search";
+import { CityBackdrop } from "./CityBackdrop";
+import { CityCard } from "./CityCard";
+import { CitySearch } from "./CitySearch";
+import { FLY_TRANSITION } from "./fly-transition";
 
-const INPUT_ID = "city-search";
-const STATUS_ID = "city-search-status";
-
-function statusText(query: string, { cities, place }: CityMatches): string {
-  const [first] = cities;
-  if (!query.trim()) return "Type a city or a place in it, or pick a sign.";
-  if (!first) return "No match. AccessForge covers Washington, DC, Seattle and Fremont so far.";
-  if (cities.length > 1) return `${cities.length} cities match. Pick a sign.`;
-  return place ? `${place} is in ${first.name}.` : `${first.name} matches.`;
-}
-
-// One mechanism, not two: the search has no list of its own, it turns the signpost's arms on and
-// off. The arms are plain links, so choosing a city also works before or without JavaScript.
+// The search narrows the featured cards as well as offering suggestions. The cards are plain
+// links, so choosing a city also works before or without JavaScript.
 export function CityChooser({
   cities,
   children,
@@ -28,68 +20,54 @@ export function CityChooser({
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
   const found = searchCities(cities, query);
-  const shown = new Set(found.cities.map((city) => city.slug));
+  // A name nobody recognises leaves every card in view, so there is always a way on.
+  const shown = new Set((found.cities.length ? found.cities : cities).map(({ slug }) => slug));
 
-  function open(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const [only] = found.cities;
-    if (only && found.cities.length === 1) router.push(`/city/${only.slug}`);
-    else inputRef.current?.focus();
+  function flyTo(slug: string) {
+    startTransition(() => {
+      addTransitionType(FLY_TRANSITION);
+      router.push(`/city/${slug}`);
+    });
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-16">
-      <div>
+    <div className="relative isolate overflow-hidden bg-marker">
+      <CityBackdrop />
+      {/* Where the city sits behind the headline, the words keep a clear field of their own. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-linear-to-b from-marker from-65% to-marker/0 sm:h-80 lg:h-96 xl:inset-y-0 xl:right-auto xl:h-auto xl:w-[72%] xl:bg-linear-to-r xl:from-78%"
+      />
+      <div className="relative mx-auto flex max-w-7xl flex-col px-4 pt-7 pb-6 sm:px-6 sm:pt-10 lg:min-h-[min(52rem,100dvh)] lg:px-10 lg:pt-14 lg:pb-10">
         {children}
-        <form role="search" onSubmit={open} className="mt-6 max-w-xl lg:mt-9">
-          <label htmlFor={INPUT_ID} className="font-semibold text-ink">
-            Find your city
-          </label>
-          <div className="mt-2 flex gap-2">
-            <input
-              ref={inputRef}
-              id={INPUT_ID}
-              type="search"
-              autoComplete="off"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              aria-describedby={STATUS_ID}
-              className="min-h-14 w-full min-w-0 rounded-lg border-2 border-ink bg-surface px-4 text-lg text-ink"
-            />
-            <button type="submit" className="af-button-primary min-h-14 shrink-0">
-              Open city
-            </button>
-          </div>
-          <p id={STATUS_ID} role="status" className="mt-2 min-h-10 text-sm text-muted">
-            {statusText(query, found)}
-          </p>
-        </form>
-      </div>
-      <nav aria-label="Featured cities" className="relative lg:py-10">
-        {/* The post the arms hang on. */}
-        <span
-          aria-hidden="true"
-          className="absolute -top-2 bottom-0 left-8 w-3 rounded-t-full bg-ink lg:-top-2 lg:left-14 lg:w-4"
-        />
-        <ul className="relative flex flex-col gap-3 lg:gap-5">
-          {cities.map((city) => (
-            // Hidden arms keep their place, so the others never move while someone is typing.
-            <li key={city.slug} className={shown.has(city.slug) ? "" : "invisible"}>
-              <Link
-                href={`/city/${city.slug}`}
-                className="group block rounded-lg outline-offset-4 transition-transform duration-200 hover:translate-x-2 motion-reduce:transform-none"
+        <div className="mt-5 lg:mt-8">
+          <CitySearch
+            query={query}
+            onQueryChange={setQuery}
+            found={found}
+            suggestions={suggestCities(cities, query)}
+            onChoose={flyTo}
+          />
+        </div>
+        <nav aria-label="Featured cities" className="mt-4 lg:mt-auto lg:pt-10">
+          <ul className="grid gap-3 sm:grid-cols-3 lg:gap-5">
+            {cities.map((city) => (
+              // Hidden cards keep their place, so the others never move while someone is typing.
+              <li
+                key={city.slug}
+                className={`transition-[opacity,visibility,transform] duration-300 ${
+                  shown.has(city.slug) ? "" : "invisible scale-95 opacity-0"
+                }`}
               >
-                <span className="flex min-h-16 flex-col justify-center bg-accent py-2 pr-12 pl-5 text-surface transition-colors duration-200 [clip-path:polygon(0_0,calc(100%-2rem)_0,100%_50%,calc(100%-2rem)_100%,0_100%)] group-hover:bg-ink lg:min-h-28 lg:pl-8">
-                  <span className="text-xl font-bold lg:text-3xl">{city.name}</span>
-                  <span className="text-sm lg:mt-1 lg:text-base">{city.detail}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+                <CityCard city={city} />
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+      {/* The strip of warning bumps at the edge of a curb ramp. */}
+      <div aria-hidden="true" className="af-tactile relative h-11 border-t-2 border-ink/15" />
     </div>
   );
 }

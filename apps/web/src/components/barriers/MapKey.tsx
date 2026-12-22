@@ -20,8 +20,8 @@ export function MapKey({ showsReach, provider, ...filters }: MapKeyProps) {
       <PlaceFilters {...filters} />
       <ul aria-label="Map key" className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
         <KeyItem label="Footpath">
-          <line x1="2" x2="26" y1="6" y2="6" strokeWidth="6" className="stroke-accent/25" />
-          <line x1="2" x2="26" y1="6" y2="6" strokeWidth="2.5" className="stroke-accent" />
+          <line x1="2" x2="26" y1="6" y2="6" strokeWidth="6" className="stroke-control/25" />
+          <line x1="2" x2="26" y1="6" y2="6" strokeWidth="2.5" className="stroke-control" />
         </KeyItem>
         <KeyItem label="Stairs, not step-free">
           <line

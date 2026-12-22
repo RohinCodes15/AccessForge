@@ -43,7 +43,10 @@ export function ReportTracking({ id }: { readonly id: string }) {
       </p>
       <div role="status">
         {!result ? (
-          <p>Loading report status…</p>
+          <>
+            <p className="sr-only">Loading report status…</p>
+            <div aria-hidden="true" className="af-skeleton h-16 rounded-lg" />
+          </>
         ) : "status" in result ? (
           <>
             <h2 className="text-lg font-semibold">{result.status}</h2>

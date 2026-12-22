@@ -53,6 +53,7 @@ export class FakeMap {
   readonly stop = vi.fn(() => this.emit("moveend"));
   readonly scrollZoom = { isEnabled: () => this.options.scrollZoom ?? true };
   readonly setPaintProperty = vi.fn();
+  readonly setLayoutProperty = vi.fn();
   readonly setSky = vi.fn();
   readonly setLight = vi.fn();
   readonly getLayer = vi.fn(() => undefined);

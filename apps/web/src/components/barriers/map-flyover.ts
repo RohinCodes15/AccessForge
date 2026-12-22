@@ -33,24 +33,24 @@ const BUILDING_OPACITY = 0.92;
 export const HEIGHT_SCALE = 1.7;
 
 // Dawn survey palette. MapLibre paint cannot read CSS variables, so these mirror the theme:
-// pale slate for low buildings, brand teal (--color-accent) for tall ones, so the yellow
+// pale slate for low buildings, warm concrete for tall ones, so the yellow
 // barrier markers (--color-marker) stay the warmest thing on the map.
 // Fremont is mostly one and two storeys. Buildings stay soft so the walking network and the
-// barrier markers carry the map; only the few towers reach deep teal.
+// barrier markers carry the map; only the few towers get darker.
 export const BUILDING_RAMP = [
-  [0, "#e3eaee"],
-  [6, "#c4d9d6"],
-  [14, "#8db8b2"],
-  [30, "#3f8f86"],
+  [0, "#f3f1e9"],
+  [6, "#e6e2d6"],
+  [14, "#d2ccba"],
+  [30, "#b3a98f"],
 ] as const;
 
-// OpenStreetMap footpaths glow in brand teal; stairs, which block wheelchairs, are dashed in
+// OpenStreetMap footpaths are asphalt grey; stairs, which block wheelchairs, are dashed in
 // the warning tone (--color-warning). Shape differs as well as colour (WCAG 1.4.1).
 const WALKWAY_LAYER = "af-walkways";
 const WALKWAY_GLOW_LAYER = "af-walkways-glow";
 const STEPS_LAYER = "af-steps";
 export const TRANSPORT_SOURCE_LAYER = "transportation";
-const WALKWAY_COLOR = "#0a6b62";
+const WALKWAY_COLOR = "#777e87";
 const STEPS_COLOR = "#8a4a00";
 const NETWORK_MIN_ZOOM = 13;
 export const WALKWAY_SUBCLASSES = ["footway", "pedestrian", "path"] as const;

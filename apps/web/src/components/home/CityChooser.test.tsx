@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import OverviewPage from "@/app/page";
@@ -52,11 +52,53 @@ describe("Choosing a city on the home page", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it("says which cities are covered when nothing matches", async () => {
+  it("keeps every city card when no name matches, and says how to go on", async () => {
     await userEvent.type(box(), "Boston{Enter}");
 
-    expect(signs()).toEqual([]);
-    expect(screen.getByText(/^No match\. AccessForge covers/)).toBeInTheDocument();
+    expect(signs()).toEqual(["/city/dc", "/city/seattle", "/city/fremont"]);
+    expect(
+      screen.getByText("No city or place matches that name. Check the spelling or choose a card."),
+    ).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
+  });
+
+  it("never says how many cities there are", async () => {
+    const search = box().closest("section")!;
+    const counts = /\b(only|\d+|one|two|three) (cit(y|ies)|available)|available cities|covers/i;
+
+    for (const text of ["", "s", "washington", "Boston"]) {
+      await userEvent.clear(box());
+      if (text) await userEvent.type(box(), text);
+      expect(search).not.toHaveTextContent(counts);
+    }
+  });
+
+  it("offers suggestions that the arrow keys walk through and Enter opens", async () => {
+    await userEvent.type(box(), "washington");
+    const options = within(screen.getByRole("listbox")).getAllByRole("option");
+
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+
+    expect(options[1]).toHaveAttribute("aria-selected", "true");
+    expect(box()).toHaveAttribute("aria-activedescendant", options[1]!.id);
+    await userEvent.keyboard("{Enter}");
+    expect(push).toHaveBeenCalledExactlyOnceWith("/city/seattle");
+  });
+
+  it("opens the city of a clicked suggestion", async () => {
+    await userEvent.type(box(), "harborview");
+
+    await userEvent.click(screen.getByRole("option", { name: /Harborview Medical Center/ }));
+
+    expect(push).toHaveBeenCalledExactlyOnceWith("/city/seattle");
+  });
+
+  it("closes the suggestions on Escape and keeps what was typed", async () => {
+    await userEvent.type(box(), "sea");
+
+    await userEvent.keyboard("{Escape}");
+
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(box()).toHaveValue("sea");
   });
 });

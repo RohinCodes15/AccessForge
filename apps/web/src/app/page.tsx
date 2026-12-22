@@ -1,5 +1,6 @@
 import { HeroRoute } from "@/components/home/HeroRoute";
 import { BarrierBreakHeading } from "@/components/home/BarrierBreakHeading";
+import { BlockStory } from "@/components/home/BlockStory";
 import { CityChooser } from "@/components/home/CityChooser";
 import { RepairStory } from "@/components/home/RepairStory";
 import { RouteCompare } from "@/components/home/RouteCompare";
@@ -11,6 +12,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { ScrollSkew } from "@/components/motion/ScrollSkew";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { Badge } from "@/components/ui/Badge";
+import { KineticTitle } from "@/components/ui/KineticTitle";
 import { CITIES } from "@/lib/cities";
 import { CITY_BARRIERS } from "@/lib/city-barriers";
 import type { CityOption } from "@/lib/city-search";
@@ -25,16 +27,26 @@ const REGIONS: Readonly<Record<string, string>> = {
   seattle: "Washington State",
   fremont: "California Bay Area",
 };
-// Only what the search needs, so the barrier records stay out of the browser's download.
-const CITY_OPTIONS: readonly CityOption[] = CITIES.map(({ slug, name, places }) => ({
-  slug,
-  name,
-  region: REGIONS[slug] ?? "",
-  detail: CITY_BARRIERS[slug]
-    ? `${CITY_BARRIERS[slug].length} sidewalk barriers mapped`
-    : "Our pilot city",
-  places: places.map((place) => place.name),
-}));
+const COORDINATE_DIGITS = 5;
+const point = (lng: number, lat: number) =>
+  [Number(lng.toFixed(COORDINATE_DIGITS)), Number(lat.toFixed(COORDINATE_DIGITS))] as const;
+
+// Only what the search and cards need, so the barrier records stay out of the browser's download.
+const CITY_OPTIONS: readonly CityOption[] = CITIES.map(({ slug, name, places, center }) => {
+  const barriers = CITY_BARRIERS[slug];
+  return {
+    slug,
+    name,
+    region: REGIONS[slug] ?? "",
+    detail: barriers ? "sidewalk barriers mapped" : "Our pilot city",
+    barrierCount: barriers?.length,
+    places: places.map((place) => place.name),
+    center,
+    points: barriers
+      ? barriers.map(({ location }) => point(location.lng, location.lat))
+      : places.map(({ longitude, latitude }) => point(longitude, latitude)),
+  };
+});
 
 // The headline reads as plain text to assistive tech; the drawn route is decorative.
 function PitchHeading({ text }: { readonly text: string }) {
@@ -149,25 +161,28 @@ const BUDGET_POINTS = [
 
 export default function OverviewPage() {
   return (
-    // data-page opts the Overview out of the lively text styles in globals.css.
-    <div data-page="overview" className="flex flex-col">
+    // data-page opts the Overview out of the lively text styles in globals.css; the wide layout
+    // lets the hero and the street story run edge to edge.
+    <div data-page="overview" data-layout="wide" className="flex flex-col">
       <ScrollProgress />
 
-      <section aria-labelledby="home-heading" className="pt-2 pb-16 lg:pt-12 lg:pb-24">
+      <section aria-labelledby="home-heading" className="-mx-4 -mt-6 sm:-mx-6 lg:-mx-8">
         <CityChooser cities={CITY_OPTIONS}>
           <h1
             id="home-heading"
-            className="af-display text-[2.5rem] leading-[1.05] sm:text-6xl lg:text-[4.25rem]"
+            className="af-display max-w-[17ch] pr-12 text-[3.25rem] leading-[0.9] font-bold sm:pr-0 sm:text-7xl lg:text-[6.25rem]"
           >
-            {item.heading}
+            <KineticTitle text={item.heading ?? item.label} />
           </h1>
-          <p className="mt-4 max-w-prose text-lg leading-relaxed text-muted lg:mt-6 lg:text-xl">
-            See mapped sidewalk barriers and the public places people need to reach.
-          </p>
         </CityChooser>
       </section>
 
-      <section aria-labelledby="pitch-heading" className="border-t border-line py-16 lg:py-24">
+      <BlockStory />
+
+      <section
+        aria-labelledby="pitch-heading"
+        className="mx-auto w-full max-w-5xl border-t border-line py-16 lg:py-24"
+      >
         <h2
           id="pitch-heading"
           className="af-display max-w-4xl text-4xl leading-[1.05] sm:text-5xl lg:text-6xl"
@@ -254,7 +269,8 @@ export default function OverviewPage() {
 
       <section
         aria-labelledby="routing-heading"
-        className="rounded-3xl bg-ink px-6 py-16 text-surface sm:px-12 lg:py-20"
+        // The 3D street sign swings past the edge on a phone; it must not widen the page.
+        className="overflow-x-clip rounded-3xl bg-ink px-6 py-16 text-surface sm:px-12 lg:py-20"
       >
         <div className="mx-auto grid max-w-5xl items-center gap-12 md:grid-cols-[1fr_1fr] md:gap-16">
           <Reveal>

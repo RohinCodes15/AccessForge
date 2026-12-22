@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { ReportTracking } from "@/components/report/ReportTracking";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { isReportId } from "@/lib/reports-api";
+import { SkeletonRows } from "@/components/ui/Skeleton";
 
 export const metadata: Metadata = { title: "Track a report" };
 
@@ -15,7 +16,7 @@ export default function Page({
   return (
     <div className="max-w-2xl space-y-4">
       <PageHeader title="Track a report" />
-      <Suspense fallback={<p role="status">Loading report status…</p>}>
+      <Suspense fallback={<SkeletonRows label="Loading report status…" rows={2} />}>
         {searchParams.then(({ id }) =>
           isReportId(id) ? (
             <ReportTracking key={id.toLowerCase()} id={id.toLowerCase()} />

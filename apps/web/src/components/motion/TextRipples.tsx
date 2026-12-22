@@ -3,8 +3,8 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-// Section headings and form labels ripple letter by letter, in a teal wave, as they come into
-// view; a label ripples again when its field is focused. Built on anime.js (splitText, stagger).
+// Section headings and form labels ripple letter by letter as they come into view; a label
+// ripples again when its field is focused. Built on anime.js (splitText, stagger).
 // The Overview page has its own motion and is left alone.
 //
 // React owns these elements, so their text is never touched: an aria-hidden copy is laid over
@@ -22,14 +22,13 @@ const LETTER_STAGGER_MS = 24;
 const WORD_STAGGER_MS = 70;
 // Text already in view on arrival waits for the page title's own entrance (af-word).
 const FIRST_BATCH_DELAY_MS = 450;
+const HYDRATION_RETRY_MS = 200;
 const RISE_MS = 200;
 const SETTLE_MS = 620;
 const LETTER_LIFT = "-0.34em";
 const WORD_LIFT = "-0.18em";
 const TILT_DEG = -7;
 const OVERLAY_SLACK = "-0.3em";
-// --color-accent: the wave crosses each word in the site's teal (5.8:1 on canvas).
-const WAVE_COLOR = "#0a6b62";
 const SKIP_QUERY = "(prefers-reduced-motion: reduce), (forced-colors: active)";
 
 export function TextRipples() {
@@ -83,12 +82,21 @@ function startRipples(main: HTMLElement, anime: Anime): () => void {
     { threshold: ENTER_RATIO },
   );
 
+  let retry = 0;
   function watch() {
+    let isWaiting = false;
     for (const element of main.querySelectorAll<HTMLElement>(TARGETS)) {
       if (watched.has(element) || !isPlainText(element)) continue;
+      if (!isHydrated(element)) {
+        isWaiting = true;
+        continue;
+      }
       watched.add(element);
       seen.observe(element);
     }
+    // Hydration changes nothing in the DOM, so nothing would announce it: look again shortly.
+    window.clearTimeout(retry);
+    if (isWaiting) retry = window.setTimeout(watch, HYDRATION_RETRY_MS);
   }
 
   // Results, errors and later steps render after the page; pick them up as they arrive, at
@@ -114,6 +122,7 @@ function startRipples(main: HTMLElement, anime: Anime): () => void {
     main.removeEventListener("focusin", onFocus);
     added.disconnect();
     cancelAnimationFrame(frame);
+    window.clearTimeout(retry);
     seen.disconnect();
     for (const finish of running) finish();
   };
@@ -126,7 +135,7 @@ function ripple(
   delay: number,
   onDone: () => void,
 ): (() => void) | null {
-  if (!isPlainText(element)) return null;
+  if (!isPlainText(element) || !isHydrated(element)) return null;
   const text = element.textContent ?? "";
   // Read now: getComputedStyle is live, and the real text turns transparent below.
   const style = getComputedStyle(element);
@@ -149,10 +158,6 @@ function ripple(
     rotate: [
       { to: TILT_DEG, ...rise },
       { to: 0, ...settle },
-    ],
-    color: [
-      { to: WAVE_COLOR, ...rise },
-      { to: color, duration: SETTLE_MS },
     ],
     delay: anime.stagger(isByLetter ? LETTER_STAGGER_MS : WORD_STAGGER_MS, { start: delay }),
     onComplete: () => finish(),
@@ -205,6 +210,15 @@ function isPlainText(element: HTMLElement): boolean {
     (element.textContent ?? "").trim() !== "" &&
     element.closest('.sr-only, [aria-hidden="true"]') === null
   );
+}
+
+/**
+ * Whether React has taken over this server-rendered element. Adding the overlay any earlier makes
+ * React throw the section away and draw it again, losing anything already typed. React marks its
+ * elements with this key; if that ever changed, the ripple would simply not play.
+ */
+function isHydrated(element: HTMLElement): boolean {
+  return Object.keys(element).some((key) => key.startsWith("__reactFiber$"));
 }
 
 function labelOf(target: EventTarget | null): HTMLElement | null {

@@ -54,7 +54,7 @@ export function MapLocationSelection({ map, MarkerClass, location, onSelect }: P
   return (
     <button
       type="button"
-      className="absolute bottom-3 left-3 min-h-11 rounded-md border border-accent bg-surface px-4 font-medium text-accent shadow"
+      className="absolute bottom-12 left-3 min-h-11 sm:bottom-3 rounded-md border border-accent bg-surface px-4 font-medium text-accent shadow"
       onClick={() => onSelect(map.getCenter())}
     >
       Use map center

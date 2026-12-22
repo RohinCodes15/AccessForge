@@ -19,22 +19,33 @@ async function readStep(page: Page, label: string) {
 test.describe("desktop with motion", () => {
   test.use({ viewport: DESKTOP });
 
-  test("scrolling through the steps drives the scenario and pins the figure", async ({ page }) => {
+  test("each scroll gesture plays one step and keeps the figure in view", async ({ page }) => {
     await page.goto("/");
     const figure = page.getByRole("img", { name: /trip/i });
+    // The stage replaces the plain layout once the page knows the screen fits it.
+    await page
+      .locator(".h-screen", { has: page.getByRole("radio", { name: "Today" }) })
+      .evaluate((stage) => stage.scrollIntoView({ block: "start", behavior: "instant" }));
 
-    await readStep(page, "Fix one corner");
-    await expect(page.getByRole("radio", { name: "Fix one corner" })).toBeChecked();
-    await expect(figure).toHaveAccessibleName(/still blocked at the second corner/i);
-    await expect(step(page, "Fix one corner")).toHaveAttribute("aria-current", "step");
-    await expect(figure).toBeInViewport();
-
-    await readStep(page, "Fix both corners");
-    await expect(page.getByRole("radio", { name: "Fix both corners" })).toBeChecked();
-    await expect(figure).toHaveAccessibleName(/whole trip is open/i);
-    await expect(figure).toBeInViewport();
+    // The gesture that locks the stage in starts the first step; each later one plays the next.
+    for (const [label, summary] of [
+      ["Fix one corner", /still blocked at the second corner/i],
+      ["Fix both corners", /whole trip is open/i],
+    ] as const) {
+      const radio = page.getByRole("radio", { name: label });
+      await expect(async () => {
+        await page.mouse.move(DESKTOP.width / 2, DESKTOP.height / 2);
+        await page.mouse.wheel(0, 120);
+        await expect(radio).toBeChecked({ timeout: 700 });
+      }).toPass({ timeout: 12_000 });
+      await expect(figure).toHaveAccessibleName(summary);
+      await expect(step(page, label)).toHaveAttribute("aria-current", "step");
+      await expect(figure).toBeInViewport();
+    }
     await expect(page.locator("figure svg circle.fill-marker")).toHaveCount(1);
-    await expect(page.locator("figure [aria-live='polite']")).toHaveText(/whole trip is open/i);
+    await expect(
+      page.locator("figure", { has: figure }).locator("[aria-live='polite']"),
+    ).toHaveText(/whole trip is open/i);
   });
 
   test("keyboard focus passes straight through the pinned area", async ({ page }) => {
@@ -56,7 +67,11 @@ test.describe("desktop with motion", () => {
     await page.goto("/");
     await readStep(page, "Fix both corners");
     await page.waitForFunction(() =>
-      document.getAnimations().every((animation) => animation.playState !== "running"),
+      document
+        .getAnimations()
+        // Scroll-linked headings count as running until the page is scrolled past them.
+        .filter((animation) => animation.timeline instanceof DocumentTimeline)
+        .every((animation) => animation.playState !== "running"),
     );
 
     const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
