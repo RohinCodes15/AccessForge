@@ -11,8 +11,9 @@ from unittest.mock import patch
 
 from pipelines.barriers import osm_tags
 from pipelines.barriers.osm_tags import (
-    BBox,
+    LICENSE_SPDX,
     SOURCE_NAME,
+    BBox,
     build_overpass_query,
     build_payload,
     classify_tags,
@@ -21,6 +22,7 @@ from pipelines.barriers.osm_tags import (
 )
 
 TEST_BBOX = BBox(south=37.50, west=-122.02, north=37.58, east=-121.92)
+FREMONT_PATH = Path(__file__).resolve().parents[2] / "data" / "barriers" / "fremont.json"
 
 
 class TestOsmBarrierFallback(unittest.TestCase):
@@ -75,13 +77,21 @@ class TestOsmBarrierFallback(unittest.TestCase):
             with self.subTest(tags=tags):
                 self.assertIsNone(classify_tags(tags))
 
-    def test_extract_barriers_sets_source_and_preserves_osm_id(self) -> None:
+    def test_extract_barriers_sets_source_deduplicates_and_preserves_osm_id(self) -> None:
         elements = [
             {
                 "type": "node",
                 "id": 101,
                 "lat": 37.55,
                 "lon": -121.97,
+                "tags": {"kerb": "raised"},
+            },
+            {
+                # Duplicate within 5m of node/101; dropped by deduplication.
+                "type": "node",
+                "id": 102,
+                "lat": 37.55001,
+                "lon": -121.97001,
                 "tags": {"kerb": "raised"},
             },
             {
@@ -151,14 +161,14 @@ class TestOsmBarrierFallback(unittest.TestCase):
         ):
             self.assertIn(token, query)
 
-    def test_run_for_city_writes_valid_json(self) -> None:
+    def test_run_for_city_writes_unified_geojson_schema(self) -> None:
         sample_elements = [
             {
                 "type": "node",
                 "id": 777,
-                "lat": 37.557,
-                "lon": -121.976,
-                "tags": {"kerb": "raised"},
+                "lat": 37.557123456,
+                "lon": -121.976123456,
+                "tags": {"kerb": "raised", "check_date": "2024-03-01"},
             }
         ]
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -167,11 +177,22 @@ class TestOsmBarrierFallback(unittest.TestCase):
                 payload = run_for_city("fremont", out)
             written = json.loads(out.read_text(encoding="utf-8"))
 
-        self.assertEqual(payload["counts"]["total"], 1)
+        self.assertEqual(payload["count"], 1)
+        self.assertEqual(written["type"], "FeatureCollection")
         self.assertEqual(written["city"], "fremont")
         self.assertEqual(written["source"], "osm_inferred")
-        self.assertEqual(written["barriers"][0]["osm_id"], 777)
-        self.assertEqual(written["barriers"][0]["source"], "osm_inferred")
+        self.assertEqual(written["license"], LICENSE_SPDX)
+        self.assertTrue(written["modeled"])
+        feature = written["features"][0]
+        self.assertEqual(feature["geometry"]["coordinates"], [-121.976123, 37.557123])
+        props = feature["properties"]
+        self.assertEqual(props["id"], "node/777")
+        self.assertEqual(props["label_id"], "node/777")
+        self.assertEqual(props["barrier_type"], "missing_curb_ramp")
+        self.assertEqual(props["source"], "osm_inferred")
+        self.assertEqual(props["license"], LICENSE_SPDX)
+        self.assertEqual(props["date"], "2024-03-01")
+        self.assertTrue(props["modeled"])
 
     def test_build_payload_counts_summary(self) -> None:
         barriers = extract_barriers(
@@ -195,6 +216,24 @@ class TestOsmBarrierFallback(unittest.TestCase):
         self.assertEqual(payload["retrieved_at"], "2026-12-21T22:00:00Z")
         self.assertEqual(payload["counts"]["by_barrier_type"], {"missing_curb_ramp": 1})
         self.assertEqual(payload["counts"]["by_reason"], {"kerb=raised": 1})
+
+    def test_fremont_data_file_matches_unified_schema_with_modeled_flag(self) -> None:
+        data = json.loads(FREMONT_PATH.read_text(encoding="utf-8"))
+        self.assertEqual(data["type"], "FeatureCollection")
+        self.assertEqual(data["city"], "fremont")
+        self.assertEqual(data["source"], SOURCE_NAME)
+        self.assertEqual(data["license"], LICENSE_SPDX)
+        self.assertTrue(data["modeled"])
+        self.assertGreater(len(data["features"]), 0)
+        self.assertEqual(data["count"], len(data["features"]))
+        for feature in data["features"]:
+            props = feature["properties"]
+            self.assertEqual(props["source"], SOURCE_NAME)
+            self.assertEqual(props["license"], LICENSE_SPDX)
+            self.assertTrue(props["modeled"])
+            self.assertIn("barrier_type", props)
+            self.assertIn("severity", props)
+            self.assertTrue(props["date"])
 
 
 if __name__ == "__main__":

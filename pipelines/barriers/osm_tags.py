@@ -2,15 +2,17 @@
 
 Flags OpenStreetMap elements tagged with kerb=raised, highway=steps, sidewalk=no,
 wheelchair=no, or rough pedestrian surfaces as inferred barriers with
-source="osm_inferred" and their original OSM element ID.
+source="osm_inferred", license="ODbL-1.0", modeled=True, and their OSM element ID,
+matching the unified GeoJSON FeatureCollection schema used for DC and Seattle.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 from collections import Counter
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,9 +20,21 @@ from typing import Any
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-SCHEMA_VERSION = "1.0.0"
+from pipelines.barriers.import_barriers import (
+    COORD_DECIMALS,
+    DEDUP_RADIUS_METERS,
+    GRID_CELL_DEGREES,
+    SCHEMA_VERSION,
+    haversine_meters,
+    serialize_feature_collection,
+)
+
 SOURCE_NAME = "osm_inferred"
-USER_AGENT = "AccessForge-barriers/0.1 (OSM barrier fallback pipeline)"
+SOURCE_LABEL = "OpenStreetMap (tag-inferred fallback)"
+SOURCE_URL = "https://www.openstreetmap.org/copyright"
+LICENSE_SPDX = "ODbL-1.0"
+LICENSE_URL = "https://opendatacommons.org/licenses/odbl/1-0/"
+USER_AGENT = "AccessForge-barriers/0.2 (OSM barrier fallback pipeline)"
 TIMEOUT_S = 120
 
 OVERPASS_URLS: tuple[str, ...] = (
@@ -92,13 +106,9 @@ class BBox:
     def as_overpass_str(self) -> str:
         return f"{self.south},{self.west},{self.north},{self.east}"
 
-    def to_dict(self) -> dict[str, float]:
-        return {
-            "south": self.south,
-            "west": self.west,
-            "north": self.north,
-            "east": self.east,
-        }
+    def to_geojson_bbox(self) -> list[float]:
+        """Return RFC 7946 GeoJSON bbox [min_lng, min_lat, max_lng, max_lat]."""
+        return [self.west, self.south, self.east, self.north]
 
 
 CITY_BBOXES: Mapping[str, BBox] = {
@@ -126,17 +136,29 @@ class Barrier:
         if not self.reasons:
             raise ValueError(f"{self.osm_ref} must have at least one barrier reason")
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_feature(self, retrieved_iso: str) -> dict[str, Any]:
+        """Serialize to the unified GeoJSON Feature schema shared with DC and Seattle."""
+        date_str = str(self.tags.get("check_date") or "").strip() or retrieved_iso
         return {
-            "osm_id": self.osm_id,
-            "osm_type": self.osm_type,
-            "osm_ref": self.osm_ref,
-            "source": self.source,
-            "barrier_type": self.barrier_type,
-            "reasons": list(self.reasons),
-            "lat": round(self.lat, 7),
-            "lon": round(self.lon, 7),
-            "tags": dict(sorted(self.tags.items())),
+            "type": "Feature",
+            "geometry": {
+                "type": "Point",
+                "coordinates": [
+                    round(self.lon, COORD_DECIMALS),
+                    round(self.lat, COORD_DECIMALS),
+                ],
+            },
+            "properties": {
+                "id": self.osm_ref,
+                "label_id": self.osm_ref,
+                "barrier_type": self.barrier_type,
+                "severity": None,
+                "date": date_str,
+                "source": self.source,
+                "license": LICENSE_SPDX,
+                "modeled": True,
+                "reasons": list(self.reasons),
+            },
         }
 
 
@@ -202,8 +224,42 @@ def _extract_coords(
     return None
 
 
+def deduplicate_barriers(
+    barriers: Sequence[Barrier],
+    radius_m: float = DEDUP_RADIUS_METERS,
+) -> tuple[Barrier, ...]:
+    """Drop spatial duplicates within radius_m, preserving deterministic OSM order."""
+    if radius_m <= 0:
+        return tuple(barriers)
+    grid: dict[tuple[int, int], list[tuple[float, float]]] = {}
+    kept: list[Barrier] = []
+    for barrier in barriers:
+        lat = round(barrier.lat, COORD_DECIMALS)
+        lon = round(barrier.lon, COORD_DECIMALS)
+        cx = int(math.floor(lat / GRID_CELL_DEGREES))
+        cy = int(math.floor(lon / GRID_CELL_DEGREES))
+        is_duplicate = False
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for prev_lat, prev_lon in grid.get((cx + dx, cy + dy), ()):
+                    if haversine_meters(lat, lon, prev_lat, prev_lon) < radius_m:
+                        is_duplicate = True
+                        break
+                if is_duplicate:
+                    break
+            if is_duplicate:
+                break
+        if not is_duplicate:
+            kept.append(barrier)
+            grid.setdefault((cx, cy), []).append((lat, lon))
+    return tuple(kept)
+
+
 def extract_barriers(
-    elements: Iterable[Mapping[str, Any]], bbox: BBox | None = None
+    elements: Iterable[Mapping[str, Any]],
+    bbox: BBox | None = None,
+    *,
+    dedup_radius_m: float = DEDUP_RADIUS_METERS,
 ) -> tuple[Barrier, ...]:
     """Extract inferred barriers from raw OSM/Overpass JSON elements."""
     items = list(elements)
@@ -227,7 +283,8 @@ def extract_barriers(
         coords = _extract_coords(element, node_lookup)
         if coords is None:
             continue
-        lat, lon = coords
+        lat = round(coords[0], COORD_DECIMALS)
+        lon = round(coords[1], COORD_DECIMALS)
         if bbox is not None and not bbox.contains(lat, lon):
             continue
         osm_id = int(element["id"])
@@ -243,9 +300,8 @@ def extract_barriers(
             lon=lon,
             tags=tags,
         )
-    return tuple(
-        found[key] for key in sorted(found, key=lambda k: (k[0], k[1]))
-    )
+    ordered = tuple(found[key] for key in sorted(found, key=lambda k: (k[0], k[1])))
+    return deduplicate_barriers(ordered, radius_m=dedup_radius_m)
 
 
 def build_overpass_query(bbox: BBox) -> str:
@@ -304,31 +360,41 @@ def build_payload(
     barriers: tuple[Barrier, ...],
     retrieved_at: datetime | None = None,
 ) -> dict[str, Any]:
-    """Assemble the serialized JSON report for a city's inferred OSM barriers."""
+    """Assemble unified GeoJSON FeatureCollection for a city's inferred OSM barriers."""
     ts = retrieved_at or datetime.now(timezone.utc)
-    by_type = Counter(b.barrier_type for b in barriers)
-    by_reason = Counter(reason for b in barriers for reason in b.reasons)
+    retrieved_iso = ts.strftime("%Y-%m-%dT%H:%M:%SZ")
+    deduped = deduplicate_barriers(barriers)
+    by_type = Counter(b.barrier_type for b in deduped)
+    by_reason = Counter(reason for b in deduped for reason in b.reasons)
+    features = [b.to_feature(retrieved_iso) for b in deduped]
     return {
+        "type": "FeatureCollection",
         "schema_version": SCHEMA_VERSION,
         "city": city,
         "source": SOURCE_NAME,
+        "source_name": SOURCE_LABEL,
+        "source_url": SOURCE_URL,
+        "license": LICENSE_SPDX,
+        "license_url": LICENSE_URL,
+        "modeled": True,
         "note": (
             "Inferred from OpenStreetMap tags as a fallback for cities without "
             "an official barrier dataset. Modeled/estimated; not field-verified."
         ),
-        "bbox": bbox.to_dict(),
-        "retrieved_at": ts.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "bbox": bbox.to_geojson_bbox(),
+        "retrieved_at": retrieved_iso,
+        "count": len(features),
         "counts": {
-            "total": len(barriers),
+            "total": len(features),
             "by_barrier_type": dict(sorted(by_type.items())),
             "by_reason": dict(sorted(by_reason.items())),
         },
-        "barriers": [b.to_dict() for b in barriers],
+        "features": features,
     }
 
 
 def run_for_city(city: str, output_path: Path, bbox: BBox | None = None) -> dict[str, Any]:
-    """Fetch OSM barrier fallback data for city and write JSON to output_path."""
+    """Fetch OSM barrier fallback data for city and write GeoJSON to output_path."""
     city_key = city.strip().lower()
     resolved_bbox = bbox or CITY_BBOXES.get(city_key)
     if resolved_bbox is None:
@@ -339,7 +405,7 @@ def run_for_city(city: str, output_path: Path, bbox: BBox | None = None) -> dict
     barriers = extract_barriers(elements, bbox=resolved_bbox)
     payload = build_payload(city=city_key, bbox=resolved_bbox, barriers=barriers)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    output_path.write_text(serialize_feature_collection(payload), encoding="utf-8")
     return payload
 
 
@@ -371,9 +437,7 @@ def main(argv: list[str] | None = None) -> int:
     city_key = args.city.strip().lower()
     out = args.output or Path("data/barriers") / f"{city_key}.json"
     payload = run_for_city(city_key, out, bbox=args.bbox)
-    print(
-        f"Wrote {payload['counts']['total']} osm_inferred barriers for {city_key} to {out}"
-    )
+    print(f"Wrote {payload['count']} osm_inferred barriers for {city_key} to {out}")
     return 0
 
 
