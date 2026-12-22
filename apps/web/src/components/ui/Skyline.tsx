@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { CITY_MODELS, type ModeledCity } from "@/lib/city-models";
-import { SKYLINE_HEIGHT, SKYLINE_WIDTH, skylineLayers } from "@/lib/skyline";
+import { SKYLINE_HEIGHT, SKYLINE_WIDTH, skylineLayers, WINDOW } from "@/lib/skyline";
 
 // Import this from server components only: the models are 60 to 130 KB, and the page needs just
 // the outlines. A layer is a few kilobytes of path.
@@ -10,12 +10,14 @@ const LAYERS = Object.fromEntries(
   Object.entries(CITY_MODELS).map(([slug, model]) => [slug, skylineLayers(model)]),
 ) as Record<SkylineCity, ReturnType<typeof skylineLayers>>;
 
-const LAYER_CLASSES = ["fill-raised/45", "fill-raised/80", "fill-surface"] as const;
-/** Roofs lower than this have no room for a lit window. */
-const MIN_WINDOW_ROOF = 16;
-const WINDOW_DROP = 7;
+/** The far row first. Haze hides its windows. */
+const ROWS = [
+  { front: "fill-raised/45", window: null },
+  { front: "fill-raised/80", window: "stroke-lamp-hot/45" },
+  { front: "fill-surface", window: "stroke-lamp-hot" },
+] as const;
 
-/** A demo city's real roofs, seen from the south at night. A few windows light up on arrival. */
+/** A demo city's real roofs, seen from the south at night. Its windows come on from west to east. */
 export function Skyline({
   city,
   className = "",
@@ -23,8 +25,6 @@ export function Skyline({
   readonly city: SkylineCity;
   readonly className?: string;
 }) {
-  const layers = LAYERS[city];
-  const windows = (layers.at(-1)?.roofs ?? []).filter(([, roof]) => roof > MIN_WINDOW_ROOF);
   return (
     <svg
       aria-hidden="true"
@@ -32,19 +32,21 @@ export function Skyline({
       preserveAspectRatio="none"
       className={`pointer-events-none ${className}`}
     >
-      {layers.map((layer, index) => (
-        <path key={LAYER_CLASSES[index]} d={layer.path} className={LAYER_CLASSES[index]} />
-      ))}
-      {windows.map(([x, roof], index) => (
-        <rect
-          key={x}
-          x={x}
-          y={SKYLINE_HEIGHT - roof + WINDOW_DROP}
-          width={1.4}
-          height={3}
-          className="af-strike fill-lamp-hot"
-          style={{ "--i": 4 + index } as CSSProperties}
-        />
+      {LAYERS[city].map(({ path, windows }, row) => (
+        <g key={row}>
+          <path d={path} className={ROWS[row]!.front} />
+          {windows.map((group, index) =>
+            group && ROWS[row]!.window ? (
+              <path
+                key={index}
+                d={group}
+                strokeWidth={WINDOW.height}
+                className={`af-strike ${ROWS[row]!.window}`}
+                style={{ "--i": 4 + index } as CSSProperties}
+              />
+            ) : null,
+          )}
+        </g>
       ))}
     </svg>
   );

@@ -27,7 +27,7 @@ if (!("IntersectionObserver" in globalThis)) {
   });
 }
 
-// jsdom has no ResizeObserver either; ParticleButton uses one to size itself to its label.
+// jsdom has no ResizeObserver either; the site bar uses one to place its sliding indicator.
 class ResizeObserverStub implements ResizeObserver {
   observe(): void {}
   unobserve(): void {}

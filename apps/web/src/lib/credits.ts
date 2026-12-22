@@ -140,7 +140,7 @@ export const TYPE_AND_CODE: readonly Tool[] = [
   { name: "Next.js and React", use: "The site itself", license: "MIT" },
   { name: "MapLibre GL JS", use: "The maps", license: "BSD 3-Clause" },
   { name: "three.js", use: "The 3D cities on the home page", license: "MIT" },
-  { name: "Motion and Anime.js", use: "Springs, scroll and drawn routes", license: "MIT" },
+  { name: "Motion", use: "Springs, scroll and drawn routes", license: "MIT" },
   { name: "Lucide", use: "Small interface icons", license: "ISC" },
   { name: "KokonutUI", use: "Parts of the bell, the toast and the form checks", license: "MIT" },
   { name: "ONNX Runtime Web", use: "Runs the photo model on your device", license: "MIT" },

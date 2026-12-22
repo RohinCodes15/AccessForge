@@ -1,6 +1,6 @@
 import { BlockStory } from "@/components/home/BlockStory";
 import { CityChooser } from "@/components/home/CityChooser";
-import { HeroRoute } from "@/components/home/HeroRoute";
+import { CityLights } from "@/components/home/CityLights";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { RepairStory } from "@/components/home/RepairStory";
 import { MotionLink } from "@/components/motion/MotionLink";
@@ -54,7 +54,10 @@ export default function OverviewPage() {
           </h2>
           <RepairStory
             skyline={
-              <Skyline city="seattle" className="absolute bottom-[24%] left-0 h-[52%] w-[122%]" />
+              <Skyline
+                city="seattle"
+                className="absolute bottom-[24%] left-0 h-[52%] w-[122%] min-w-[42rem] opacity-55"
+              />
             }
           />
         </div>
@@ -105,19 +108,10 @@ function EvidenceKey() {
 
 function ClosingCall() {
   return (
-    <section
-      aria-labelledby="pitch-heading"
-      className="af-dusk relative isolate overflow-hidden pt-24 pb-52 lg:pt-36 lg:pb-72"
-    >
-      <Skyline city="dc" className="absolute inset-x-0 bottom-0 -z-10 h-40 w-full lg:h-60" />
+    <section aria-labelledby="pitch-heading" className="af-dusk overflow-hidden pt-24 lg:pt-36">
       <div className="af-page">
         <h2 id="pitch-heading" className="af-display max-w-[17ch] text-hero">
-          Fix the barriers that{" "}
-          <span className="relative inline-block">
-            reconnect
-            <HeroRoute />
-          </span>{" "}
-          the most routes
+          Fix the barriers that reconnect the most routes
         </h2>
         <div className="mt-10 flex flex-wrap items-center gap-4">
           <MotionLink href="/report" className="af-button-primary">
@@ -128,6 +122,13 @@ function ClosingCall() {
           </MotionLink>
         </div>
       </div>
+      <CityLights>
+        {/* Wider than a phone, so the towers keep their proportions. */}
+        <Skyline
+          city="seattle"
+          className="relative left-1/2 mt-10 block aspect-24/5 w-full min-w-3xl -translate-x-1/2"
+        />
+      </CityLights>
     </section>
   );
 }
