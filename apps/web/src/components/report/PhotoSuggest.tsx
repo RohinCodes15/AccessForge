@@ -52,7 +52,7 @@ export function PhotoSuggest({ photo, suggestion, isDifferent, onSuggestion, onU
   return (
     <>
       {isWorking ? <span aria-hidden="true" className="af-scan absolute inset-0" /> : null}
-      <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 bg-linear-to-t from-abyss from-35% to-transparent p-6 pt-20 pb-12">
+      <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 bg-linear-to-t from-abyss from-35% to-transparent p-6 pt-20 pb-17">
         <div role="status" className="w-full max-w-md empty:hidden">
           {guess ? (
             <Guess guess={guess} isDifferent={isDifferent} />
