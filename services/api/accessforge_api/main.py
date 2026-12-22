@@ -7,6 +7,7 @@ from uuid import uuid4
 from fastapi import FastAPI, Request, Response
 
 from .auth import parse_reviewer_keys
+from .barriers import router as barriers_router
 from .config import Settings
 from .database import make_engine
 from .errors import register_handlers
@@ -46,9 +47,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             engine.dispose()
 
-    app = FastAPI(title="AccessForge API", version="0.1.0", lifespan=lifespan)
+    # The API is public: no interactive docs or schema routes advertising every endpoint.
+    app = FastAPI(
+        title="AccessForge API",
+        version="0.1.0",
+        lifespan=lifespan,
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+    )
     register_handlers(app)
     app.include_router(router)
+    app.include_router(barriers_router)
     app.include_router(reports_router)
     app.include_router(planning_router)
     app.include_router(reviews_router)

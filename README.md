@@ -8,19 +8,20 @@ AccessForge helps a community map pedestrian accessibility barriers, check them,
 
 A route is usable only if every piece of it is. Repair lists that rank barriers one at a time cannot see that two repairs may only be worth funding together, so a limited budget can be spent on fixes that open no complete route. AccessForge scores repairs as a group, on the network they sit on, and explains each choice.
 
-## Status (2026-11-17)
+## Status (2026-12-21)
+
+The table below reflects features implemented across the `week/` branches (`week/claude`, `week/codex`, `week/gemini`, `week/gemini-app`). See [docs/PATCH_NOTES.md](docs/PATCH_NOTES.md) for the weekly changelog.
 
 | | |
 |---|---|
-| Barrier reporting, map with an equivalent list, filters | Working. Stored in PostgreSQL/PostGIS |
-| Reviewer sign-in, verify/reject with an append-only audit log | Working |
-| Report text hidden from the public until a reviewer confirms it | Working |
-| Repair planner: budget, four methods compared, explanations, saved scenarios, CSV/JSON/print | Working, **on synthetic networks only** |
+| City picker and barrier maps for DC, Seattle, and Fremont (`/city/[slug]`) | Working for `dc`, `seattle`, and `fremont` with source badges and equivalent accessible lists (not an arbitrary any-city picker) |
+| Real barrier data and merged barrier API (`GET /cities/{slug}/barriers`) | Working. Project Sidewalk exports for DC and Seattle, OSM tag-inferred fallback (`osm_inferred`, modeled/estimated) for Fremont, with `source` and `license` attribution on every record |
+| Barrier reporting, reviewer sign-in, verify/reject, repair tracking with append-only audit log | Working. Stored in PostgreSQL/PostGIS; report text hidden from the public until a reviewer confirms it; statuses are reviewer records, not City records |
+| Repair planner with dollar cost estimates and map view | Working. Modeled unit costs from `data/costs/repair_costs.json` and severity-based cost model; deadline-limited greedy solver scales beyond small exhaustive instances; real-city PostGIS refresh timings unmeasured |
+| Real-street route analysis | Working. Snaps geographic points onto the active city network snapshot to compare routes before and after planned repairs |
 | Pilot dashboard: counts by status and type, CSV, anonymous feedback form | Working |
-| Fremont network, destinations, population (OSM, Census, CDC PLACES) | Ingested for the pilot area; **not yet connected to the planner** |
-| Repair tracking: reviewers move verified barriers through repair planned → repair completed → resolved, each step in the append-only audit log; pilot dashboard counts repairs | Working. Statuses are reviewer records, not City records |
-| Real repair costs, photos, equity-targeted planning | Not built |
-| Deployment | **Not deployed.** Runs locally; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
+| Multi-city network ingestion (OSM, Census, CDC PLACES) | Automatic UTM zone selection from longitude; supports `city:dc`, `city:seattle`, and `city:fremont` |
+| Arbitrary any-city picker, equity-targeted weighting, photo uploads | Not built |
 | Community participation and real-world outcomes | **None yet.** See [docs/DISCOVERY.md](docs/DISCOVERY.md) |
 
 ## Quick start
@@ -37,15 +38,19 @@ cd apps/web && npm install && npm run dev   # http://localhost:3000
 | Path | What |
 |---|---|
 | `apps/web` | Next.js + TypeScript web app (MapLibre map, every map has a matching list) |
-| `services/api` | FastAPI, SQLAlchemy, Alembic migrations, PostGIS |
+| `services/api` | FastAPI, SQLAlchemy, Alembic migrations, PostGIS, merged city barriers and street routing APIs |
 | `services/engine` | `accessforge_engine`: graph model, access metric, optimizers (pure Python, NetworkX) |
-| `pipelines/ingest` | Fremont pilot-area data ingestion (OSM, Census, CDC PLACES) |
+| `pipelines/ingest` | City network ingestion (OSM, Census, CDC PLACES) |
+| `pipelines/barriers` | Barrier importers, OSM tag-inferred fallback (`osm_tags.py`), and modeled repair cost estimator |
+| `data/` | City barrier datasets (`data/barriers/`) and repair cost benchmarks (`data/costs/`) |
 | `scripts/verify-deployment.sh` | Read-only smoke test of a running deployment |
 
 ## Documents
 
 | For | Doc |
 |---|---|
+| Weekly changes | [docs/PATCH_NOTES.md](docs/PATCH_NOTES.md) |
+| Data attribution and licenses | [docs/data/ATTRIBUTION.md](docs/data/ATTRIBUTION.md) |
 | Residents, reviewers, planners | [docs/USER_GUIDE.md](docs/USER_GUIDE.md) |
 | Running and deploying | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 | Architecture | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |

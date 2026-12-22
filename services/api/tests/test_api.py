@@ -40,6 +40,7 @@ def test_readiness_fails_safely_when_database_is_unavailable() -> None:
 def test_only_documented_routes_exist() -> None:
     app = application()
     assert set(app.openapi()["paths"]) == {
+        "/cities/{slug}/barriers",
         "/feedback",
         "/health/live",
         "/health/ready",
@@ -58,6 +59,12 @@ def test_only_documented_routes_exist() -> None:
         response = client.post("/api/v1/reports", json={"description": "not stored"})
         assert response.status_code == 404
         assert response.json()["error"]["code"] == "http_error"
+
+
+def test_interactive_docs_and_schema_are_not_served() -> None:
+    with TestClient(application()) as client:
+        for path in ("/docs", "/redoc", "/openapi.json", "/docs/oauth2-redirect"):
+            assert client.get(path).status_code == 404, path
 
 
 def test_invalid_payload_uses_sanitized_field_errors() -> None:
