@@ -7,7 +7,7 @@ export type City = {
   readonly slug: string;
   readonly name: string;
   readonly places: readonly DemoPlace[];
-  /** Where the city's map lands: the middle of its barriers, or of its places without any. */
+  /** Where the city's map lands: the middle of its barriers. */
   readonly center: LngLat;
 };
 

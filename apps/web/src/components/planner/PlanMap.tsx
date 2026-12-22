@@ -3,13 +3,13 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { MapEventType } from "maplibre-gl";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { MapOverlay } from "@/components/barriers/MapOverlay";
 import {
   FIT_PADDING,
-  MapOverlay,
   pointBounds,
   prefersReducedMotion,
   useMapInstance,
-} from "@/components/barriers/BarrierMap";
+} from "@/components/barriers/use-map-instance";
 import type { LngLat } from "@/lib/barriers";
 import { MAX_FIT_ZOOM } from "@/lib/basemap";
 import { nodePositions, repairPosition } from "@/lib/city-planning";
@@ -53,7 +53,7 @@ export function PlanMap({
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   // Flat, so 3D buildings never hide a route.
-  const { loaded, status, hasTileError } = useMapInstance(
+  const { loaded, status, hasTileError, retry } = useMapInstance(
     containerRef,
     false,
     false,
@@ -154,7 +154,9 @@ export function PlanMap({
   return (
     <div className="relative h-80 overflow-hidden rounded-2xl border border-line bg-canvas shadow-card sm:h-[32rem]">
       <div ref={containerRef} className="h-full w-full [&_canvas]:cursor-crosshair" />
-      {status === "ready" ? null : <MapOverlay status={status} canEnterCoordinates={false} />}
+      {status === "ready" ? null : (
+        <MapOverlay status={status} canEnterCoordinates={false} onRetry={retry} />
+      )}
       {/* The curtain between before and after; moved only by use-route-layers. */}
       <div
         ref={curtainRef}

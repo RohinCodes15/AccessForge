@@ -1,8 +1,8 @@
 // Barriers a few metres apart land on the same pixels. Zoomed out, such markers become one
 // numbered button that zooms in; zoomed in, they are nudged apart so each can be clicked.
 
-/** Least distance between marker centres: a 40 px marker plus its source badge. */
-export const MARKER_GAP_PX = 56;
+/** Least distance between marker centres: a 42 px beacon with its badges next to a 52 px cluster. */
+export const MARKER_GAP_PX = 62;
 /** From this zoom on, every barrier has its own marker. */
 export const SPREAD_ZOOM = 18;
 const SPREAD_PASSES = 80;

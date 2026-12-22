@@ -18,9 +18,9 @@ const REACH_AREA_LAYER = "af-reach-area";
 const REACH_RING_LAYER = "af-reach-ring";
 const REACH_WALKWAY_LAYER = "af-reach-walkways";
 const REACH_WALKWAY_SOURCE = "af-reach-walkways";
-// Marker yellow (--color-marker) ties the ring and paths to the selected barrier pin.
-const REACH_COLOR = "#f2c230";
-const REACH_EDGE_COLOR = "#8a4a00";
+// Lamp light (--color-lamp, --color-lamp-hot) ties the ring and paths to the selected marker.
+export const REACH_COLOR = "#ffb93b";
+export const REACH_EDGE_COLOR = "#ffd27d";
 const PULSE_MS = 1400;
 const PULSES = 2;
 const RING_VERTICES = 72;
@@ -40,7 +40,7 @@ export function addInteractionLayers(map: MapLibreMap): void {
       id: REACH_AREA_LAYER,
       type: "fill",
       source: REACH_AREA_SOURCE,
-      paint: { "fill-color": REACH_COLOR, "fill-opacity": 0.14 },
+      paint: { "fill-color": REACH_COLOR, "fill-opacity": 0.13 },
     },
     BUILDINGS_LAYER,
   );

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { isReportId } from "@/lib/reports-api";
 import { SAMPLE_LANDMARKS, SAMPLE_TRIPS } from "@/lib/sample-trips";
-import ParticleButton from "@/components/kokonutui/particle-button";
+import { ActionButton } from "@/components/ui/ActionButton";
 import { useActionStatus } from "@/components/motion/use-action-status";
 import { LandmarkSearch } from "./LandmarkSearch";
 import { SkeletonRows } from "@/components/ui/Skeleton";
@@ -269,7 +269,7 @@ function Nominate({
               </select>
             </label>
 
-            <ParticleButton
+            <ActionButton
               type="submit"
               disabled={invalid}
               status={nominateStatus}
@@ -278,7 +278,7 @@ function Nominate({
               errorLabel="Not submitted"
             >
               Nominate trip
-            </ParticleButton>
+            </ActionButton>
           </fieldset>
           {action.error && <p role="alert">{action.error}</p>}
         </>

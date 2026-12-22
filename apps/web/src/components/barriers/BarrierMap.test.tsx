@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FREMONT_CENTER, OPENFREEMAP_STYLE_URL } from "@/lib/basemap";
 import { SAMPLE_BARRIERS } from "@/lib/sample-barriers";
 import { fakeMapControl, resetFakeMaplibre } from "@/test/fake-maplibre";
-import { BarrierMap, MAP_LOAD_TIMEOUT_MS } from "./BarrierMap";
+import { BarrierMap } from "./BarrierMap";
+import { MAP_LOAD_TIMEOUT_MS } from "./use-map-instance";
 
 vi.mock("maplibre-gl", () => import("@/test/fake-maplibre"));
 
@@ -103,9 +104,9 @@ describe("BarrierMap", () => {
 
     render(<BarrierMap barriers={SAMPLE_BARRIERS} selectedId={null} onSelect={() => {}} />);
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "The map could not be loaded. Every barrier is still available in the list.",
-    );
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("The map could not be loaded.");
+    expect(alert).toHaveTextContent("Every barrier is still available in the list.");
     expect(console.error).toHaveBeenCalled();
   });
 
@@ -467,7 +468,11 @@ describe("BarrierMap flyover", () => {
       ["linear"],
       ["zoom"],
     ]);
-    expect(map.setPaintProperty).not.toHaveBeenCalled();
+    expect(map.setPaintProperty).not.toHaveBeenCalledWith(
+      "af-buildings-3d",
+      expect.anything(),
+      expect.anything(),
+    );
   });
 
   it("skips 3D buildings when the basemap has no building footprints", async () => {

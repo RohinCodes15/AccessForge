@@ -21,7 +21,7 @@ import {
   type RouteQuery,
 } from "@/lib/routing-api";
 import type { Network } from "@/lib/planning-api";
-import ParticleButton from "@/components/kokonutui/particle-button";
+import { ActionButton } from "@/components/ui/ActionButton";
 import { useActionStatus } from "@/components/motion/use-action-status";
 import { RouteResults } from "./RouteResults";
 
@@ -300,9 +300,8 @@ export function RouteAnalysis({
           />
         </div>
         <div className="flex items-end">
-          <ParticleButton
+          <ActionButton
             type="submit"
-            variant="accent"
             disabled={!hasChoices}
             status={checkStatus}
             pendingLabel="Checking…"
@@ -310,7 +309,7 @@ export function RouteAnalysis({
             errorLabel="Check failed"
           >
             Check route
-          </ParticleButton>
+          </ActionButton>
         </div>
         {budgetError ? (
           <p id={BUDGET_ERROR_ID} role="alert" className="font-medium text-warning sm:col-span-2">

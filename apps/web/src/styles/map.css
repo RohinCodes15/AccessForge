@@ -1,0 +1,225 @@
+/* MapLibre's own controls, restyled as night glass with 44px targets (WCAG 2.5.8). Nested in body
+   because the library's stylesheet arrives later with the map, at the same specificity. */
+body {
+  .maplibregl-map {
+    font-family: var(--font-sans);
+    background: var(--color-abyss);
+  }
+  .maplibregl-ctrl-group:not(:empty) {
+    overflow: hidden;
+    border-radius: 1rem;
+    border: 1px solid color-mix(in oklab, var(--color-ink) 14%, transparent);
+    background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+    box-shadow: var(--shadow-card);
+  }
+  .maplibregl-ctrl-group button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .maplibregl-ctrl-group button + button {
+    border-top: 1px solid color-mix(in oklab, var(--color-ink) 14%, transparent);
+  }
+  .maplibregl-ctrl-group button:hover {
+    background: var(--color-raised);
+  }
+  /* The library draws its icons in dark grey. */
+  .maplibregl-ctrl-group .maplibregl-ctrl-icon {
+    filter: invert(1) brightness(1.4);
+  }
+  .maplibregl-ctrl.maplibregl-ctrl-attrib {
+    border-radius: 0.75rem 0 0 0;
+    padding: 0.125rem 0.625rem;
+    background: color-mix(in srgb, var(--color-abyss) 88%, transparent);
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    line-height: 1.6;
+  }
+  .maplibregl-ctrl-attrib a {
+    color: var(--color-ink);
+  }
+  .maplibregl-ctrl-attrib a:hover {
+    text-decoration: underline;
+  }
+  .maplibregl-ctrl-attrib-button {
+    filter: invert(1);
+  }
+  .maplibregl-popup-content {
+    border-radius: 1rem;
+    border: 1px solid color-mix(in oklab, var(--color-ink) 14%, transparent);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-lift);
+    padding: 0.75rem 1rem;
+    font-size: var(--text-small);
+  }
+  .maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+    border-top-color: var(--color-surface);
+  }
+  .maplibregl-popup-anchor-top .maplibregl-popup-tip {
+    border-bottom-color: var(--color-surface);
+  }
+  .maplibregl-popup-anchor-left .maplibregl-popup-tip {
+    border-right-color: var(--color-surface);
+  }
+  .maplibregl-popup-anchor-right .maplibregl-popup-tip {
+    border-left-color: var(--color-surface);
+  }
+}
+
+/* ---- Barriers on the map ---- */
+/* A beacon stands on its spot on a short stem. MapLibre moves the button with its transform, so
+   everything that moves here is a child. `--beacon` is the state: coral where people are stopped,
+   lamp while a repair is planned, green once it is done, grey when a report was turned down. */
+.af-beacon,
+.af-cluster {
+  --beacon: var(--color-blocked);
+  --beacon-ink: var(--color-on-severity);
+  cursor: pointer;
+  border-radius: 9999px;
+  outline-offset: 5px;
+}
+.af-beacon {
+  width: 2.625rem;
+  height: 2.625rem;
+}
+.af-beacon:is(:hover, :focus-visible, [aria-pressed="true"]),
+.af-cluster:is(:hover, :focus-visible) {
+  z-index: 10;
+}
+.af-beacon[data-state="repair_planned"] {
+  --beacon: var(--color-lamp);
+  --beacon-ink: var(--color-on-lamp);
+}
+.af-beacon:is([data-state="repair_completed"], [data-state="resolved"]) {
+  --beacon: var(--color-success);
+  --beacon-ink: #04271a;
+}
+.af-beacon:is([data-state="rejected"], [data-state="unknown"]) {
+  --beacon: var(--color-muted);
+  --beacon-ink: var(--color-abyss);
+}
+.af-beacon-pin {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  border: 2.5px solid var(--beacon);
+  background: color-mix(in srgb, var(--color-abyss) 92%, var(--beacon));
+  color: var(--beacon);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--color-abyss) 80%, transparent),
+    0 0 22px 2px color-mix(in srgb, var(--beacon) 42%, transparent);
+  transition: scale 420ms var(--ease-spring);
+}
+/* Checked by a person, or a repair under way: the beacon is lit all through. */
+.af-beacon:is([data-state="confirmed"], [data-state="repair_planned"], [data-state="resolved"])
+  .af-beacon-pin {
+  background: var(--beacon);
+  color: var(--beacon-ink);
+}
+/* The stem, and the pool of light where it stands. */
+.af-beacon-pin::before,
+.af-beacon-pin::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 1px);
+  left: 50%;
+  pointer-events: none;
+}
+.af-beacon-pin::after {
+  width: 3px;
+  height: 14px;
+  margin-left: -1.5px;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(var(--beacon), color-mix(in srgb, var(--beacon) 45%, transparent));
+}
+.af-beacon-pin::before {
+  width: 34px;
+  height: 12px;
+  margin: 7px 0 0 -17px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--beacon) 75%, transparent),
+    transparent
+  );
+}
+.af-beacon:hover .af-beacon-pin {
+  scale: 1.14;
+}
+.af-beacon[aria-pressed="true"] .af-beacon-pin {
+  scale: 1.22;
+}
+.af-beacon-status,
+.af-beacon-source::before {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.0625rem;
+  min-width: 1.0625rem;
+  border-radius: 9999px;
+  font-size: 0.625rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.af-beacon-status {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  background: var(--color-ink);
+  color: var(--color-abyss);
+}
+.af-beacon-source {
+  position: absolute;
+  bottom: -6px;
+  right: -10px;
+  color: var(--color-source-community);
+}
+.af-beacon-source[data-source="city_record"] {
+  color: var(--color-source-city);
+}
+.af-beacon-source[data-source="field_verification"] {
+  color: var(--color-source-field);
+}
+.af-beacon-source[data-source="open_map_data"] {
+  color: var(--color-source-osm);
+}
+.af-beacon-source[data-source="project_sidewalk"] {
+  color: var(--color-source-sidewalk);
+}
+.af-beacon-source::before {
+  content: attr(data-code);
+  padding: 0 0.25rem;
+  border: 1px solid currentColor;
+  background: var(--color-abyss);
+}
+
+/* Barriers too close together to tell apart: one bigger light with their number. */
+.af-cluster {
+  width: 3.25rem;
+  height: 3.25rem;
+}
+.af-cluster-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  border: 2.5px solid var(--beacon);
+  background: color-mix(in srgb, var(--color-abyss) 90%, var(--beacon));
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  box-shadow:
+    0 0 0 7px color-mix(in srgb, var(--beacon) 26%, transparent),
+    0 0 34px 8px color-mix(in srgb, var(--beacon) 45%, transparent);
+  transition: scale 420ms var(--ease-spring);
+}
+.af-cluster:hover .af-cluster-face {
+  scale: 1.1;
+}

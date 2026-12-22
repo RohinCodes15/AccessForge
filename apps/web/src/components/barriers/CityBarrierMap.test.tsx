@@ -19,7 +19,7 @@ async function loadMap() {
 }
 
 async function renderCity(slug: string) {
-  const view = render(<CityBarrierMap slug={slug} center={findCity(slug)!.center} />);
+  const view = render(<CityBarrierMap city={findCity(slug)!} />);
   await loadMap();
   return view;
 }
@@ -40,18 +40,25 @@ beforeEach(() => {
   fakeMapControl.zoom = SPREAD_ZOOM;
 });
 
-describe("CityBarrierMap", () => {
-  it.each(["dc", "seattle"])("lists exactly the barriers on the %s map", async (slug) => {
-    const { container } = await renderCity(slug);
+/** axe reads every row of the longest list, which takes seconds on a busy computer. */
+const AXE_TIMEOUT_MS = 20_000;
 
-    expect(markerNames()).toHaveLength(CITY_BARRIERS[slug].length);
-    expect(markerNames()).toEqual(rowNames());
-    expect(await axeViolations(container)).toEqual([]);
-  });
+describe("CityBarrierMap", () => {
+  it.each(["dc", "seattle", "fremont"])(
+    "lists exactly the barriers on the %s map",
+    async (slug) => {
+      const { container } = await renderCity(slug);
+
+      expect(markerNames()).toHaveLength(CITY_BARRIERS[slug].length);
+      expect(markerNames()).toEqual(rowNames());
+      expect(await axeViolations(container)).toEqual([]);
+    },
+    AXE_TIMEOUT_MS,
+  );
 
   it("shows every barrier as soon as the style arrives, before any flight", async () => {
     // Arrange
-    render(<CityBarrierMap slug="dc" center={findCity("dc")!.center} />);
+    render(<CityBarrierMap city={findCity("dc")!} />);
     await waitFor(() => expect(fakeMapControl.instances).toHaveLength(1));
     const [map] = fakeMapControl.instances;
 
@@ -67,7 +74,7 @@ describe("CityBarrierMap", () => {
   it("keeps the city loaded and the camera still when the flight is interrupted", async () => {
     // Arrange
     fakeMapControl.zoom = undefined;
-    render(<CityBarrierMap slug="dc" center={findCity("dc")!.center} />);
+    render(<CityBarrierMap city={findCity("dc")!} />);
     await loadMap();
     const [map] = fakeMapControl.instances;
     expect(map.flyTo).toHaveBeenCalledWith(expect.objectContaining({ duration: 2000 }));
@@ -95,7 +102,7 @@ describe("CityBarrierMap", () => {
     await renderCity("dc");
 
     // Act
-    await userEvent.selectOptions(screen.getByLabelText("Barrier type"), "Missing curb ramp");
+    await userEvent.click(screen.getByRole("radio", { name: "Missing curb ramp" }));
 
     // Assert
     expect(markerNames()).toHaveLength(8);
@@ -120,29 +127,51 @@ describe("CityBarrierMap", () => {
     await renderCity("seattle");
     const opener = screen.getAllByRole("button", { name: /^View details for/ })[0];
     await userEvent.click(opener);
-    expect(screen.getByText("Selected barrier")).toBeInTheDocument();
+    expect(screen.getByText(/^Selected barrier/)).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Close barrier details" }));
 
-    expect(screen.queryByText("Selected barrier")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Selected barrier/)).not.toBeInTheDocument();
     expect(opener).toHaveFocus();
   });
 
   it("closes with Escape while focus is still on the marker", async () => {
     await renderCity("seattle");
     await userEvent.click(markers()[0]);
-    expect(screen.getByText("Selected barrier")).toBeInTheDocument();
+    expect(screen.getByText(/^Selected barrier/)).toBeInTheDocument();
 
     await userEvent.keyboard("{Escape}");
 
-    expect(screen.queryByText("Selected barrier")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Selected barrier/)).not.toBeInTheDocument();
   });
 
-  it("says so when a city has no barrier data", async () => {
+  it("says where each city's barriers come from, and that nobody checked them", async () => {
+    // Arrange & Act
     await renderCity("fremont");
 
-    expect(screen.getByText(/No imported barrier data for this city yet/)).toBeInTheDocument();
-    expect(markers()).toHaveLength(0);
+    // Assert
+    const [credit] = screen.getAllByRole("link", { name: /OpenStreetMap/ });
+    expect(credit).toHaveAttribute("href", expect.stringContaining("openstreetmap.org"));
+    expect(screen.getByText(/has not checked these barriers/)).toBeInTheDocument();
+  });
+
+  it("keeps places and the map key one tab away, with the map still in view", async () => {
+    // Arrange
+    const user = userEvent.setup();
+    await renderCity("dc");
+    expect(screen.queryByRole("switch", { name: /Healthcare/ })).not.toBeInTheDocument();
+
+    // Act
+    await user.click(screen.getByRole("tab", { name: "Places" }));
+
+    // Assert
+    expect(screen.getByRole("tabpanel", { name: "Places" })).toBeVisible();
+    expect(markers()).toHaveLength(CITY_BARRIERS.dc.length);
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("tab", { name: "Map key" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel", { name: "Map key" })).toHaveTextContent(
+      "Missing curb ramp",
+    );
   });
 });
 
@@ -155,7 +184,7 @@ describe("Barrier sources", () => {
 
   it("names every source in text on both the marker and the list row", async () => {
     // Arrange & Act
-    render(<BarrierExplorer barriers={barriers} />);
+    render(<BarrierExplorer barriers={barriers} header={<h1>Test city</h1>} />);
     await loadMap();
 
     // Assert

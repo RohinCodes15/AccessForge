@@ -1,5 +1,5 @@
-import type { Barrier, BarrierType } from "./barriers";
-import labels from "./city-barriers.json";
+import { BARRIER_TYPES, type Barrier, type BarrierType } from "./barriers";
+import data from "./city-barriers.json";
 
 type Label = {
   readonly id: number;
@@ -56,8 +56,51 @@ function toBarrier(slug: string, label: Label): Barrier {
   };
 }
 
-/** Barriers with data per city slug. Fremont has none: its reports come from the live service. */
+type MappedFeature = {
+  readonly ref: string;
+  readonly type: string;
+  readonly reasons: readonly string[];
+  readonly lng: number;
+  readonly lat: number;
+  readonly street: string | null;
+  readonly retrieved: string;
+};
+
+function isBarrierType(type: string): type is BarrierType {
+  return (BARRIER_TYPES as readonly string[]).includes(type);
+}
+
+/** A barrier read from OpenStreetMap tags. A mapper wrote the tag; nobody checked the street. */
+function fromOpenStreetMap(feature: MappedFeature): Barrier {
+  const { ref, type, reasons, lng, lat, street, retrieved } = feature;
+  if (!isBarrierType(type)) throw new Error(`Unknown barrier type from OpenStreetMap: ${type}`);
+  return {
+    id: `osm-${ref.replace("/", "-")}`,
+    name: `OpenStreetMap ${ref.replace("/", " ")}`,
+    type,
+    severity: null,
+    state: "unverified",
+    source: "open_map_data",
+    dataKind: "imported",
+    location: { lng, lat },
+    locationDescription: `${street ?? "Fremont"}, ${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+    reportedOn: retrieved.slice(0, 10),
+    description: `Inferred from OpenStreetMap: ${reasons.join(", ")}. Nobody has checked it on site.`,
+    evidence: [
+      {
+        source: "open_map_data",
+        source_ref: ref,
+        source_version: null,
+        observed_at: retrieved,
+        recorded_at: retrieved,
+      },
+    ],
+  };
+}
+
+/** The barriers we have for each city, by slug. */
 export const CITY_BARRIERS: Readonly<Record<string, readonly Barrier[]>> = {
-  dc: labels.dc.map((label) => toBarrier("dc", label)),
-  seattle: labels.seattle.map((label) => toBarrier("seattle", label)),
+  dc: data.dc.map((label) => toBarrier("dc", label)),
+  seattle: data.seattle.map((label) => toBarrier("seattle", label)),
+  fremont: data.fremont.map(fromOpenStreetMap),
 };

@@ -39,7 +39,7 @@ export default function WhatsNewPage() {
 
   return (
     <>
-      <PageHeader title="What's new" eyebrow={notes.title}>
+      <PageHeader title="What's new">
         {notes.intro.map((paragraph) => (
           <p key={paragraph}>
             <RichText text={paragraph} />

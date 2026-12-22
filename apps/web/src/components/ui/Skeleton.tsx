@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 /** A shimmering placeholder. The label is announced to screen readers but not drawn. */
 export function Skeleton({
   label,
-  className = "h-24 rounded-lg",
+  className = "h-24 rounded-control",
   children,
 }: {
   readonly label: string;
@@ -34,7 +34,7 @@ export function SkeletonRows({
     <div role="status" className="space-y-3">
       <span className="sr-only">{label}</span>
       {Array.from({ length: rows }, (_, index) => (
-        <div key={index} aria-hidden="true" className="af-skeleton h-14 rounded-lg" />
+        <div key={index} aria-hidden="true" className="af-skeleton h-14 rounded-control" />
       ))}
     </div>
   );

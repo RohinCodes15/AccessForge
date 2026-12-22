@@ -1,4 +1,4 @@
-// Extracts the barrier labels the city maps need from data/barriers/ (repository root).
+// Extracts the barriers the city maps need from data/barriers/ (repository root).
 // Run from apps/web after that data changes:
 // node scripts/build-city-barriers.mjs && npm run format
 import { readFileSync, writeFileSync } from "node:fs";
@@ -28,7 +28,38 @@ function extract(slug) {
     }));
 }
 
+// Fremont has no labelled survey. Its barriers are read from OpenStreetMap tags by
+// pipelines/barriers/osm_tags.py, for the whole city; the map shows the blocks around the pilot.
+const PILOT_RADIUS_M = 620;
+const METERS_PER_DEGREE = 111_320;
+
+function extractFremont() {
+  const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
+  const { barriers, retrieved_at: retrieved } = read("../../../data/barriers/fremont.json");
+  const { center } = read("../public/city-models/fremont.json");
+  const perLng = METERS_PER_DEGREE * Math.cos((center.lat * Math.PI) / 180);
+  return barriers
+    .filter(
+      ({ lat, lon }) =>
+        Math.hypot((lon - center.lng) * perLng, (lat - center.lat) * METERS_PER_DEGREE) <
+        PILOT_RADIUS_M,
+    )
+    .map(({ osm_ref, barrier_type, reasons, lat, lon, tags }) => ({
+      ref: osm_ref,
+      type: barrier_type,
+      reasons,
+      lng: lon,
+      lat,
+      street: tags.name ?? null,
+      retrieved,
+    }));
+}
+
 writeFileSync(
   new URL("../src/lib/city-barriers.json", import.meta.url),
-  JSON.stringify({ dc: extract("dc"), seattle: extract("seattle") }, null, 2) + "\n",
+  JSON.stringify(
+    { dc: extract("dc"), seattle: extract("seattle"), fremont: extractFremont() },
+    null,
+    2,
+  ) + "\n",
 );

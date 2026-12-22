@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import ParticleButton from "@/components/kokonutui/particle-button";
+import { ActionButton } from "@/components/ui/ActionButton";
 import { useActionStatus } from "@/components/motion/use-action-status";
 import { FieldError, INPUT_CLASS } from "@/components/report/ReportField";
 
@@ -128,16 +128,15 @@ export function FeedbackForm({ label = "Pilot feedback", initialTopic }: Props) 
         <label htmlFor="feedback-website">Leave this field empty</label>
         <input id="feedback-website" ref={honeypot} tabIndex={-1} autoComplete="off" />
       </div>
-      <ParticleButton
+      <ActionButton
         type="submit"
-        variant="accent"
         status={sendStatus}
         pendingLabel="Sending…"
         successLabel="Sent"
         errorLabel="Not sent"
       >
         Send feedback
-      </ParticleButton>
+      </ActionButton>
       {status === "sent" || failure ? (
         <p
           ref={resultRef}

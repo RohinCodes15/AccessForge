@@ -1,5 +1,6 @@
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import type { LngLat } from "@/lib/barriers";
+import { STEM_PX } from "./barrier-marker";
 import { SPREAD_ZOOM, layoutMarkers, type MarkerGroup } from "./marker-layout";
 
 // Keeps the map's markers and clusters matched to the view. When a cluster breaks up, its markers
@@ -8,10 +9,6 @@ import { SPREAD_ZOOM, layoutMarkers, type MarkerGroup } from "./marker-layout";
 const CLUSTER_FIT_PADDING_PX = 64;
 /** Grouping is checked at most this often while a zoom runs. */
 const REGROUP_INTERVAL_MS = 80;
-const CLUSTER_CLASS = "group size-12 cursor-pointer rounded-full outline-offset-4 hover:z-10";
-const CLUSTER_FACE_CLASS =
-  "flex size-full items-center justify-center rounded-full border-[3px] border-marker bg-ink font-display text-xl font-bold text-surface shadow-lift";
-
 type Offset = readonly [number, number];
 type Cluster = { readonly marker: Marker; readonly at: LngLat; readonly offset: Offset };
 type ArrangerOptions = {
@@ -32,11 +29,11 @@ function meanLocation(locations: readonly LngLat[]): LngLat {
 function createClusterElement(count: number, onOpen: () => void): HTMLButtonElement {
   const button = document.createElement("button");
   button.type = "button";
-  button.className = CLUSTER_CLASS;
+  button.className = "af-cluster";
   button.setAttribute("aria-label", `${count} barriers close together. Zoom in to show each one.`);
   button.addEventListener("click", onOpen);
   const face = document.createElement("span");
-  face.className = CLUSTER_FACE_CLASS;
+  face.className = "af-cluster-face";
   face.textContent = String(count);
   button.append(face);
   return button;
@@ -79,6 +76,9 @@ function enter(
   void pin.offsetWidth;
   pin.classList.add(animation);
 }
+
+/** Where MapLibre draws a marker's centre: moved aside to clear its neighbours, and up by its stem. */
+const lifted = ([x, y]: Offset): [number, number] => [x, y - STEM_PX];
 
 const keyOf = (ids: readonly string[]) => [...ids].sort().join("|");
 
@@ -128,11 +128,11 @@ export function createMarkerArranger({
     const at = meanLocation(places);
     const kept = clusters.get(key);
     if (kept) {
-      kept.marker.setOffset([...offset]);
+      kept.marker.setOffset(lifted(offset));
       return [key, { ...kept, offset }];
     }
     const element = createClusterElement(ids.length, () => openCluster(map, places, isAnimated));
-    const marker = new MarkerClass({ element, offset: [...offset] })
+    const marker = new MarkerClass({ element, offset: lifted(offset) })
       .setLngLat([at.lng, at.lat])
       .addTo(map);
     const from = splitFrom(ids, at, offset);
@@ -148,7 +148,7 @@ export function createMarkerArranger({
     const element = marker.getElement();
     const from = element.hidden ? splitFrom(ids, at, offset) : null;
     element.hidden = false;
-    marker.setOffset([...offset]);
+    marker.setOffset(lifted(offset));
     if (from && isAnimated) enter(marker, "af-split", from);
   }
 

@@ -21,7 +21,7 @@ import {
   type Dataset,
   type Plan,
 } from "@/lib/planning-api";
-import ParticleButton from "@/components/kokonutui/particle-button";
+import { ActionButton } from "@/components/ui/ActionButton";
 import { useActionStatus } from "@/components/motion/use-action-status";
 import { BudgetComparison } from "./BudgetComparison";
 import { PlanResults } from "./PlanResults";
@@ -199,16 +199,15 @@ export function RepairPlanner({
             onChange={(event) => setBudgetText(event.target.value)}
           />
         </div>
-        <ParticleButton
+        <ActionButton
           type="submit"
-          variant="accent"
           status={runStatus}
           pendingLabel="Running…"
           successLabel="Plan ready"
           errorLabel="Run failed"
         >
           Run plan
-        </ParticleButton>
+        </ActionButton>
         {isCityDataset(dataset) && (
           <label className="flex min-h-11 items-center gap-3 sm:col-span-3">
             <input
@@ -260,16 +259,14 @@ export function RepairPlanner({
               Compare and export
             </h2>
             <div className="mt-4 flex flex-wrap gap-3 print:hidden">
-              <ParticleButton
-                // A new plan starts the button fresh, so it never says "saved" for the old one.
-                key={`${plan.dataset}-${plan.budget}-${plan.snapshot_id}-${plan.equity_weighting}`}
-                variant="secondary"
+              <button
+                type="button"
                 disabled={isSaved || saved.length >= MAX_SAVED}
-                successLabel="Scenario saved"
                 onClick={() => setSaved((items) => [...items, plan])}
+                className="af-button-secondary"
               >
                 {isSaved ? "Scenario saved" : "Save scenario to compare"}
-              </ParticleButton>
+              </button>
               <a
                 className={`${BUTTON} border-line bg-surface text-accent underline`}
                 download={`accessforge-plan-${plan.dataset}-${plan.budget}.csv`}

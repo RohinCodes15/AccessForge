@@ -1,37 +1,30 @@
+import { Info, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 
 type NoticeTone = "info" | "warning";
-
-const TONE_CLASSES: Record<NoticeTone, string> = {
-  info: "border-accent/40 bg-accent-soft",
-  warning: "border-warning/50 bg-warning-soft",
-};
-const ICON_CLASSES: Record<NoticeTone, string> = {
-  info: "bg-accent",
-  warning: "bg-warning",
-};
 
 // A labelled, compact note for limits and data caveats. The icon is decorative; text carries it.
 export function Notice({
   label,
   tone = "info",
+  className = "",
   children,
 }: {
   readonly label: string;
   readonly tone?: NoticeTone;
+  readonly className?: string;
   readonly children: ReactNode;
 }) {
+  const Mark = tone === "warning" ? TriangleAlert : Info;
   return (
     <aside
       aria-label={label}
-      className={`flex gap-3 rounded-xl border p-3 text-sm text-ink ${TONE_CLASSES[tone]}`}
+      className={`flex gap-3 rounded-card border border-ink/12 bg-ink/5 p-4 text-small text-ink ${className}`}
     >
-      <span
+      <Mark
         aria-hidden="true"
-        className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-bold text-surface ${ICON_CLASSES[tone]}`}
-      >
-        {tone === "warning" ? "!" : "i"}
-      </span>
+        className={`mt-0.5 size-5 shrink-0 ${tone === "warning" ? "text-warning" : "text-accent"}`}
+      />
       <div className="min-w-0">{children}</div>
     </aside>
   );

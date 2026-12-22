@@ -1,57 +1,90 @@
 "use client";
 
 import Link from "next/link";
-import { Notice } from "@/components/ui/Notice";
-import type { LngLat } from "@/lib/barriers";
+import { ViewTransition, type ReactNode } from "react";
+import { cityTitleTransition } from "@/components/home/fly-transition";
+import { KineticTitle } from "@/components/ui/KineticTitle";
+import { CITIES, type City } from "@/lib/cities";
 import { CITY_BARRIERS } from "@/lib/city-barriers";
 import { BarrierExplorer } from "./BarrierExplorer";
-import { BarrierMap } from "./BarrierMap";
+import { CityPlaces } from "./CityPlaces";
 
-/** One city's barriers on a map with the matching list, or the bare map when it has none. */
-export function CityBarrierMap({
-  slug,
-  center,
-}: {
-  readonly slug: string;
-  readonly center: LngLat;
-}) {
-  const barriers = CITY_BARRIERS[slug];
-  if (!barriers) {
-    return (
-      <div className="space-y-4">
-        <Notice label="About barriers in this city">
-          No imported barrier data for this city yet. Community reports are on the{" "}
-          <Link href="/barriers" className="af-link">
-            Barriers page
-          </Link>
-          .
-        </Notice>
-        <BarrierMap
-          barriers={[]}
-          selectedId={null}
-          onSelect={() => {}}
-          center={center}
-          isFlyover
-          isPreview
-        />
-      </div>
-    );
-  }
+/** Where a city's barriers come from, how far they reach, and that nobody has checked them. */
+const PROVENANCE: Readonly<Record<string, ReactNode>> = {
+  fremont: (
+    <>
+      Inferred from{" "}
+      <a href="https://www.openstreetmap.org/copyright" className="af-link">
+        OpenStreetMap
+      </a>{" "}
+      tags around downtown. Tags can be wrong or out of date.
+    </>
+  ),
+  dc: <ProjectSidewalkNote />,
+  seattle: <ProjectSidewalkNote />,
+};
+
+function ProjectSidewalkNote() {
+  return (
+    <>
+      Marked by volunteers on street photos for{" "}
+      <a href="https://projectsidewalk.org" className="af-link">
+        Project Sidewalk
+      </a>{" "}
+      (CC0). They cover a few blocks, and the photos are years old.
+    </>
+  );
+}
+
+/** One city's barriers on a map with the matching list. */
+export function CityBarrierMap({ city }: { readonly city: City }) {
   return (
     <BarrierExplorer
-      barriers={barriers}
+      barriers={CITY_BARRIERS[city.slug] ?? []}
       noun="imported barriers."
-      center={center}
+      center={city.center}
       header={
-        <Notice label="About these barriers">
-          Labels from{" "}
-          <a href="https://projectsidewalk.org" className="af-link">
-            Project Sidewalk
-          </a>{" "}
-          (CC0), placed by volunteers looking at street photos. They cover a few blocks, not the
-          whole city. The photos are years old, and AccessForge has not checked these barriers.
-        </Notice>
+        <>
+          <ViewTransition name={cityTitleTransition(city.slug)} share="af-morph" default="none">
+            <h1 className="af-stage-title">
+              <KineticTitle text={city.name} />
+            </h1>
+          </ViewTransition>
+          <p className="mt-2 text-caption text-muted">
+            {PROVENANCE[city.slug]} AccessForge has not checked these barriers.
+          </p>
+          <CitySwitch current={city.slug} />
+        </>
       }
+      places={<CityPlaces city={city} />}
     />
+  );
+}
+
+function CitySwitch({ current }: { readonly current: string }) {
+  return (
+    <nav aria-label="Choose a city" className="mt-3">
+      <ul className="flex flex-wrap gap-1.5">
+        {CITIES.map((item) => (
+          <li key={item.slug}>
+            <Link
+              href={`/city/${item.slug}`}
+              aria-current={item.slug === current ? "page" : undefined}
+              className="af-chip min-h-10 px-3 text-caption"
+            >
+              {item.slug === current ? (
+                <ViewTransition name="city-pill" share="af-morph" default="none">
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 -z-10 rounded-full bg-lamp"
+                  />
+                </ViewTransition>
+              ) : null}
+              {item.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

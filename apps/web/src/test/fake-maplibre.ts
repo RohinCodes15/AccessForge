@@ -39,6 +39,7 @@ export class FakeMap {
   readonly easeTo = vi.fn();
   readonly fitBounds = vi.fn();
   readonly setMaxBounds = vi.fn();
+  readonly setPadding = vi.fn();
   readonly getBounds = vi.fn(() => ({ contains: (): boolean => true }));
   /** The one tile of the whole world: everything is on screen. */
   readonly coveringTiles = () => [{ canonical: { x: 0, y: 0, z: 0 } }];

@@ -1,7 +1,7 @@
 import type { MultiLineString } from "geojson";
 import type { GeoJSONSource, LineLayerSpecification, Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useRef, type RefObject } from "react";
-import { prefersReducedMotion } from "@/components/barriers/BarrierMap";
+import { prefersReducedMotion } from "@/components/barriers/use-map-instance";
 import type { ChosenPin, PlanView } from "./plan-pins";
 import { drawnTo, leftOf } from "./route-drawing";
 

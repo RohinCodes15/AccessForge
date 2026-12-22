@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ParticleButtonStatus } from "@/components/kokonutui/particle-button";
+import type { ActionStatus } from "@/components/ui/ActionButton";
 
 // Matches ParticleButton's own defaults: success is brief, an error stays long enough to read.
 const SUCCESS_MS = 1600;
@@ -14,7 +14,7 @@ type Settled = "success" | "error" | null;
  * short success (with the particle burst) or error, then idle. A null outcome (a cancelled run)
  * and a run already busy when the form mounted (an initial load) settle quietly to idle.
  */
-export function useActionStatus(isBusy: boolean, outcome: Settled): ParticleButtonStatus {
+export function useActionStatus(isBusy: boolean, outcome: Settled): ActionStatus {
   const [previousBusy, setPreviousBusy] = useState(isBusy);
   const [isPressedRun, setIsPressedRun] = useState(false);
   const [settled, setSettled] = useState<Settled>(null);

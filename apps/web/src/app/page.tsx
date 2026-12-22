@@ -9,7 +9,6 @@ import { StepTitle } from "@/components/home/StepTitle";
 import { MotionLink } from "@/components/motion/MotionLink";
 import { MOTION_STAGGER_S } from "@/components/motion/motion-tokens";
 import { Reveal } from "@/components/motion/Reveal";
-import { ScrollSkew } from "@/components/motion/ScrollSkew";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { Badge } from "@/components/ui/Badge";
 import { KineticTitle } from "@/components/ui/KineticTitle";
@@ -208,11 +207,9 @@ export default function OverviewPage() {
         <div className="mx-auto max-w-5xl">
           <Reveal>
             <p className="af-eyebrow">Why repairs are planned as a group</p>
-            <ScrollSkew>
               <h2 id="story-heading" className="af-display mt-4 max-w-3xl text-4xl sm:text-5xl">
                 One ramp can open nothing. The right pair can open the whole trip.
               </h2>
-            </ScrollSkew>
           </Reveal>
           <div className="mt-12">
             <RepairStory />
@@ -229,14 +226,12 @@ export default function OverviewPage() {
 
       <section aria-labelledby="steps-heading" className="border-t border-line py-20 lg:py-28">
         <div className="mx-auto max-w-5xl">
-          <ScrollSkew>
             <BarrierBreakHeading
               id="steps-heading"
               before="From a reported barrier"
               after="to a funded repair"
               className="af-display text-4xl sm:text-5xl"
             />
-          </ScrollSkew>
           <ol className="mt-16 flex flex-col gap-20">
             {STEPS.map((step, index) => (
               <li key={step.href}>
@@ -275,14 +270,12 @@ export default function OverviewPage() {
         <div className="mx-auto grid max-w-5xl items-center gap-12 md:grid-cols-[1fr_1fr] md:gap-16">
           <Reveal>
             <p className="af-eyebrow text-accent-soft">Accessible routing</p>
-            <ScrollSkew>
               <h2
                 id="routing-heading"
                 className="af-display mt-4 text-4xl text-surface sm:text-5xl"
               >
                 See the route as it is, then as it could be
               </h2>
-            </ScrollSkew>
             <ul className="mt-8 grid gap-3 text-base leading-relaxed text-surface/80">
               {ROUTING_POINTS.map((point) => (
                 <li key={point} className="border-l-2 border-marker pl-4">
@@ -299,18 +292,15 @@ export default function OverviewPage() {
       <section aria-labelledby="status-heading" className="pt-24 pb-16 lg:pt-28 lg:pb-20">
         <div className="mx-auto max-w-5xl">
           <Reveal>
-            <ScrollSkew>
               <h2 id="status-heading" className="af-display max-w-3xl text-4xl sm:text-5xl">
                 What AccessForge does
               </h2>
-            </ScrollSkew>
           </Reveal>
           <dl className="mt-12 border-t-2 border-ink">
             {STATUS.map((group, index) => (
               // Reveal renders the row's own <div>, so the list keeps valid dl > div > dt/dd nesting.
               <Reveal
                 key={group.label}
-                delay={index * MOTION_STAGGER_S}
                 className="grid gap-4 border-b border-line py-8 md:grid-cols-[14rem_1fr] md:gap-10"
               >
                 <dt className="flex items-baseline gap-4 pt-0.5">

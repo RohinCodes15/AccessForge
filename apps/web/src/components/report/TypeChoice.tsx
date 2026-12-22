@@ -3,7 +3,7 @@
 import { m } from "motion/react";
 import { MOTION_SPRING } from "@/components/motion/motion-tokens";
 import { BARRIER_TYPES, BARRIER_TYPE_LABELS, type BarrierType } from "@/lib/barriers";
-import { BarrierIcon } from "@/components/ui/BarrierIcon";
+import { BarrierIcon } from "@/components/ui/Icon";
 import { FieldError } from "./ReportField";
 
 type TypeChoiceProps = {

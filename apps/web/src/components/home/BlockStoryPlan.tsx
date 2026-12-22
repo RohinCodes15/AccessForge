@@ -1,7 +1,7 @@
 "use client";
 
 import { m, useTransform, type MotionValue } from "motion/react";
-import { BARRIER_TYPE_ICONS } from "@/lib/barrier-icons";
+import { BARRIER_DRAWINGS } from "@/lib/drawings";
 import {
   BLOCKED_AT,
   clamp,
@@ -161,7 +161,7 @@ function Barrier({ index, progress }: Progress & { readonly index: number }) {
       <m.g style={{ scale: problem }}>
         <circle cx={x} cy={y} r={20} fill="#b7290f" stroke="#ffffff" strokeWidth={3} />
         <g transform={`translate(${x - 12} ${y - 12})`} className="af-icon text-surface">
-          {BARRIER_TYPE_ICONS[type].map((d) => (
+          {BARRIER_DRAWINGS[type].lines.map((d) => (
             <path key={d} d={d} />
           ))}
         </g>

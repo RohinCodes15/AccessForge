@@ -1,0 +1,612 @@
+/* Shared surfaces and controls. Components in components/ui use these; pages compose them. */
+
+/* ---- Type ---- */
+@utility af-display {
+  font-family: var(--font-display);
+  font-weight: 750;
+  font-stretch: 112%;
+  /* The wide cut sets its word spaces as tight as its letters. */
+  word-spacing: 0.08em;
+  color: var(--color-ink);
+  text-wrap: balance;
+  @media (width < 40rem) {
+    /* Narrower on phones, so a long word never leaves the screen. */
+    font-stretch: 96%;
+  }
+}
+@utility af-h2 {
+  @apply af-display text-h2;
+}
+@utility af-h3 {
+  @apply af-display text-h3;
+  font-weight: 680;
+  font-stretch: 105%;
+}
+/* Headline numbers. */
+@utility af-figure {
+  @apply af-display text-figure;
+  font-weight: 800;
+}
+@utility af-link {
+  @apply font-semibold text-accent underline decoration-accent/50 decoration-2 underline-offset-4;
+  transition: text-decoration-color 150ms;
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* ---- Page layout ---- */
+/* The reading column. Map pages leave it out and use the whole window. */
+@utility af-page {
+  @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+}
+/* The sky just after sunset: petrol overhead, the last warm light along the roofs. */
+@utility af-dusk {
+  background:
+    radial-gradient(70% 34% at 74% 100%, rgb(255 190 128 / 0.75), transparent 78%),
+    linear-gradient(
+      180deg in oklab,
+      var(--color-abyss),
+      #0a2f3f 46%,
+      #1f5162 66%,
+      #6f6b78 82%,
+      #cf8574 94%,
+      #f0a27c
+    );
+}
+
+/* ---- Surfaces ---- */
+/* A solid card lit softly from above. */
+@utility af-card {
+  position: relative;
+  border-radius: var(--radius-card);
+  border: 1px solid color-mix(in oklab, var(--color-ink) 9%, transparent);
+  background:
+    linear-gradient(165deg, color-mix(in oklab, var(--color-ink) 6%, transparent), transparent 45%),
+    var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+/* The name older pages use for the same card. */
+@utility af-panel {
+  @apply af-card;
+}
+/* Glass over a picture or a map. Nearly opaque, so text on it never depends on what is behind. */
+@utility af-glass {
+  position: relative;
+  border-radius: var(--radius-panel);
+  border: 1px solid color-mix(in oklab, var(--color-ink) 12%, transparent);
+  background:
+    linear-gradient(170deg, color-mix(in oklab, var(--color-ink) 7%, transparent), transparent 40%),
+    color-mix(in srgb, var(--color-surface) 90%, transparent);
+  box-shadow: var(--shadow-lift);
+  backdrop-filter: blur(16px) saturate(1.3);
+}
+/* Something you can open: rises toward you, and a pool of lamp light follows the pointer
+   (components/motion/PointerEffects.tsx). The light and the deeper shadow are drawn once and only
+   fade, so hovering costs no repaint. */
+@utility af-lift {
+  transition: translate 420ms var(--ease-spring);
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 260ms ease-out;
+  }
+  &::before {
+    z-index: 1;
+    background: radial-gradient(
+      20rem circle at var(--light-x, 50%) var(--light-y, 0%),
+      color-mix(in srgb, var(--color-lamp) 20%, transparent),
+      transparent 70%
+    );
+  }
+  &::after {
+    z-index: -1;
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-lamp) 60%, transparent),
+      0 26px 60px -22px color-mix(in srgb, var(--color-lamp) 45%, transparent);
+  }
+  @media (hover: hover) {
+    &:hover {
+      translate: 0 -5px;
+    }
+    &:hover::before,
+    &:hover::after {
+      opacity: 1;
+    }
+  }
+  &:focus-visible::after,
+  &:has(:focus-visible)::after {
+    opacity: 1;
+  }
+}
+/* A lifting card that also leans toward the pointer. */
+@utility af-tilt {
+  @apply af-lift;
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition:
+    translate 420ms var(--ease-spring),
+    transform 500ms var(--ease-out-long);
+}
+/* One of many in a list: flat until it is pointed at or chosen, then lit from the pointer. */
+@utility af-row {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--radius-control);
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 200ms ease-out;
+  }
+  &::before {
+    background:
+      radial-gradient(
+        16rem circle at var(--light-x, 20%) var(--light-y, 50%),
+        color-mix(in srgb, var(--color-lamp) 20%, transparent),
+        transparent 75%
+      ),
+      color-mix(in oklab, var(--color-ink) 7%, transparent);
+  }
+  &::after {
+    box-shadow: inset 0 0 0 2px var(--color-lamp);
+  }
+  &:hover::before,
+  &:has(:focus-visible)::before,
+  &[data-selected]::before,
+  &[data-selected]::after {
+    opacity: 1;
+  }
+}
+@utility af-divider {
+  border-color: color-mix(in oklab, var(--color-ink) 12%, transparent);
+}
+
+/* ---- Buttons ---- */
+@utility af-button {
+  @apply relative isolate inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full px-6 font-bold whitespace-nowrap;
+  /* Primary buttons are pulled toward the pointer; every button gives under a press. */
+  translate: var(--pull-x, 0) var(--pull-y, 0);
+  transition:
+    transform 260ms var(--ease-spring),
+    translate 450ms var(--ease-spring);
+  &:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+/* The lamp: the one glowing thing on a screen. Its light pools under it and grows on hover. */
+@utility af-button-primary {
+  @apply af-button text-on-lamp;
+  background: linear-gradient(180deg, var(--color-lamp-hot), var(--color-lamp) 60%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55);
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 40% 6% -45%;
+    border-radius: 9999px;
+    background: radial-gradient(closest-side, var(--color-lamp), transparent);
+    opacity: 0.45;
+    transition:
+      opacity 260ms ease-out,
+      transform 420ms var(--ease-spring);
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.35), transparent 70%);
+    opacity: 0;
+    transition: opacity 200ms ease-out;
+  }
+  &:hover:not(:disabled)::before,
+  &:focus-visible::before {
+    opacity: 0.85;
+    transform: scale(1.12, 1.35);
+  }
+  &:hover:not(:disabled)::after {
+    opacity: 1;
+  }
+  &:disabled {
+    background: var(--color-raised);
+    color: var(--color-muted);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+  &:disabled::before {
+    opacity: 0;
+  }
+}
+@utility af-button-secondary {
+  @apply af-button text-ink;
+  background: color-mix(in oklab, var(--color-ink) 8%, transparent);
+  box-shadow: inset 0 0 0 1px var(--color-control);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: color-mix(in oklab, var(--color-ink) 12%, transparent);
+    opacity: 0;
+    transition: opacity 180ms ease-out;
+  }
+  &:hover:not(:disabled)::after {
+    opacity: 1;
+  }
+  &:disabled {
+    color: var(--color-muted);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+}
+/* A round button that holds one icon; it always has an accessible name and a tooltip. */
+@utility af-icon-button {
+  @apply af-button-secondary size-12 min-h-0 px-0;
+}
+
+/* ---- Forms ---- */
+@utility af-label {
+  @apply flex flex-col gap-2 text-small font-semibold text-ink;
+}
+@utility af-input {
+  @apply min-h-12 w-full border border-control bg-canvas/60 px-4 py-2.5 text-body font-normal text-ink placeholder:text-muted;
+  border-radius: var(--radius-control);
+  transition: background-color 150ms;
+  &:hover:not(:disabled) {
+    @apply border-ink;
+  }
+  &:focus-visible {
+    @apply border-accent bg-canvas;
+    outline-offset: 0;
+  }
+  &:disabled {
+    @apply border-line text-muted;
+  }
+  &[aria-invalid="true"] {
+    @apply border-blocked;
+  }
+}
+/* A native select with a drawn chevron; keeps the platform's accessible picker. */
+@utility af-select {
+  @apply af-input appearance-none pr-11;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23a9c3cb' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
+  background-position: right 0.9rem center;
+  background-repeat: no-repeat;
+  background-size: 1.1rem;
+  & option {
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+}
+
+/* ---- Icons ---- */
+/* Two-tone drawings: a soft fill under round strokes, both in the text colour. */
+@utility af-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  & [data-fill] {
+    fill: currentColor;
+    fill-opacity: 0.24;
+    stroke: none;
+  }
+}
+
+/* ---- Tooltip ---- */
+/* Placed by its own translate utilities (components/ui/Tooltip.tsx), so it springs with scale. */
+@utility af-tooltip {
+  @apply invisible absolute z-50 w-max max-w-60 rounded-xl bg-ink px-3 py-2 text-left text-caption font-semibold text-canvas;
+  opacity: 0;
+  scale: 0.85;
+  box-shadow: 0 12px 28px -10px rgb(0 8 14 / 0.8);
+  transition:
+    opacity 140ms ease-out,
+    scale 320ms var(--ease-spring),
+    visibility 0s 140ms;
+  &[data-open] {
+    visibility: visible;
+    opacity: 1;
+    scale: 1;
+    transition-delay: 0s;
+  }
+}
+
+/* ---- Chips, segments, switches ---- */
+/* A choice as a pill. The lamp fill pops in behind the label when it is chosen. Usually wraps a
+   visually hidden radio or checkbox, so the keyboard and screen readers get the platform's own
+   control; a pressed button and the link to the current page look the same. */
+@utility af-chip {
+  @apply relative isolate inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-small font-semibold text-ink select-none;
+  box-shadow: inset 0 0 0 1px var(--color-control);
+  background: color-mix(in oklab, var(--color-ink) 5%, transparent);
+  transition: transform 220ms var(--ease-spring);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(180deg, var(--color-lamp-hot), var(--color-lamp) 60%);
+    opacity: 0;
+    transform: scale(0.7, 0.4);
+    transition:
+      opacity 140ms ease-out,
+      transform 360ms var(--ease-spring);
+  }
+  &:hover {
+    background: color-mix(in oklab, var(--color-ink) 12%, transparent);
+  }
+  &:active {
+    transform: scale(0.95);
+  }
+  &:has(input:checked),
+  &[aria-pressed="true"],
+  &[aria-current="page"] {
+    color: var(--color-on-lamp);
+    box-shadow: none;
+  }
+  &:has(input:checked)::before,
+  &[aria-pressed="true"]::before {
+    opacity: 1;
+    transform: none;
+  }
+  &:has(:focus-visible) {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+  &:has(:disabled) {
+    cursor: not-allowed;
+    color: var(--color-muted);
+  }
+}
+/* A native select among chips: the platform's own picker behind a pill with a chevron. */
+@utility af-chip-select {
+  appearance: none;
+  padding-right: 2rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23f1f6f3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E")
+    right 0.7rem center / 1rem no-repeat color-mix(in oklab, var(--color-ink) 5%, transparent);
+  &[data-chosen] {
+    box-shadow: inset 0 0 0 2px var(--color-lamp);
+  }
+  & option {
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+}
+/* Equal segments in a track, with one lit thumb that slides under the chosen one. */
+@utility af-segments {
+  @apply relative isolate grid auto-cols-fr grid-flow-col rounded-full p-1;
+  background: color-mix(in oklab, var(--color-abyss) 70%, var(--color-surface));
+  box-shadow: inset 0 0 0 1px var(--color-control);
+}
+@utility af-segment {
+  @apply relative flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-3 text-center text-small font-semibold text-ink select-none sm:px-4;
+  &:has(:checked),
+  &[aria-selected="true"] {
+    color: var(--color-on-lamp);
+  }
+  &:has(:focus-visible) {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+}
+@utility af-segment-thumb {
+  @apply absolute inset-y-1 left-1 -z-10 rounded-full;
+  width: calc((100% - 0.5rem) / var(--segments));
+  background: linear-gradient(180deg, var(--color-lamp-hot), var(--color-lamp) 60%);
+  transform: translateX(calc(var(--selected) * 100%));
+  transition: transform 460ms var(--ease-spring);
+}
+/* A light switch: the knob slides and lights up. */
+@utility af-switch {
+  @apply inline-flex min-h-11 cursor-pointer items-center gap-3 text-small font-semibold text-ink select-none;
+  & [data-track] {
+    @apply relative inline-block h-7 w-12 shrink-0 rounded-full bg-canvas;
+    box-shadow: inset 0 0 0 2px var(--color-control);
+  }
+  & [data-track]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--color-lamp);
+    opacity: 0;
+    transition: opacity 180ms ease-out;
+  }
+  & [data-track]::after {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: var(--color-ink);
+    transition: transform 360ms var(--ease-spring);
+  }
+  &:has(:checked) [data-track]::before,
+  &[aria-pressed="true"] [data-track]::before {
+    opacity: 1;
+  }
+  &:has(:checked) [data-track]::after,
+  &[aria-pressed="true"] [data-track]::after {
+    background: var(--color-on-lamp);
+    transform: translateX(20px);
+  }
+  &:has(:focus-visible) [data-track] {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+}
+/* A range input with a heavy thumb that grows in the hand. The filled track is drawn beside it
+   (components/ui/Slider.tsx), scaled rather than resized. */
+@utility af-range {
+  @apply relative z-10 h-12 w-full cursor-grab appearance-none bg-transparent active:cursor-grabbing;
+  outline: none;
+  --thumb: 2.25rem;
+  &::-webkit-slider-runnable-track {
+    height: 100%;
+    background: transparent;
+  }
+  &::-moz-range-track {
+    height: 100%;
+    background: transparent;
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: calc((3rem - var(--thumb)) / 2);
+    border-radius: 9999px;
+    border: 5px solid var(--color-surface);
+    background: radial-gradient(circle at 50% 35%, #fff3d6, var(--color-lamp) 62%);
+    box-shadow:
+      0 0 0 2px var(--color-lamp),
+      0 0 26px 2px color-mix(in srgb, var(--color-lamp) 65%, transparent),
+      0 8px 18px rgb(0 8 14 / 0.6);
+    transition: transform 320ms var(--ease-spring);
+  }
+  &::-moz-range-thumb {
+    width: calc(var(--thumb) - 10px);
+    height: calc(var(--thumb) - 10px);
+    border-radius: 9999px;
+    border: 5px solid var(--color-surface);
+    background: radial-gradient(circle at 50% 35%, #fff3d6, var(--color-lamp) 62%);
+    box-shadow:
+      0 0 0 2px var(--color-lamp),
+      0 0 26px 2px color-mix(in srgb, var(--color-lamp) 65%, transparent),
+      0 8px 18px rgb(0 8 14 / 0.6);
+    transition: transform 320ms var(--ease-spring);
+  }
+  &:hover::-webkit-slider-thumb {
+    transform: scale(1.1);
+  }
+  &:active::-webkit-slider-thumb {
+    transform: scale(1.24);
+  }
+  &:hover::-moz-range-thumb {
+    transform: scale(1.1);
+  }
+  &:active::-moz-range-thumb {
+    transform: scale(1.24);
+  }
+  &:focus-visible::-webkit-slider-thumb {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 4px;
+  }
+  &:focus-visible::-moz-range-thumb {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 4px;
+  }
+}
+
+/* ---- Site bar ---- */
+/* Clear over the top of a page; glass, and a little smaller, once the page scrolls under it. The
+   glass is a layer of its own, so it only fades, and its blur never traps fixed children. */
+.af-bar {
+  view-transition-name: site-bar;
+}
+.af-bar-body {
+  position: relative;
+  isolation: isolate;
+  transition: transform 520ms var(--ease-spring);
+}
+.af-bar-body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklab, var(--color-ink) 14%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  box-shadow: var(--shadow-lift);
+  backdrop-filter: blur(18px) saturate(1.4);
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+}
+.af-bar[data-scrolled] .af-bar-body {
+  transform: translateY(-5px) scale(0.955);
+}
+/* Over a map there is never a clear sky to sit on. */
+.af-bar[data-scrolled] .af-bar-body::before,
+:root:has([data-map-stage]) .af-bar-body::before {
+  opacity: 1;
+}
+@utility af-bar-link {
+  @apply inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-small font-semibold whitespace-nowrap text-ink xl:px-4;
+  &:hover {
+    background: color-mix(in oklab, var(--color-ink) 11%, transparent);
+  }
+  &[data-current] {
+    color: var(--color-accent);
+  }
+}
+/* The lamp under the current page's link; it slides to the next one. */
+.af-bar-lamp {
+  position: absolute;
+  bottom: 2px;
+  left: -14px;
+  width: 28px;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--color-lamp);
+  box-shadow: 0 0 16px 3px color-mix(in srgb, var(--color-lamp) 70%, transparent);
+  pointer-events: none;
+  transition:
+    transform 520ms var(--ease-spring),
+    opacity 200ms ease-out;
+}
+@utility af-menu {
+  @apply invisible rounded-panel bg-surface text-ink;
+  border: 1px solid color-mix(in oklab, var(--color-ink) 14%, transparent);
+  box-shadow: var(--shadow-lift);
+  opacity: 0;
+  scale: 0.94;
+  transform-origin: 50% 0;
+  transition:
+    opacity 160ms ease-out,
+    scale 380ms var(--ease-spring),
+    visibility 0s 160ms;
+  &[data-open] {
+    visibility: visible;
+    opacity: 1;
+    scale: 1;
+    transition-delay: 0s;
+  }
+}
+@utility af-menu-link {
+  @apply flex items-start gap-3.5 rounded-card px-3 py-2.5;
+  &:hover {
+    background: color-mix(in oklab, var(--color-ink) 9%, transparent);
+  }
+}
+/* The phone menu slides over the page from the side of its button. */
+.af-phone-menu {
+  transform: translateX(100%);
+  transition:
+    transform 460ms var(--ease-out-long),
+    display 460ms allow-discrete,
+    overlay 460ms allow-discrete;
+}
+.af-phone-menu[open] {
+  transform: none;
+}
+@starting-style {
+  .af-phone-menu[open] {
+    transform: translateX(100%);
+  }
+}
