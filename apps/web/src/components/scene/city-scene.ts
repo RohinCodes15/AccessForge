@@ -61,7 +61,8 @@ const BARRIER_GAP_M = 42;
 const RING_M = 120;
 const BEAM_M = 190;
 const MAX_PIXEL_RATIO = 1.5;
-const PHONE_WIDTH = 640;
+/** Below this the words stand above the city instead of beside it. */
+const STACKED_WIDTH = 1024;
 /** Slower than this on average and the scene settles into a still picture. */
 const SLOW_FRAME_MS = 45;
 const FRAMES_TO_JUDGE = 40;
@@ -280,12 +281,11 @@ export function createCityScene(
     resize() {
       width = canvas.clientWidth || 1;
       height = canvas.clientHeight || 1;
-      const isPhone = width < PHONE_WIDTH;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
-      // The city stands to the right of the headline, or under the search box on a phone.
-      const focus = isPhone ? { x: 0.5, y: 0.6 } : { x: 0.66, y: 0.6 };
+      // The city stands to the right of the headline, or under the search box.
+      const focus = width < STACKED_WIDTH ? { x: 0.5, y: 0.65 } : { x: 0.66, y: 0.6 };
       camera.setViewOffset(
         width,
         height,

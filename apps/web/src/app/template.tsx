@@ -10,6 +10,9 @@ export default function Template({ children }: { readonly children: ReactNode })
     <ViewTransition
       enter={{ [FLY_TRANSITION]: "af-fly", default: "af-page" }}
       exit={{ [FLY_TRANSITION]: "af-fly", default: "af-page" }}
+      // Without this, every part of a page that loads late fades the whole page over, and takes the
+      // pointer off whatever it is on.
+      default="none"
     >
       {children}
     </ViewTransition>

@@ -5,6 +5,7 @@ const CITY_SIGNS = [
   { name: /^Seattle, WA/, href: "/city/seattle" },
   { name: /^Fremont, CA/, href: "/city/fremont" },
 ];
+const MAP_LOAD_TIMEOUT_MS = 20_000;
 
 for (const viewport of [
   { width: 1440, height: 900 },
@@ -39,3 +40,28 @@ for (const viewport of [
     });
   });
 }
+
+test.describe("a featured city on a wide screen", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("shows its live map the first time it is pointed at, clear of its name", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const card = page
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("link", { name: /^Fremont, CA/ }) });
+    await card.getByRole("link").hover();
+
+    // The pointer never moves again: loading the map must not take it off the card.
+    const map = card.locator(".maplibregl-map");
+    await expect
+      .poll(() => map.evaluate((element) => element.checkVisibility({ opacityProperty: true })), {
+        timeout: MAP_LOAD_TIMEOUT_MS,
+      })
+      .toBe(true);
+    const credit = (await card.locator(".maplibregl-ctrl-attrib").boundingBox())!;
+    const name = (await card.getByText("Fremont, CA", { exact: true }).boundingBox())!;
+    expect(credit.y + credit.height).toBeLessThanOrEqual(name.y);
+  });
+});

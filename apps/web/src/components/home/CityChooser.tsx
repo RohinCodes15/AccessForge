@@ -46,7 +46,7 @@ export function CityChooser({
       {/* The words keep a dark sky of their own where the city stands behind them. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-abyss from-38% to-transparent to-72% lg:bg-linear-to-r lg:from-22% lg:to-62%"
+        className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-abyss from-38% to-transparent to-72% sm:to-58% lg:bg-linear-to-r lg:from-22% lg:to-62%"
       />
       {/* The city runs into the dark street of the story below it. */}
       <div

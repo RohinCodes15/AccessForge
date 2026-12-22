@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CityOption } from "@/lib/city-search";
 import { fakeMapControl, resetFakeMaplibre } from "@/test/fake-maplibre";
 import { CityCard } from "./CityCard";
@@ -29,6 +29,7 @@ const CITY: CityOption = {
 };
 
 beforeEach(resetFakeMaplibre);
+afterEach(() => vi.unstubAllGlobals());
 
 describe("CityCard", () => {
   it("links to the city and plots each barrier inside the picture", () => {
@@ -69,6 +70,30 @@ describe("CityCard", () => {
     fireEvent.pointerEnter(screen.getByRole("link"), { pointerType: "mouse" });
 
     await waitFor(() => expect(fakeMapControl.instances).toHaveLength(1));
+    const [map] = fakeMapControl.instances;
+    act(() => map!.emit("style.load"));
+    // It dives to where the city's barriers are.
+    expect(map!.fitBounds).toHaveBeenCalledWith(
+      [
+        [-77.03, 38.9],
+        [-77.02, 38.91],
+      ],
+      expect.anything(),
+    );
+  });
+
+  it("keeps its street picture on a small screen, where a live map would run into the words", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query === "(width < 80rem)",
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    render(<CityCard city={CITY} />);
+
+    fireEvent.focus(screen.getByRole("link"));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    expect(fakeMapControl.instances).toHaveLength(0);
   });
 
   it("does not load a map for a touch, which opens the city at once", async () => {

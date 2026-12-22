@@ -108,6 +108,9 @@ export class FakeMap {
   getCanvas(): HTMLElement {
     return this.container;
   }
+  getContainer(): HTMLElement {
+    return this.container;
+  }
   getCenter(): { lng: number; lat: number } {
     return { lng: this.center[0], lat: this.center[1] };
   }
@@ -157,6 +160,7 @@ export class Marker {
 }
 
 export class NavigationControl {}
+export class AttributionControl {}
 export { FakeMap as Map };
 
 export const setWorkerUrl = vi.fn();

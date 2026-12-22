@@ -6,6 +6,8 @@ const PHONE = { width: 375, height: 800 };
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 /** Longer than the crew's visit and the whole ride together. */
 const RIDE_MS = 9_000;
+/** Far shorter than the ride to the clinic, which takes over four seconds. */
+const AT_ONCE_MS = 1_500;
 
 const choose = (page: Page, label: string) =>
   page.getByRole("group", { name: "Choose a scenario" }).getByText(label, { exact: true }).click();
@@ -82,11 +84,7 @@ test.describe("reduced motion", () => {
     await page.goto("/");
     await choose(page, "Fix both corners");
 
-    const arrived = await riderShare(page);
-    await page.waitForTimeout(400);
-
-    expect(await riderShare(page)).toBeCloseTo(arrived, 3);
-    expect(arrived).toBeGreaterThan(0.6);
+    await expect.poll(() => riderShare(page), { timeout: AT_ONCE_MS }).toBeGreaterThan(0.8);
     await expect(page.locator("[data-confetti]")).toHaveCount(0);
   });
 });

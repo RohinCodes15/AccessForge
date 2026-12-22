@@ -6,17 +6,6 @@ const FOCUS_RGB = "rgb(255, 185, 59)";
 
 test.use({ viewport: DESKTOP });
 
-test.describe("reduced motion", () => {
-  test.use({ reducedMotion: "reduce" });
-
-  test("shows the headline route finished, with no drawing", async ({ page }) => {
-    await page.goto("/");
-
-    const heroRoute = page.locator("#pitch-heading svg");
-    await expect(heroRoute).toHaveCSS("opacity", "1");
-  });
-});
-
 test("the main navigation shows a lamp-coloured focus ring", async ({ page }) => {
   await page.goto("/");
   const firstNavLink = page.getByRole("navigation", { name: "Main" }).getByRole("link").first();

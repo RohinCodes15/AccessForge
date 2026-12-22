@@ -34,6 +34,16 @@ body {
     font-size: 0.75rem;
     line-height: 1.6;
   }
+  /* On a city card: one quiet line in step with the card's words, fading into the map below it. */
+  .maplibregl-ctrl-top-left:has(.maplibregl-ctrl-attrib) {
+    right: 0;
+  }
+  .maplibregl-ctrl-top-left .maplibregl-ctrl-attrib {
+    float: none;
+    border-radius: 0;
+    padding: 0.625rem 1.25rem 1.125rem;
+    background: linear-gradient(var(--color-surface) 65%, transparent);
+  }
   .maplibregl-ctrl-attrib a {
     color: var(--color-ink);
   }

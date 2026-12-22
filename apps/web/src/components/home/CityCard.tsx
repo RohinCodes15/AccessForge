@@ -6,12 +6,15 @@ import { useInView } from "motion/react";
 import { useRef, useState, ViewTransition } from "react";
 import { Odometer } from "@/components/ui/Odometer";
 import type { CityOption } from "@/lib/city-search";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { cityTitleTransition, FLY_TRANSITION } from "./fly-transition";
 
 // The map library is only fetched the first time someone points at a card.
 const MiniMap = dynamic(() => import("./MiniMap").then((module) => module.MiniMap), { ssr: false });
 /** A barrier's dot, as a share of the street picture's half width before it is enlarged. */
 const DOT_SHARE = 0.026;
+/** Below this width a card has no room for a live map and the map's credit beside its words. */
+const SMALL_CARD_QUERY = "(width < 80rem)";
 
 /**
  * A featured city: its streets at night with every mapped barrier lit. It leans toward the pointer
@@ -30,6 +33,7 @@ export function CityCard({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true });
+  const isSmall = useMediaQuery(SMALL_CARD_QUERY);
   const [hasOpenedMap, setHasOpenedMap] = useState(false);
   const [isPointedAt, setIsPointedAt] = useState(false);
   const show = () => {
@@ -39,9 +43,13 @@ export function CityCard({
   };
   return (
     <div ref={ref} data-lit={isLit ? "" : undefined} className="af-card af-tilt @container h-full">
-      <div aria-hidden="true" inert className="absolute inset-0 overflow-hidden rounded-[inherit]">
+      <div
+        aria-hidden="true"
+        inert
+        className="absolute inset-0 isolate overflow-hidden rounded-[inherit]"
+      >
         <StreetPicture city={city} />
-        {hasOpenedMap ? (
+        {hasOpenedMap && !isSmall ? (
           <div
             className={`absolute inset-0 transition-opacity duration-500 ${isPointedAt ? "opacity-100" : "opacity-0"}`}
           >
