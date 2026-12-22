@@ -38,10 +38,10 @@
     "name": "Fremont, CA",
     "source": "open_map_data",
     "center": {
-      "lng": -121.975488,
-      "lat": 37.558392
+      "lng": -121.976309,
+      "lat": 37.559262
     },
-    "barrierCount": 56,
+    "barrierCount": 132,
     "hasPlan": true
   },
   {

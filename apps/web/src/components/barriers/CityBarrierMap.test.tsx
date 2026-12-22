@@ -45,13 +45,29 @@ beforeEach(() => {
 const AXE_TIMEOUT_MS = 20_000;
 
 describe("CityBarrierMap", () => {
-  it.each(["dc", "seattle", "fremont"])(
+  it.each(["dc", "seattle"])(
     "lists exactly the barriers on the %s map",
     async (slug) => {
       const { container } = await renderCity(slug);
 
       expect(markerNames()).toHaveLength(CITY_BARRIERS[slug].length);
       expect(markerNames()).toEqual(rowNames());
+      expect(await axeViolations(container)).toEqual([]);
+    },
+    AXE_TIMEOUT_MS,
+  );
+
+  it(
+    "counts every Fremont barrier on the map, where so many are grouped",
+    async () => {
+      const { container } = await renderCity("fremont");
+
+      const grouped = [...document.querySelectorAll(".af-cluster")].map((item) =>
+        Number(item.textContent),
+      );
+      const total = CITY_BARRIERS.fremont!.length;
+      expect(grouped.reduce((sum, count) => sum + count, markers().length)).toBe(total);
+      expect(screen.getByText(new RegExp(`Showing ${total} of ${total}`))).toBeInTheDocument();
       expect(await axeViolations(container)).toEqual([]);
     },
     AXE_TIMEOUT_MS,

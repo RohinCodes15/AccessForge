@@ -21,8 +21,8 @@ const OUTPUT = new URL("city-barriers/", LIB);
 const BARRIER_LABELS = ["NoCurbRamp", "Obstacle", "SurfaceProblem", "NoSidewalk"];
 /** Where demo-places.json spells a city's key differently from its address on the site. */
 const PLACE_KEYS = { dc: "washington_dc" };
-/** Barriers read from OpenStreetMap cover a whole city; the map shows the blocks downtown. */
-const PILOT_RADIUS_M = 620;
+/** How far the home page's picture of a city reaches (RADIUS_M in build-city-models.mjs). */
+const PICTURE_RADIUS_M = 620;
 const METERS_PER_DEGREE = 111_320;
 const COORDINATE_DIGITS = 6;
 /** Of a city without a card on the first screen, the 3D picture marks this many barriers. */
@@ -54,16 +54,18 @@ function fromProjectSidewalk({ features }) {
     }));
 }
 
+/** Barriers read from OpenStreetMap cover a whole city; the map shows the area its plan covers. */
 function fromOpenStreetMap(slug, { barriers, retrieved_at: retrieved }) {
-  const model = new URL(`city-models/${slug}.json`, PUBLIC);
-  const center = existsSync(model) ? read(model).center : null;
-  const isDowntown = ({ lat, lon }) => {
-    if (!center) return true;
-    const perLng = METERS_PER_DEGREE * Math.cos((center.lat * Math.PI) / 180);
-    const east = (lon - center.lng) * perLng;
-    return Math.hypot(east, (lat - center.lat) * METERS_PER_DEGREE) < PILOT_RADIUS_M;
-  };
-  return barriers.filter(isDowntown).map(({ osm_ref, barrier_type, reasons, lat, lon, tags }) => ({
+  const plan = new URL(`plans/${slug}.json`, PUBLIC);
+  const nodes = existsSync(plan) ? read(plan).network.nodes : [];
+  const [lngs, lats] = [nodes.map((node) => node[2]), nodes.map((node) => node[3])];
+  const isPlanned = ({ lat, lon }) =>
+    !nodes.length ||
+    (lon >= Math.min(...lngs) &&
+      lon <= Math.max(...lngs) &&
+      lat >= Math.min(...lats) &&
+      lat <= Math.max(...lats));
+  return barriers.filter(isPlanned).map(({ osm_ref, barrier_type, reasons, lat, lon, tags }) => ({
     ref: osm_ref,
     type: barrier_type,
     reasons,
@@ -96,16 +98,18 @@ function citywide(stats) {
   };
 }
 
-/** The barriers the home page draws: all of a planned city's, a spread of the others' middle. */
-function marks({ hasPlan, center }, rows) {
+/** The barriers the home page draws: all in a planned city's picture, a spread of the others' middle. */
+function marks({ slug, hasPlan, center: middle }, rows) {
+  const model = new URL(`city-models/${slug}.json`, PUBLIC);
+  const center = hasPlan && existsSync(model) ? read(model).center : middle;
+  const radius = hasPlan ? PICTURE_RADIUS_M : MARK_RADIUS_M;
   const perLng = METERS_PER_DEGREE * Math.cos((center.lat * Math.PI) / 180);
   const near = rows.filter(
     ({ lng, lat }) =>
-      Math.hypot((lng - center.lng) * perLng, (lat - center.lat) * METERS_PER_DEGREE) <
-      MARK_RADIUS_M,
+      Math.hypot((lng - center.lng) * perLng, (lat - center.lat) * METERS_PER_DEGREE) < radius,
   );
   const every = Math.ceil(near.length / MARKS);
-  const shown = hasPlan ? rows : near.filter((_, index) => index % every === 0);
+  const shown = hasPlan ? near : near.filter((_, index) => index % every === 0);
   return shown.map(({ lng, lat }) => [Number(lng.toFixed(5)), Number(lat.toFixed(5))]);
 }
 
