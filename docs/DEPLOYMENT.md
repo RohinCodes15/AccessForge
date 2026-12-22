@@ -1,25 +1,25 @@
 # Running and deploying AccessForge
 
-Status on 2026-12-21: the web app is live at `https://accessforge-zeta.vercel.app` (Vercel project `accessforge`), with the API at `https://accessforge-api.vercel.app` (project `accessforge-api`, Neon Postgres). The live web build is commit `e973eff` or later from `main`. The production section below is still a checklist, not a tested runbook.
+Status on 2026-12-22: the web app is live at `https://accessforge-zeta.vercel.app` (Vercel project `accessforge`), with the API at `https://accessforge-api.vercel.app` (project `accessforge-api`, Neon Postgres). The live web build is commit `3f6a06c` or later from `main`. The production section below is still a checklist, not a tested runbook.
 
-### What works on the live site (checked in Chromium on 2026-12-21, commit `e973eff`)
+### What works on the live site (checked in Chromium on 2026-12-22, commit `3f6a06c`)
 
 | Part | Washington, DC | Seattle | Fremont |
 |---|---|---|---|
-| City picker (`/city/dc`, `/city/seattle`, `/city/fremont`) | Works | Works | Works |
-| Barrier map | Works, 40 imported barriers | Works, 9 imported barriers | Map loads, but shows no barriers: none are imported on the page |
-| City planner (`/planner`) | **Does not load** | **Does not load** | **Does not load** |
-| Route on real streets (`/planner`, `/routes`) | **Does not load** | **Does not load** | **Does not load** |
+| City page (`/city/dc`, `/city/seattle`, `/city/fremont`) | Works | Works | Works |
+| Barrier map | Works, 40 imported barriers | Works, 9 imported barriers | Works, 56 barriers read from OpenStreetMap tags |
+| City planner (`/planner`) | Saved plans | Saved plans | Saved plans |
+| Route on real streets (`/planner`, `/routes`) | Saved trips | Saved trips | Saved trips |
 
-- The home page and its map load. In one run the map took about 7 seconds.
-- The planner and route check work on the synthetic "Two-barrier corridor" network.
-- `/barriers`, `/report`, `/trips`, `/pilot`, and `/whats-new` return 200; they were not tested further.
+- `scripts/verify-deployment.sh` passes. Every page fits a window 1440 and 390 pixels wide.
+- `/barriers`, `/verify`, `/trips` and `/pilot` load and say that there is nothing to show yet: the live database holds no reports and no trips.
+- `/report` was filled in but nothing was sent, so sending a report to the live database is not tested. Firefox and Safari are not tested either.
 
-**Why city plans and routes fail.** The API answers 503 for all three cities and logs `no city network loaded; plans unavailable`. The live database has no street network. Migrate it, then import each city with `pipelines/ingest` (see its README).
+**Why city plans and routes are saved ones.** The API answers 503 for all three cities and logs `no city network loaded; plans unavailable`. The live database has no street network. Migrate it, then import each city with `pipelines/ingest` (see its README).
 
 **Saved plans, since the `[R1-D]` build.** While the API answers 503 for a city, `/planner` and `/routes` show engine results saved in `apps/web/public/plans`, and the page says so with their date. They cover budgets up to $10,000 and trips between the listed homes and places. Any other trip still needs the city database. After the street network or the engine changes, write them again with `services/api/scripts/export_saved_plans.py`.
 
-**The live API is older than `main`.** It still runs `3c97eea`. Its build of `e973eff` failed: `Requirements contain conflicting URLs for package accessforge-engine`. The root `requirements.txt` asks for the engine as a normal install, while `services/api/pyproject.toml` asks for it as editable.
+**The live API is older than `main`.** It still runs `3c97eea`. Its builds since then, `e973eff` among them, fail: `Requirements contain conflicting URLs for package accessforge-engine`. The root `requirements.txt` asks for the engine as a normal install, while `services/api/pyproject.toml` asks for it as editable.
 
 ### Deploying
 
