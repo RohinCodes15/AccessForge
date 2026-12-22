@@ -9,13 +9,20 @@ import { NAV_ITEMS, type NavItem } from "@/lib/navigation";
 
 const SHORTCUT_KEY = "k";
 
-/** Pages whose label, description, or group contain every word typed, in navigation order. */
+/**
+ * Pages whose label, description, or group contain every word typed. Those with the words in their
+ * label come first, because people type the name of the page they want.
+ */
 export function filterPages(query: string): readonly NavItem[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  return NAV_ITEMS.filter((item) => {
-    const text = `${item.label} ${item.description} ${item.group}`.toLowerCase();
-    return words.every((word) => text.includes(word));
-  });
+  const hasEveryWord = (text: string) => words.every((word) => text.toLowerCase().includes(word));
+  const found = NAV_ITEMS.filter(({ label, description, group }) =>
+    hasEveryWord(`${label} ${description} ${group}`),
+  );
+  return [
+    ...found.filter(({ label }) => hasEveryWord(label)),
+    ...found.filter(({ label }) => !hasEveryWord(label)),
+  ];
 }
 
 /** Jump to any page by typing. Ctrl+K or ⌘K opens it from anywhere; the visible button does too. */

@@ -25,6 +25,15 @@ describe("filterPages", () => {
     expect(results.map((item) => item.href)).toEqual(["/planner"]);
   });
 
+  test("puts a page with the words in its name before pages that only mention them", () => {
+    // Arrange & Act
+    const [first, ...others] = filterPages("what").map((item) => item.href);
+
+    // Assert
+    expect(first).toBe("/whats-new");
+    expect(others).toContain("/");
+  });
+
   test("returns nothing when no page matches", () => {
     // Arrange & Act & Assert
     expect(filterPages("zzzz")).toEqual([]);
