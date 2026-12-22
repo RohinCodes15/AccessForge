@@ -17,7 +17,6 @@ type MapOptions = {
   pitch?: number;
   style?: unknown;
   maxBounds?: [LngLatTuple, LngLatTuple];
-  scrollZoom?: boolean;
 };
 
 export const fakeMapControl = {
@@ -52,7 +51,6 @@ export class FakeMap {
   readonly jumpTo = vi.fn();
   readonly flyTo = vi.fn();
   readonly stop = vi.fn(() => this.emit("moveend"));
-  readonly scrollZoom = { isEnabled: () => this.options.scrollZoom ?? true };
   readonly setPaintProperty = vi.fn();
   readonly setLayoutProperty = vi.fn();
   readonly setSky = vi.fn();

@@ -40,8 +40,8 @@ export function StreetScenery({ x }: { readonly x: MotionValue<number> }) {
         <Lamp key={at} at={at} rider={x} />
       ))}
       <linearGradient id="ride-cone" x1={0} x2={0} y1={0} y2={1}>
-        <stop offset="0" stopColor="#ffd27d" stopOpacity={0.55} />
-        <stop offset="1" stopColor="#ffb93b" stopOpacity={0.04} />
+        <stop offset="0" stopColor="var(--color-lamp-hot)" stopOpacity={0.55} />
+        <stop offset="1" stopColor="var(--color-lamp)" stopOpacity={0.04} />
       </linearGradient>
     </>
   );

@@ -70,9 +70,9 @@ export function BlockStoryPlan({ progress }: Progress) {
         <Beacon key={id} index={index} progress={progress} />
       ))}
       <radialGradient id="story-lamp">
-        <stop offset="0" stopColor="#ffd27d" stopOpacity={0.85} />
-        <stop offset="0.35" stopColor="#ffb93b" stopOpacity={0.38} />
-        <stop offset="1" stopColor="#ffb93b" stopOpacity={0} />
+        <stop offset="0" stopColor="var(--color-lamp-hot)" stopOpacity={0.85} />
+        <stop offset="0.35" stopColor="var(--color-lamp)" stopOpacity={0.38} />
+        <stop offset="1" stopColor="var(--color-lamp)" stopOpacity={0} />
       </radialGradient>
     </svg>
   );

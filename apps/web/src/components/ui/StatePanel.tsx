@@ -41,7 +41,7 @@ export function StatePanel({
       <StreetScene kind={kind} />
       <div className="max-w-md">
         <Heading className="af-h3">{title}</Heading>
-        {children ? <div className="mt-2 text-muted">{children}</div> : null}
+        {children ? <div className="mt-2 text-balance text-muted">{children}</div> : null}
       </div>
       {onRetry || action ? (
         <div className="flex flex-wrap items-center justify-center gap-3">

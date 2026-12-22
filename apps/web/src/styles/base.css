@@ -10,9 +10,6 @@
     background: var(--color-canvas);
     color-scheme: dark;
   }
-  [data-tone="day"] {
-    color-scheme: light;
-  }
   body {
     background: var(--color-canvas);
     color: var(--color-ink);

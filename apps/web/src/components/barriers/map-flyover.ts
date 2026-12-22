@@ -236,8 +236,8 @@ export function playFlyover(
   const landing = { ...END_VIEW, center: [center.lng, center.lat] as [number, number] };
   map.flyTo({ ...landing, duration: CAMERA_MS });
   // MapLibre waits to see what a gesture is before it stops the camera; touching the map is enough.
-  const grab = ({ type }: { readonly type: string }) => {
-    if (type !== "wheel" || map.scrollZoom.isEnabled()) map.stop();
+  const grab = () => {
+    map.stop();
   };
   const finish = (hasLanded: boolean) => {
     map.off("moveend", end);

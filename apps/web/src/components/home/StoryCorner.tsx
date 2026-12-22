@@ -118,7 +118,7 @@ function NameTag({
 }
 
 function Library() {
-  const { x, y, width, depth, height } = LIBRARY_BOX;
+  const { x, y, width, depth } = LIBRARY_BOX;
   const near = y + depth;
   const front = near + 10;
   const right = x + width;
@@ -201,8 +201,8 @@ function Tree({ at: [x, y] }: { readonly at: readonly [number, number] }) {
     <g transform={`translate(${x} ${y})`}>
       <ellipse rx={15} ry={7} className="fill-abyss/50" />
       <path d="M0 0v-16" className="stroke-control" strokeWidth={3} />
-      <circle cy={-27} r={15} className="fill-[#1b5a4e]" />
-      <circle cx={-4} cy={-31} r={9} className="fill-[#2a7a68]" />
+      <circle cy={-27} r={15} className="fill-leaf" />
+      <circle cx={-4} cy={-31} r={9} className="fill-leaf-lit" />
     </g>
   );
 }

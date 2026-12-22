@@ -3,8 +3,8 @@
  *
  * One accent, the lamp. It is the only colour that glows and the only one you press. Green means a
  * route is open, coral means it is blocked, lilac always means modeled, sky means nobody has checked
- * it yet. Every text colour is at least 4.5:1 on canvas, surface and raised (WCAG 2.2 AA), in both
- * tones. The pairs are checked by src/styles/contrast.test.ts.
+ * it yet. Every text colour is at least 4.5:1 on canvas, surface and raised (WCAG 2.2 AA). The
+ * pairs are checked by src/styles/contrast.test.ts.
  */
 @theme {
   --color-canvas: #061a24;
@@ -22,7 +22,7 @@
   --color-lamp-soft: #3a3020;
   /* Text and icons on a lamp-coloured fill. */
   --color-on-lamp: #2a1800;
-  /* The lamp as text: links, active labels. Darker in the day tone. */
+  /* The lamp as text: links, active labels. Black on paper. */
   --color-accent: #ffb93b;
 
   --color-success: #5ce6a1;
@@ -123,29 +123,4 @@
     1
   );
   --ease-out-long: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* The same tokens in daylight, for one chapter of the home page. */
-[data-tone="day"] {
-  --color-canvas: #e7f0ec;
-  --color-abyss: #d8e5e0;
-  --color-surface: #ffffff;
-  --color-raised: #f4f9f7;
-  --color-ink: #0a2530;
-  --color-muted: #44606b;
-  --color-line: #c3d5d0;
-  --color-control: #5b7782;
-  --color-lamp-soft: #fdeecb;
-  --color-accent: #865000;
-  --color-success: #0a6b43;
-  --color-success-soft: #d5f1e2;
-  --color-blocked: #ad2d18;
-  --color-blocked-soft: #fbe1da;
-  --color-warning: #0b5c94;
-  --color-warning-soft: #dbecf8;
-  --color-modeled: #5a3ea6;
-  --color-modeled-soft: #ebe5fb;
-  --shadow-card: 0 1px 2px rgb(10 37 48 / 0.08), 0 18px 36px -22px rgb(10 37 48 / 0.4);
-  --shadow-lift: 0 2px 4px rgb(10 37 48 / 0.08), 0 32px 56px -26px rgb(10 37 48 / 0.5);
-  color: var(--color-ink);
 }

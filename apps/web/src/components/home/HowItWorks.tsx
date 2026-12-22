@@ -86,16 +86,17 @@ function Lamp({
   readonly strike: CSSProperties;
   readonly children: ReactNode;
 }) {
+  const cone = `step-cone-${number}`;
   return (
     <svg aria-hidden="true" viewBox="0 0 400 330" className="block w-full overflow-visible">
       <defs>
-        <linearGradient id="step-cone" x1={0} x2={0} y1={0} y2={1}>
-          <stop offset="0" stopColor="#ffd27d" stopOpacity={0.6} />
-          <stop offset="1" stopColor="#ffb93b" stopOpacity={0.08} />
+        <linearGradient id={cone} x1={0} x2={0} y1={0} y2={1}>
+          <stop offset="0" stopColor="var(--color-lamp-hot)" stopOpacity={0.6} />
+          <stop offset="1" stopColor="var(--color-lamp)" stopOpacity={0.08} />
         </linearGradient>
       </defs>
       <g className="af-strike" style={strike}>
-        <path d="M112 44L22 300H372L150 44z" fill="url(#step-cone)" />
+        <path d="M112 44L22 300H372L150 44z" fill={`url(#${cone})`} />
         <ellipse cx={197} cy={300} rx={175} ry={11} className="fill-lamp/35" />
       </g>
       <path

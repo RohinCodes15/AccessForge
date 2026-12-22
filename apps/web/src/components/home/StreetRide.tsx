@@ -105,7 +105,6 @@ function useRide(viewRef: RefObject<HTMLDivElement | null>, fixed: number) {
   useEffect(() => {
     if (isInstant) {
       x.set(goal);
-      setEnded(fixed);
       return;
     }
     if (!isInView) return;
@@ -130,7 +129,8 @@ function useRide(viewRef: RefObject<HTMLDivElement | null>, fixed: number) {
     };
   }, [isInstant, isInView, fixed, goal, x, bump]);
 
-  const ride: Ride = ended !== fixed ? "rolling" : goal === CLINIC_X ? "arrived" : "blocked";
+  const hasEnded = isInstant || ended === fixed;
+  const ride: Ride = !hasEnded ? "rolling" : goal === CLINIC_X ? "arrived" : "blocked";
   return { x, bump, ride };
 }
 
