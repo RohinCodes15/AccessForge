@@ -63,7 +63,7 @@ export function Dialog({
             </button>
           )}
         </header>
-        <div className="min-h-0 overflow-y-auto">{children}</div>
+        <div className="af-more min-h-0 overflow-y-auto">{children}</div>
       </div>
     </dialog>
   );

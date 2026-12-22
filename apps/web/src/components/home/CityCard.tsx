@@ -38,7 +38,7 @@ export function CityCard({
     onPreview?.();
   };
   return (
-    <div ref={ref} data-lit={isLit ? "" : undefined} className="af-card af-tilt h-full">
+    <div ref={ref} data-lit={isLit ? "" : undefined} className="af-card af-tilt @container h-full">
       <div aria-hidden="true" inert className="absolute inset-0 overflow-hidden rounded-[inherit]">
         <StreetPicture city={city} />
         {hasOpenedMap ? (
@@ -63,7 +63,8 @@ export function CityCard({
         className="relative flex h-full min-h-20 flex-col justify-center rounded-[inherit] px-5 py-3.5 -outline-offset-4 sm:min-h-32 sm:justify-end lg:min-h-36 lg:px-6 lg:py-5"
       >
         <ViewTransition name={cityTitleTransition(city.slug)} share="af-morph" default="none">
-          <span className="af-display block w-fit text-[1.375rem] leading-none lg:text-[1.75rem]">
+          {/* Sized by the card, so no name breaks where three stand side by side. */}
+          <span className="af-display block w-fit text-[min(1.375rem,8.8cqi)] leading-none lg:text-[1.75rem]">
             {city.name}
           </span>
         </ViewTransition>

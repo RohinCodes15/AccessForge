@@ -26,7 +26,7 @@ export function ScrollTable({
       role="region"
       aria-label={`${label}, scrollable table`}
       tabIndex={0}
-      className={`af-divider relative overflow-auto rounded-control border bg-abyss/35 ${className}`}
+      className={`af-divider af-more relative overflow-auto rounded-control border bg-abyss/35 ${className}`}
     >
       <table className={`w-full border-collapse text-small ${tableClassName}`}>
         <caption className="sr-only">{caption}</caption>

@@ -15,9 +15,9 @@ export function SourceCard({
   readonly children?: ReactNode;
 }) {
   return (
-    <article className={`af-card af-tilt group flex flex-col p-6 sm:p-8 ${className}`}>
+    <article className={`af-card af-tilt group flex flex-col p-6 lg:p-8 ${className}`}>
       {children}
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-5">
         <IconTile drawing={drawing} tone={tone} className="size-16" />
         <LicensePlate license={license} />
       </div>

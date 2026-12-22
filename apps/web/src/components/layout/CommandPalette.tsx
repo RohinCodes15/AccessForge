@@ -106,7 +106,7 @@ export function CommandPalette() {
           id={listId}
           role="listbox"
           aria-label="Pages"
-          className="max-h-[50vh] overflow-y-auto p-2"
+          className="af-more max-h-[50vh] overflow-y-auto p-2"
         >
           {results.map((item, index) => (
             <li

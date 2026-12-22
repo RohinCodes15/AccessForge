@@ -205,7 +205,7 @@ function TabPanel({
       hidden={tab !== selected}
       // Scrolls on its own beside the map, so the keyboard has to be able to reach it.
       tabIndex={0}
-      className="af-fade relative min-h-0 flex-1 pt-5 -outline-offset-4 lg:overflow-y-auto lg:overscroll-contain lg:px-5 lg:pb-6"
+      className="af-fade relative min-h-0 flex-1 pt-5 -outline-offset-4 lg:overflow-y-auto lg:overscroll-contain lg:px-5 lg:pb-12 lg:mask-b-from-[calc(100%-3rem)]"
     >
       {children}
     </div>

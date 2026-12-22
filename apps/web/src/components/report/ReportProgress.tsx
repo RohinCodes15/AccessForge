@@ -32,40 +32,45 @@ export function readyText(items: readonly ProgressItem[]): string {
  */
 export function ReportProgress({ items }: { readonly items: readonly ProgressItem[] }) {
   return (
-    <nav
-      aria-label="Report checklist"
+    <div
       data-step-bar=""
-      className="af-glass sticky top-[4.75rem] z-20 flex items-center gap-3 rounded-full px-2 py-1.5 sm:top-[5.25rem] sm:gap-6 sm:pr-7"
+      // The dark behind it hides what scrolls through the gap below the site bar.
+      className="sticky top-[4.75rem] z-20 before:absolute before:inset-x-0 before:-top-6 before:bottom-1/3 before:bg-canvas sm:top-[5.25rem]"
     >
-      <ol className="flex flex-1 items-center">
-        {items.map((item, index) => (
-          <li key={item.target} className="relative flex flex-auto items-center last:flex-none">
-            <button
-              type="button"
-              onClick={() => document.getElementById(item.target)?.focus()}
-              className="group relative z-1 flex min-h-11 items-center gap-2.5 rounded-full text-left text-small font-semibold text-ink lg:pr-3"
-            >
-              <Lamp item={item} />
-              <span className="sr-only lg:not-sr-only lg:whitespace-nowrap">{item.label}</span>
-              <span className="sr-only">, {statusText(item)}</span>
-            </button>
-            {index < items.length - 1 ? (
-              <span
-                aria-hidden="true"
-                className="relative mx-0.5 h-1 min-w-1.5 flex-1 sm:mx-1 overflow-hidden rounded-full bg-ink/15"
+      <nav
+        aria-label="Report checklist"
+        className="af-glass flex items-center gap-3 rounded-full px-2 py-1.5 sm:gap-6 sm:pr-7"
+      >
+        <ol className="flex flex-1 items-center">
+          {items.map((item, index) => (
+            <li key={item.target} className="relative flex flex-auto items-center last:flex-none">
+              <button
+                type="button"
+                onClick={() => document.getElementById(item.target)?.focus()}
+                className="group relative z-1 flex min-h-11 items-center gap-2.5 rounded-full text-left text-small font-semibold text-ink lg:pr-3"
               >
+                <Lamp item={item} />
+                <span className="sr-only lg:not-sr-only lg:whitespace-nowrap">{item.label}</span>
+                <span className="sr-only">, {statusText(item)}</span>
+              </button>
+              {index < items.length - 1 ? (
                 <span
-                  className={`absolute inset-0 origin-left bg-lamp transition-transform duration-500 ease-out-long ${item.isDone ? "" : "scale-x-0"}`}
-                />
-              </span>
-            ) : null}
-          </li>
-        ))}
-      </ol>
-      <p className="pr-2.5 text-caption font-bold whitespace-nowrap text-ink tabular-nums sm:pr-0 sm:text-small">
-        {readyText(items)}
-      </p>
-    </nav>
+                  aria-hidden="true"
+                  className="relative mx-0.5 h-1 min-w-1.5 flex-1 sm:mx-1 overflow-hidden rounded-full bg-ink/15"
+                >
+                  <span
+                    className={`absolute inset-0 origin-left bg-lamp transition-transform duration-500 ease-out-long ${item.isDone ? "" : "scale-x-0"}`}
+                  />
+                </span>
+              ) : null}
+            </li>
+          ))}
+        </ol>
+        <p className="pr-2.5 text-caption font-bold whitespace-nowrap text-ink tabular-nums sm:pr-0 sm:text-small">
+          {readyText(items)}
+        </p>
+      </nav>
+    </div>
   );
 }
 

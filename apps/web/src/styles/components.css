@@ -119,6 +119,43 @@
   box-shadow: var(--shadow-lift);
   backdrop-filter: blur(16px) saturate(1.3);
 }
+/* A frame that scrolls: what is in it fades out on the side where there is more, and stands clear
+   once that end is reached. Follows the scroll position, never the clock. */
+@property --af-more-below {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --af-more-right {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes af-more-below {
+  from {
+    --af-more-below: 3rem;
+  }
+}
+@keyframes af-more-right {
+  from {
+    --af-more-right: 3rem;
+  }
+}
+@utility af-more {
+  mask-image:
+    linear-gradient(to top, transparent, #000 var(--af-more-below)),
+    linear-gradient(to left, transparent, #000 var(--af-more-right));
+  mask-composite: intersect;
+  animation:
+    af-more-below linear both,
+    af-more-right linear both;
+  animation-timeline: scroll(self block), scroll(self inline);
+  animation-range: calc(100% - 3rem) 100%;
+  /* The focus ring stands outside the frame, where the mask would hide it. */
+  &:focus-visible {
+    mask-image: none;
+  }
+}
 /* Something you can open: rises toward you, and a pool of lamp light follows the pointer
    (components/motion/PointerEffects.tsx). The light and the deeper shadow are drawn once and only
    fade, so hovering costs no repaint. */

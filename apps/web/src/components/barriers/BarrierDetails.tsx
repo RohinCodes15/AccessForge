@@ -74,7 +74,7 @@ export function BarrierDetails({
         role="group"
         aria-label="Barrier facts"
         tabIndex={barrier ? 0 : undefined}
-        className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-5 pb-6 -outline-offset-4"
+        className="af-more relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-5 pb-6 -outline-offset-4"
       >
         <AnimatePresence mode="popLayout" initial={false}>
           <PresenceBody key={barrier?.id ?? "none"}>

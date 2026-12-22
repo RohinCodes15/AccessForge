@@ -83,6 +83,16 @@
     grid-column: 1 / 3;
     margin-top: 0;
   }
+  /* The map's far edge goes dark, whatever stands above it. */
+  .af-stage-map::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: 6rem;
+    background: linear-gradient(var(--color-canvas), transparent);
+    pointer-events: none;
+  }
   .af-stage-glass {
     display: block;
     z-index: 1;

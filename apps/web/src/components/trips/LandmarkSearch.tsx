@@ -156,7 +156,7 @@ export function LandmarkSearch({
                   id={listId}
                   role="listbox"
                   aria-label={label}
-                  className="max-h-72 overflow-y-auto overscroll-contain p-2"
+                  className="af-more max-h-72 overflow-y-auto overscroll-contain p-2"
                 >
                   {matches.map((option, index) => {
                     const isActive = index === activeIndex;

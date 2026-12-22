@@ -33,7 +33,7 @@ describe("Choosing a city on the home page", () => {
   it("links to all three cities before anything is typed", () => {
     expect(signs()).toEqual(["/city/dc", "/city/seattle", "/city/fremont"]);
     expect(screen.getByRole("link", { name: /Fremont, CA/ })).toHaveTextContent(
-      /\d+\s*sidewalk barriers mapped/,
+      /\d+\s*barriers mapped/,
     );
   });
 

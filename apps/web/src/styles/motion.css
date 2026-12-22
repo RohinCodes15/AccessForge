@@ -359,9 +359,13 @@
 }
 /* One ring runs out from something that just landed. */
 @keyframes af-ring {
+  /* Nothing to see until it starts. */
   from {
-    opacity: 0.9;
+    opacity: 0;
     transform: scale(0.3);
+  }
+  8% {
+    opacity: 0.9;
   }
   to {
     opacity: 0;
