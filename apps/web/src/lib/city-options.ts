@@ -42,7 +42,7 @@ function cityOption({ slug, name, places, center }: City): CityOption {
     slug,
     name,
     region: REGIONS[slug] ?? "",
-    detail: barriers ? "barriers mapped" : "Our pilot city",
+    detail: barriers ? "barriers mapped" : "OSM focus area",
     barrierCount: barriers?.length,
     places: places.map((place) => place.name),
     center,

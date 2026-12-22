@@ -207,6 +207,11 @@ export function CityPlan({
         )}
       </div>
       {hasMap ? <PlanMapKey /> : null}
+      {opening.bundled_network && (
+        <p className="text-small text-muted">
+          This plan uses a bundled OpenStreetMap focus area with modeled sample origins.
+        </p>
+      )}
       {saved ? (
         <Notice label="Saved plan">
           The live planning service is offline, so these are the plans the same engine worked out on{" "}

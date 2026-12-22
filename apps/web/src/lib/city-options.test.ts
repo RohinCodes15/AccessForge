@@ -7,6 +7,7 @@ describe("CITY_OPTIONS", () => {
     "places every mapped barrier of %s on its street picture",
     (_name, { slug, barrierCount, plan }) => {
       expect(barrierCount).toBe(CITY_BARRIERS[slug]?.length);
+      if (!barrierCount) return;
       expect(plan?.dots).toHaveLength(barrierCount ?? -1);
       expect(Math.max(...plan!.dots.flat().map(Math.abs))).toBeLessThanOrEqual(plan!.radius);
     },

@@ -6,6 +6,7 @@
 !/data
 /data/*
 !/data/barriers
+!/data/networks
 !/services
 /services/*
 !/services/api

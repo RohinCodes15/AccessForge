@@ -7,6 +7,9 @@ import type { DestinationTypeId } from "./place-types";
 const CATEGORIES: Readonly<
   Record<string, { readonly label: string; readonly type: DestinationTypeId }>
 > = {
+  healthcare: { label: "Healthcare", type: "health" },
+  education: { label: "Education", type: "education" },
+  civic: { label: "Public service", type: "community" },
   hospital: { label: "Hospital", type: "health" },
   transit_station: { label: "Transit station", type: "transit" },
   library: { label: "Library", type: "community" },
@@ -39,7 +42,7 @@ export function CityPlaces({ city }: { readonly city: City }) {
                   {place.name}
                 </a>
                 <p className="mt-0.5 text-muted">
-                  {category?.label}, {place.address}
+                  {[category?.label, place.address].filter(Boolean).join(", ")}
                 </p>
               </div>
             </li>

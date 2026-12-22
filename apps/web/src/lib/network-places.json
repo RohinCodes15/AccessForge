@@ -1,0 +1,230 @@
+[
+  {
+    "slug": "chicago",
+    "city": "Chicago, IL",
+    "places": [
+      {
+        "category": "healthcare",
+        "name": "Bruno and Sallie Pasquinelli Outpatient Surgery Center",
+        "address": "",
+        "latitude": 41.8687886,
+        "longitude": -87.6710336,
+        "official_site": "https://www.openstreetmap.org/node/12650186297"
+      },
+      {
+        "category": "transit_station",
+        "name": "Roosevelt & Wolcott",
+        "address": "",
+        "latitude": 41.8669522,
+        "longitude": -87.6734653,
+        "official_site": "https://www.openstreetmap.org/node/5926232369"
+      },
+      {
+        "category": "education",
+        "name": "Children of Peace Catholic School",
+        "address": "",
+        "latitude": 41.86938659090909,
+        "longitude": -87.67412801818182,
+        "official_site": "https://www.openstreetmap.org/way/1366010943"
+      },
+      {
+        "category": "civic",
+        "name": "Illinois Center for Rehabilitation and Education",
+        "address": "",
+        "latitude": 41.86731587954545,
+        "longitude": -87.67508988181818,
+        "official_site": "https://www.openstreetmap.org/way/209810613"
+      }
+    ]
+  },
+  {
+    "slug": "st-louis",
+    "city": "St. Louis, MO",
+    "places": [
+      {
+        "category": "healthcare",
+        "name": "Walgreens",
+        "address": "",
+        "latitude": 38.6423404,
+        "longitude": -90.2620393,
+        "official_site": "https://www.openstreetmap.org/node/3583795469"
+      },
+      {
+        "category": "transit_station",
+        "name": "Lindell at Euclid Eastbound",
+        "address": "",
+        "latitude": 38.6432348,
+        "longitude": -90.262095,
+        "official_site": "https://www.openstreetmap.org/node/5901291573"
+      },
+      {
+        "category": "education",
+        "name": "St. Louis Public Library - Schlafly Library",
+        "address": "",
+        "latitude": 38.643909022222225,
+        "longitude": -90.26198441666666,
+        "official_site": "https://www.openstreetmap.org/way/296603967"
+      },
+      {
+        "category": "civic",
+        "name": "The UPS Store",
+        "address": "",
+        "latitude": 38.6403012,
+        "longitude": -90.2613139,
+        "official_site": "https://www.openstreetmap.org/node/13461637225"
+      }
+    ]
+  },
+  {
+    "slug": "columbus",
+    "city": "Columbus, OH",
+    "places": [
+      {
+        "category": "healthcare",
+        "name": "CVS Pharmacy",
+        "address": "",
+        "latitude": 39.9597551,
+        "longitude": -83.0004413,
+        "official_site": "https://www.openstreetmap.org/node/3655457315"
+      },
+      {
+        "category": "transit_station",
+        "name": "N High St & W Long St",
+        "address": "",
+        "latitude": 39.9651438,
+        "longitude": -83.0012081,
+        "official_site": "https://www.openstreetmap.org/node/13387381528"
+      },
+      {
+        "category": "education",
+        "name": "State Library of Ohio",
+        "address": "",
+        "latitude": 39.9676471,
+        "longitude": -83.0003059,
+        "official_site": "https://www.openstreetmap.org/node/14077414846"
+      },
+      {
+        "category": "civic",
+        "name": "Nationwide Children's Homecare",
+        "address": "",
+        "latitude": 39.9565147,
+        "longitude": -82.9925113,
+        "official_site": "https://www.openstreetmap.org/way/231226858"
+      }
+    ]
+  },
+  {
+    "slug": "paterson",
+    "city": "Paterson, NJ",
+    "places": [
+      {
+        "category": "healthcare",
+        "name": "Paterson Community Health Center",
+        "address": "",
+        "latitude": 40.91899425555555,
+        "longitude": -74.16506236666666,
+        "official_site": "https://www.openstreetmap.org/way/379489879"
+      },
+      {
+        "category": "transit_station",
+        "name": "Paterson",
+        "address": "",
+        "latitude": 40.9144844,
+        "longitude": -74.1673675,
+        "official_site": "https://www.openstreetmap.org/node/7084251956"
+      },
+      {
+        "category": "education",
+        "name": "Norman S. Weir Elementary School",
+        "address": "",
+        "latitude": 40.917916309999995,
+        "longitude": -74.1698214,
+        "official_site": "https://www.openstreetmap.org/way/379442267"
+      },
+      {
+        "category": "civic",
+        "name": "CUMAC Food Bank",
+        "address": "",
+        "latitude": 40.91737672222222,
+        "longitude": -74.16767104444445,
+        "official_site": "https://www.openstreetmap.org/way/379442284"
+      }
+    ]
+  },
+  {
+    "slug": "pittsburgh",
+    "city": "Pittsburgh, PA",
+    "places": [
+      {
+        "category": "healthcare",
+        "name": "Jeffries Smith & Associates PC",
+        "address": "",
+        "latitude": 40.454114,
+        "longitude": -79.9450984,
+        "official_site": "https://www.openstreetmap.org/node/13017690033"
+      },
+      {
+        "category": "transit_station",
+        "name": "Centre Ave + Millvale",
+        "address": "",
+        "latitude": 40.4533931,
+        "longitude": -79.9472252,
+        "official_site": "https://www.openstreetmap.org/node/1812433927"
+      },
+      {
+        "category": "education",
+        "name": "Library for the Blind Carnegie Free Library of Pittsburgh",
+        "address": "",
+        "latitude": 40.4538776,
+        "longitude": -79.94920952,
+        "official_site": "https://www.openstreetmap.org/way/436260834"
+      },
+      {
+        "category": "civic",
+        "name": "United States Post Office Bloomfield Station",
+        "address": "",
+        "latitude": 40.457094028571426,
+        "longitude": -79.94137658571428,
+        "official_site": "https://www.openstreetmap.org/way/34306654"
+      }
+    ]
+  },
+  {
+    "slug": "teaneck",
+    "city": "Teaneck, NJ",
+    "places": [
+      {
+        "category": "healthcare",
+        "name": "Complete Dental Works - Teaneck",
+        "address": "",
+        "latitude": 40.8858678,
+        "longitude": -74.0150489,
+        "official_site": "https://www.openstreetmap.org/node/10791364283"
+      },
+      {
+        "category": "transit_station",
+        "name": "Queen Anne Road at Cedar Lane",
+        "address": "",
+        "latitude": 40.8864248,
+        "longitude": -74.0149498,
+        "official_site": "https://www.openstreetmap.org/node/4127196290"
+      },
+      {
+        "category": "education",
+        "name": "Teaneck High School",
+        "address": "",
+        "latitude": 40.8912921,
+        "longitude": -74.0082769,
+        "official_site": "https://www.openstreetmap.org/node/357733196"
+      },
+      {
+        "category": "civic",
+        "name": "Teaneck Town Hall",
+        "address": "",
+        "latitude": 40.8853123,
+        "longitude": -74.0074732,
+        "official_site": "https://www.openstreetmap.org/node/367695065"
+      }
+    ]
+  }
+]
