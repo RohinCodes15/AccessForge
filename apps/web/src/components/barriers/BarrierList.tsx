@@ -1,8 +1,8 @@
 import { EvidenceProvenanceList } from "./EvidenceProvenanceList";
+import { SourceBadge } from "./SourceBadge";
 import { Badge } from "@/components/ui/Badge";
 import {
   BARRIER_TYPE_LABELS,
-  SOURCE_LABELS,
   verificationDisplay,
   severityLabel,
   type Barrier,
@@ -38,6 +38,12 @@ export function BarrierList({ barriers, selectedId, onSelect }: BarrierListProps
   );
 }
 
+const KIND_LABELS = {
+  report: "Submitted report",
+  imported: "Imported label",
+  sample: "Fictional sample",
+} as const;
+
 // Rows rise in one after another; the cap keeps a long list from making anyone wait.
 const STAGGER_MS = 40;
 const STAGGER_MAX_ROWS = 8;
@@ -70,11 +76,11 @@ function BarrierRow({
       <p className="mt-0.5 text-sm text-muted">
         {BARRIER_TYPE_LABELS[barrier.type]} · {severityLabel(barrier.severity)}
       </p>
-      <p className="mt-2 flex flex-wrap gap-1.5">
-        <Badge label={SOURCE_LABELS[barrier.source]} />
-        <Badge label={barrier.dataKind === "report" ? "Submitted report" : "Fictional sample"} />
+      <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5">
+        <SourceBadge source={barrier.source} />
+        <Badge label={KIND_LABELS[barrier.dataKind ?? "sample"]} />
       </p>
-      {barrier.dataKind === "report" ? <ReportFacts barrier={barrier} /> : null}
+      {barrier.dataKind ? <ReportFacts barrier={barrier} /> : null}
       <button
         type="button"
         aria-pressed={isSelected}
@@ -94,7 +100,7 @@ function ReportFacts({ barrier }: { readonly barrier: Barrier }) {
       <dl className="grid grid-cols-[auto_1fr] gap-x-3">
         <dt className="text-muted">Location</dt>
         <dd>{barrier.locationDescription}</dd>
-        <dt className="text-muted">Submitted</dt>
+        <dt className="text-muted">{barrier.dataKind === "report" ? "Submitted" : "Labeled"}</dt>
         <dd>
           <time dateTime={barrier.reportedOn}>{barrier.reportedOn}</time>
         </dd>

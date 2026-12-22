@@ -4,15 +4,14 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { BadgeTone } from "@/components/ui/Badge";
-import { verificationDisplay, barrierSummary, type Barrier, type LngLat } from "@/lib/barriers";
 import {
-  CALIFORNIA_BOUNDS,
-  FREMONT_CENTER,
-  FREMONT_ZOOM,
-  MAX_FIT_ZOOM,
-  basemap,
-  clampToCalifornia,
-} from "@/lib/basemap";
+  SOURCE_CODES,
+  verificationDisplay,
+  barrierSummary,
+  type Barrier,
+  type LngLat,
+} from "@/lib/barriers";
+import { FREMONT_CENTER, FREMONT_ZOOM, MAX_FIT_ZOOM, basemap } from "@/lib/basemap";
 import { fetchStreets, lockBounds, streetBounds } from "@/lib/network-api";
 
 import { MapLocationSelection } from "./MapLocationSelection";
@@ -43,8 +42,10 @@ type BarrierMapProps = {
   readonly className?: string;
   /** Overlays drawn on the map, such as the legend. */
   readonly children?: ReactNode;
-  /** Opens with a 3D camera flyover of Fremont instead of framing the markers. */
+  /** Opens with a 3D camera flyover instead of framing the markers. */
   readonly isFlyover?: boolean;
+  /** City to open on. Without it the map opens on Fremont and locks to the pilot streets. */
+  readonly center?: LngLat;
   /** Selecting a marker leaves the map, so no selection highlight is drawn or keyed. */
   readonly isPreview?: boolean;
   /** Leaves the mouse wheel to the page, for maps inside a scroll-driven story. */
@@ -54,7 +55,7 @@ type BarrierMapProps = {
 const MAP_TITLE = "Accessibility barrier map";
 const BASEMAP = basemap(process.env.NEXT_PUBLIC_MAPTILER_KEY);
 // Extra room at the bottom keeps markers clear of the legend and attribution.
-const FIT_PADDING = { top: 64, right: 64, bottom: 112, left: 64 };
+export const FIT_PADDING = { top: 64, right: 64, bottom: 112, left: 64 };
 
 // Fill colour follows the status tone; the symbol inside still carries the meaning (WCAG 1.4.1).
 const MARKER_TONE_CLASSES: Record<BadgeTone, string> = {
@@ -66,6 +67,10 @@ const MARKER_TONE_CLASSES: Record<BadgeTone, string> = {
 };
 const MARKER_BASE_CLASS =
   "af-drop flex cursor-pointer items-center justify-center rounded-full border-[3px] text-base font-bold shadow-lift outline-offset-4 transition-[width,height] duration-200";
+// Drawn from an attribute so the status symbol and the source code do not read as one word.
+// The marker's accessible name carries the code as well (WCAG 2.5.3).
+const MARKER_SOURCE_CLASS =
+  "before:content-[attr(data-code)] absolute -right-2.5 -bottom-2.5 rounded border border-ink bg-surface px-1 text-[0.625rem] leading-4 text-ink";
 // Size, not `scale`: the scale property would also scale MapLibre's positioning transform
 // and push the pin off its location.
 const MARKER_SIZE_CLASS = "size-10";
@@ -79,6 +84,8 @@ const DROP_STAGGER_MS = 60;
 const DROP_MAX_PINS = 12;
 const MAX_PIXEL_RATIO = 2;
 const TILE_CACHE_ZOOM_LEVELS = 8;
+/** MapLibre's "load" waits for every tile, so one stalled request would hide the map for good. */
+export const MAP_LOAD_TIMEOUT_MS = 20_000;
 
 function styleMarker(element: HTMLElement, barrier: Barrier, isSelected: boolean): void {
   const tone = MARKER_TONE_CLASSES[verificationDisplay(barrier.state).tone];
@@ -104,15 +111,19 @@ function createMarkerElement(barrier: Barrier, index: number): HTMLButtonElement
   const symbol = document.createElement("span");
   symbol.setAttribute("aria-hidden", "true");
   symbol.textContent = verificationDisplay(barrier.state).symbol;
-  button.append(symbol);
+  const source = document.createElement("span");
+  source.setAttribute("aria-hidden", "true");
+  source.className = MARKER_SOURCE_CLASS;
+  source.dataset.code = SOURCE_CODES[barrier.source];
+  button.append(symbol, source);
   return button;
 }
 
-function prefersReducedMotion(): boolean {
+export function prefersReducedMotion(): boolean {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 }
 
-function pointBounds(points: readonly LngLat[]): [[number, number], [number, number]] {
+export function pointBounds(points: readonly LngLat[]): [[number, number], [number, number]] {
   const longitudes = points.map((point) => point.lng);
   const latitudes = points.map((point) => point.lat);
   return [
@@ -123,11 +134,12 @@ function pointBounds(points: readonly LngLat[]): [[number, number], [number, num
 
 type LoadedMap = { readonly map: MapLibreMap; readonly MarkerClass: typeof Marker };
 
-function useMapInstance(
+export function useMapInstance(
   containerRef: RefObject<HTMLDivElement | null>,
   isFlyover: boolean,
   isTilted: boolean,
   isWheelZoomOff: boolean,
+  { lng, lat }: LngLat,
 ) {
   const [loaded, setLoaded] = useState<LoadedMap | null>(null);
   const [status, setStatus] = useState<MapStatus>("loading");
@@ -136,10 +148,12 @@ function useMapInstance(
   useEffect(() => {
     let isCancelled = false;
     let instance: MapLibreMap | null = null;
+    let deadline: ReturnType<typeof setTimeout> | undefined;
     const reduceMotion = prefersReducedMotion();
 
     function fail(error: unknown): void {
       console.error("Barrier map failed to load", error);
+      clearTimeout(deadline);
       instance?.remove();
       instance = null;
       if (!isCancelled) {
@@ -159,15 +173,14 @@ function useMapInstance(
       const view = isFlyover
         ? { ...flyoverStartView(reduceMotion), maxPitch: FLYOVER_MAX_PITCH }
         : {
-            center: [FREMONT_CENTER.lng, FREMONT_CENTER.lat] as [number, number],
             zoom: FREMONT_ZOOM,
             ...(isTilted ? BROWSE_TILT : {}),
           };
       const map = new maplibre.Map({
         container,
         style: BASEMAP.styleUrl,
+        center: [lng, lat],
         ...view,
-        maxBounds: CALIFORNIA_BOUNDS,
         locale: { "Map.Title": MAP_TITLE },
         // Expanded attribution is plain inline text, so it needs no small toggle button.
         attributionControl: { compact: false },
@@ -178,31 +191,47 @@ function useMapInstance(
         scrollZoom: !isWheelZoomOff,
       });
       instance = map;
+      let hasStyle = false;
+      let isShown = false;
       map.addControl(new maplibre.NavigationControl({ visualizePitch: false }), "top-left");
       map.on("error", (event) => {
         // Before load the style itself failed; afterwards only some tiles did.
-        if (!map.loaded()) fail(event.error);
+        if (!isShown && !map.loaded()) fail(event.error);
         else if (!isCancelled) setHasTileError(true);
       });
+      function show(): void {
+        clearTimeout(deadline);
+        if (isCancelled || isShown) return;
+        isShown = true;
+        if (isFlyover) playFlyover(map, { lng, lat }, reduceMotion);
+        setLoaded({ map, MarkerClass: maplibre.Marker });
+        setStatus("ready");
+      }
+      function stopWaiting(): void {
+        // A background tab pauses drawing, so the map cannot finish there; wait until it is seen.
+        if (document.hidden) deadline = setTimeout(stopWaiting, MAP_LOAD_TIMEOUT_MS);
+        else if (hasStyle) {
+          setHasTileError(true);
+          show();
+        } else fail(new Error("The basemap style did not arrive in time."));
+      }
+      deadline = setTimeout(stopWaiting, MAP_LOAD_TIMEOUT_MS);
       map.once("style.load", () => {
+        hasStyle = true;
         addCityscape(map);
         addInteractionLayers(map);
         addDestinationLayers(map);
       });
-      map.once("load", () => {
-        if (isCancelled) return;
-        if (isFlyover) playFlyover(map, reduceMotion);
-        setLoaded({ map, MarkerClass: maplibre.Marker });
-        setStatus("ready");
-      });
+      map.once("load", show);
     }
 
     if (containerRef.current) initialise(containerRef.current).catch(fail);
     return () => {
       isCancelled = true;
+      clearTimeout(deadline);
       instance?.remove();
     };
-  }, [containerRef, isFlyover, isTilted, isWheelZoomOff]);
+  }, [containerRef, isFlyover, isTilted, isWheelZoomOff, lng, lat]);
 
   return { loaded, status, hasTileError };
 }
@@ -218,6 +247,7 @@ export function BarrierMap({
   isFlyover = false,
   isPreview = false,
   isWheelZoomOff = false,
+  center,
 }: BarrierMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const markersRef = useRef<ReadonlyMap<string, Marker>>(new Map());
@@ -227,7 +257,9 @@ export function BarrierMap({
     isFlyover,
     onLocationSelect === undefined,
     isWheelZoomOff,
+    center ?? FREMONT_CENTER,
   );
+  const isPilotMap = center === undefined;
   // The flyover owns the camera, so nothing else reframes or locks the view.
   const ownsCamera = useEffectEvent(() => isFlyover);
   const selectBarrier = useEffectEvent((id: string) => onSelect(id));
@@ -243,15 +275,14 @@ export function BarrierMap({
   });
 
   useEffect(() => {
-    if (!loaded) return;
+    if (!loaded || !isPilotMap) return;
     const controller = new AbortController();
     // The pilot network is not drawn; its extent frames the map and bounds panning.
     fetchStreets(controller.signal).then((network) => {
       if (!network || !network.lines.length || controller.signal.aborted) return;
       const streets = streetBounds(network);
       // Every map, picker included, keeps panning on the pilot area.
-      const lock = () =>
-        loaded.map.setMaxBounds(clampToCalifornia(lockBounds(streets, markerBounds())));
+      const lock = () => loaded.map.setMaxBounds(lockBounds(streets, markerBounds()));
       if (ownsCamera()) {
         // Clamping mid-flight would cut the opening camera move short; lock once it lands.
         if (loaded.map.isMoving()) loaded.map.once("moveend", lock);
@@ -262,7 +293,7 @@ export function BarrierMap({
       if (!hasMarkers()) loaded.map.fitBounds(streets, { animate: false });
     });
     return () => controller.abort();
-  }, [loaded]);
+  }, [loaded, isPilotMap]);
 
   // Markers are real buttons in DOM order: reachable with Tab, operable with Enter or Space.
   useEffect(() => {
@@ -424,7 +455,7 @@ function PlaceTag({
   );
 }
 
-function MapOverlay({
+export function MapOverlay({
   status,
   canEnterCoordinates,
 }: {

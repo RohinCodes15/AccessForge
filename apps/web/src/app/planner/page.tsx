@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CityPlanner } from "@/components/planner/CityPlanner";
 import { RepairPlanner } from "@/components/planner/RepairPlanner";
 import { AccessStory, PLANNER_ID } from "@/components/planner/AccessStory";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -26,7 +27,15 @@ export default function Page() {
       </section>
       {/* Focus target for the story's "Go to the planner" button. */}
       <div id={PLANNER_ID} tabIndex={-1} className="scroll-mt-6 outline-none">
-        <RepairPlanner />
+        <CityPlanner />
+        <section aria-labelledby="planner-compare-heading" className="mt-16">
+          <h2 id="planner-compare-heading" className="af-h2">
+            Compare methods and export
+          </h2>
+          <div className="mt-8">
+            <RepairPlanner />
+          </div>
+        </section>
       </div>
     </>
   );

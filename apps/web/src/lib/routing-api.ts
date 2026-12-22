@@ -1,6 +1,14 @@
 // Mirrors FastAPI's RouteAnalysisView (services/api/accessforge_api/routing_schemas.py).
 // Every route is a modeled path on the Fremont pilot or a synthetic network, never a safe-route determination.
-import { fetchPlan, formatNumber, type Dataset, type Network } from "./planning-api";
+import type { MultiLineString } from "geojson";
+import type { LngLat } from "./barriers";
+import {
+  fetchPlan,
+  formatNumber,
+  type CityDataset,
+  type Dataset,
+  type Network,
+} from "./planning-api";
 
 export type RouteStatus = "accessible" | "uncertain" | "no_route";
 export type RouteReason = "barrier" | "distance_or_disconnected";
@@ -65,6 +73,37 @@ export type RouteQuery = {
   readonly snapshotId?: string;
 };
 
+/** Mirrors FastAPI's StreetRouteOutcome: a route that follows the mapped streets. */
+export type StreetRouteOutcome = RouteOutcome & {
+  readonly geometry: MultiLineString | null;
+  /** Blocking barriers on the direct path that this route goes around, or that were repaired. */
+  readonly barriers_avoided: readonly RouteBarrier[];
+};
+
+export type SnappedPoint = {
+  readonly node_id: string;
+  readonly coordinates: readonly [lng: number, lat: number];
+  readonly snap_distance_m: number;
+};
+
+export type StreetRouteAnalysis = {
+  readonly snapshot_id: string;
+  readonly origin: SnappedPoint;
+  readonly destination: SnappedPoint;
+  readonly recommended_repair_ids: readonly string[];
+  readonly current: StreetRouteOutcome;
+  readonly after_repairs: StreetRouteOutcome;
+};
+
+export type StreetRouteQuery = {
+  readonly dataset: CityDataset;
+  readonly start: LngLat;
+  readonly end: LngLat;
+  readonly profile: string;
+  readonly budget: number;
+  readonly snapshotId?: string;
+};
+
 /** The network changed since the snapshot the caller expected. */
 export class StaleSnapshotError extends Error {
   constructor() {
@@ -94,22 +133,18 @@ const TOO_MANY_REQUESTS = 429;
 const NOT_FOUND = 404;
 const CONFLICT = 409;
 
-export async function fetchRouteAnalysis(
-  query: RouteQuery,
+/** GETs one route check; `isValid` rejects any body the page could not read. */
+async function getRoute<T>(
+  path: string,
+  params: URLSearchParams,
   signal: AbortSignal,
-): Promise<RouteAnalysis> {
-  const params = new URLSearchParams({
-    dataset: query.dataset,
-    origin: query.origin,
-    destination: query.destination,
-    profile: query.profile,
-    budget: String(query.budget),
-    ...(query.snapshotId ? { snapshot_id: query.snapshotId } : {}),
-  });
+  notFound: string,
+  isValid: (value: unknown) => value is T,
+): Promise<T> {
   let response: Response;
   try {
     const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
-    response = await fetch(`/api/routing/analysis?${params}`, {
+    response = await fetch(`/api/routing/${path}?${params}`, {
       signal: AbortSignal.any([signal, timeout]),
       cache: "no-store",
     });
@@ -119,8 +154,7 @@ export async function fetchRouteAnalysis(
   }
   if (response.status === TOO_MANY_REQUESTS)
     throw new Error("Too many route checks. Wait a minute before trying again.");
-  if (response.status === NOT_FOUND)
-    throw new Error("That start, end or profile is not in this demonstration network.");
+  if (response.status === NOT_FOUND) throw new Error(notFound);
   if (response.status === CONFLICT) throw new StaleSnapshotError();
   if (!response.ok)
     throw new Error("The route service could not complete this check. Please try again.");
@@ -134,8 +168,50 @@ export async function fetchRouteAnalysis(
     throw unreadable;
   }
   const data = isRecord(body) ? body.data : undefined;
-  if (!isRouteAnalysis(data)) throw unreadable;
+  if (!isValid(data)) throw unreadable;
   return data;
+}
+
+export function fetchRouteAnalysis(query: RouteQuery, signal: AbortSignal): Promise<RouteAnalysis> {
+  const params = new URLSearchParams({
+    dataset: query.dataset,
+    origin: query.origin,
+    destination: query.destination,
+    profile: query.profile,
+    budget: String(query.budget),
+    ...(query.snapshotId ? { snapshot_id: query.snapshotId } : {}),
+  });
+  return getRoute(
+    "analysis",
+    params,
+    signal,
+    "That start, end or profile is not in this demonstration network.",
+    isRouteAnalysis,
+  );
+}
+
+/** Routes between any two points on a city's real streets, before and after its plan's repairs. */
+export function fetchStreetRoute(
+  query: StreetRouteQuery,
+  signal: AbortSignal,
+): Promise<StreetRouteAnalysis> {
+  const params = new URLSearchParams({
+    dataset: query.dataset,
+    origin_lat: String(query.start.lat),
+    origin_lon: String(query.start.lng),
+    destination_lat: String(query.end.lat),
+    destination_lon: String(query.end.lng),
+    profile: query.profile,
+    budget: String(query.budget),
+    ...(query.snapshotId ? { snapshot_id: query.snapshotId } : {}),
+  });
+  return getRoute(
+    "city-analysis",
+    params,
+    signal,
+    "No mapped street is close enough to one of your points. Pick a point nearer a street.",
+    isStreetRouteAnalysis,
+  );
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -172,6 +248,31 @@ function isRouteAnalysis(value: unknown): value is RouteAnalysis {
   );
 }
 
+function isSnappedPoint(value: unknown): boolean {
+  return isRecord(value) && typeof value.snap_distance_m === "number";
+}
+
+function isStreetOutcome(value: unknown): boolean {
+  return (
+    isOutcome(value) &&
+    isRecord(value) &&
+    Array.isArray(value.barriers_avoided) &&
+    (value.geometry === null ||
+      (isRecord(value.geometry) && Array.isArray(value.geometry.coordinates)))
+  );
+}
+
+function isStreetRouteAnalysis(value: unknown): value is StreetRouteAnalysis {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.recommended_repair_ids) &&
+    isSnappedPoint(value.origin) &&
+    isSnappedPoint(value.destination) &&
+    isStreetOutcome(value.current) &&
+    isStreetOutcome(value.after_repairs)
+  );
+}
+
 /** Origins, destinations and profiles the demonstration network supports. */
 export async function fetchLocations(dataset: Dataset, signal: AbortSignal): Promise<Network> {
   const plan = await fetchPlan(dataset, 0, signal);
@@ -199,7 +300,7 @@ export function describeOutcome(outcome: RouteOutcome, label: string, thresholdM
     return `${label}: ${route}, ${barrierCount(outcome)}. Not checked on site.`;
   }
   if (outcome.status === "uncertain")
-    return `${label}: a modeled route exists only if unverified barriers are absent. ${barrierCount(outcome)} among verified barriers. Not checked on site.`;
+    return `${label}: a modeled route exists only if unverified barriers are absent. ${barrierCount(outcome)}. Not checked on site.`;
   if (outcome.reason === "barrier")
     return `${label}: no modeled route. Recorded barriers block every path.`;
   return `${label}: no modeled route within ${formatNumber(thresholdM)} m.`;

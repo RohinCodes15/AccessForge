@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.0.0",
+  "last_updated": "2026-12-21",
+  "cities": {
+    "washington_dc": {
+      "city": "Washington, DC",
+      "places": [
+        {
+          "category": "hospital",
+          "name": "The George Washington University Hospital",
+          "address": "900 23rd St NW, Washington, DC 20037",
+          "latitude": 38.9012,
+          "longitude": -77.0506,
+          "official_site": "https://gwhospital.com/about/contact-us/"
+        },
+        {
+          "category": "transit_station",
+          "name": "Washington Union Station",
+          "address": "50 Massachusetts Ave NE, Washington, DC 20002",
+          "latitude": 38.897,
+          "longitude": -77.006,
+          "official_site": "https://www.amtrak.com/stations/was"
+        },
+        {
+          "category": "library",
+          "name": "Martin Luther King Jr. Memorial Library",
+          "address": "901 G St NW, Washington, DC 20001",
+          "latitude": 38.8986,
+          "longitude": -77.0247,
+          "official_site": "https://www.dclibrary.org/plan-visit/martin-luther-king-jr-memorial-library"
+        },
+        {
+          "category": "school",
+          "name": "School Without Walls High School",
+          "address": "2130 G St NW, Washington, DC 20037",
+          "latitude": 38.8997,
+          "longitude": -77.0481,
+          "official_site": "https://profiles.dcps.dc.gov/"
+        }
+      ]
+    },
+    "seattle": {
+      "city": "Seattle, WA",
+      "places": [
+        {
+          "category": "hospital",
+          "name": "Harborview Medical Center",
+          "address": "325 9th Ave, Seattle, WA 98104",
+          "latitude": 47.603963,
+          "longitude": -122.324116,
+          "official_site": "https://www.uwmedicine.org/locations/harborview-medical-center"
+        },
+        {
+          "category": "transit_station",
+          "name": "King Street Station",
+          "address": "303 S Jackson St, Seattle, WA 98104",
+          "latitude": 47.598317,
+          "longitude": -122.329848,
+          "official_site": "https://www.seattle.gov/transportation/projects-and-programs/programs/transit-program/king-street-station"
+        },
+        {
+          "category": "library",
+          "name": "Seattle Public Library - Central Library",
+          "address": "1000 Fourth Ave, Seattle, WA 98104",
+          "latitude": 47.606485,
+          "longitude": -122.332968,
+          "official_site": "https://www.spl.org/hours-and-locations/central-library"
+        },
+        {
+          "category": "school",
+          "name": "Garfield High School",
+          "address": "400 23rd Ave, Seattle, WA 98122",
+          "latitude": 47.605011,
+          "longitude": -122.301831,
+          "official_site": "https://garfieldhs.seattleschools.org/"
+        }
+      ]
+    },
+    "fremont": {
+      "city": "Fremont, CA",
+      "places": [
+        {
+          "category": "hospital",
+          "name": "Washington Health",
+          "address": "2000 Mowry Ave, Fremont, CA 94538",
+          "latitude": 37.5575,
+          "longitude": -121.9781,
+          "official_site": "https://www.washingtonhealth.com/services/primary-care/"
+        },
+        {
+          "category": "transit_station",
+          "name": "Fremont BART Station",
+          "address": "2000 BART Way, Fremont, CA 94536",
+          "latitude": 37.557489,
+          "longitude": -121.97662,
+          "official_site": "https://www.bart.gov/stations/frmt"
+        },
+        {
+          "category": "library",
+          "name": "Fremont Main Library",
+          "address": "2400 Stevenson Blvd, Fremont, CA 94538",
+          "latitude": 37.551,
+          "longitude": -121.9711,
+          "official_site": "https://aclibrary.org/locations/frm/"
+        },
+        {
+          "category": "school",
+          "name": "Washington High School",
+          "address": "38442 Fremont Blvd, Fremont, CA 94536",
+          "latitude": 37.5528,
+          "longitude": -121.9948,
+          "official_site": "https://fremontunified.org/washington/about/office/"
+        }
+      ]
+    }
+  }
+}

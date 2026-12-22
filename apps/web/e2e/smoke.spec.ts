@@ -37,6 +37,18 @@ for (const width of VIEWPORT_WIDTHS) {
   });
 }
 
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("says why the map and reports stay on Loading", async ({ page }) => {
+    await page.goto("/barriers");
+
+    await expect(
+      page.getByText(/maps, reports, and planning tools need JavaScript/i),
+    ).toBeVisible();
+  });
+});
+
 test.describe("desktop navigation", () => {
   test.use({ viewport: { width: DESKTOP_WIDTH, height: VIEWPORT_HEIGHT } });
 

@@ -91,7 +91,32 @@ def compute_snapshot(
                 if budget > 0
             }
         )
-    return PilotSnapshot(pilot, MappingProxyType(weighted), MappingProxyType(plans))
+    return PilotSnapshot(
+        pilot,
+        _located(weighted, pilot.coordinates),
+        _located(plans, pilot.coordinates),
+    )
+
+
+def _located(
+    plans: Mapping[float, PlanView], lng_lat: Mapping[str, tuple[float, float]]
+) -> Mapping[float, PlanView]:
+    return MappingProxyType(
+        {budget: _with_lng_lat(plan, lng_lat) for budget, plan in plans.items()}
+    )
+
+
+def _with_lng_lat(
+    plan: PlanView, lng_lat: Mapping[str, tuple[float, float]]
+) -> PlanView:
+    nodes = tuple(
+        node.model_copy(update=dict(zip(("lng", "lat"), lng_lat[node.id], strict=True)))
+        if node.id in lng_lat
+        else node
+        for node in plan.network.nodes
+    )
+    network = plan.network.model_copy(update={"nodes": nodes})
+    return plan.model_copy(update={"network": network})
 
 
 class _Refresher:
@@ -224,6 +249,7 @@ def pilot_plan(
         ).model_copy(
             update={"barriers_as_of": next(iter(plans.values())).barriers_as_of}
         )
+        plan = _with_lng_lat(plan, pilot.coordinates)
         with snapshot.custom_lock:
             plan = snapshot.custom_plans.setdefault(key, plan)
             if len(snapshot.custom_plans) > CUSTOM_BUDGET_CACHE_SIZE:

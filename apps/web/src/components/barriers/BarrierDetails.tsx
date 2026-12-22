@@ -2,6 +2,7 @@
 
 import { AnimatePresence, m, useIsPresent } from "motion/react";
 import { useState, type ReactNode } from "react";
+import { SourceBadge } from "./SourceBadge";
 import { EvidenceProvenanceList } from "./EvidenceProvenanceList";
 import { BellButton } from "@/components/ui/BellButton";
 import { isWatched, setWatched } from "@/lib/watched-barriers";
@@ -13,12 +14,16 @@ import {
 import { Badge } from "@/components/ui/Badge";
 import {
   BARRIER_TYPE_LABELS,
-  SOURCE_LABELS,
   verificationDisplay,
   severityLabel,
   type Barrier,
 } from "@/lib/barriers";
 
+const KIND_LABELS = {
+  report: "Submitted report · not an official inspection",
+  imported: "Imported label · not an official inspection",
+  sample: "Fictional sample",
+} as const;
 const HEADING_ID = "barrier-details-heading";
 const SLIDE_PX = 12;
 
@@ -116,21 +121,13 @@ function BarrierFacts({ barrier }: { readonly barrier: Barrier }) {
   const facts: readonly (readonly [string, string])[] = [
     ["Type", BARRIER_TYPE_LABELS[barrier.type]],
     ["Severity", severityLabel(barrier.severity)],
-    ["Source", SOURCE_LABELS[barrier.source]],
     ["Reported", barrier.reportedOn],
   ];
   return (
     <>
       <p className="mt-3 flex flex-wrap gap-2">
         <Badge label={`${state.symbol} ${state.label}`} tone={state.tone} />
-        <Badge
-          label={
-            barrier.dataKind === "report"
-              ? "Submitted report · not an official inspection"
-              : "Fictional sample"
-          }
-          tone="warning"
-        />
+        <Badge label={KIND_LABELS[barrier.dataKind ?? "sample"]} tone="warning" />
       </p>
       <WatchToggle barrierId={barrier.id} />
       <p className="mt-3 rounded-lg bg-canvas px-3 py-2 text-sm text-ink">{state.explanation}</p>
@@ -141,15 +138,19 @@ function BarrierFacts({ barrier }: { readonly barrier: Barrier }) {
             <dd className="text-ink">{value}</dd>
           </div>
         ))}
+        <div>
+          <dt className="text-xs font-semibold tracking-wide text-muted uppercase">Source</dt>
+          <dd>
+            <SourceBadge source={barrier.source} />
+          </dd>
+        </div>
         <div className="col-span-2">
           <dt className="text-xs font-semibold tracking-wide text-muted uppercase">Location</dt>
           <dd className="break-words text-ink">{barrier.locationDescription}</dd>
         </div>
       </dl>
       <p className="mt-4 whitespace-pre-wrap break-words text-ink">{barrier.description}</p>
-      {barrier.dataKind === "report" ? (
-        <EvidenceProvenanceList evidence={barrier.evidence ?? []} />
-      ) : null}
+      {barrier.dataKind ? <EvidenceProvenanceList evidence={barrier.evidence ?? []} /> : null}
     </>
   );
 }

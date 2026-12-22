@@ -24,6 +24,11 @@ Summary of changes implemented across the `week/` branches (`week/claude`, `week
 - **Scalable planner:** Deadline-limited marginal-gain greedy solver for larger networks, with synthetic benchmarks documented in `docs/engine/SCALABLE_PLANNER_BENCHMARK.md` (`[X3]`; end-to-end PostGIS timings for real city databases remain unmeasured).
 - **Real-street route analysis:** `services/api/accessforge_api/street_routes.py` snaps geographic start/end points (within 200 m) onto the active city network snapshot to compare before/after routes against the recommended repair plan (`[X4]`).
 
+- **Equity weighting and dollar budgets:** Plans can favor repairs near priority services (`[X5]`), and the API prices repairs and takes budgets in modeled US dollars (`[X6]`).
+
+## Photo reports (`week/gemini`, `week/claude`)
+- **Upload API:** `POST /reports/photo` strips metadata; only reviewers can open a photo (`[A6]`).
+- **Report form:** Phone camera, on-device resize, and an optional on-device type and severity suggestion that is often wrong (`[C6]`; measured in `apps/web/public/models/README.md`).
+
 ## Not in this week's branches
 - **Arbitrary any-city picker:** City selection is currently limited to `dc`, `seattle`, and `fremont`.
-- **Equity weighting / equity-targeted planning:** Not implemented on any `week/` branch.

@@ -32,7 +32,11 @@ describe("content security policy", () => {
     ]);
     const others = [...directives].filter(([name]) => name !== "connect-src");
     expect(others.flatMap(([, values]) => values).join(" ")).not.toMatch(/https?:/);
-    expect(CONTENT_SECURITY_POLICY).not.toContain("unsafe-eval");
+    expect(directives.get("script-src")).toEqual([
+      "'self'",
+      "'unsafe-inline'",
+      "'wasm-unsafe-eval'",
+    ]);
   });
 
   it("allows eval only for the development server, where React's error overlay needs it", () => {

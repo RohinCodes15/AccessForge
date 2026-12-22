@@ -33,7 +33,7 @@ describe("demo report validation", () => {
       expect(parseLocation(lat, lng)).toBeNull();
     }
   });
-  it("allows any optional photo format up to 5 MiB", () => {
+  it("allows any optional photo format up to 25 MiB", () => {
     expect(photoError(undefined)).toBeUndefined();
     for (const type of ["image/jpeg", "image/png", "image/webp", "image/heic", "image/avif", ""]) {
       expect(photoError(new File(["photo"], "photo", { type }))).toBeUndefined();
@@ -45,7 +45,7 @@ describe("demo report validation", () => {
       photoError(
         new File([new Uint8Array(MAX_PHOTO_BYTES + 1)], "photo.png", { type: "image/png" }),
       ),
-    ).toMatch(/5 MiB/);
+    ).toMatch(/25 MiB/);
     expect(photoError(new File(["<svg/>"], "photo.svg", { type: "image/svg+xml" }))).toMatch(
       /photo file/,
     );

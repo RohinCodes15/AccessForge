@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axeViolations } from "@/test/axe";
 import { fakeMapControl, resetFakeMaplibre } from "@/test/fake-maplibre";
+import { cleanPhoto } from "@/lib/photo";
+import { suggestFromPhoto } from "@/lib/photo-model";
 import { MAX_PHOTO_BYTES } from "@/lib/report";
 import { ReportForm } from "./ReportForm";
 
@@ -13,10 +15,18 @@ vi.mock("@/lib/network-api", async (original) => ({
   fetchStreets: () => Promise.resolve(null),
 }));
 
+// jsdom cannot decode images or run the model; photo.spec.ts covers both in a real browser.
+vi.mock("@/lib/photo", () => ({ cleanPhoto: vi.fn() }));
+vi.mock("@/lib/photo-model", () => ({ suggestFromPhoto: vi.fn() }));
+
+const CLEANED = new Blob(["cleaned"], { type: "image/jpeg" });
+const GUESS = { type: "surface_problem", severity: 4, confidence: 0.72 } as const;
 const REPORT_ID = "9b647da6-eae7-47f5-9e14-e5331217cffa";
 
 beforeEach(() => {
   resetFakeMaplibre();
+  vi.mocked(cleanPhoto).mockReset().mockResolvedValue(CLEANED);
+  vi.mocked(suggestFromPhoto).mockReset().mockResolvedValue(GUESS);
   vi.stubGlobal(
     "fetch",
     vi.fn().mockResolvedValue(
@@ -42,6 +52,16 @@ async function loadedForm() {
   act(() => map.emit("load"));
   return { ...view, map };
 }
+
+async function addPhoto(user = userEvent.setup()) {
+  await user.upload(
+    screen.getByLabelText("Photo (optional)"),
+    new File(["original with GPS"], "walkway.jpg", { type: "image/jpeg" }),
+  );
+  await screen.findByAltText("Preview of selected photo");
+  return user;
+}
+const sentForm = () => vi.mocked(fetch).mock.calls[0][1]!.body as FormData;
 
 async function fillRequired() {
   const user = userEvent.setup();
@@ -164,7 +184,7 @@ describe("ReportForm", () => {
       screen.getByLabelText("Photo (optional)"),
       new File(["photo"], "walkway.png", { type: "image/png" }),
     );
-    expect(screen.getByAltText("Preview of selected photo")).toHaveAttribute(
+    expect(await screen.findByAltText("Preview of selected photo")).toHaveAttribute(
       "src",
       "blob:local-preview",
     );
@@ -175,6 +195,7 @@ describe("ReportForm", () => {
       screen.getByLabelText("Photo (optional)"),
       new File(["another"], "another.png", { type: "image/png" }),
     );
+    await screen.findByAltText("Preview of selected photo");
     unmount();
     expect(URL.revokeObjectURL).toHaveBeenCalledTimes(2);
   });
@@ -189,7 +210,7 @@ describe("ReportForm", () => {
       screen.getByLabelText("Photo (optional)"),
       new File(["photo"], "walkway.png", { type: "image/png" }),
     );
-    expect(photoItem).toHaveAccessibleName("Photo (optional), added");
+    await waitFor(() => expect(photoItem).toHaveAccessibleName("Photo (optional), added"));
     expect(checklist).toHaveTextContent("0 of 4 ready");
     await user.click(screen.getByRole("button", { name: "Remove photo" }));
     expect(photoItem).toHaveAccessibleName("Photo (optional), not added");
@@ -210,6 +231,8 @@ describe("ReportForm", () => {
     expect(screen.getByRole("status", { name: "Report submitted" })).toBeInTheDocument();
   });
   it("rejects oversized files and image decode failures", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(cleanPhoto).mockRejectedValue(new Error("not an image"));
     await loadedForm();
     const photo = screen.getByLabelText("Photo (optional)");
     fireEvent.change(photo, {
@@ -219,12 +242,123 @@ describe("ReportForm", () => {
         ],
       },
     });
-    expect(screen.getByText(/Choose a photo no larger than 5 MiB/)).toBeInTheDocument();
+    expect(screen.getByText(/Choose a photo no larger than 25 MiB/)).toBeInTheDocument();
     fireEvent.change(photo, {
       target: { files: [new File(["not an image"], "broken.jpg", { type: "image/jpeg" })] },
     });
-    fireEvent.error(screen.getByAltText("Preview of selected photo"));
-    expect(screen.getByText(/could not be opened as a photo/)).toBeInTheDocument();
+    expect(await screen.findByText(/could not be opened as a photo/)).toBeInTheDocument();
+  });
+  it("offers the phone camera and uses the photo it takes", async () => {
+    await loadedForm();
+    const camera = screen.getByTestId("camera-input");
+    expect(camera).toHaveAttribute("capture", "environment");
+    const open = vi.spyOn(camera, "click").mockImplementation(() => {});
+    await userEvent.setup().click(screen.getByRole("button", { name: "Take a photo" }));
+    expect(open).toHaveBeenCalledOnce();
+
+    fireEvent.change(camera, {
+      target: { files: [new File(["shot"], "image.jpg", { type: "image/jpeg" })] },
+    });
+
+    expect(await screen.findByAltText("Preview of selected photo")).toBeInTheDocument();
+  });
+  it("sends the cleaned photo, the reporter's changes and the model's own guess", async () => {
+    await loadedForm();
+    const user = await addPhoto();
+    expect(suggestFromPhoto).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Suggest type and severity" }));
+
+    expect(
+      await screen.findByText(/Modeled guess: Broken or uneven surface \(72% match\)/),
+    ).toHaveTextContent("severity 4 of 5. Filled in below. Change anything that is wrong.");
+    expect(suggestFromPhoto).toHaveBeenCalledWith(CLEANED);
+    expect(screen.getByRole("radio", { name: "Broken or uneven surface" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "4" })).toBeChecked();
+    await fillRequired(); // Changes the type to Obstruction and the severity to 3.
+    await user.click(screen.getByRole("button", { name: "Submit report" }));
+
+    expect(await screen.findByRole("status", { name: "Report submitted" })).toHaveTextContent(
+      "Only reviewers can open your photo.",
+    );
+    expect(vi.mocked(fetch).mock.calls[0][0]).toBe("/api/reports/photo");
+    const { photo, ...fields } = Object.fromEntries(sentForm());
+    expect(await (photo as File).text()).toBe("cleaned");
+    expect(fields).toEqual({
+      type: "obstruction",
+      severity: "3",
+      description: "Fictional blocked walkway",
+      latitude: "37.5485",
+      longitude: "-121.9886",
+      suggested_type: "surface_problem",
+      suggested_severity: "4",
+      suggested_confidence: "0.72",
+    });
+  });
+  it("keeps choices already made until the reporter asks for the guess", async () => {
+    await loadedForm();
+    const user = await fillRequired();
+    await addPhoto(user);
+    await user.click(screen.getByRole("button", { name: "Suggest type and severity" }));
+
+    expect(await screen.findByText(/Your own choices were kept/)).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Obstruction" })).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Use this guess instead" }));
+    expect(screen.getByRole("radio", { name: "Broken or uneven surface" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "4" })).toBeChecked();
+  });
+  it("marks a photo sent without a guess as confidence 0", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(suggestFromPhoto).mockRejectedValue(new Error("no WebAssembly"));
+    await loadedForm();
+    const user = await fillRequired();
+    await addPhoto(user);
+    await user.click(screen.getByRole("button", { name: "Suggest type and severity" }));
+    expect(await screen.findByText(/could not run on this device/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Submit report" }));
+
+    await screen.findByRole("status", { name: "Report submitted" });
+    expect(Object.fromEntries(sentForm())).toMatchObject({
+      suggested_type: "obstruction",
+      suggested_severity: "3",
+      suggested_confidence: "0",
+    });
+  });
+  it("lets the report go without the photo when the service refuses it", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response("", { status: 413 }));
+    await loadedForm();
+    const user = await fillRequired();
+    await addPhoto(user);
+    await user.click(screen.getByRole("button", { name: "Submit report" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Remove the photo to send");
+
+    await user.click(screen.getByRole("button", { name: "Remove photo" }));
+    await user.click(screen.getByRole("button", { name: "Submit report" }));
+
+    await screen.findByRole("status", { name: "Report submitted" });
+    expect(vi.mocked(fetch).mock.calls[1][0]).toBe("/api/reports");
+  });
+  it("does not submit without a photo that is still being prepared", async () => {
+    let finish!: (photo: Blob) => void;
+    vi.mocked(cleanPhoto).mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    await loadedForm();
+    const user = await fillRequired();
+    await user.upload(
+      screen.getByLabelText("Photo (optional)"),
+      new File(["slow"], "slow.jpg", { type: "image/jpeg" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Submit report" }));
+    expect(fetch).not.toHaveBeenCalled();
+
+    await act(async () => finish(CLEANED));
+    await user.click(screen.getByRole("button", { name: "Submit report" }));
+    expect(vi.mocked(fetch).mock.calls[0][0]).toBe("/api/reports/photo");
+  });
+  it("has no detectable axe violations with a photo and a guess", async () => {
+    const { container } = await loadedForm();
+    const user = await addPhoto();
+    await user.click(screen.getByRole("button", { name: "Suggest type and severity" }));
+    await screen.findByText(/Modeled guess/);
+    expect(await axeViolations(container)).toEqual([]);
   });
   it("has no detectable axe violations before or after validation", async () => {
     const { container } = await loadedForm();

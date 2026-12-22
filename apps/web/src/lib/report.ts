@@ -1,7 +1,8 @@
 import { BARRIER_TYPES, type LngLat } from "./barriers";
 
 export const MAX_DESCRIPTION_LENGTH = 2000;
-export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+// The original, before it is shrunk on the device; phone cameras often pass 5 MiB.
+export const MAX_PHOTO_BYTES = 25 * 1024 * 1024;
 export const PHOTO_ACCEPT = "image/*";
 export type ReportDraft = {
   readonly type: string;
@@ -40,11 +41,11 @@ export function validateReport(draft: ReportDraft): ReportErrors {
 
 export function photoError(file: File | undefined): string | undefined {
   if (!file) return undefined;
-  // Empty type: some OSes report none for HEIC/RAW; the preview's decode check catches non-images.
+  // Empty type: some OSes report none for HEIC/RAW; redrawing the photo catches non-images.
   const isPhoto =
     file.type === "" || (file.type.startsWith("image/") && file.type !== "image/svg+xml");
   if (!isPhoto) return "Choose a photo file.";
   if (file.size === 0) return "This photo is empty. Choose another file.";
-  if (file.size > MAX_PHOTO_BYTES) return "Choose a photo no larger than 5 MiB.";
+  if (file.size > MAX_PHOTO_BYTES) return "Choose a photo no larger than 25 MiB.";
   return undefined;
 }

@@ -24,7 +24,7 @@ The browser requests same-origin `/api/reports`; Next proxies only that path to 
 
 `/barriers` fetches reports with server-side type/status filters and 20-item pages. Both map and accessible list show the current page. Selecting either fetches report details. Loading, empty, failure, and retry states are announced. Filter/page changes cancel stale reads. Fictional samples require explicit selection and never replace failed live requests. The map still uses a fictional street background; report markers use submitted coordinates and fit into view. It is not a navigation map.
 
-Optional photos remain device-only previews: JPEG/PNG/WebP up to 5 MiB. They are never included in submissions. No uploads, authentication, or verification transitions were added.
+Optional photos (up to 25 MiB) are redrawn on the device without metadata, then sent to `POST /reports/photo`. An optional on-device model suggests a type and severity; see `public/models/README.md`.
 
 Integration tests intercept HTTP at the fetch/browser boundary to check the real UI and wire contract. They do not prove PostGIS persistence; that requires the API's real-database suite. Automated axe checks cover live reports and existing responsive pages; manual screen-reader verification remains a release requirement.
 

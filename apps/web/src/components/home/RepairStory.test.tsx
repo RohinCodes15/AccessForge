@@ -16,6 +16,14 @@ describe("RepairStory", () => {
     expect(screen.getByText(/illustration, not a map or a real result/i)).toBeInTheDocument();
   });
 
+  test("draws the figure without loose text that reads as stray labels", () => {
+    // Arrange & Act
+    render(<RepairStory />);
+
+    // Assert
+    expect(screen.getByRole("img", { name: /blocked at the first corner/i }).textContent).toBe("");
+  });
+
   test("explains that one repair alone opens nothing", async () => {
     // Arrange
     const user = userEvent.setup();

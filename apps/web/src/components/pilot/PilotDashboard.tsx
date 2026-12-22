@@ -222,7 +222,7 @@ export function PilotDashboard({ feedbackEmail }: { readonly feedbackEmail: stri
             <Link href="/barriers" className="font-semibold text-accent underline">
               barrier map and list
             </Link>
-            . Reports are anonymous; no names, contact details, or photos are stored.
+            . Reports are anonymous; no names or contact details are stored.
           </dd>
         </dl>
       </section>

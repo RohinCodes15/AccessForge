@@ -1,28 +1,40 @@
 "use client";
 
 import { m } from "motion/react";
-import { useEffect, useRef, useState, type DragEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+  type ReactNode,
+} from "react";
 import { MOTION_DURATION_S, MOTION_EASE_ENTER } from "@/components/motion/motion-tokens";
+import { cleanPhoto } from "@/lib/photo";
 import { photoError, PHOTO_ACCEPT } from "@/lib/report";
 import { FieldError } from "./ReportField";
 
 type Props = {
   readonly error?: string;
   readonly onError: (error: string | undefined) => void;
-  readonly onPhotoChange: (hasPhoto: boolean) => void;
+  /** The cleaned photo to send, or null while there is none. */
+  readonly onPhotoChange: (photo: Blob | null) => void;
+  readonly onPreparing: (isPreparing: boolean) => void;
+  readonly children?: ReactNode;
 };
 
 type Preview = { url: string; name: string };
 
 const PREVIEW_START_SCALE = 0.96;
+const FILE_CLASS =
+  "min-h-11 max-w-full text-sm text-ink file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-lg file:border file:border-control file:bg-surface file:px-4 file:font-semibold file:text-ink hover:file:border-ink";
 
-export function PhotoField({ error, onError, onPhotoChange }: Props) {
+export function PhotoField({ error, onError, onPhotoChange, onPreparing, children }: Props) {
   const input = useRef<HTMLInputElement>(null);
-  const [preview, setPreviewState] = useState<Preview | null>(null);
-  function setPreview(next: Preview | null) {
-    setPreviewState(next);
-    onPhotoChange(next !== null);
-  }
+  const camera = useRef<HTMLInputElement>(null);
+  const latest = useRef(0);
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [isPreparing, setIsPreparing] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   useEffect(
     () => () => {
@@ -30,28 +42,52 @@ export function PhotoField({ error, onError, onPhotoChange }: Props) {
     },
     [preview],
   );
-  function choose(file: File | undefined) {
+  function prepare(isBusy: boolean) {
+    setIsPreparing(isBusy);
+    onPreparing(isBusy);
+  }
+  function clear() {
+    latest.current += 1; // A photo still being prepared must not come back.
     setPreview(null);
-    const error = photoError(file);
-    onError(error);
-    if (!file || error) return;
+    onPhotoChange(null);
+    prepare(false);
+  }
+  async function choose(file: File | undefined) {
+    clear();
+    const problem = photoError(file);
+    onError(problem);
+    if (!file || problem) return;
+    const id = latest.current;
+    prepare(true);
     try {
-      setPreview({ url: URL.createObjectURL(file), name: file.name });
-    } catch {
-      onError("This photo could not be previewed. Choose another file.");
+      const photo = await cleanPhoto(file);
+      if (id !== latest.current) return;
+      setPreview({ url: URL.createObjectURL(photo), name: file.name });
+      onPhotoChange(photo);
+    } catch (reason) {
+      if (id !== latest.current) return;
+      console.error("Photo could not be prepared", reason);
+      onError("This file could not be opened as a photo. Choose another file.");
     }
+    prepare(false);
+  }
+  function chooseFrom(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    // Lets the same file be chosen again, and keeps the two inputs from both looking filled.
+    event.target.value = "";
+    // Closing the camera without a photo keeps the current one.
+    if (file) void choose(file);
   }
   function remove() {
-    setPreview(null);
+    clear();
     onError(undefined);
-    if (input.current) input.current.value = "";
     input.current?.focus();
   }
   // Dropping is a shortcut for pointer users; the file input stays the accessible way in.
   function drop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
     setIsDragging(false);
-    choose(event.dataTransfer.files[0]);
+    void choose(event.dataTransfer.files[0]);
   }
   return (
     <div>
@@ -59,8 +95,8 @@ export function PhotoField({ error, onError, onPhotoChange }: Props) {
         Photo (optional)
       </label>
       <p id="photo-help" className="mt-1 text-sm text-muted">
-        Any photo format your browser can open; up to 5 MiB. Previewed only on this device, never
-        uploaded. Avoid faces, addresses, and other personal information.
+        Up to 25 MiB. Your device shrinks the photo and removes its location data before sending.
+        Only reviewers can open it. Avoid faces, number plates, and other personal information.
       </p>
       <div
         onDragOver={(event) => {
@@ -94,16 +130,36 @@ export function PhotoField({ error, onError, onPhotoChange }: Props) {
           id="report-photo"
           type="file"
           accept={PHOTO_ACCEPT}
-          onChange={(event) => choose(event.target.files?.[0])}
-          className="min-h-11 max-w-full text-sm text-ink file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-lg file:border file:border-control file:bg-surface file:px-4 file:font-semibold file:text-ink hover:file:border-ink"
+          onChange={chooseFrom}
+          className={FILE_CLASS}
           aria-invalid={Boolean(error)}
           aria-describedby={`photo-help${error ? " report-photo-error" : ""}`}
         />
-        <span aria-hidden="true" className="text-sm text-muted">
+        {/* On a phone `capture` opens the back camera; elsewhere it is one more file button. */}
+        <button
+          type="button"
+          className="af-button-secondary pointer-fine:hidden"
+          onClick={() => camera.current?.click()}
+        >
+          Take a photo
+        </button>
+        <input
+          ref={camera}
+          type="file"
+          accept={PHOTO_ACCEPT}
+          capture="environment"
+          hidden
+          data-testid="camera-input"
+          onChange={chooseFrom}
+        />
+        <span aria-hidden="true" className="text-sm text-muted pointer-coarse:hidden">
           or drop a photo here
         </span>
       </div>
       <FieldError id="report-photo-error" error={error} />
+      <p role="status" className="text-sm text-muted">
+        {isPreparing ? "Preparing the photo…" : ""}
+      </p>
       {/* Entrance only: a removed photo leaves at once, so its revoked URL is never shown. */}
       {preview ? (
         <m.figure
@@ -119,14 +175,11 @@ export function PhotoField({ error, onError, onPhotoChange }: Props) {
             src={preview.url}
             alt="Preview of selected photo"
             className="max-h-64 max-w-full rounded-xl object-contain shadow-card"
-            onError={() => {
-              setPreview(null);
-              onError("This file could not be opened as a photo. Choose another file.");
-            }}
           />
           <figcaption className="mt-1 text-sm break-all text-muted">{preview.name}</figcaption>
         </m.figure>
       ) : null}
+      {preview ? children : null}
       {preview || error ? (
         <button type="button" onClick={remove} className="af-button-secondary mt-2">
           Remove photo

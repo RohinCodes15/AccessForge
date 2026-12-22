@@ -19,6 +19,7 @@ const NAV_ICONS: Record<string, readonly string[]> = {
   ],
   "/report": ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M12 8v8M8 12h8"],
   "/trips": ["M5 7h12l-3-3m3 3-3 3M19 17H7l3-3m-3 3 3 3"],
+  "/city/fremont": ["M3 21h18", "M5 21V8l6-3v16M11 10h8v11", "M8 11v0M8 15v0M15 14v0M15 17v0"],
   "/verify": ["M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z", "M9 12l2 2 4-4"],
   "/planner": ["M9 3h6v3H9z", "M7 4.5H5v16.5h14V4.5h-2", "M9 13l2 2 4-4"],
   "/routes": [

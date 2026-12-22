@@ -10,7 +10,7 @@ A route is usable only if every piece of it is. Repair lists that rank barriers 
 
 ## Status (2026-12-21)
 
-The table below reflects features implemented across the `week/` branches (`week/claude`, `week/codex`, `week/gemini`, `week/gemini-app`). See [docs/PATCH_NOTES.md](docs/PATCH_NOTES.md) for the weekly changelog.
+The table below reflects the `week/` branches (`week/claude`, `week/codex`, `week/gemini`, `week/gemini-app`), merged into `main`. The live site can be older; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). See [docs/PATCH_NOTES.md](docs/PATCH_NOTES.md) for the weekly changelog.
 
 | | |
 |---|---|
@@ -21,7 +21,9 @@ The table below reflects features implemented across the `week/` branches (`week
 | Real-street route analysis | Working. Snaps geographic points onto the active city network snapshot to compare routes before and after planned repairs |
 | Pilot dashboard: counts by status and type, CSV, anonymous feedback form | Working |
 | Multi-city network ingestion (OSM, Census, CDC PLACES) | Automatic UTM zone selection from longitude; supports `city:dc`, `city:seattle`, and `city:fremont` |
-| Arbitrary any-city picker, equity-targeted weighting, photo uploads | Not built |
+| Photo reports (`/report`) | Working. The browser and the server both strip location data; only reviewers can open a photo. An on-device model can suggest a type and severity and is often wrong ([measured results](apps/web/public/models/README.md)) |
+| Equity weighting in the city planner | Working as a modeled option; can be switched off |
+| Arbitrary any-city picker | Not built |
 | Community participation and real-world outcomes | **None yet.** See [docs/DISCOVERY.md](docs/DISCOVERY.md) |
 
 ## Quick start

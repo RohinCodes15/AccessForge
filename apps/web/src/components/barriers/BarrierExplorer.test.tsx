@@ -101,7 +101,7 @@ describe("Barriers page", () => {
     expect(within(details).getByRole("heading", { name: "Sample barrier 4" })).toBeInTheDocument();
     expect(details).toHaveTextContent("Missing sidewalk");
     expect(details).toHaveTextContent("Repair planned");
-    expect(details).toHaveTextContent("City record");
+    expect(details).toHaveTextContent("City data");
     expect(details).toHaveTextContent("Fictional sample");
   });
 

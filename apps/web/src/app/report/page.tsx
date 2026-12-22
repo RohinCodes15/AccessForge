@@ -20,7 +20,8 @@ export default function Page() {
         <p className="mt-2">
           The barrier type, severity, and location are public as soon as you submit. Your
           description stays private until a reviewer confirms the report. Confirm the location
-          carefully. Do not include sensitive personal information. Photos are local previews only.
+          carefully. Do not include sensitive personal information. Only reviewers can open your
+          photo.
         </p>
       </aside>
       <ReportForm />

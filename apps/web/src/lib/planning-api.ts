@@ -12,7 +12,9 @@ export const DATASETS = [
   "grid_clustered",
 ] as const;
 export type Dataset = (typeof DATASETS)[number] | "city:fremont";
-export const isCityDataset = (dataset: Dataset) =>
+/** Real city networks, planned from the map; `slug` is a city page slug. */
+export type CityDataset = `city:${string}`;
+export const isCityDataset = (dataset: Dataset | CityDataset) =>
   dataset === "fremont_pilot" || dataset.startsWith("city:");
 export const PILOT_DATASET: Dataset = "fremont_pilot";
 
@@ -75,7 +77,14 @@ export type MethodPlan = {
   readonly explanations: readonly Explanation[];
 };
 export type Network = {
-  readonly nodes: readonly { id: string; x_m: number; y_m: number }[];
+  readonly nodes: readonly {
+    id: string;
+    x_m: number;
+    y_m: number;
+    /** WGS84 position; only real networks have one. */
+    lng?: number | null;
+    lat?: number | null;
+  }[];
   readonly edges: readonly { id: string; u: string; v: string; length_m: number }[];
   readonly barriers: readonly {
     id: string;
@@ -88,6 +97,8 @@ export type Network = {
     id: string;
     barrier_ids: readonly string[];
     cost: number;
+    cost_low?: number | null;
+    cost_high?: number | null;
     cost_explanation?: string | null;
     cost_sources?: readonly { tier: string; name: string; url: string }[];
   }[];
@@ -152,7 +163,7 @@ export function parseBudget(text: string): number | null {
 }
 
 export async function fetchPlan(
-  dataset: Dataset,
+  dataset: Dataset | CityDataset,
   budget: number,
   signal: AbortSignal,
   equityWeighting = true,

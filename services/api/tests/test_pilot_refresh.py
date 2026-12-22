@@ -21,7 +21,7 @@ from accessforge_api.pilot_network import (
     STEPS_TYPE,
     load_pilot_network,
 )
-from accessforge_api.planning_schemas import PlanningMethod
+from accessforge_api.planning_schemas import MethodPlanView, PlanningMethod
 from accessforge_api.review_schemas import ReviewConflict
 from accessforge_api.schemas import BarrierType
 
@@ -81,15 +81,17 @@ def test_a_new_report_changes_the_next_computed_plan(tiny_pilot: Engine) -> None
     after = pilot_plans.compute_snapshot(tiny_pilot)
 
     assert before is not None and after is not None
-    best = {
-        budget: next(p for p in plan.plans if p.method == PlanningMethod.exhaustive)
-        for budget, plan in after.plans.items()
-    }
-    assert best[1.0].delta_a == 0  # one repair no longer opens the only path
-    assert len(best[2.0].selected_repair_ids) == 2
-    assert best[2.0].delta_a > 0
-    as_of_before = before.plans[1.0].barriers_as_of
-    as_of_after = after.plans[1.0].barriers_as_of
+
+    def best(dollars: float) -> MethodPlanView:
+        plan = pilot_plans.pilot_plan(dollars, after)
+        return next(p for p in plan.plans if p.method == PlanningMethod.exhaustive)
+
+    # A curb ramp costs $4,436 and the new obstruction $417.
+    assert best(4_500).delta_a == 0  # one repair no longer opens the only path
+    assert len(best(5_000).selected_repair_ids) == 2
+    assert best(5_000).delta_a > 0
+    as_of_before = before.plans[5_000].barriers_as_of
+    as_of_after = after.plans[5_000].barriers_as_of
     assert as_of_before is not None and as_of_after is not None
     assert as_of_after > as_of_before
 

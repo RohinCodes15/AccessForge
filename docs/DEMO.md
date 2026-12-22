@@ -18,7 +18,7 @@ A sidewalk route is only usable if every piece of it is. Repair lists that rank 
 |---|---|
 | Barrier reporting, map with matching list, filters, pagination | Working, tested against a real PostGIS database |
 | Reviewer sign-in, verify/reject with audit log | Working, tested against a real PostGIS database |
-| Repair planner: budget, four selection methods compared, explanations, saved scenarios, CSV/JSON export | Working. Default network: real Fremont streets (OSM) with unverified barriers, budget in repair units, not dollars. Generated example networks also available |
+| Repair planner: budget, four selection methods compared, explanations, saved scenarios, CSV/JSON export | Working. Default network: real Fremont streets (OSM) with unverified barriers, budget in modeled US dollars, not local bids. Generated example networks also available |
 | Pilot dashboard: report counts by status and type, CSV export, anonymous feedback form | Working |
 | Planner exports: CSV with generation date, source and method; JSON; print view | Working |
 | Accessibility numbers | **Modeled** estimates from a simplified network model |
@@ -75,7 +75,7 @@ Costs are abstract units, not dollars. Do not quote these numbers as evidence ab
 | 0:48 | `/verify`, sign in, verify with a reason | "A reviewer confirms it and has to say why. That is logged permanently." |
 | 0:55 | `/pilot` | "The dashboard separates verified from unverified, and says what the data cannot tell you." |
 
-Close with: "The planner runs on real Fremont streets from OpenStreetMap. Its barriers are unverified and its costs are repair units, not dollars. Checking those curbs on site is the next step."
+Close with: "The planner runs on real Fremont streets from OpenStreetMap. Its barriers are unverified and its costs are modeled from typical US city prices, not local bids. Checking those curbs on site is the next step."
 
 ## Architecture in one paragraph
 
