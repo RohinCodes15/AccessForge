@@ -1,0 +1,3233 @@
+{
+  "cities": {
+    "chicago": {
+      "ai_stats": {
+        "Crosswalk": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 6738,
+            "ai_yes_maj_vote_differs": 12
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 12792,
+            "ai_yes_maj_vote_differs": 240
+          }
+        },
+        "CurbRamp": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 21789,
+            "ai_yes_maj_vote_differs": 97
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 45179,
+            "ai_yes_maj_vote_differs": 1074
+          }
+        },
+        "NoCurbRamp": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 69,
+            "ai_yes_maj_vote_differs": 12
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 124,
+            "ai_yes_maj_vote_differs": 6
+          }
+        },
+        "Obstacle": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 637,
+            "ai_yes_maj_vote_differs": 21
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 1001,
+            "ai_yes_maj_vote_differs": 41
+          }
+        },
+        "Overall": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 31573,
+            "ai_yes_maj_vote_differs": 196
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 62743,
+            "ai_yes_maj_vote_differs": 1557
+          }
+        },
+        "SurfaceProblem": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 2340,
+            "ai_yes_maj_vote_differs": 54
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 3647,
+            "ai_yes_maj_vote_differs": 196
+          }
+        }
+      },
+      "city": "chicago",
+      "km_by_status": {
+        "closed": 25371.382602542853,
+        "disabled": 231.90181505020348,
+        "no_imagery": 2081.485488955831,
+        "open": 14727.910595072453
+      },
+      "km_explorable": 14727.910595072453,
+      "km_explored": 3710.9890122572815,
+      "km_explored_multiple_users": 449.0931037307515,
+      "km_explored_no_overlap": 2567.8603976739887,
+      "km_explored_single_user": 2118.7672939432373,
+      "km_mapped": 1760.5339871704186,
+      "km_needs_reaudit": 1007.6500926642967,
+      "labels": {
+        "Crosswalk": {
+          "count": 30517,
+          "count_with_severity": 29568,
+          "severity_mean": 1.2012310606060606,
+          "severity_stddev": 0.4943854001838755
+        },
+        "CurbRamp": {
+          "count": 85247,
+          "count_with_severity": 82330,
+          "severity_mean": 1.1712619944127294,
+          "severity_stddev": 0.4477212819682608
+        },
+        "NoCurbRamp": {
+          "count": 6212,
+          "count_with_severity": 5088,
+          "severity_mean": 2.1812106918238996,
+          "severity_stddev": 0.8326589720047393
+        },
+        "NoSidewalk": {
+          "count": 14985,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "Obstacle": {
+          "count": 8537,
+          "count_with_severity": 7656,
+          "severity_mean": 2.006400208986416,
+          "severity_stddev": 0.8326051903352372
+        },
+        "Occlusion": {
+          "count": 1806,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "Other": {
+          "count": 538,
+          "count_with_severity": 423,
+          "severity_mean": 1.520094562647754,
+          "severity_stddev": 0.8022173007806469
+        },
+        "Signal": {
+          "count": 6301,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "SurfaceProblem": {
+          "count": 26719,
+          "count_with_severity": 25272,
+          "severity_mean": 1.6500474833808167,
+          "severity_stddev": 0.7175924055292583
+        },
+        "avg_age_of_image_when_labeled": "1107 days",
+        "avg_label_timestamp": "2024-12-07T09:12:16.553011-08:00",
+        "avg_timestamp_last_100_labels": "2026-12-17T05:55:09.883Z",
+        "count": 180862,
+        "count_from_ai": 0,
+        "count_with_severity": 150337,
+        "stddev_age_of_image_when_labeled": "1088 days",
+        "stddev_label_timestamp": "460 days"
+      },
+      "launch_date": "2021-09-03",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "name": "Chicago, IL",
+      "retrieved_at": "2026-12-22T17:47:45Z",
+      "source": "project_sidewalk",
+      "source_url": "https://sidewalk-chicago.cs.washington.edu/v3/api/overallStats?filetype=json",
+      "user_counts": {
+        "all_users": 3891,
+        "anonymous": 2370,
+        "labelers": 1604,
+        "registered": 1490,
+        "researcher": 30,
+        "turker": 0,
+        "validators": 3360
+      },
+      "validations": {
+        "ai": {
+          "Crosswalk": {
+            "accuracy": 1,
+            "agreed": 26379,
+            "disagreed": 0,
+            "has_a_validation": 30025,
+            "validated": 26379
+          },
+          "CurbRamp": {
+            "accuracy": 1,
+            "agreed": 73572,
+            "disagreed": 0,
+            "has_a_validation": 83776,
+            "validated": 73572
+          },
+          "NoCurbRamp": {
+            "accuracy": 1,
+            "agreed": 137,
+            "disagreed": 0,
+            "has_a_validation": 6077,
+            "validated": 137
+          },
+          "NoSidewalk": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Obstacle": {
+            "accuracy": 1,
+            "agreed": 1155,
+            "disagreed": 0,
+            "has_a_validation": 8479,
+            "validated": 1155
+          },
+          "Occlusion": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Other": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Overall": {
+            "accuracy": 1,
+            "agreed": 106838,
+            "disagreed": 0,
+            "has_a_validation": 154852,
+            "validated": 106838
+          },
+          "Signal": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "SurfaceProblem": {
+            "accuracy": 1,
+            "agreed": 5595,
+            "disagreed": 0,
+            "has_a_validation": 26495,
+            "validated": 5595
+          },
+          "total_validations": 160159
+        },
+        "combined": {
+          "Crosswalk": {
+            "accuracy": 0.9785018593943687,
+            "agreed": 27628,
+            "disagreed": 607,
+            "has_a_validation": 30183,
+            "validated": 28235
+          },
+          "CurbRamp": {
+            "accuracy": 0.9766953415836603,
+            "agreed": 77659,
+            "disagreed": 1853,
+            "has_a_validation": 84326,
+            "validated": 79512
+          },
+          "NoCurbRamp": {
+            "accuracy": 0.2928104575163399,
+            "agreed": 1568,
+            "disagreed": 3787,
+            "has_a_validation": 6210,
+            "validated": 5355
+          },
+          "NoSidewalk": {
+            "accuracy": 0.8617936117936118,
+            "agreed": 1403,
+            "disagreed": 225,
+            "has_a_validation": 1671,
+            "validated": 1628
+          },
+          "Obstacle": {
+            "accuracy": 0.7072029934518241,
+            "agreed": 5292,
+            "disagreed": 2191,
+            "has_a_validation": 8522,
+            "validated": 7483
+          },
+          "Occlusion": {
+            "accuracy": 0.9038461538461539,
+            "agreed": 188,
+            "disagreed": 20,
+            "has_a_validation": 211,
+            "validated": 208
+          },
+          "Other": {
+            "accuracy": 0.24390243902439024,
+            "agreed": 10,
+            "disagreed": 31,
+            "has_a_validation": 49,
+            "validated": 41
+          },
+          "Overall": {
+            "accuracy": 0.9151832967823614,
+            "agreed": 132287,
+            "disagreed": 12260,
+            "has_a_validation": 160232,
+            "validated": 144547
+          },
+          "Signal": {
+            "accuracy": 0.8955857385398981,
+            "agreed": 2110,
+            "disagreed": 246,
+            "has_a_validation": 2446,
+            "validated": 2356
+          },
+          "SurfaceProblem": {
+            "accuracy": 0.8327335394596787,
+            "agreed": 16429,
+            "disagreed": 3300,
+            "has_a_validation": 26614,
+            "validated": 19729
+          },
+          "total_validations": 397219
+        },
+        "human": {
+          "Crosswalk": {
+            "accuracy": 0.9445730537733977,
+            "agreed": 14281,
+            "disagreed": 838,
+            "has_a_validation": 15503,
+            "validated": 15119
+          },
+          "CurbRamp": {
+            "accuracy": 0.9465786653127997,
+            "agreed": 50340,
+            "disagreed": 2841,
+            "has_a_validation": 55155,
+            "validated": 53181
+          },
+          "NoCurbRamp": {
+            "accuracy": 0.2918302486446065,
+            "agreed": 1561,
+            "disagreed": 3788,
+            "has_a_validation": 5805,
+            "validated": 5349
+          },
+          "NoSidewalk": {
+            "accuracy": 0.8617936117936118,
+            "agreed": 1403,
+            "disagreed": 225,
+            "has_a_validation": 1671,
+            "validated": 1628
+          },
+          "Obstacle": {
+            "accuracy": 0.7005275260381442,
+            "agreed": 5179,
+            "disagreed": 2214,
+            "has_a_validation": 8006,
+            "validated": 7393
+          },
+          "Occlusion": {
+            "accuracy": 0.9038461538461539,
+            "agreed": 188,
+            "disagreed": 20,
+            "has_a_validation": 211,
+            "validated": 208
+          },
+          "Other": {
+            "accuracy": 0.24390243902439024,
+            "agreed": 10,
+            "disagreed": 31,
+            "has_a_validation": 49,
+            "validated": 41
+          },
+          "Overall": {
+            "accuracy": 0.8678444341301152,
+            "agreed": 89749,
+            "disagreed": 13667,
+            "has_a_validation": 109058,
+            "validated": 103416
+          },
+          "Signal": {
+            "accuracy": 0.8955857385398981,
+            "agreed": 2110,
+            "disagreed": 246,
+            "has_a_validation": 2446,
+            "validated": 2356
+          },
+          "SurfaceProblem": {
+            "accuracy": 0.8090513202138802,
+            "agreed": 14677,
+            "disagreed": 3464,
+            "has_a_validation": 20212,
+            "validated": 18141
+          },
+          "total_validations": 237060
+        }
+      }
+    },
+    "columbus": {
+      "ai_stats": {
+        "Crosswalk": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 29,
+            "ai_yes_maj_vote_differs": 0
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 219,
+            "ai_yes_maj_vote_differs": 11
+          }
+        },
+        "CurbRamp": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 1266,
+            "ai_yes_maj_vote_differs": 11
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 7980,
+            "ai_yes_maj_vote_differs": 360
+          }
+        },
+        "NoCurbRamp": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 79,
+            "ai_yes_maj_vote_differs": 4
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 136,
+            "ai_yes_maj_vote_differs": 11
+          }
+        },
+        "Obstacle": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 33,
+            "ai_yes_maj_vote_differs": 1
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 119,
+            "ai_yes_maj_vote_differs": 12
+          }
+        },
+        "Overall": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 1724,
+            "ai_yes_maj_vote_differs": 17
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 9899,
+            "ai_yes_maj_vote_differs": 478
+          }
+        },
+        "SurfaceProblem": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 317,
+            "ai_yes_maj_vote_differs": 1
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 1445,
+            "ai_yes_maj_vote_differs": 84
+          }
+        }
+      },
+      "city": "columbus",
+      "km_by_status": {
+        "closed": 3366.7187480037383,
+        "disabled": 0.22716049573354194,
+        "no_imagery": 573.796694849814,
+        "open": 287.4224741316238
+      },
+      "km_explorable": 287.4224741316238,
+      "km_explored": 644.251088457464,
+      "km_explored_multiple_users": 125.65423658407785,
+      "km_explored_no_overlap": 245.985900512282,
+      "km_explored_single_user": 120.33166392820415,
+      "km_mapped": 242.20447087928423,
+      "km_needs_reaudit": 230.82735705846912,
+      "labels": {
+        "Crosswalk": {
+          "count": 905,
+          "count_with_severity": 856,
+          "severity_mean": 1.0899532710280373,
+          "severity_stddev": 0.3747491919646749
+        },
+        "CurbRamp": {
+          "count": 18059,
+          "count_with_severity": 17576,
+          "severity_mean": 1.0923418297678653,
+          "severity_stddev": 0.34691316775565323
+        },
+        "NoCurbRamp": {
+          "count": 1471,
+          "count_with_severity": 1353,
+          "severity_mean": 2.3828529194382853,
+          "severity_stddev": 0.7486092567739456
+        },
+        "NoSidewalk": {
+          "count": 9375,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "Obstacle": {
+          "count": 3681,
+          "count_with_severity": 3341,
+          "severity_mean": 1.6997904818916492,
+          "severity_stddev": 0.8402113102722305
+        },
+        "Occlusion": {
+          "count": 171,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "Other": {
+          "count": 36,
+          "count_with_severity": 26,
+          "severity_mean": 2.230769230769231,
+          "severity_stddev": 0.8629109946080098
+        },
+        "Signal": {
+          "count": 725,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "SurfaceProblem": {
+          "count": 6819,
+          "count_with_severity": 6586,
+          "severity_mean": 1.4957485575463103,
+          "severity_stddev": 0.6982330404903446
+        },
+        "avg_age_of_image_when_labeled": "668 days",
+        "avg_label_timestamp": "2021-07-13T05:55:36.405466-07:00",
+        "avg_timestamp_last_100_labels": "2026-08-06T11:57:33.136Z",
+        "count": 41242,
+        "count_from_ai": 0,
+        "count_with_severity": 29738,
+        "stddev_age_of_image_when_labeled": "639 days",
+        "stddev_label_timestamp": "578 days"
+      },
+      "launch_date": "2019-11-12",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "name": "Columbus, OH",
+      "retrieved_at": "2026-12-22T17:47:45Z",
+      "source": "project_sidewalk",
+      "source_url": "https://sidewalk-columbus.cs.washington.edu/v3/api/overallStats?filetype=json",
+      "user_counts": {
+        "all_users": 716,
+        "anonymous": 517,
+        "labelers": 290,
+        "registered": 188,
+        "researcher": 10,
+        "turker": 0,
+        "validators": 587
+      },
+      "validations": {
+        "ai": {
+          "Crosswalk": {
+            "accuracy": 1,
+            "agreed": 565,
+            "disagreed": 0,
+            "has_a_validation": 905,
+            "validated": 565
+          },
+          "CurbRamp": {
+            "accuracy": 1,
+            "agreed": 15354,
+            "disagreed": 0,
+            "has_a_validation": 18057,
+            "validated": 15354
+          },
+          "NoCurbRamp": {
+            "accuracy": 1,
+            "agreed": 161,
+            "disagreed": 0,
+            "has_a_validation": 1468,
+            "validated": 161
+          },
+          "NoSidewalk": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Obstacle": {
+            "accuracy": 1,
+            "agreed": 208,
+            "disagreed": 0,
+            "has_a_validation": 3681,
+            "validated": 208
+          },
+          "Occlusion": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Other": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Overall": {
+            "accuracy": 1,
+            "agreed": 18338,
+            "disagreed": 0,
+            "has_a_validation": 30928,
+            "validated": 18338
+          },
+          "Signal": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "SurfaceProblem": {
+            "accuracy": 1,
+            "agreed": 2050,
+            "disagreed": 0,
+            "has_a_validation": 6817,
+            "validated": 2050
+          },
+          "total_validations": 31687
+        },
+        "combined": {
+          "Crosswalk": {
+            "accuracy": 0.9647239263803681,
+            "agreed": 629,
+            "disagreed": 23,
+            "has_a_validation": 905,
+            "validated": 652
+          },
+          "CurbRamp": {
+            "accuracy": 0.9850107066381156,
+            "agreed": 16100,
+            "disagreed": 245,
+            "has_a_validation": 18059,
+            "validated": 16345
+          },
+          "NoCurbRamp": {
+            "accuracy": 0.7143956889915319,
+            "agreed": 928,
+            "disagreed": 371,
+            "has_a_validation": 1471,
+            "validated": 1299
+          },
+          "NoSidewalk": {
+            "accuracy": 0.9186991869918699,
+            "agreed": 113,
+            "disagreed": 10,
+            "has_a_validation": 126,
+            "validated": 123
+          },
+          "Obstacle": {
+            "accuracy": 0.7172284644194756,
+            "agreed": 1532,
+            "disagreed": 604,
+            "has_a_validation": 3681,
+            "validated": 2136
+          },
+          "Occlusion": {
+            "accuracy": 0.6666666666666666,
+            "agreed": 2,
+            "disagreed": 1,
+            "has_a_validation": 3,
+            "validated": 3
+          },
+          "Other": {
+            "accuracy": 0,
+            "agreed": 0,
+            "disagreed": 1,
+            "has_a_validation": 4,
+            "validated": 1
+          },
+          "Overall": {
+            "accuracy": 0.9337069594257418,
+            "agreed": 24324,
+            "disagreed": 1727,
+            "has_a_validation": 31212,
+            "validated": 26051
+          },
+          "Signal": {
+            "accuracy": 0.9444444444444444,
+            "agreed": 136,
+            "disagreed": 8,
+            "has_a_validation": 146,
+            "validated": 144
+          },
+          "SurfaceProblem": {
+            "accuracy": 0.9132385938668661,
+            "agreed": 4884,
+            "disagreed": 464,
+            "has_a_validation": 6817,
+            "validated": 5348
+          },
+          "total_validations": 65415
+        },
+        "human": {
+          "Crosswalk": {
+            "accuracy": 0.8963414634146342,
+            "agreed": 294,
+            "disagreed": 34,
+            "has_a_validation": 337,
+            "validated": 328
+          },
+          "CurbRamp": {
+            "accuracy": 0.9386363636363636,
+            "agreed": 9086,
+            "disagreed": 594,
+            "has_a_validation": 10002,
+            "validated": 9680
+          },
+          "NoCurbRamp": {
+            "accuracy": 0.7068832173240526,
+            "agreed": 914,
+            "disagreed": 379,
+            "has_a_validation": 1405,
+            "validated": 1293
+          },
+          "NoSidewalk": {
+            "accuracy": 0.9186991869918699,
+            "agreed": 113,
+            "disagreed": 10,
+            "has_a_validation": 126,
+            "validated": 123
+          },
+          "Obstacle": {
+            "accuracy": 0.7028985507246377,
+            "agreed": 1455,
+            "disagreed": 615,
+            "has_a_validation": 2318,
+            "validated": 2070
+          },
+          "Occlusion": {
+            "accuracy": 0.6666666666666666,
+            "agreed": 2,
+            "disagreed": 1,
+            "has_a_validation": 3,
+            "validated": 3
+          },
+          "Other": {
+            "accuracy": 0,
+            "agreed": 0,
+            "disagreed": 1,
+            "has_a_validation": 4,
+            "validated": 1
+          },
+          "Overall": {
+            "accuracy": 0.8821499811310582,
+            "agreed": 16363,
+            "disagreed": 2186,
+            "has_a_validation": 19652,
+            "validated": 18549
+          },
+          "Signal": {
+            "accuracy": 0.9444444444444444,
+            "agreed": 136,
+            "disagreed": 8,
+            "has_a_validation": 146,
+            "validated": 144
+          },
+          "SurfaceProblem": {
+            "accuracy": 0.8891379661707765,
+            "agreed": 4363,
+            "disagreed": 544,
+            "has_a_validation": 5311,
+            "validated": 4907
+          },
+          "total_validations": 33728
+        }
+      }
+    },
+    "dc": {
+      "ai_stats": {
+        "Crosswalk": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 0,
+            "ai_yes_maj_vote_differs": 0
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 0,
+            "ai_yes_maj_vote_differs": 0
+          }
+        },
+        "CurbRamp": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 7,
+            "ai_yes_maj_vote_differs": 0
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 16,
+            "ai_yes_maj_vote_differs": 1
+          }
+        },
+        "NoCurbRamp": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 0,
+            "ai_yes_maj_vote_differs": 0
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 0,
+            "ai_yes_maj_vote_differs": 0
+          }
+        },
+        "Obstacle": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 0,
+            "ai_yes_maj_vote_differs": 0
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 0,
+            "ai_yes_maj_vote_differs": 0
+          }
+        },
+        "Overall": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 7,
+            "ai_yes_maj_vote_differs": 0
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 16,
+            "ai_yes_maj_vote_differs": 1
+          }
+        },
+        "SurfaceProblem": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 0,
+            "ai_yes_maj_vote_differs": 0
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 0,
+            "ai_yes_maj_vote_differs": 0
+          }
+        }
+      },
+      "city": "dc",
+      "km_by_status": {
+        "closed": 0,
+        "disabled": 0.6367388606130403,
+        "no_imagery": 209.85303418469388,
+        "open": 1776.0875759461062
+      },
+      "km_explorable": 1776.0875759461062,
+      "km_explored": 5610.353271113171,
+      "km_explored_multiple_users": 1503.402490647224,
+      "km_explored_no_overlap": 1714.4736402349824,
+      "km_explored_single_user": 211.07114958775833,
+      "km_mapped": 1710.9354807673853,
+      "km_needs_reaudit": 1634.5881212022232,
+      "labels": {
+        "Crosswalk": {
+          "count": 46,
+          "count_with_severity": 46,
+          "severity_mean": 1.0434782608695652,
+          "severity_stddev": 0.2061845709423622
+        },
+        "CurbRamp": {
+          "count": 150124,
+          "count_with_severity": 121772,
+          "severity_mean": 1.0359688598364156,
+          "severity_stddev": 0.21829008321111673
+        },
+        "NoCurbRamp": {
+          "count": 19649,
+          "count_with_severity": 13416,
+          "severity_mean": 2.14572152653548,
+          "severity_stddev": 0.732205447036304
+        },
+        "NoSidewalk": {
+          "count": 45281,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "Obstacle": {
+          "count": 22279,
+          "count_with_severity": 19692,
+          "severity_mean": 1.6722526914483038,
+          "severity_stddev": 0.7862486449107291
+        },
+        "Occlusion": {
+          "count": 1338,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "Other": {
+          "count": 1472,
+          "count_with_severity": 605,
+          "severity_mean": 2.244628099173554,
+          "severity_stddev": 0.7803410713397861
+        },
+        "Signal": {
+          "count": 8,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "SurfaceProblem": {
+          "count": 8977,
+          "count_with_severity": 7301,
+          "severity_mean": 1.6766196411450487,
+          "severity_stddev": 0.8014967994657861
+        },
+        "avg_age_of_image_when_labeled": "834 days",
+        "avg_label_timestamp": "2017-09-08T11:08:25.266147-07:00",
+        "avg_timestamp_last_100_labels": "2026-12-05T00:59:35.002Z",
+        "count": 249174,
+        "count_from_ai": 0,
+        "count_with_severity": 162832,
+        "stddev_age_of_image_when_labeled": "567 days",
+        "stddev_label_timestamp": "275 days"
+      },
+      "launch_date": "2015-10-17",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "name": "Washington, DC",
+      "retrieved_at": "2026-12-22T17:47:45Z",
+      "source": "project_sidewalk",
+      "source_url": "https://sidewalk-dc.cs.washington.edu/v3/api/overallStats?filetype=json",
+      "user_counts": {
+        "all_users": 1369,
+        "anonymous": 865,
+        "labelers": 1366,
+        "registered": 293,
+        "researcher": 32,
+        "turker": 178,
+        "validators": 10
+      },
+      "validations": {
+        "ai": {
+          "Crosswalk": {
+            "accuracy": 1,
+            "agreed": 25,
+            "disagreed": 0,
+            "has_a_validation": 25,
+            "validated": 25
+          },
+          "CurbRamp": {
+            "accuracy": 1,
+            "agreed": 32712,
+            "disagreed": 0,
+            "has_a_validation": 36845,
+            "validated": 32712
+          },
+          "NoCurbRamp": {
+            "accuracy": 1,
+            "agreed": 448,
+            "disagreed": 0,
+            "has_a_validation": 6020,
+            "validated": 448
+          },
+          "NoSidewalk": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Obstacle": {
+            "accuracy": 1,
+            "agreed": 1012,
+            "disagreed": 0,
+            "has_a_validation": 5025,
+            "validated": 1012
+          },
+          "Occlusion": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Other": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Overall": {
+            "accuracy": 1,
+            "agreed": 35566,
+            "disagreed": 0,
+            "has_a_validation": 50599,
+            "validated": 35566
+          },
+          "Signal": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "SurfaceProblem": {
+            "accuracy": 1,
+            "agreed": 1369,
+            "disagreed": 0,
+            "has_a_validation": 2684,
+            "validated": 1369
+          },
+          "total_validations": 50602
+        },
+        "combined": {
+          "Crosswalk": {
+            "accuracy": 1,
+            "agreed": 25,
+            "disagreed": 0,
+            "has_a_validation": 25,
+            "validated": 25
+          },
+          "CurbRamp": {
+            "accuracy": 0.998401303088803,
+            "agreed": 33099,
+            "disagreed": 53,
+            "has_a_validation": 37296,
+            "validated": 33152
+          },
+          "NoCurbRamp": {
+            "accuracy": 0.8548951048951049,
+            "agreed": 489,
+            "disagreed": 83,
+            "has_a_validation": 6134,
+            "validated": 572
+          },
+          "NoSidewalk": {
+            "accuracy": 1,
+            "agreed": 1,
+            "disagreed": 0,
+            "has_a_validation": 2,
+            "validated": 1
+          },
+          "Obstacle": {
+            "accuracy": 0.9836223506743738,
+            "agreed": 1021,
+            "disagreed": 17,
+            "has_a_validation": 5056,
+            "validated": 1038
+          },
+          "Occlusion": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Other": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Overall": {
+            "accuracy": 0.995768688293371,
+            "agreed": 36006,
+            "disagreed": 153,
+            "has_a_validation": 51199,
+            "validated": 36159
+          },
+          "Signal": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "SurfaceProblem": {
+            "accuracy": 1,
+            "agreed": 1371,
+            "disagreed": 0,
+            "has_a_validation": 2686,
+            "validated": 1371
+          },
+          "total_validations": 51311
+        },
+        "human": {
+          "Crosswalk": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "CurbRamp": {
+            "accuracy": 0.8820960698689956,
+            "agreed": 404,
+            "disagreed": 54,
+            "has_a_validation": 479,
+            "validated": 458
+          },
+          "NoCurbRamp": {
+            "accuracy": 0.33064516129032256,
+            "agreed": 41,
+            "disagreed": 83,
+            "has_a_validation": 135,
+            "validated": 124
+          },
+          "NoSidewalk": {
+            "accuracy": 1,
+            "agreed": 1,
+            "disagreed": 0,
+            "has_a_validation": 2,
+            "validated": 1
+          },
+          "Obstacle": {
+            "accuracy": 0.34615384615384615,
+            "agreed": 9,
+            "disagreed": 17,
+            "has_a_validation": 34,
+            "validated": 26
+          },
+          "Occlusion": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Other": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Overall": {
+            "accuracy": 0.7479541734860884,
+            "agreed": 457,
+            "disagreed": 154,
+            "has_a_validation": 652,
+            "validated": 611
+          },
+          "Signal": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "SurfaceProblem": {
+            "accuracy": 1,
+            "agreed": 2,
+            "disagreed": 0,
+            "has_a_validation": 2,
+            "validated": 2
+          },
+          "total_validations": 709
+        }
+      }
+    },
+    "paterson": {
+      "ai_stats": {
+        "Crosswalk": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 90,
+            "ai_yes_maj_vote_differs": 0
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 748,
+            "ai_yes_maj_vote_differs": 9
+          }
+        },
+        "CurbRamp": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 278,
+            "ai_yes_maj_vote_differs": 0
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 2076,
+            "ai_yes_maj_vote_differs": 14
+          }
+        },
+        "NoCurbRamp": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 14,
+            "ai_yes_maj_vote_differs": 0
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 17,
+            "ai_yes_maj_vote_differs": 3
+          }
+        },
+        "Obstacle": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 10,
+            "ai_yes_maj_vote_differs": 0
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 40,
+            "ai_yes_maj_vote_differs": 12
+          }
+        },
+        "Overall": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 443,
+            "ai_yes_maj_vote_differs": 2
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 3153,
+            "ai_yes_maj_vote_differs": 68
+          }
+        },
+        "SurfaceProblem": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 51,
+            "ai_yes_maj_vote_differs": 2
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 272,
+            "ai_yes_maj_vote_differs": 30
+          }
+        }
+      },
+      "city": "paterson",
+      "km_by_status": {
+        "closed": 0,
+        "disabled": 0.1344619295949368,
+        "no_imagery": 68.99621436139805,
+        "open": 347.6344129952294
+      },
+      "km_explorable": 347.6344129952294,
+      "km_explored": 620.5401373967471,
+      "km_explored_multiple_users": 159.47135375323873,
+      "km_explored_no_overlap": 347.516630144477,
+      "km_explored_single_user": 188.04527639123827,
+      "km_mapped": 347.25468128891424,
+      "km_needs_reaudit": 8.728380854959696,
+      "labels": {
+        "Crosswalk": {
+          "count": 6725,
+          "count_with_severity": 6660,
+          "severity_mean": 1.2294294294294295,
+          "severity_stddev": 0.5427278427653998
+        },
+        "CurbRamp": {
+          "count": 16335,
+          "count_with_severity": 16171,
+          "severity_mean": 1.0994372642384516,
+          "severity_stddev": 0.3265328136059916
+        },
+        "NoCurbRamp": {
+          "count": 395,
+          "count_with_severity": 384,
+          "severity_mean": 2.0859375,
+          "severity_stddev": 0.7616185570026227
+        },
+        "NoSidewalk": {
+          "count": 1576,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "Obstacle": {
+          "count": 1398,
+          "count_with_severity": 1353,
+          "severity_mean": 1.934220251293422,
+          "severity_stddev": 0.7333686573260148
+        },
+        "Occlusion": {
+          "count": 108,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "Other": {
+          "count": 11,
+          "count_with_severity": 4,
+          "severity_mean": 2.5,
+          "severity_stddev": 0.5773502691896257
+        },
+        "Signal": {
+          "count": 193,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "SurfaceProblem": {
+          "count": 3911,
+          "count_with_severity": 3780,
+          "severity_mean": 1.5751322751322752,
+          "severity_stddev": 0.6627068139174404
+        },
+        "avg_age_of_image_when_labeled": "982 days",
+        "avg_label_timestamp": "2026-06-03T14:14:03.927543-07:00",
+        "avg_timestamp_last_100_labels": "2026-12-17T23:39:34.449Z",
+        "count": 30652,
+        "count_from_ai": 0,
+        "count_with_severity": 28352,
+        "stddev_age_of_image_when_labeled": "1102 days",
+        "stddev_label_timestamp": "116 days"
+      },
+      "launch_date": "2025-12-08",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "name": "Paterson, NJ",
+      "retrieved_at": "2026-12-22T17:47:45Z",
+      "source": "project_sidewalk",
+      "source_url": "https://sidewalk-paterson.cs.washington.edu/v3/api/overallStats?filetype=json",
+      "user_counts": {
+        "all_users": 82,
+        "anonymous": 11,
+        "labelers": 73,
+        "registered": 65,
+        "researcher": 5,
+        "turker": 0,
+        "validators": 59
+      },
+      "validations": {
+        "ai": {
+          "Crosswalk": {
+            "accuracy": 1,
+            "agreed": 5745,
+            "disagreed": 0,
+            "has_a_validation": 6501,
+            "validated": 5745
+          },
+          "CurbRamp": {
+            "accuracy": 1,
+            "agreed": 15174,
+            "disagreed": 0,
+            "has_a_validation": 15813,
+            "validated": 15174
+          },
+          "NoCurbRamp": {
+            "accuracy": 1,
+            "agreed": 55,
+            "disagreed": 0,
+            "has_a_validation": 384,
+            "validated": 55
+          },
+          "NoSidewalk": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Obstacle": {
+            "accuracy": 1,
+            "agreed": 195,
+            "disagreed": 0,
+            "has_a_validation": 1365,
+            "validated": 195
+          },
+          "Occlusion": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Other": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Overall": {
+            "accuracy": 1,
+            "agreed": 23147,
+            "disagreed": 0,
+            "has_a_validation": 27833,
+            "validated": 23147
+          },
+          "Signal": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "SurfaceProblem": {
+            "accuracy": 1,
+            "agreed": 1978,
+            "disagreed": 0,
+            "has_a_validation": 3770,
+            "validated": 1978
+          },
+          "total_validations": 28314
+        },
+        "combined": {
+          "Crosswalk": {
+            "accuracy": 0.9947386286490156,
+            "agreed": 5861,
+            "disagreed": 31,
+            "has_a_validation": 6549,
+            "validated": 5892
+          },
+          "CurbRamp": {
+            "accuracy": 0.9986288848263254,
+            "agreed": 15295,
+            "disagreed": 21,
+            "has_a_validation": 15866,
+            "validated": 15316
+          },
+          "NoCurbRamp": {
+            "accuracy": 0.6490566037735849,
+            "agreed": 172,
+            "disagreed": 93,
+            "has_a_validation": 393,
+            "validated": 265
+          },
+          "NoSidewalk": {
+            "accuracy": 0.7792642140468228,
+            "agreed": 233,
+            "disagreed": 66,
+            "has_a_validation": 354,
+            "validated": 299
+          },
+          "Obstacle": {
+            "accuracy": 0.6993197278911565,
+            "agreed": 514,
+            "disagreed": 221,
+            "has_a_validation": 1387,
+            "validated": 735
+          },
+          "Occlusion": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Other": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Overall": {
+            "accuracy": 0.9783380540152392,
+            "agreed": 24524,
+            "disagreed": 543,
+            "has_a_validation": 28514,
+            "validated": 25067
+          },
+          "Signal": {
+            "accuracy": 0.9653179190751445,
+            "agreed": 167,
+            "disagreed": 6,
+            "has_a_validation": 182,
+            "validated": 173
+          },
+          "SurfaceProblem": {
+            "accuracy": 0.9560117302052786,
+            "agreed": 2282,
+            "disagreed": 105,
+            "has_a_validation": 3783,
+            "validated": 2387
+          },
+          "total_validations": 35745
+        },
+        "human": {
+          "Crosswalk": {
+            "accuracy": 0.9561883899233297,
+            "agreed": 873,
+            "disagreed": 40,
+            "has_a_validation": 926,
+            "validated": 913
+          },
+          "CurbRamp": {
+            "accuracy": 0.9844167408726625,
+            "agreed": 2211,
+            "disagreed": 35,
+            "has_a_validation": 2280,
+            "validated": 2246
+          },
+          "NoCurbRamp": {
+            "accuracy": 0.5930735930735931,
+            "agreed": 137,
+            "disagreed": 94,
+            "has_a_validation": 260,
+            "validated": 231
+          },
+          "NoSidewalk": {
+            "accuracy": 0.7792642140468228,
+            "agreed": 233,
+            "disagreed": 66,
+            "has_a_validation": 354,
+            "validated": 299
+          },
+          "Obstacle": {
+            "accuracy": 0.6173044925124792,
+            "agreed": 371,
+            "disagreed": 230,
+            "has_a_validation": 703,
+            "validated": 601
+          },
+          "Occlusion": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Other": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Overall": {
+            "accuracy": 0.8840607575466256,
+            "agreed": 4598,
+            "disagreed": 603,
+            "has_a_validation": 5534,
+            "validated": 5201
+          },
+          "Signal": {
+            "accuracy": 0.9653179190751445,
+            "agreed": 167,
+            "disagreed": 6,
+            "has_a_validation": 182,
+            "validated": 173
+          },
+          "SurfaceProblem": {
+            "accuracy": 0.8211382113821138,
+            "agreed": 606,
+            "disagreed": 132,
+            "has_a_validation": 829,
+            "validated": 738
+          },
+          "total_validations": 7431
+        }
+      }
+    },
+    "pittsburgh": {
+      "ai_stats": {
+        "Crosswalk": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 118,
+            "ai_yes_maj_vote_differs": 0
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 282,
+            "ai_yes_maj_vote_differs": 3
+          }
+        },
+        "CurbRamp": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 1004,
+            "ai_yes_maj_vote_differs": 10
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 3836,
+            "ai_yes_maj_vote_differs": 177
+          }
+        },
+        "NoCurbRamp": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 81,
+            "ai_yes_maj_vote_differs": 2
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 128,
+            "ai_yes_maj_vote_differs": 1
+          }
+        },
+        "Obstacle": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 21,
+            "ai_yes_maj_vote_differs": 0
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 178,
+            "ai_yes_maj_vote_differs": 30
+          }
+        },
+        "Overall": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 1646,
+            "ai_yes_maj_vote_differs": 15
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 5344,
+            "ai_yes_maj_vote_differs": 251
+          }
+        },
+        "SurfaceProblem": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 422,
+            "ai_yes_maj_vote_differs": 3
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 920,
+            "ai_yes_maj_vote_differs": 40
+          }
+        }
+      },
+      "city": "pittsburgh",
+      "km_by_status": {
+        "closed": 8874.7996788924,
+        "disabled": 0.4441809225328386,
+        "no_imagery": 976.0786509557648,
+        "open": 826.2954874325073
+      },
+      "km_explorable": 826.2954874325073,
+      "km_explored": 808.468765161291,
+      "km_explored_multiple_users": 66.1188745961737,
+      "km_explored_no_overlap": 206.4364457956051,
+      "km_explored_single_user": 140.3175711994314,
+      "km_mapped": 187.00265396175016,
+      "km_needs_reaudit": 145.3791115265724,
+      "labels": {
+        "Crosswalk": {
+          "count": 1043,
+          "count_with_severity": 1000,
+          "severity_mean": 1.266,
+          "severity_stddev": 0.6079585624149179
+        },
+        "CurbRamp": {
+          "count": 9569,
+          "count_with_severity": 9304,
+          "severity_mean": 1.1797076526225279,
+          "severity_stddev": 0.4829155609196093
+        },
+        "NoCurbRamp": {
+          "count": 1261,
+          "count_with_severity": 1173,
+          "severity_mean": 2.2259164535379368,
+          "severity_stddev": 0.7930651535176229
+        },
+        "NoSidewalk": {
+          "count": 3509,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "Obstacle": {
+          "count": 5546,
+          "count_with_severity": 5141,
+          "severity_mean": 1.8519743240614666,
+          "severity_stddev": 0.8726667011666331
+        },
+        "Occlusion": {
+          "count": 335,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "Other": {
+          "count": 32,
+          "count_with_severity": 25,
+          "severity_mean": 2.12,
+          "severity_stddev": 0.8812869377601523
+        },
+        "Signal": {
+          "count": 218,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "SurfaceProblem": {
+          "count": 4314,
+          "count_with_severity": 3918,
+          "severity_mean": 1.8884635017866258,
+          "severity_stddev": 0.8182028149442095
+        },
+        "avg_age_of_image_when_labeled": "769 days",
+        "avg_label_timestamp": "2022-07-23T19:51:15.679607-07:00",
+        "avg_timestamp_last_100_labels": "2026-10-24T05:50:47.736Z",
+        "count": 25827,
+        "count_from_ai": 0,
+        "count_with_severity": 20561,
+        "stddev_age_of_image_when_labeled": "919 days",
+        "stddev_label_timestamp": "655 days"
+      },
+      "launch_date": "2020-07-30",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "name": "Pittsburgh, PA",
+      "retrieved_at": "2026-12-22T17:47:45Z",
+      "source": "project_sidewalk",
+      "source_url": "https://sidewalk-pittsburgh.cs.washington.edu/v3/api/overallStats?filetype=json",
+      "user_counts": {
+        "all_users": 682,
+        "anonymous": 459,
+        "labelers": 249,
+        "registered": 216,
+        "researcher": 6,
+        "turker": 0,
+        "validators": 590
+      },
+      "validations": {
+        "ai": {
+          "Crosswalk": {
+            "accuracy": 1,
+            "agreed": 768,
+            "disagreed": 0,
+            "has_a_validation": 1022,
+            "validated": 768
+          },
+          "CurbRamp": {
+            "accuracy": 1,
+            "agreed": 7735,
+            "disagreed": 0,
+            "has_a_validation": 9534,
+            "validated": 7735
+          },
+          "NoCurbRamp": {
+            "accuracy": 1,
+            "agreed": 139,
+            "disagreed": 0,
+            "has_a_validation": 1258,
+            "validated": 139
+          },
+          "NoSidewalk": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Obstacle": {
+            "accuracy": 1,
+            "agreed": 451,
+            "disagreed": 0,
+            "has_a_validation": 5533,
+            "validated": 451
+          },
+          "Occlusion": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Other": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Overall": {
+            "accuracy": 1,
+            "agreed": 10363,
+            "disagreed": 0,
+            "has_a_validation": 21654,
+            "validated": 10363
+          },
+          "Signal": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "SurfaceProblem": {
+            "accuracy": 1,
+            "agreed": 1270,
+            "disagreed": 0,
+            "has_a_validation": 4307,
+            "validated": 1270
+          },
+          "total_validations": 22190
+        },
+        "combined": {
+          "Crosswalk": {
+            "accuracy": 0.939150401836969,
+            "agreed": 818,
+            "disagreed": 53,
+            "has_a_validation": 1024,
+            "validated": 871
+          },
+          "CurbRamp": {
+            "accuracy": 0.9752675386444709,
+            "agreed": 8202,
+            "disagreed": 208,
+            "has_a_validation": 9534,
+            "validated": 8410
+          },
+          "NoCurbRamp": {
+            "accuracy": 0.7438243366880146,
+            "agreed": 813,
+            "disagreed": 280,
+            "has_a_validation": 1258,
+            "validated": 1093
+          },
+          "NoSidewalk": {
+            "accuracy": 0.7692307692307693,
+            "agreed": 10,
+            "disagreed": 3,
+            "has_a_validation": 13,
+            "validated": 13
+          },
+          "Obstacle": {
+            "accuracy": 0.7371671169432652,
+            "agreed": 1910,
+            "disagreed": 681,
+            "has_a_validation": 5533,
+            "validated": 2591
+          },
+          "Occlusion": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Other": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Overall": {
+            "accuracy": 0.9051090456229877,
+            "agreed": 14899,
+            "disagreed": 1562,
+            "has_a_validation": 21801,
+            "validated": 16461
+          },
+          "Signal": {
+            "accuracy": 0.8571428571428571,
+            "agreed": 108,
+            "disagreed": 18,
+            "has_a_validation": 131,
+            "validated": 126
+          },
+          "SurfaceProblem": {
+            "accuracy": 0.9049746797736073,
+            "agreed": 3038,
+            "disagreed": 319,
+            "has_a_validation": 4308,
+            "validated": 3357
+          },
+          "total_validations": 46565
+        },
+        "human": {
+          "Crosswalk": {
+            "accuracy": 0.8611825192802056,
+            "agreed": 335,
+            "disagreed": 54,
+            "has_a_validation": 404,
+            "validated": 389
+          },
+          "CurbRamp": {
+            "accuracy": 0.9223800700020589,
+            "agreed": 4480,
+            "disagreed": 377,
+            "has_a_validation": 5087,
+            "validated": 4857
+          },
+          "NoCurbRamp": {
+            "accuracy": 0.7414589104339797,
+            "agreed": 803,
+            "disagreed": 280,
+            "has_a_validation": 1178,
+            "validated": 1083
+          },
+          "NoSidewalk": {
+            "accuracy": 0.7692307692307693,
+            "agreed": 10,
+            "disagreed": 3,
+            "has_a_validation": 13,
+            "validated": 13
+          },
+          "Obstacle": {
+            "accuracy": 0.701009251471825,
+            "agreed": 1667,
+            "disagreed": 711,
+            "has_a_validation": 2604,
+            "validated": 2378
+          },
+          "Occlusion": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Other": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Overall": {
+            "accuracy": 0.8492748763517478,
+            "agreed": 10131,
+            "disagreed": 1798,
+            "has_a_validation": 12754,
+            "validated": 11929
+          },
+          "Signal": {
+            "accuracy": 0.8571428571428571,
+            "agreed": 108,
+            "disagreed": 18,
+            "has_a_validation": 131,
+            "validated": 126
+          },
+          "SurfaceProblem": {
+            "accuracy": 0.884852416477457,
+            "agreed": 2728,
+            "disagreed": 355,
+            "has_a_validation": 3337,
+            "validated": 3083
+          },
+          "total_validations": 24375
+        }
+      }
+    },
+    "seattle": {
+      "ai_stats": {
+        "Crosswalk": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 881,
+            "ai_yes_maj_vote_differs": 8
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 2356,
+            "ai_yes_maj_vote_differs": 17
+          }
+        },
+        "CurbRamp": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 6827,
+            "ai_yes_maj_vote_differs": 68
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 47833,
+            "ai_yes_maj_vote_differs": 1511
+          }
+        },
+        "NoCurbRamp": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 3746,
+            "ai_yes_maj_vote_differs": 76
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 21130,
+            "ai_yes_maj_vote_differs": 643
+          }
+        },
+        "Obstacle": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 557,
+            "ai_yes_maj_vote_differs": 49
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 1540,
+            "ai_yes_maj_vote_differs": 111
+          }
+        },
+        "Overall": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 13021,
+            "ai_yes_maj_vote_differs": 251
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 77156,
+            "ai_yes_maj_vote_differs": 2591
+          }
+        },
+        "SurfaceProblem": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 1010,
+            "ai_yes_maj_vote_differs": 50
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 4297,
+            "ai_yes_maj_vote_differs": 309
+          }
+        }
+      },
+      "city": "seattle",
+      "km_by_status": {
+        "closed": 351.99355257847475,
+        "disabled": 1.375913346555306,
+        "no_imagery": 46.07128590503174,
+        "open": 2253.7540449904955
+      },
+      "km_explorable": 2253.7540449904955,
+      "km_explored": 5763.344159201642,
+      "km_explored_multiple_users": 1591.8121599372266,
+      "km_explored_no_overlap": 2248.827239352166,
+      "km_explored_single_user": 657.0150794149395,
+      "km_mapped": 2227.5734305499586,
+      "km_needs_reaudit": 1813.399544231807,
+      "labels": {
+        "Crosswalk": {
+          "count": 6510,
+          "count_with_severity": 6289,
+          "severity_mean": 1.1321354746382573,
+          "severity_stddev": 0.4392473141838768
+        },
+        "CurbRamp": {
+          "count": 101513,
+          "count_with_severity": 98725,
+          "severity_mean": 1.1062547480374778,
+          "severity_stddev": 0.3676941886675336
+        },
+        "NoCurbRamp": {
+          "count": 44741,
+          "count_with_severity": 43322,
+          "severity_mean": 2.3977424864964685,
+          "severity_stddev": 0.6602600160730653
+        },
+        "NoSidewalk": {
+          "count": 51727,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "Obstacle": {
+          "count": 18021,
+          "count_with_severity": 16624,
+          "severity_mean": 2.000842155919153,
+          "severity_stddev": 0.8199516894392775
+        },
+        "Occlusion": {
+          "count": 1160,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "Other": {
+          "count": 532,
+          "count_with_severity": 428,
+          "severity_mean": 2.1845794392523366,
+          "severity_stddev": 0.9084797300458247
+        },
+        "Signal": {
+          "count": 1709,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "SurfaceProblem": {
+          "count": 37574,
+          "count_with_severity": 35970,
+          "severity_mean": 1.5759243814289685,
+          "severity_stddev": 0.7248263601477407
+        },
+        "avg_age_of_image_when_labeled": "673 days",
+        "avg_label_timestamp": "2021-08-05T09:33:12.605056-07:00",
+        "avg_timestamp_last_100_labels": "2026-12-16T20:15:32.458Z",
+        "count": 263487,
+        "count_from_ai": 0,
+        "count_with_severity": 201358,
+        "stddev_age_of_image_when_labeled": "707 days",
+        "stddev_label_timestamp": "733 days"
+      },
+      "launch_date": "2019-03-12",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "name": "Seattle, WA",
+      "retrieved_at": "2026-12-22T17:47:45Z",
+      "source": "project_sidewalk",
+      "source_url": "https://sidewalk-sea.cs.washington.edu/v3/api/overallStats?filetype=json",
+      "user_counts": {
+        "all_users": 5848,
+        "anonymous": 4362,
+        "labelers": 2522,
+        "registered": 1133,
+        "researcher": 19,
+        "turker": 333,
+        "validators": 4684
+      },
+      "validations": {
+        "ai": {
+          "Crosswalk": {
+            "accuracy": 1,
+            "agreed": 5685,
+            "disagreed": 0,
+            "has_a_validation": 6498,
+            "validated": 5685
+          },
+          "CurbRamp": {
+            "accuracy": 1,
+            "agreed": 81268,
+            "disagreed": 0,
+            "has_a_validation": 100866,
+            "validated": 81268
+          },
+          "NoCurbRamp": {
+            "accuracy": 1,
+            "agreed": 26621,
+            "disagreed": 0,
+            "has_a_validation": 44420,
+            "validated": 26621
+          },
+          "NoSidewalk": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Obstacle": {
+            "accuracy": 1,
+            "agreed": 1925,
+            "disagreed": 0,
+            "has_a_validation": 17885,
+            "validated": 1925
+          },
+          "Occlusion": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Other": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Overall": {
+            "accuracy": 1,
+            "agreed": 121472,
+            "disagreed": 0,
+            "has_a_validation": 206948,
+            "validated": 121472
+          },
+          "Signal": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "SurfaceProblem": {
+            "accuracy": 1,
+            "agreed": 5973,
+            "disagreed": 0,
+            "has_a_validation": 37279,
+            "validated": 5973
+          },
+          "total_validations": 213517
+        },
+        "combined": {
+          "Crosswalk": {
+            "accuracy": 0.9438056680161944,
+            "agreed": 5828,
+            "disagreed": 347,
+            "has_a_validation": 6507,
+            "validated": 6175
+          },
+          "CurbRamp": {
+            "accuracy": 0.9436811406351264,
+            "agreed": 87366,
+            "disagreed": 5214,
+            "has_a_validation": 101054,
+            "validated": 92580
+          },
+          "NoCurbRamp": {
+            "accuracy": 0.9130402028978228,
+            "agreed": 36360,
+            "disagreed": 3463,
+            "has_a_validation": 44540,
+            "validated": 39823
+          },
+          "NoSidewalk": {
+            "accuracy": 0.803921568627451,
+            "agreed": 861,
+            "disagreed": 210,
+            "has_a_validation": 1093,
+            "validated": 1071
+          },
+          "Obstacle": {
+            "accuracy": 0.691118352631214,
+            "agreed": 9968,
+            "disagreed": 4455,
+            "has_a_validation": 18002,
+            "validated": 14423
+          },
+          "Occlusion": {
+            "accuracy": 0.875,
+            "agreed": 28,
+            "disagreed": 4,
+            "has_a_validation": 37,
+            "validated": 32
+          },
+          "Other": {
+            "accuracy": 0.6206896551724138,
+            "agreed": 18,
+            "disagreed": 11,
+            "has_a_validation": 34,
+            "validated": 29
+          },
+          "Overall": {
+            "accuracy": 0.8917626721808295,
+            "agreed": 163016,
+            "disagreed": 19786,
+            "has_a_validation": 209541,
+            "validated": 182802
+          },
+          "Signal": {
+            "accuracy": 0.8848238482384824,
+            "agreed": 653,
+            "disagreed": 85,
+            "has_a_validation": 774,
+            "validated": 738
+          },
+          "SurfaceProblem": {
+            "accuracy": 0.785292327521392,
+            "agreed": 21934,
+            "disagreed": 5997,
+            "has_a_validation": 37500,
+            "validated": 27931
+          },
+          "total_validations": 500160
+        },
+        "human": {
+          "Crosswalk": {
+            "accuracy": 0.8745220716023636,
+            "agreed": 2516,
+            "disagreed": 361,
+            "has_a_validation": 2935,
+            "validated": 2877
+          },
+          "CurbRamp": {
+            "accuracy": 0.8922254944559778,
+            "agreed": 55442,
+            "disagreed": 6697,
+            "has_a_validation": 64348,
+            "validated": 62139
+          },
+          "NoCurbRamp": {
+            "accuracy": 0.8859150969918471,
+            "agreed": 31512,
+            "disagreed": 4058,
+            "has_a_validation": 38635,
+            "validated": 35570
+          },
+          "NoSidewalk": {
+            "accuracy": 0.803921568627451,
+            "agreed": 861,
+            "disagreed": 210,
+            "has_a_validation": 1093,
+            "validated": 1071
+          },
+          "Obstacle": {
+            "accuracy": 0.6807106242539147,
+            "agreed": 9694,
+            "disagreed": 4547,
+            "has_a_validation": 16302,
+            "validated": 14241
+          },
+          "Occlusion": {
+            "accuracy": 0.875,
+            "agreed": 28,
+            "disagreed": 4,
+            "has_a_validation": 37,
+            "validated": 32
+          },
+          "Other": {
+            "accuracy": 0.6206896551724138,
+            "agreed": 18,
+            "disagreed": 11,
+            "has_a_validation": 34,
+            "validated": 29
+          },
+          "Overall": {
+            "accuracy": 0.844974363261439,
+            "agreed": 121291,
+            "disagreed": 22253,
+            "has_a_validation": 156062,
+            "validated": 143544
+          },
+          "Signal": {
+            "accuracy": 0.8848238482384824,
+            "agreed": 653,
+            "disagreed": 85,
+            "has_a_validation": 774,
+            "validated": 738
+          },
+          "SurfaceProblem": {
+            "accuracy": 0.7660818713450293,
+            "agreed": 20567,
+            "disagreed": 6280,
+            "has_a_validation": 31904,
+            "validated": 26847
+          },
+          "total_validations": 286643
+        }
+      }
+    },
+    "st-louis": {
+      "ai_stats": {
+        "Crosswalk": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 220,
+            "ai_yes_maj_vote_differs": 0
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 2340,
+            "ai_yes_maj_vote_differs": 39
+          }
+        },
+        "CurbRamp": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 1170,
+            "ai_yes_maj_vote_differs": 1
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 9402,
+            "ai_yes_maj_vote_differs": 45
+          }
+        },
+        "NoCurbRamp": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 162,
+            "ai_yes_maj_vote_differs": 5
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 1014,
+            "ai_yes_maj_vote_differs": 7
+          }
+        },
+        "Obstacle": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 94,
+            "ai_yes_maj_vote_differs": 1
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 515,
+            "ai_yes_maj_vote_differs": 33
+          }
+        },
+        "Overall": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 2495,
+            "ai_yes_maj_vote_differs": 15
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 21468,
+            "ai_yes_maj_vote_differs": 267
+          }
+        },
+        "SurfaceProblem": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 849,
+            "ai_yes_maj_vote_differs": 8
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 8197,
+            "ai_yes_maj_vote_differs": 143
+          }
+        }
+      },
+      "city": "st-louis",
+      "km_by_status": {
+        "closed": 0,
+        "disabled": 0.32791812443514284,
+        "no_imagery": 53.97172042043744,
+        "open": 1766.0849244845747
+      },
+      "km_explorable": 1766.0849244845747,
+      "km_explored": 1588.6998328786906,
+      "km_explored_multiple_users": 115.2193548161566,
+      "km_explored_no_overlap": 1302.2503802386018,
+      "km_explored_single_user": 1187.0310254224453,
+      "km_mapped": 1258.3427052282238,
+      "km_needs_reaudit": 685.1278619951619,
+      "labels": {
+        "Crosswalk": {
+          "count": 4766,
+          "count_with_severity": 2927,
+          "severity_mean": 1.4396993508711993,
+          "severity_stddev": 0.6825395202188289
+        },
+        "CurbRamp": {
+          "count": 25565,
+          "count_with_severity": 25213,
+          "severity_mean": 1.5874747154245825,
+          "severity_stddev": 0.6679443328064011
+        },
+        "NoCurbRamp": {
+          "count": 4173,
+          "count_with_severity": 4055,
+          "severity_mean": 2.713933415536375,
+          "severity_stddev": 0.5671840711818484
+        },
+        "NoSidewalk": {
+          "count": 21120,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "Obstacle": {
+          "count": 5784,
+          "count_with_severity": 5668,
+          "severity_mean": 2.0538108680310514,
+          "severity_stddev": 0.8425121129899367
+        },
+        "Occlusion": {
+          "count": 2243,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "Other": {
+          "count": 18,
+          "count_with_severity": 14,
+          "severity_mean": 2.2142857142857144,
+          "severity_stddev": 0.892582375303981
+        },
+        "Signal": {
+          "count": 2232,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "SurfaceProblem": {
+          "count": 44020,
+          "count_with_severity": 43455,
+          "severity_mean": 1.718835577033713,
+          "severity_stddev": 0.7526320101500997
+        },
+        "avg_age_of_image_when_labeled": "669 days",
+        "avg_label_timestamp": "2025-11-20T16:56:46.749073-08:00",
+        "avg_timestamp_last_100_labels": "2026-12-22T15:41:50.186Z",
+        "count": 109921,
+        "count_from_ai": 0,
+        "count_with_severity": 81332,
+        "stddev_age_of_image_when_labeled": "865 days",
+        "stddev_label_timestamp": "343 days"
+      },
+      "launch_date": "2024-04-10",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "name": "St. Louis, MO",
+      "retrieved_at": "2026-12-22T17:47:45Z",
+      "source": "project_sidewalk",
+      "source_url": "https://sidewalk-st-louis.cs.washington.edu/v3/api/overallStats?filetype=json",
+      "user_counts": {
+        "all_users": 238,
+        "anonymous": 121,
+        "labelers": 129,
+        "registered": 108,
+        "researcher": 8,
+        "turker": 0,
+        "validators": 181
+      },
+      "validations": {
+        "ai": {
+          "Crosswalk": {
+            "accuracy": 1,
+            "agreed": 3862,
+            "disagreed": 0,
+            "has_a_validation": 4700,
+            "validated": 3862
+          },
+          "CurbRamp": {
+            "accuracy": 1,
+            "agreed": 21238,
+            "disagreed": 0,
+            "has_a_validation": 25179,
+            "validated": 21238
+          },
+          "NoCurbRamp": {
+            "accuracy": 1,
+            "agreed": 1157,
+            "disagreed": 0,
+            "has_a_validation": 4132,
+            "validated": 1157
+          },
+          "NoSidewalk": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Obstacle": {
+            "accuracy": 1,
+            "agreed": 987,
+            "disagreed": 0,
+            "has_a_validation": 5745,
+            "validated": 987
+          },
+          "Occlusion": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Other": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Overall": {
+            "accuracy": 1,
+            "agreed": 50236,
+            "disagreed": 0,
+            "has_a_validation": 83179,
+            "validated": 50236
+          },
+          "Signal": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "SurfaceProblem": {
+            "accuracy": 1,
+            "agreed": 22992,
+            "disagreed": 0,
+            "has_a_validation": 43423,
+            "validated": 22992
+          },
+          "total_validations": 84835
+        },
+        "combined": {
+          "Crosswalk": {
+            "accuracy": 0.9606299212598425,
+            "agreed": 4270,
+            "disagreed": 175,
+            "has_a_validation": 4750,
+            "validated": 4445
+          },
+          "CurbRamp": {
+            "accuracy": 0.9973169465120305,
+            "agreed": 23046,
+            "disagreed": 62,
+            "has_a_validation": 25436,
+            "validated": 23108
+          },
+          "NoCurbRamp": {
+            "accuracy": 0.9465731246627092,
+            "agreed": 3508,
+            "disagreed": 198,
+            "has_a_validation": 4173,
+            "validated": 3706
+          },
+          "NoSidewalk": {
+            "accuracy": 0.8918918918918919,
+            "agreed": 99,
+            "disagreed": 12,
+            "has_a_validation": 116,
+            "validated": 111
+          },
+          "Obstacle": {
+            "accuracy": 0.9166666666666666,
+            "agreed": 4400,
+            "disagreed": 400,
+            "has_a_validation": 5781,
+            "validated": 4800
+          },
+          "Occlusion": {
+            "accuracy": 0.5714285714285714,
+            "agreed": 4,
+            "disagreed": 3,
+            "has_a_validation": 16,
+            "validated": 7
+          },
+          "Other": {
+            "accuracy": 1,
+            "agreed": 1,
+            "disagreed": 0,
+            "has_a_validation": 1,
+            "validated": 1
+          },
+          "Overall": {
+            "accuracy": 0.9746212500536473,
+            "agreed": 68127,
+            "disagreed": 1774,
+            "has_a_validation": 84540,
+            "validated": 69901
+          },
+          "Signal": {
+            "accuracy": 0.9637404580152672,
+            "agreed": 505,
+            "disagreed": 19,
+            "has_a_validation": 527,
+            "validated": 524
+          },
+          "SurfaceProblem": {
+            "accuracy": 0.9727401427753848,
+            "agreed": 32294,
+            "disagreed": 905,
+            "has_a_validation": 43740,
+            "validated": 33199
+          },
+          "total_validations": 136526
+        },
+        "human": {
+          "Crosswalk": {
+            "accuracy": 0.9293097699233077,
+            "agreed": 2787,
+            "disagreed": 212,
+            "has_a_validation": 3071,
+            "validated": 2999
+          },
+          "CurbRamp": {
+            "accuracy": 0.9907570422535211,
+            "agreed": 11255,
+            "disagreed": 105,
+            "has_a_validation": 11467,
+            "validated": 11360
+          },
+          "NoCurbRamp": {
+            "accuracy": 0.9432167832167833,
+            "agreed": 3372,
+            "disagreed": 203,
+            "has_a_validation": 3749,
+            "validated": 3575
+          },
+          "NoSidewalk": {
+            "accuracy": 0.8918918918918919,
+            "agreed": 99,
+            "disagreed": 12,
+            "has_a_validation": 116,
+            "validated": 111
+          },
+          "Obstacle": {
+            "accuracy": 0.9022779043280182,
+            "agreed": 3961,
+            "disagreed": 429,
+            "has_a_validation": 4674,
+            "validated": 4390
+          },
+          "Occlusion": {
+            "accuracy": 0.5714285714285714,
+            "agreed": 4,
+            "disagreed": 3,
+            "has_a_validation": 16,
+            "validated": 7
+          },
+          "Other": {
+            "accuracy": 1,
+            "agreed": 1,
+            "disagreed": 0,
+            "has_a_validation": 1,
+            "validated": 1
+          },
+          "Overall": {
+            "accuracy": 0.9512903613011643,
+            "agreed": 39626,
+            "disagreed": 2029,
+            "has_a_validation": 42651,
+            "validated": 41655
+          },
+          "Signal": {
+            "accuracy": 0.9637404580152672,
+            "agreed": 505,
+            "disagreed": 19,
+            "has_a_validation": 527,
+            "validated": 524
+          },
+          "SurfaceProblem": {
+            "accuracy": 0.9440282534246576,
+            "agreed": 17642,
+            "disagreed": 1046,
+            "has_a_validation": 19030,
+            "validated": 18688
+          },
+          "total_validations": 51691
+        }
+      }
+    },
+    "teaneck": {
+      "ai_stats": {
+        "Crosswalk": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 788,
+            "ai_yes_maj_vote_differs": 2
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 2430,
+            "ai_yes_maj_vote_differs": 13
+          }
+        },
+        "CurbRamp": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 1854,
+            "ai_yes_maj_vote_differs": 3
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 5599,
+            "ai_yes_maj_vote_differs": 49
+          }
+        },
+        "NoCurbRamp": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 289,
+            "ai_yes_maj_vote_differs": 3
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 506,
+            "ai_yes_maj_vote_differs": 5
+          }
+        },
+        "Obstacle": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 4,
+            "ai_yes_maj_vote_differs": 0
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 15,
+            "ai_yes_maj_vote_differs": 1
+          }
+        },
+        "Overall": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 3306,
+            "ai_yes_maj_vote_differs": 37
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 9432,
+            "ai_yes_maj_vote_differs": 92
+          }
+        },
+        "SurfaceProblem": {
+          "admin_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 371,
+            "ai_yes_maj_vote_differs": 29
+          },
+          "human_majority_vote": {
+            "ai_no_maj_vote_concurs": 0,
+            "ai_no_maj_vote_differs": 0,
+            "ai_yes_maj_vote_concurs": 882,
+            "ai_yes_maj_vote_differs": 24
+          }
+        }
+      },
+      "city": "teaneck",
+      "km_by_status": {
+        "closed": 0,
+        "disabled": 0.14412110720886293,
+        "no_imagery": 7.372378453744159,
+        "open": 195.53983528987345
+      },
+      "km_explorable": 195.53983528987345,
+      "km_explored": 594.3541738607207,
+      "km_explored_multiple_users": 182.46554343567263,
+      "km_explored_no_overlap": 194.8135011426263,
+      "km_explored_single_user": 12.347957706953679,
+      "km_mapped": 194.61581937998432,
+      "km_needs_reaudit": 105.58868316985144,
+      "labels": {
+        "Crosswalk": {
+          "count": 3363,
+          "count_with_severity": 3126,
+          "severity_mean": 1.1529110684580934,
+          "severity_stddev": 0.4769598756380352
+        },
+        "CurbRamp": {
+          "count": 7274,
+          "count_with_severity": 6902,
+          "severity_mean": 1.0937409446537236,
+          "severity_stddev": 0.35102879596017944
+        },
+        "NoCurbRamp": {
+          "count": 1459,
+          "count_with_severity": 1375,
+          "severity_mean": 2.5076363636363634,
+          "severity_stddev": 0.7084794274454304
+        },
+        "NoSidewalk": {
+          "count": 7226,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "Obstacle": {
+          "count": 618,
+          "count_with_severity": 576,
+          "severity_mean": 1.8211805555555556,
+          "severity_stddev": 0.7918954665558395
+        },
+        "Occlusion": {
+          "count": 422,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "Other": {
+          "count": 23,
+          "count_with_severity": 8,
+          "severity_mean": 1.75,
+          "severity_stddev": 0.7071067811865476
+        },
+        "Signal": {
+          "count": 227,
+          "count_with_severity": null,
+          "severity_mean": null,
+          "severity_stddev": null
+        },
+        "SurfaceProblem": {
+          "count": 2787,
+          "count_with_severity": 2634,
+          "severity_mean": 1.5075930144267273,
+          "severity_stddev": 0.727190991041647
+        },
+        "avg_age_of_image_when_labeled": "1057 days",
+        "avg_label_timestamp": "2024-06-29T22:52:30.281873-07:00",
+        "avg_timestamp_last_100_labels": "2026-08-07T23:47:09.877Z",
+        "count": 23399,
+        "count_from_ai": 0,
+        "count_with_severity": 14621,
+        "stddev_age_of_image_when_labeled": "934 days",
+        "stddev_label_timestamp": "183 days"
+      },
+      "launch_date": "2023-08-24",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "name": "Teaneck, NJ",
+      "retrieved_at": "2026-12-22T17:47:45Z",
+      "source": "project_sidewalk",
+      "source_url": "https://sidewalk-teaneck.cs.washington.edu/v3/api/overallStats?filetype=json",
+      "user_counts": {
+        "all_users": 215,
+        "anonymous": 107,
+        "labelers": 131,
+        "registered": 102,
+        "researcher": 5,
+        "turker": 0,
+        "validators": 168
+      },
+      "validations": {
+        "ai": {
+          "Crosswalk": {
+            "accuracy": 1,
+            "agreed": 2912,
+            "disagreed": 0,
+            "has_a_validation": 3363,
+            "validated": 2912
+          },
+          "CurbRamp": {
+            "accuracy": 1,
+            "agreed": 6880,
+            "disagreed": 0,
+            "has_a_validation": 7274,
+            "validated": 6880
+          },
+          "NoCurbRamp": {
+            "accuracy": 1,
+            "agreed": 554,
+            "disagreed": 0,
+            "has_a_validation": 1459,
+            "validated": 554
+          },
+          "NoSidewalk": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Obstacle": {
+            "accuracy": 1,
+            "agreed": 34,
+            "disagreed": 0,
+            "has_a_validation": 618,
+            "validated": 34
+          },
+          "Occlusion": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Other": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Overall": {
+            "accuracy": 1,
+            "agreed": 11526,
+            "disagreed": 0,
+            "has_a_validation": 15499,
+            "validated": 11526
+          },
+          "Signal": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "SurfaceProblem": {
+            "accuracy": 1,
+            "agreed": 1146,
+            "disagreed": 0,
+            "has_a_validation": 2785,
+            "validated": 1146
+          },
+          "total_validations": 16066
+        },
+        "combined": {
+          "Crosswalk": {
+            "accuracy": 0.938513306821658,
+            "agreed": 3068,
+            "disagreed": 201,
+            "has_a_validation": 3363,
+            "validated": 3269
+          },
+          "CurbRamp": {
+            "accuracy": 0.9871166503290856,
+            "agreed": 7049,
+            "disagreed": 92,
+            "has_a_validation": 7274,
+            "validated": 7141
+          },
+          "NoCurbRamp": {
+            "accuracy": 0.7841614906832298,
+            "agreed": 1010,
+            "disagreed": 278,
+            "has_a_validation": 1459,
+            "validated": 1288
+          },
+          "NoSidewalk": {
+            "accuracy": 0.8735632183908046,
+            "agreed": 76,
+            "disagreed": 11,
+            "has_a_validation": 87,
+            "validated": 87
+          },
+          "Obstacle": {
+            "accuracy": 0.7632183908045977,
+            "agreed": 332,
+            "disagreed": 103,
+            "has_a_validation": 618,
+            "validated": 435
+          },
+          "Occlusion": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Other": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Overall": {
+            "accuracy": 0.9414472348202803,
+            "agreed": 13908,
+            "disagreed": 865,
+            "has_a_validation": 15807,
+            "validated": 14773
+          },
+          "Signal": {
+            "accuracy": 0.9116279069767442,
+            "agreed": 196,
+            "disagreed": 19,
+            "has_a_validation": 220,
+            "validated": 215
+          },
+          "SurfaceProblem": {
+            "accuracy": 0.9311377245508982,
+            "agreed": 2177,
+            "disagreed": 161,
+            "has_a_validation": 2786,
+            "validated": 2338
+          },
+          "total_validations": 51401
+        },
+        "human": {
+          "Crosswalk": {
+            "accuracy": 0.9239246356203341,
+            "agreed": 2599,
+            "disagreed": 214,
+            "has_a_validation": 2861,
+            "validated": 2813
+          },
+          "CurbRamp": {
+            "accuracy": 0.9766621893888516,
+            "agreed": 5817,
+            "disagreed": 139,
+            "has_a_validation": 6090,
+            "validated": 5956
+          },
+          "NoCurbRamp": {
+            "accuracy": 0.7742193755004003,
+            "agreed": 967,
+            "disagreed": 282,
+            "has_a_validation": 1355,
+            "validated": 1249
+          },
+          "NoSidewalk": {
+            "accuracy": 0.8735632183908046,
+            "agreed": 76,
+            "disagreed": 11,
+            "has_a_validation": 87,
+            "validated": 87
+          },
+          "Obstacle": {
+            "accuracy": 0.7511961722488039,
+            "agreed": 314,
+            "disagreed": 104,
+            "has_a_validation": 465,
+            "validated": 418
+          },
+          "Occlusion": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Other": {
+            "accuracy": null,
+            "agreed": 0,
+            "disagreed": 0,
+            "has_a_validation": 0,
+            "validated": 0
+          },
+          "Overall": {
+            "accuracy": 0.9262486385560915,
+            "agreed": 11906,
+            "disagreed": 948,
+            "has_a_validation": 13365,
+            "validated": 12854
+          },
+          "Signal": {
+            "accuracy": 0.9116279069767442,
+            "agreed": 196,
+            "disagreed": 19,
+            "has_a_validation": 220,
+            "validated": 215
+          },
+          "SurfaceProblem": {
+            "accuracy": 0.915406427221172,
+            "agreed": 1937,
+            "disagreed": 179,
+            "has_a_validation": 2287,
+            "validated": 2116
+          },
+          "total_validations": 35335
+        }
+      }
+    }
+  },
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "retrieved_at": "2026-12-22T17:47:45Z",
+  "schema_version": "1.0.0",
+  "source": "project_sidewalk"
+}
