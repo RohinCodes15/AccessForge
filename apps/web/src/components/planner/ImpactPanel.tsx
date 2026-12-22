@@ -21,23 +21,31 @@ export function ImpactPanel({
     <section
       aria-labelledby="impact-heading"
       aria-busy={isUpdating}
-      className="af-panel space-y-5 p-5 sm:p-6"
+      className="flex flex-col justify-between gap-6 p-5 sm:p-7"
     >
-      <h3 id="impact-heading" className="af-display text-2xl">
-        What {formatDollars(plan.budget)} does
-      </h3>
-      <div className="grid gap-5 md:grid-cols-[1.2fr_1fr]">
-        <PlacesReconnected
-          network={plan.network}
-          repairIds={chosenIds}
-          planKey={`${plan.snapshot_id}-${plan.budget}-${plan.equity_weighting}`}
-        />
-        <dl className="grid grid-cols-2 content-center gap-5">
-          <Figure label="Modeled access before" value={formatNumber(plan.accessibility_before)} />
-          <Figure label="Modeled access after" value={formatNumber(best.accessibility_after)} />
-        </dl>
+      <div>
+        <h3 id="impact-heading" className="af-h3">
+          What {formatDollars(plan.budget)} does
+        </h3>
+        <div className="mt-4">
+          <PlacesReconnected
+            plan={plan}
+            // Only a different set of repairs is a new plan to celebrate, not every new budget.
+            planKey={`${plan.snapshot_id}-${chosenIds.join()}-${plan.equity_weighting}`}
+          />
+        </div>
       </div>
       <CostBar plan={plan} chosenIds={chosenIds} isUpdating={isUpdating} />
+      <dl className="grid grid-cols-2 gap-5">
+        <Figure
+          label="Modeled access before"
+          value={formatNumber(Math.round(plan.accessibility_before))}
+        />
+        <Figure
+          label="Modeled access after"
+          value={formatNumber(Math.round(best.accessibility_after))}
+        />
+      </dl>
     </section>
   );
 }
@@ -45,8 +53,8 @@ export function ImpactPanel({
 function Figure({ label, value }: { readonly label: string; readonly value: string }) {
   return (
     <div>
-      <dt className="text-sm leading-snug text-muted">{label}</dt>
-      <dd className="mt-1 font-display text-4xl leading-none font-bold text-ink">
+      <dt className="text-small leading-snug text-muted">{label}</dt>
+      <dd className="af-h2 mt-1 text-[1.75rem] leading-none">
         <Odometer text={value} />
       </dd>
     </div>
@@ -66,26 +74,26 @@ function CostBar({
   const share = (cost: number) => `${plan.budget > 0 ? (cost / plan.budget) * 100 : 0}%`;
   return (
     <div>
-      <p className="flex flex-wrap justify-between gap-x-4 text-sm text-ink">
+      <p className="flex flex-wrap justify-between gap-x-4 text-small text-ink">
         <span className="font-semibold">Typical cost {formatDollars(spent)}</span>
         <span className="text-muted">Budget {formatDollars(plan.budget)}</span>
       </p>
       <div
         aria-hidden="true"
-        className="mt-2 flex h-7 overflow-hidden rounded-md border-2 border-ink bg-canvas"
+        className="mt-2 flex h-5 gap-0.5 overflow-hidden rounded-full bg-abyss p-1 shadow-[inset_0_1px_4px_rgb(0_0_0/0.6)]"
       >
         {isUpdating
           ? null
           : chosenIds.map((id, index) => (
               <span
-                key={`${plan.budget}-${id}`}
+                key={id}
                 title={repairName(plan.network, id)}
                 style={{
                   width: share(repairsCost(plan.network, [id]).typical),
                   // In step with the markers lighting up on the map.
                   animationDelay: `${lightUpDelay(index, chosenIds.length)}ms`,
                 }}
-                className="af-fill h-full border-r border-ink bg-marker last:border-r-2"
+                className="af-fill h-full rounded-xs bg-lamp first:rounded-l-full last:rounded-r-full"
               />
             ))}
       </div>

@@ -1,9 +1,13 @@
-import type { Network } from "@/lib/planning-api";
+import { repairName, type Network } from "@/lib/planning-api";
 
-const PADDING = 28;
 const SCALE = 3.2; // SVG units per modeled meter; grid blocks are 25 m.
+/** Drawing size in SVG units at which marks keep their plain size; larger networks grow them. */
+const PLAIN_SPAN = 420;
+const PADDING = 28;
 const NODE_RADIUS = 5;
 const MARKER = 9;
+/** Above this many corners the streets speak for themselves: small marks, no letters. */
+const MOST_LETTERED = 60;
 
 /** Schematic of the network. The repair table beside it carries the same facts. */
 export function NetworkDiagram({
@@ -15,14 +19,18 @@ export function NetworkDiagram({
   readonly selected: readonly string[];
   readonly synthetic: boolean;
 }) {
+  const isLettered = network.nodes.length <= MOST_LETTERED;
+  const span = Math.max(...network.nodes.map((node) => node.x_m * SCALE), 0);
+  const grow = Math.max(1, span / PLAIN_SPAN);
+  const padding = PADDING * grow;
   const at = new Map(
     network.nodes.map((node) => [
       node.id,
-      { x: PADDING + node.x_m * SCALE, y: PADDING + node.y_m * SCALE },
+      { x: padding + node.x_m * SCALE, y: padding + node.y_m * SCALE },
     ]),
   );
-  const width = Math.max(...[...at.values()].map((point) => point.x)) + PADDING;
-  const height = Math.max(...[...at.values()].map((point) => point.y)) + PADDING + 14;
+  const width = span + 2 * padding;
+  const height = Math.max(...[...at.values()].map((point) => point.y)) + padding + 14 * grow;
   const repairOf = new Map(
     network.repairs.flatMap((repair) => repair.barrier_ids.map((id) => [id, repair.id] as const)),
   );
@@ -42,12 +50,12 @@ export function NetworkDiagram({
   const fixed = network.barriers.filter((b) => selected.includes(repairOf.get(b.id) ?? "")).length;
 
   return (
-    <figure className="rounded-lg border border-line bg-surface p-4">
+    <figure className="af-card flex min-w-0 flex-col justify-between p-5 sm:p-7">
       <svg
         role="img"
         aria-label={`Schematic of the ${synthetic ? "synthetic" : "Fremont pilot"} network: ${network.nodes.length} corners, ${network.edges.length} segments, ${network.barriers.length} barriers, ${fixed} repaired in this plan. The repair table lists the same information.`}
         viewBox={`0 0 ${width} ${height}`}
-        className="mx-auto block max-h-80 w-full text-ink"
+        className="mx-auto my-auto block max-h-112 w-full text-ink"
       >
         {network.edges.map((edge) => {
           const from = at.get(edge.u);
@@ -66,40 +74,37 @@ export function NetworkDiagram({
                 x2={to.x}
                 y2={to.y}
                 stroke="currentColor"
-                strokeWidth={barrier && !isFixed ? 2 : 3}
-                strokeDasharray={barrier && !isFixed ? "4 5" : undefined}
-                opacity={barrier ? 1 : 0.45}
+                strokeWidth={(barrier && !isFixed ? 2 : 3) * grow}
+                strokeDasharray={barrier && !isFixed ? `${4 * grow} ${5 * grow}` : undefined}
+                className={barrier ? (isFixed ? "text-success" : "text-blocked") : "text-control"}
+                opacity={barrier ? 1 : 0.6}
               />
               {barrier ? (
-                <g className={isFixed ? "text-success" : "text-warning"}>
+                <g className={isFixed ? "text-success" : "text-blocked"}>
                   <rect
                     x={midX - MARKER}
                     y={midY - MARKER}
                     width={MARKER * 2}
                     height={MARKER * 2}
-                    rx={isFixed ? MARKER : 2}
+                    rx={isFixed ? MARKER : 3}
                     fill="var(--color-surface)"
                     stroke="currentColor"
                     strokeWidth="2"
                   />
+                  <Label x={midX} y={midY} size={11} text={isFixed ? "✓" : "✕"} />
                   <text
                     x={midX}
-                    y={midY + 4}
-                    textAnchor="middle"
-                    fontSize="11"
-                    fontWeight="700"
-                    fill="currentColor"
-                  >
-                    {isFixed ? "✓" : "✕"}
-                  </text>
-                  <text
-                    x={midX}
-                    y={midY - MARKER - 3}
+                    y={midY - MARKER - 4}
                     textAnchor="middle"
                     fontSize="10"
+                    fontWeight="600"
                     fill="currentColor"
+                    // A gap in the street behind the name keeps it readable.
+                    stroke="var(--color-surface)"
+                    strokeWidth="4"
+                    paintOrder="stroke"
                   >
-                    {repairId}
+                    {repairId ? repairName(network, repairId) : ""}
                   </text>
                 </g>
               ) : null}
@@ -108,63 +113,90 @@ export function NetworkDiagram({
         })}
         {network.nodes.map((node) => {
           const point = at.get(node.id);
-          if (!point) return null;
+          if (!point || barrierOnNode.has(node.id)) return null;
           const letter = origins.has(node.id) ? "H" : destinations.has(node.id) ? "D" : "";
-          const barrier = barrierOnNode.get(node.id);
-          if (barrier) {
-            const isFixed = selected.includes(repairOf.get(barrier.id) ?? "");
-            return (
-              <g key={node.id} className={isFixed ? "text-success" : "text-warning"}>
-                <circle
-                  cx={point.x}
-                  cy={point.y}
-                  r={MARKER}
-                  fill="var(--color-surface)"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                />
-                <text
-                  x={point.x}
-                  y={point.y + 4}
-                  textAnchor="middle"
-                  fontSize="11"
-                  fontWeight="700"
-                  fill="currentColor"
-                >
-                  {isFixed ? "✓" : "✕"}
-                </text>
-              </g>
-            );
-          }
+          return isLettered ? (
+            <LetteredNode key={node.id} {...point} letter={letter} />
+          ) : letter ? (
+            <Dot key={node.id} {...point} size={NODE_RADIUS * grow} isHome={letter === "H"} />
+          ) : null;
+        })}
+        {[...barrierOnNode].map(([nodeId, barrier]) => {
+          const point = at.get(nodeId);
+          if (!point) return null;
+          const isFixed = selected.includes(repairOf.get(barrier.id) ?? "");
           return (
-            <g key={node.id}>
+            <g key={nodeId} className={isFixed ? "text-success" : "text-blocked"}>
               <circle
                 cx={point.x}
                 cy={point.y}
-                r={letter ? NODE_RADIUS + 5 : NODE_RADIUS}
-                fill={letter ? "var(--color-accent)" : "currentColor"}
+                r={MARKER * grow}
+                fill="var(--color-surface)"
+                stroke="currentColor"
+                strokeWidth={2 * grow}
               />
-              {letter ? (
-                <text
-                  x={point.x}
-                  y={point.y + 4}
-                  textAnchor="middle"
-                  fontSize="11"
-                  fontWeight="700"
-                  fill="var(--color-surface)"
-                >
-                  {letter}
-                </text>
-              ) : null}
+              <Label {...point} size={11 * grow} text={isFixed ? "✓" : "✕"} />
             </g>
           );
         })}
       </svg>
-      <figcaption className="mt-3 text-sm text-muted">
+      <figcaption className="mt-5 text-small text-muted">
         {synthetic
           ? "H marks where modeled trips start (homes), D marks destinations. A dashed segment with ✕ has a barrier that stays; a solid segment with ✓ is repaired in this plan. Fictional layout, not a map of any real place."
-          : "H marks census blocks where modeled trips start, D marks destinations. A circle with ✕ is a raised curb that stays; ✓ is repaired in this plan. Schematic of the OpenStreetMap pilot network around Fremont BART, north up, not to a map scale you can measure."}
+          : "White squares are census blocks where modeled trips start, lilac dots are destinations. A circle with ✕ is a raised curb that stays; ✓ is repaired in this plan. Schematic of the OpenStreetMap pilot network around Fremont BART, north up, not to a map scale you can measure."}
       </figcaption>
     </figure>
+  );
+}
+
+type Point = { readonly x: number; readonly y: number };
+
+/** Text centered on a point. */
+function Label({ x, y, size, text }: Point & { readonly size: number; readonly text: string }) {
+  return (
+    <text
+      x={x}
+      y={y + size * 0.36}
+      textAnchor="middle"
+      fontSize={size}
+      fontWeight="700"
+      fill="currentColor"
+    >
+      {text}
+    </text>
+  );
+}
+
+/** A corner of a small network, with H for homes and D for destinations. */
+function LetteredNode({ x, y, letter }: Point & { readonly letter: string }) {
+  return (
+    <g>
+      <circle
+        cx={x}
+        cy={y}
+        r={letter ? NODE_RADIUS + 5 : NODE_RADIUS}
+        className={letter === "H" ? "fill-ink" : letter ? "fill-place-community" : "fill-control"}
+      />
+      {letter ? (
+        <g className="text-canvas">
+          <Label x={x} y={y} size={11} text={letter} />
+        </g>
+      ) : null}
+    </g>
+  );
+}
+
+/** Homes are square and destinations round, so the two differ without their colours. */
+function Dot({ x, y, size, isHome }: Point & { readonly size: number; readonly isHome: boolean }) {
+  return isHome ? (
+    <rect
+      x={x - size * 0.8}
+      y={y - size * 0.8}
+      width={size * 1.6}
+      height={size * 1.6}
+      className="fill-ink"
+    />
+  ) : (
+    <circle cx={x} cy={y} r={size * 0.85} className="fill-place-community" />
   );
 }

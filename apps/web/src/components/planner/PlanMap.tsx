@@ -1,8 +1,18 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
+import { ChevronsLeftRight } from "lucide-react";
 import type { MapEventType } from "maplibre-gl";
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import { MapOverlay } from "@/components/barriers/MapOverlay";
 import {
   FIT_PADDING,
@@ -13,21 +23,37 @@ import {
 import type { LngLat } from "@/lib/barriers";
 import { MAX_FIT_ZOOM } from "@/lib/basemap";
 import { nodePositions, repairPosition } from "@/lib/city-planning";
+import { placesReconnected } from "@/lib/places-reconnected";
 import { repairName, type Network } from "@/lib/planning-api";
 import {
-  CHOSEN_CLASS,
-  OTHER_CLASS,
   chosenPin,
   lightUpDelay,
   otherPin,
+  placePin,
   stopPin,
   type ChosenPin,
   type PlanView,
 } from "./plan-pins";
+import { useMarkers, type Pin } from "./use-markers";
 import { useRouteLayers, type PlanRoutes } from "./use-route-layers";
 
 /** The two points of a trip, A and B on the map; either can still be missing. */
 export type Stops = { readonly start?: LngLat; readonly end?: LngLat };
+/** The places come on once the first repairs are lit: cause, then effect. */
+const PLACES_AFTER_MS = 450;
+/** About 40 m: repairs on two corners of one crossing. */
+const CROWDED_DEGREES = 0.0004;
+/** Which way a lamp leans so that it does not hide another at the same crossing: -1, 0 or 1. */
+function leanFrom(at: LngLat, others: readonly LngLat[]): number {
+  const neighbor = others.find(
+    (other) =>
+      (other.lng !== at.lng || other.lat !== at.lat) &&
+      Math.hypot(other.lng - at.lng, other.lat - at.lat) < CROWDED_DEGREES,
+  );
+  if (!neighbor) return 0;
+  return Math.sign(at.lng - neighbor.lng) || Math.sign(at.lat - neighbor.lat);
+}
+
 const VIEWS = [
   { view: "before", label: "Before" },
   { view: "after", label: "After" },
@@ -41,6 +67,7 @@ export function PlanMap({
   center,
   pickLabel,
   onPick,
+  children,
 }: {
   readonly network: Network;
   readonly chosenIds: readonly string[];
@@ -50,6 +77,8 @@ export function PlanMap({
   /** Names the point the next click sets, e.g. "start (A)". */
   readonly pickLabel: string;
   readonly onPick: (point: LngLat) => void;
+  /** Laid over the map. */
+  readonly children?: ReactNode;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   // Flat, so 3D buildings never hide a route.
@@ -63,43 +92,77 @@ export function PlanMap({
   const positions = useMemo(() => nodePositions(network), [network]);
 
   const [view, setView] = useState<PlanView>("after");
-  const currentView = useEffectEvent(() => view);
-  const curtainRef = useRef<HTMLDivElement>(null);
+  // What a lamp shows when it appears: with the map on "before", its barrier.
+  const currentViewRef = useRef(view);
+  useEffect(() => {
+    currentViewRef.current = view;
+  }, [view]);
+  const stageRef = useRef<HTMLDivElement>(null);
   const chosenPinsRef = useRef<readonly ChosenPin[]>([]);
 
-  useEffect(() => {
-    if (!loaded) return;
-    const addMarker = (element: HTMLElement, at: LngLat, anchor?: "left" | "right") =>
-      new loaded.MarkerClass({ element, anchor }).setLngLat([at.lng, at.lat]).addTo(loaded.map);
-    const placed = network.repairs.flatMap(({ id }) => {
+  const pins = useMemo<readonly Pin[]>(() => {
+    const chosenAt = chosenIds.flatMap((id) => repairPosition(network, positions, id) ?? []);
+    const repairs = network.repairs.flatMap(({ id }): readonly Pin[] => {
       const at = repairPosition(network, positions, id);
-      return at ? [{ id, at, name: repairName(network, id) }] : [];
+      if (!at) return [];
+      const name = repairName(network, id);
+      if (!chosenIds.includes(id))
+        return [{ key: `${id} unlit`, at, create: () => otherPin(name) }];
+      return [
+        {
+          key: `${id} lit`,
+          at,
+          anchor: "bottom",
+          create: (turn, count) => {
+            const pin = chosenPin(name, at, currentViewRef.current, lightUpDelay(turn, count));
+            pin.element.style.setProperty("--lean", String(leanFrom(at, chosenAt)));
+            chosenPinsRef.current = [
+              ...chosenPinsRef.current.filter(({ element }) => element.isConnected),
+              pin,
+            ];
+            return pin.element;
+          },
+        },
+      ];
     });
-    const others = placed
-      .filter(({ id }) => !chosenIds.includes(id))
-      .map(({ at, name }) => addMarker(otherPin(name), at));
-    // Lit in the order the planner picked them, so the map tells the same story as the cost bar.
-    const lit = placed
-      .filter(({ id }) => chosenIds.includes(id))
-      .map(({ id, at, name }) => {
-        const order = chosenIds.indexOf(id);
-        const pin = chosenPin(name, at, currentView(), lightUpDelay(order, chosenIds.length));
-        // Labels alternate sides, so two repairs at one crossing do not cover each other.
-        return { pin, marker: addMarker(pin.element, at, order % 2 ? "left" : "right") };
-      });
-    chosenPinsRef.current = lit.map(({ pin }) => pin);
-    const markers = [
-      ...others,
-      ...lit.map(({ marker }) => marker),
-      ...(stops.start ? [addMarker(stopPin("Start", "A"), stops.start)] : []),
-      ...(stops.end ? [addMarker(stopPin("End", "B"), stops.end)] : []),
-    ];
-    return () => {
-      chosenPinsRef.current = [];
-      markers.forEach((marker) => marker.remove());
-    };
-  }, [loaded, network, positions, chosenIds, stops]);
-  useRouteLayers(loaded?.map, routes, view, chosenPinsRef, curtainRef);
+    const reached = new Set(placesReconnected(network, chosenIds));
+    const places = network.destinations.flatMap((place): readonly Pin[] => {
+      const at = positions.get(place.node_id);
+      if (!at || !reached.has(place.id)) return [];
+      return [
+        {
+          key: place.id,
+          at,
+          create: (turn, count) => placePin(place, PLACES_AFTER_MS + lightUpDelay(turn, count)),
+        },
+      ];
+    });
+    const ends = [
+      { at: stops.start, label: "Start", letter: "A" },
+      { at: stops.end, label: "End", letter: "B" },
+    ].flatMap(({ at, label, letter }): readonly Pin[] =>
+      at
+        ? [
+            {
+              key: `${letter} ${at.lng} ${at.lat}`,
+              at,
+              // Repairs stand on their corner, so the ends of a trip hang below theirs.
+              anchor: "top",
+              create: () => stopPin(label, letter),
+            },
+          ]
+        : [],
+    );
+    return [...repairs, ...places, ...ends];
+  }, [network, positions, chosenIds, stops]);
+  useMarkers(loaded, pins);
+  const curtain = useRouteLayers(loaded?.map, routes, view, chosenPinsRef, stageRef);
+
+  function pullCurtain(event: PointerEvent<HTMLElement>) {
+    const stage = stageRef.current?.getBoundingClientRect();
+    if (!stage || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
+    curtain.pull((event.clientX - stage.left) / stage.width);
+  }
 
   const pick = useEffectEvent(({ lng, lat }: LngLat) => onPick({ lng, lat }));
   useEffect(() => {
@@ -152,48 +215,71 @@ export function PlanMap({
   }, [loaded, network, positions, chosenIds, stops, routes]);
 
   return (
-    <div className="relative h-80 overflow-hidden rounded-2xl border border-line bg-canvas shadow-card sm:h-[32rem]">
-      <div ref={containerRef} className="h-full w-full [&_canvas]:cursor-crosshair" />
+    <div
+      ref={stageRef}
+      className="@container relative h-[46svh] min-h-80 overflow-hidden bg-abyss lg:h-auto lg:min-h-[33rem]"
+    >
+      <div ref={containerRef} className="absolute! inset-0 [&_canvas]:cursor-crosshair" />
       {status === "ready" ? null : (
         <MapOverlay status={status} canEnterCoordinates={false} onRetry={retry} />
       )}
-      {/* The curtain between before and after; moved only by use-route-layers. */}
-      <div
-        ref={curtainRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 -left-1 z-20 w-2 border-x-2 border-ink bg-marker opacity-0 transition-opacity duration-200"
-      />
+      {/* Moved only by use-route-layers. */}
+      <div aria-hidden="true" className="af-curtain" />
       {loaded && chosenIds.length ? (
-        <div
-          role="group"
-          aria-label="Show the map before or after repairs"
-          className="absolute top-3 right-3 z-20 flex rounded-lg border-2 border-ink bg-surface p-0.5"
-        >
-          {VIEWS.map((item) => (
-            <button
-              key={item.view}
-              type="button"
-              aria-pressed={view === item.view}
-              onClick={() => setView(item.view)}
-              className="min-h-10 rounded px-3.5 font-semibold text-ink hover:bg-accent-soft aria-pressed:bg-ink aria-pressed:text-surface sm:px-5"
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
+        <>
+          {/* Pulling the curtain by hand; the two buttons do the same from the keyboard. */}
+          <div
+            aria-hidden="true"
+            title="Drag to compare before and after"
+            className="af-curtain-grip grid size-11 place-items-center rounded-full bg-lamp text-on-lamp shadow-lift"
+            onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
+            onPointerMove={pullCurtain}
+            onLostPointerCapture={() => setView(curtain.release())}
+          >
+            <ChevronsLeftRight className="size-6" />
+          </div>
+          <div
+            role="group"
+            aria-label="Show the map before or after repairs"
+            className="af-segments absolute top-3 right-3 z-20 shadow-lift"
+          >
+            <span
+              aria-hidden="true"
+              className="af-segment-thumb"
+              style={
+                {
+                  "--segments": VIEWS.length,
+                  "--selected": VIEWS.findIndex((item) => item.view === view),
+                } as CSSProperties
+              }
+            />
+            {VIEWS.map((item) => (
+              <button
+                key={item.view}
+                type="button"
+                aria-pressed={view === item.view}
+                onClick={() => setView(item.view)}
+                className="af-segment"
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </>
       ) : null}
       {loaded ? (
         // The keyboard way to pick: move the map with the arrow keys, then press this.
         <button
           type="button"
-          className="af-button-secondary absolute bottom-12 left-3 max-w-[calc(100%-1.5rem)] px-4 sm:bottom-3"
+          className="af-button-secondary absolute bottom-10 left-3 z-10 max-w-[calc(100%-1.5rem)] bg-surface/90 px-4 text-caption sm:bottom-3 sm:text-small"
           onClick={() => onPick(loaded.map.getCenter())}
         >
           Set {pickLabel} at map center
         </button>
       ) : null}
+      {children}
       {hasTileError ? (
-        <p className="absolute top-18 right-3 left-16 max-w-[16rem] rounded-lg border border-warning bg-warning-soft px-3 py-2 text-sm text-warning shadow-card">
+        <p className="absolute top-18 right-3 left-16 max-w-64 rounded-card bg-warning-soft px-3 py-2 text-small text-warning">
           Some map tiles failed to load. The list still works.
         </p>
       ) : null}
@@ -202,39 +288,47 @@ export function PlanMap({
 }
 
 /** Names each line and marker, so the map never relies on colour. */
-export function PlanMapKey() {
+export function PlanMapKey({ className = "" }: { readonly className?: string }) {
   return (
     <ul
       aria-label="Map key"
-      className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink"
+      className={`flex flex-wrap items-center gap-x-6 gap-y-2.5 text-small text-muted ${className}`}
     >
-      <li className="flex items-center gap-2">
-        <span aria-hidden="true" className={CHOSEN_CLASS}>
+      <li className="flex items-center gap-2.5">
+        {/* The number and stem belong to the map; the key shows only the lamp. */}
+        <span
+          aria-hidden="true"
+          className="grid size-5 place-items-center rounded-full bg-lamp text-caption font-extrabold text-on-lamp shadow-[0_0_14px_3px_rgb(255_185_59/0.45)]"
+        >
           ✓
         </span>
         Chosen repair
       </li>
-      <li className="flex items-center gap-2">
-        <span aria-hidden="true" className={OTHER_CLASS} />
+      <li className="flex items-center gap-2.5">
+        <span aria-hidden="true" className="af-repair-unlit" />
         Other barrier
       </li>
-      <li className="flex items-center gap-2">
-        <svg aria-hidden="true" viewBox="0 0 36 12" className="h-3 w-9 rounded bg-ink">
-          <line
-            x1="2"
-            x2="34"
-            y1="6"
-            y2="6"
-            strokeWidth="3.5"
-            strokeDasharray="7 5"
-            className="stroke-marker"
+      <li className="flex items-center gap-2.5">
+        <svg aria-hidden="true" viewBox="0 0 36 12" className="h-3 w-9">
+          <path
+            d="M1 6H35"
+            className="stroke-ink"
+            strokeWidth="3"
+            strokeDasharray="6 5"
+            fill="none"
           />
         </svg>
         Route before, thin and dashed
       </li>
-      <li className="flex items-center gap-2">
+      <li className="flex items-center gap-2.5">
         <svg aria-hidden="true" viewBox="0 0 36 12" className="h-3 w-9">
-          <line x1="2" x2="34" y1="6" y2="6" strokeWidth="9" stroke="#0b8a4a" />
+          <path
+            d="M4 6H32"
+            className="stroke-success"
+            strokeWidth="7"
+            strokeLinecap="round"
+            fill="none"
+          />
         </svg>
         Route after, wide and solid
       </li>

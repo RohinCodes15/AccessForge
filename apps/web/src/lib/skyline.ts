@@ -27,7 +27,10 @@ function stepPath(heights: readonly number[]): string {
 export function skylineLayers(model: CityModel, layerCount = 3): readonly SkylineLayer[] {
   const reach = model.radius * DECIMETRES;
   const column = (x: number) =>
-    Math.min(SKYLINE_WIDTH - 1, Math.max(0, Math.floor(((x + reach) / (2 * reach)) * SKYLINE_WIDTH)));
+    Math.min(
+      SKYLINE_WIDTH - 1,
+      Math.max(0, Math.floor(((x + reach) / (2 * reach)) * SKYLINE_WIDTH)),
+    );
   const tallest = Math.max(...model.buildings.map(([height]) => height!));
   const rows = Array.from({ length: layerCount }, () => new Float64Array(SKYLINE_WIDTH));
 

@@ -3,6 +3,7 @@
 // only shortens the ids and stores repeated tables once.
 import type { Position } from "geojson";
 import { DOLLAR_STEP, MAX_DOLLARS } from "./city-planning";
+import { WHEELCHAIR_PROFILE } from "./places-reconnected";
 import type {
   CityDataset,
   Dataset,
@@ -127,8 +128,6 @@ const destinationId = (index: number) => `d${index}`;
 
 const files = new Map<string, Promise<SavedPlans>>();
 
-export const hasSavedPlans = (dataset: Dataset | CityDataset) => dataset in FILES;
-
 /** Fetched once and kept while the page is open. */
 export function loadSavedPlans(dataset: Dataset | CityDataset): Promise<SavedPlans> {
   const name = FILES[dataset];
@@ -222,11 +221,32 @@ function explanations(saved: SavedPlans, budget: number): readonly Explanation[]
   });
 }
 
+/** The trip the opening budget shortens most; among equals one that it opens, then the longest. */
+function showcaseTrip(saved: SavedPlans): SavedNote["trip"] {
+  const step = stepAt(saved, MAX_DOLLARS);
+  const ranked = saved.trips
+    .filter(({ profile }) => profile === WHEELCHAIR_PROFILE)
+    .map(({ start, end, street, routes }) => {
+      const [before, , , metersBefore] = routes[street.current]!;
+      const [after, , , metersAfter] = routes[street.after[step]!]!;
+      return {
+        trip: { origin: start, destination: destinationId(end) },
+        shortened: Math.round((metersBefore ?? 0) - (metersAfter ?? 0)),
+        opened: Number(before !== "accessible" && after === "accessible"),
+        meters: metersAfter ?? 0,
+      };
+    })
+    .sort((a, b) => b.shortened - a.shortened || b.opened - a.opened || b.meters - a.meters);
+  return ranked[0]!.trip;
+}
+
 function savedNote(saved: SavedPlans): SavedNote {
   const dearest = saved.plans.at(-1)!.cost;
   return {
     computed_at: saved.computed_at,
     largest_budget: Math.max(MAX_DOLLARS, Math.ceil(dearest / DOLLAR_STEP) * DOLLAR_STEP),
+    steps: saved.plans.slice(1).map(({ cost, repairs }) => ({ cost, repairs: repairs.length })),
+    trip: showcaseTrip(saved),
     origin_ids: [...new Set(saved.trips.map(({ start }) => start))],
     destination_ids: [...new Set(saved.trips.map(({ end }) => destinationId(end)))],
   };

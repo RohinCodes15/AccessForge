@@ -77,7 +77,8 @@ export const SOURCE_DRAWINGS: Record<BarrierSource, Drawing> = {
   },
 };
 
-export const PLACE_DRAWINGS: Record<DestinationTypeId, Drawing> = {
+// Parks are destinations in the planner but not a place type of their own on the city maps.
+export const PLACE_DRAWINGS: Record<DestinationTypeId | "park", Drawing> = {
   health: {
     fill: "M9.3 3.5h5.4v5.8h5.8v5.4h-5.8v5.8H9.3v-5.8H3.5V9.3h5.8z",
     lines: ["M9.3 3.5h5.4v5.8h5.8v5.4h-5.8v5.8H9.3v-5.8H3.5V9.3h5.8z"],
@@ -108,6 +109,15 @@ export const PLACE_DRAWINGS: Record<DestinationTypeId, Drawing> = {
       "M4.5 12.5h15",
       "M7.5 18v2.5M16.5 18v2.5",
       "M8 15.3h.01M16 15.3h.01",
+    ],
+  },
+  park: {
+    fill: "M12 3a6 6 0 0 1 5.6 8.1A4.2 4.2 0 0 1 15.5 16h-7a4.2 4.2 0 0 1-2.1-4.9A6 6 0 0 1 12 3z",
+    lines: [
+      "M12 3a6 6 0 0 1 5.6 8.1A4.2 4.2 0 0 1 15.5 16h-7a4.2 4.2 0 0 1-2.1-4.9A6 6 0 0 1 12 3z",
+      "M12 9.5V21",
+      "M12 14l2.8-2.6",
+      "M8.5 21h7",
     ],
   },
 };

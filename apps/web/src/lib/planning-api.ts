@@ -140,6 +140,10 @@ export type SavedNote = {
   readonly computed_at: string;
   /** The dearest plan that was saved, rounded up to a slider step. */
   readonly largest_budget: number;
+  /** The budgets at which the plan changes, cheapest first, with how many repairs each pays for. */
+  readonly steps: readonly { readonly cost: number; readonly repairs: number }[];
+  /** The saved wheelchair trip that shows best what the planner's opening budget does. */
+  readonly trip: { readonly origin: string; readonly destination: string };
   /** Routes were saved between these homes and these places only. */
   readonly origin_ids: readonly string[];
   readonly destination_ids: readonly string[];
@@ -154,10 +158,13 @@ const SERVICE_UNAVAILABLE = 503;
 // City budgets are in USD; 20 buys both fictional corridor
 // repairs. Each default makes the first run show a pair.
 const PILOT_DEFAULT_BUDGET = 10_000;
-const SYNTHETIC_DEFAULT_BUDGET = 20;
+// The least that buys a plan worth comparing: both barriers of the corridor, two on a grid.
+const CORRIDOR_DEFAULT_BUDGET = 20;
+const GRID_DEFAULT_BUDGET = 40;
 
 export function defaultBudget(dataset: Dataset): number {
-  return isCityDataset(dataset) ? PILOT_DEFAULT_BUDGET : SYNTHETIC_DEFAULT_BUDGET;
+  if (isCityDataset(dataset)) return PILOT_DEFAULT_BUDGET;
+  return dataset === "corridor" ? CORRIDOR_DEFAULT_BUDGET : GRID_DEFAULT_BUDGET;
 }
 
 /** Empty when the budget is usable for the dataset, otherwise the message to show. */

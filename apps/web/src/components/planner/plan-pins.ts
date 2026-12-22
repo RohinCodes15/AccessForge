@@ -1,16 +1,11 @@
 import type { LngLat } from "@/lib/barriers";
+import { drawingElement } from "@/lib/drawings";
+import { placeCategory, placeName } from "@/lib/place-categories";
 
 // The plan map's markers. MapLibre moves the outer element; the face inside it is what changes.
+// Their looks are in styles/map.css.
 
 export type PlanView = "before" | "after";
-
-export const CHOSEN_CLASS =
-  "inline-block rounded-md border-2 border-ink bg-marker px-2 py-1 text-xs font-bold whitespace-nowrap text-ink shadow-[0_0_0_5px_rgb(242_194_48/0.4)]";
-const UNREPAIRED_CLASS =
-  "inline-block rounded-md border-2 border-surface bg-blocked px-2 py-1 text-xs font-bold whitespace-nowrap text-surface shadow-lift";
-export const OTHER_CLASS = "block size-4 rounded-full border-[3px] border-ink bg-surface";
-const STOP_CLASS =
-  "flex size-8 items-center justify-center rounded-full border-2 border-ink bg-surface text-sm font-bold text-ink shadow-lift";
 
 /** Repairs light up one after another, all of them within this long. */
 const LIGHT_UP_MS = 1400;
@@ -37,18 +32,31 @@ export type ChosenPin = {
   readonly show: (view: PlanView) => void;
 };
 
+/** The barrier leaves the map on top of the lamp that takes its place. */
+function popOff(face: HTMLElement): void {
+  const barrier = face.cloneNode(true) as HTMLElement;
+  barrier.className = "af-repair af-pop-off absolute inset-0";
+  barrier.style.animationDelay = "";
+  barrier.addEventListener("animationend", () => barrier.remove());
+  face.after(barrier);
+}
+
+/** A repair the plan pays for: a lamp with its number, or its barrier while the map shows before. */
 export function chosenPin(name: string, at: LngLat, view: PlanView, delayMs: number): ChosenPin {
   const { element, face } = pinElement("", "", "", true);
+  const number = name.replace(/\D+/g, "");
   let shown: PlanView | null = null;
   const show = (next: PlanView) => {
     if (next === shown) return;
     const isRepaired = next === "after";
+    if (shown === "before") popOff(face);
     element.setAttribute(
       "aria-label",
       isRepaired ? `${name}, chosen` : `${name}, chosen, before its repair`,
     );
-    face.textContent = `${isRepaired ? "✓" : "✕"} ${name}`;
-    face.className = isRepaired ? CHOSEN_CLASS : UNREPAIRED_CLASS;
+    face.textContent = `${isRepaired ? "✓" : "✕"} ${number}`;
+    face.className = "af-repair";
+    face.dataset.view = next;
     // Reading the size makes the browser drop the old entrance, so it plays again.
     void face.offsetWidth;
     face.classList.add("af-spring-in");
@@ -60,7 +68,23 @@ export function chosenPin(name: string, at: LngLat, view: PlanView, delayMs: num
 }
 
 export const otherPin = (name: string): HTMLElement =>
-  pinElement(`${name}, not chosen`, "", OTHER_CLASS, false).element;
+  pinElement(`${name}, not chosen`, "", "af-repair-unlit", false).element;
 
 export const stopPin = (label: string, letter: string): HTMLElement =>
-  pinElement(label, letter, STOP_CLASS, true).element;
+  pinElement(label, letter, "af-stop af-drop", true).element;
+
+/** A listed place that the repairs bring back within reach of a home. */
+export function placePin(
+  place: { readonly name?: string | null; readonly category: string },
+  delayMs: number,
+): HTMLElement {
+  const { element, face } = pinElement(
+    `${placeName(place)}, newly in reach`,
+    "",
+    "af-reached af-spring-in",
+    false,
+  );
+  face.append(drawingElement(placeCategory(place.category).drawing, "size-3.5"));
+  face.style.animationDelay = `${delayMs}ms`;
+  return element;
+}

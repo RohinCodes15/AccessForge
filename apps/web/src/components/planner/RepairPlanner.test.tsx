@@ -49,7 +49,7 @@ it("runs the default scenario and explains the recommended pair accessibly", asy
   expect(within(row).getByText("Step on a sidewalk segment")).toBeInTheDocument();
   expect(within(row).getByText("Repair 2")).toBeInTheDocument();
   expect(screen.getByText("20 of 20")).toBeInTheDocument();
-  expect(screen.getByText("10 → 20")).toBeInTheDocument();
+  expect(screen.getByText("10 to 20")).toBeInTheDocument();
   expect(screen.getByRole("img", { name: /2 barriers, 2 repaired/ })).toBeInTheDocument();
   expect(
     within(screen.getByRole("table", { name: /Modeled gain of each/ })).getByRole("row", {
@@ -211,7 +211,7 @@ it("defaults to equity weighting and sends the city toggle when disabled", async
   const user = userEvent.setup();
   render(<RepairPlanner defaultDataset="city:seattle" />);
 
-  const toggle = screen.getByRole("checkbox", { name: /prioritize repairs near clinics/i });
+  const toggle = screen.getByRole("switch", { name: /prioritize repairs near clinics/i });
   expect(toggle).toBeChecked();
   expect(fetchMock.mock.calls[0][0]).toBe(
     "/api/planning/plans?dataset=city%3Aseattle&budget=10000",

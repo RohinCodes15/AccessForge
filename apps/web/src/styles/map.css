@@ -223,3 +223,134 @@ body {
 .af-cluster:hover .af-cluster-face {
   scale: 1.1;
 }
+
+/* ---- The repair planner's map ---- */
+/* A repair the plan pays for: a lamp on its corner. Before the repair the barrier stands there. */
+.af-repair {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.875rem;
+  min-width: 1.875rem;
+  padding: 0 0.625rem;
+  margin-bottom: 0.875rem;
+  border-radius: 9999px;
+  /* --lean moves the lamp off its stem, away from a neighbour at the same crossing. */
+  translate: calc(var(--lean, 0) * 1.0625rem) 0;
+  transform-origin: calc(50% - var(--lean, 0) * 1.0625rem) calc(100% + 0.875rem);
+  background: linear-gradient(180deg, var(--color-lamp-hot), var(--color-lamp) 65%);
+  color: var(--color-on-lamp);
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 2px var(--color-abyss),
+    0 0 26px 8px rgb(255 185 59 / 0.5);
+}
+.af-repair::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 1px);
+  left: calc(50% - var(--lean, 0) * 1.0625rem);
+  width: 3px;
+  height: 0.875rem;
+  margin-left: -1.5px;
+  border-radius: 0 0 3px 3px;
+  background: var(--color-lamp);
+}
+.af-repair:is([data-view="before"], .af-pop-off) {
+  background: var(--color-blocked);
+  color: var(--color-on-severity);
+  box-shadow: 0 0 0 2px var(--color-abyss);
+}
+.af-repair:is([data-view="before"], .af-pop-off)::after {
+  background: var(--color-blocked);
+}
+/* A barrier the budget does not reach: a street lamp that is still off. */
+.af-repair-unlit {
+  display: block;
+  width: 0.9375rem;
+  height: 0.9375rem;
+  border-radius: 9999px;
+  border: 3px solid var(--color-control);
+  background: var(--color-abyss);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-abyss) 80%, transparent);
+}
+/* A place that a home can reach again. */
+.af-reached {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  background: var(--color-success);
+  color: #04271a;
+  box-shadow:
+    0 0 0 2px var(--color-abyss),
+    0 0 16px 3px color-mix(in srgb, var(--color-success) 45%, transparent);
+}
+/* The two ends of a trip. */
+.af-stop {
+  position: relative;
+  margin-top: 0.75rem;
+  transform-origin: 50% 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 9999px;
+  background: var(--color-ink);
+  color: var(--color-abyss);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow:
+    0 0 0 3px var(--color-abyss),
+    0 6px 14px rgb(0 8 14 / 0.7);
+}
+.af-stop::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 3px);
+  left: 50%;
+  width: 0.875rem;
+  height: 0.75rem;
+  margin-left: -0.4375rem;
+  background: var(--color-ink);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+/* The curtain between before and after. use-route-layers.ts sets --share: how much of the map,
+   from the left, shows the repairs. The grip stays inside the map at both ends. */
+.af-curtain,
+.af-curtain-grip {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+}
+.af-curtain {
+  inset-block: 0;
+  width: 4px;
+  margin-left: -2px;
+  pointer-events: none;
+  background: var(--color-lamp);
+  box-shadow: 0 0 34px 6px rgb(255 185 59 / 0.75);
+  opacity: 0;
+  transform: translateX(calc(var(--share, 1) * 100cqw));
+  transition: opacity 200ms ease-out;
+}
+[data-sweeping] > .af-curtain {
+  opacity: 1;
+}
+.af-curtain-grip {
+  top: 50%;
+  cursor: ew-resize;
+  touch-action: none;
+  transform: translate(
+    calc(clamp(1.875rem, var(--share, 1) * 100cqw, 100cqw - 1.875rem) - 50%),
+    -50%
+  );
+}

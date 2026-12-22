@@ -1,107 +1,88 @@
 "use client";
 
-import { m, useSpring, useTransform, useVelocity } from "motion/react";
-import { useEffect, useState } from "react";
-import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { Odometer } from "@/components/ui/Odometer";
+import { Slider } from "@/components/ui/Slider";
 import { DOLLAR_STEP, MAX_DOLLARS, formatDollars } from "@/lib/city-planning";
+import type { SavedNote } from "@/lib/planning-api";
 
-const TICK_DOLLARS = 1000;
-const TICKS = Array.from({ length: MAX_DOLLARS / TICK_DOLLARS + 1 }, (_, index) => index);
-const SLIDE = { stiffness: 520, damping: 34 } as const;
-const LEAN = { stiffness: 260, damping: 14 } as const;
-const MAX_LEAN_DEG = 16;
-/** Track lengths per second that push the pad to its full lean. */
-const FULL_LEAN_SPEED = 2.5;
+const ID = "city-budget";
+const NOTE_ID = `${ID}-note`;
+/** Room for about this many dollar labels, even on a phone. */
+const MOST_LABELS = 5;
+const LABEL_STEPS = [5_000, 10_000, 20_000, 50_000];
 
-/**
- * The budget as a paving slab pushed along a track: it leans into the movement and settles back.
- * A real range input does the work; the slab is drawn underneath it and hidden from assistive tech.
- */
+function labelsUpTo(max: number): readonly number[] {
+  const step =
+    LABEL_STEPS.find((dollars) => max / dollars < MOST_LABELS) ?? Math.ceil(max / MOST_LABELS);
+  return Array.from({ length: Math.floor(max / step) + 1 }, (_, index) => index * step);
+}
+
+/** What comes next, so there is always a next lamp to reach for. */
+function nextStepText(steps: SavedNote["steps"], dollars: number): string {
+  const next = steps.find(({ cost }) => cost > dollars);
+  if (!next) return "All lamps are lit: this is the largest plan worked out for this city.";
+  return `${formatDollars(next.cost - dollars)} more and the plan grows to ${next.repairs} ${
+    next.repairs === 1 ? "repair" : "repairs"
+  }.`;
+}
+
+/** The repair budget. Each street lamp above it is a budget at which the plan gains a repair. */
 export function BudgetSlider({
   dollars,
+  max = MAX_DOLLARS,
+  steps = [],
   onChange,
 }: {
   readonly dollars: number;
+  readonly max?: number;
+  /** Known only for saved plans; the live service answers one budget at a time. */
+  readonly steps?: SavedNote["steps"];
   readonly onChange: (dollars: number) => void;
 }) {
-  const share = dollars / MAX_DOLLARS;
-  const isInstant = usePrefersReducedMotion();
-  const [isHeld, setIsHeld] = useState(false);
-  const position = useSpring(share, SLIDE);
-  useEffect(() => {
-    if (isInstant) position.jump(share);
-    else position.set(share);
-  }, [position, share, isInstant]);
-  const x = useTransform(position, (value) => `${Math.min(1, Math.max(0, value)) * 100}cqw`);
-  const lean = useSpring(
-    useTransform(
-      useVelocity(position),
-      [-FULL_LEAN_SPEED, 0, FULL_LEAN_SPEED],
-      [MAX_LEAN_DEG, 0, -MAX_LEAN_DEG],
-    ),
-    LEAN,
-  );
+  function change(next: number) {
+    const lit = (budget: number) => steps.filter(({ cost }) => cost <= budget).length;
+    // A tick in the hand as a lamp comes on, on phones that can.
+    if (lit(next) > lit(dollars)) navigator.vibrate?.(12);
+    onChange(next);
+  }
   return (
-    <div className="af-panel p-5 sm:p-6">
-      <label
-        htmlFor="city-budget"
-        className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 font-semibold text-ink"
-      >
-        <span className="text-lg">Repair budget</span>
-        <output htmlFor="city-budget" className="font-display text-5xl leading-none font-bold">
-          <Odometer text={formatDollars(dollars)} />
-        </output>
-      </label>
-      <div className="relative mt-5 h-14">
-        <div aria-hidden="true" className="@container absolute inset-x-5 top-4 h-6">
-          <div className="absolute inset-0 -mx-5 overflow-hidden rounded-md border-2 border-ink bg-canvas">
-            <m.div style={{ scaleX: position }} className="mx-5 h-full origin-left bg-marker" />
-            {/* The slab hides the seam; this fills the track's rounded start. */}
-            <div className="absolute inset-y-0 left-0 w-5 bg-marker" />
-          </div>
-          <m.div style={{ x }} className="absolute inset-y-0 left-0 w-0">
-            <m.div
-              style={{ rotate: isInstant ? 0 : lean }}
-              animate={{ scale: isHeld ? 1.12 : 1 }}
-              className="absolute -top-3 -left-5 grid size-12 origin-bottom grid-cols-3 place-items-center rounded-lg border-2 border-ink bg-marker p-1.5 shadow-[0_4px_0_0_var(--color-ink)]"
-            >
-              {Array.from({ length: 9 }, (_, index) => (
-                <span key={index} className="size-1.5 rounded-full bg-ink" />
-              ))}
-            </m.div>
-          </m.div>
-        </div>
-        <input
-          id="city-budget"
-          type="range"
-          min={0}
-          max={MAX_DOLLARS}
-          step={DOLLAR_STEP}
-          value={dollars}
-          aria-valuetext={formatDollars(dollars)}
-          aria-describedby="city-budget-note"
-          onPointerDown={() => setIsHeld(true)}
-          onPointerUp={() => setIsHeld(false)}
-          onPointerCancel={() => setIsHeld(false)}
-          // Transparent, not gone: it still takes every press, key and touch.
-          className="af-range absolute inset-0 m-0 size-full cursor-grab rounded-lg opacity-0 active:cursor-grabbing forced-colors:opacity-100"
-          onChange={(event) => onChange(Number(event.target.value))}
-        />
-        <span
-          aria-hidden="true"
-          className="af-range-focus pointer-events-none absolute -inset-1.5 rounded-xl"
-        />
+    <div>
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-2">
+        <label htmlFor={ID} className="flex flex-wrap items-baseline gap-x-4 text-ink">
+          <span className="af-h3">Repair budget</span>
+          <output
+            htmlFor={ID}
+            className="af-figure text-[clamp(2.25rem,1.9rem+1.4vw,3.25rem)] text-accent"
+          >
+            <Odometer text={formatDollars(dollars)} />
+          </output>
+        </label>
+        {steps.length ? (
+          <p className="pb-1 font-semibold text-ink">{nextStepText(steps, dollars)}</p>
+        ) : null}
       </div>
-      <div aria-hidden="true" className="mx-5 mt-4 flex justify-between">
-        {TICKS.map((tick) => (
-          <span key={tick} className="flex w-0 flex-col items-center gap-1 text-xs text-muted">
-            <span className={`w-0.5 bg-control ${tick % 5 ? "h-1.5" : "h-3"}`} />
-            {tick % 5 ? null : <span>{formatDollars(tick * TICK_DOLLARS)}</span>}
+      <Slider
+        id={ID}
+        value={dollars}
+        max={max}
+        step={DOLLAR_STEP}
+        valueText={formatDollars(dollars)}
+        describedBy={NOTE_ID}
+        lampsAt={steps.map(({ cost }) => cost)}
+        onChange={change}
+      />
+      <div aria-hidden="true" className="relative mx-6 mt-1 h-6 text-caption text-muted">
+        {labelsUpTo(max).map((label) => (
+          <span
+            key={label}
+            style={{ left: `${(label / max) * 100}%` }}
+            className="absolute flex w-0 justify-center tabular-nums"
+          >
+            {formatDollars(label)}
           </span>
         ))}
       </div>
-      <p id="city-budget-note" className="mt-3 text-sm text-muted">
+      <p id={NOTE_ID} className="mt-2 text-small text-muted">
         Costs are modeled from typical US city prices per repair, not local bids.
       </p>
     </div>

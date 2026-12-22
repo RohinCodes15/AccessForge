@@ -3,75 +3,100 @@ import type { Network } from "./planning-api";
 /** Barriers in the model only stop wheelchair users, so theirs is the reach that can change. */
 export const WHEELCHAIR_PROFILE = "wheelchair";
 
-type Links = ReadonlyMap<string, readonly { readonly to: string; readonly meters: number }[]>;
-
-/** The network someone with these impassable barrier types can use, given which are repaired. */
-function openLinks(
-  network: Network,
-  impassable: readonly string[],
-  repaired: ReadonlySet<string>,
-): Links {
-  const standing = network.barriers.filter(
-    ({ id, type }) => impassable.includes(type) && !repaired.has(id),
-  );
-  const closedNodes = new Set(standing.map(({ node_id }) => node_id));
-  const closedEdges = new Set(standing.map(({ edge_id }) => edge_id));
-  const links = new Map<string, { to: string; meters: number }[]>(
-    network.nodes.filter(({ id }) => !closedNodes.has(id)).map(({ id }) => [id, []]),
-  );
-  network.edges.forEach(({ id, u, v, length_m: meters }) => {
-    if (closedEdges.has(id) || !links.has(u) || !links.has(v)) return;
-    links.get(u)!.push({ to: v, meters });
-    links.get(v)!.push({ to: u, meters });
-  });
-  return links;
-}
+/** Where each street corner leads, corners numbered in the order of the network's nodes. */
+type Links = readonly (readonly (readonly [to: number, meters: number])[])[];
 
 /**
- * Every node within `limit` meters of `start`.
+ * The walking distance from `start` to every corner within `limit` meters; infinite elsewhere.
  * shortcut: a plain queue instead of a heap, fine for a few thousand nodes; use a heap beyond that.
  */
-function within(links: Links, start: string, limit: number): ReadonlySet<string> {
-  if (!links.has(start)) return new Set();
-  const distances = new Map([[start, 0]]);
+function distancesFrom(links: Links, start: number, limit: number): Float64Array {
+  const distances = new Float64Array(links.length).fill(Infinity);
+  distances[start] = 0;
   const queue = [start];
   for (let index = 0; index < queue.length; index += 1) {
-    const node = queue[index]!;
-    const walked = distances.get(node)!;
-    for (const { to, meters } of links.get(node)!) {
+    const corner = queue[index]!;
+    const walked = distances[corner]!;
+    for (const [to, meters] of links[corner]!) {
       const total = walked + meters;
-      if (total > limit || total >= (distances.get(to) ?? Infinity)) continue;
-      distances.set(to, total);
+      if (total > limit || total >= distances[to]!) continue;
+      distances[to] = total;
       queue.push(to);
     }
   }
-  return new Set(distances.keys());
+  return distances;
 }
 
-/**
- * Listed places that at least one listed home can reach by wheelchair with these repairs and
- * could not reach without them, by the planning engine's own rule: walking distance along streets
- * that no recorded barrier blocks, up to the profile's limit. Modeled, never an observed count.
- */
-export function placesReconnected(
+/** For each listed home, the listed places it can reach by wheelchair with these repairs. */
+function placesInReach(
   network: Network,
   repairIds: readonly string[],
-): readonly string[] {
+): readonly ReadonlySet<string>[] {
   const profile = network.profiles.find(({ id }) => id === WHEELCHAIR_PROFILE);
-  if (!profile || !repairIds.length) return [];
+  if (!profile) return [];
   const repaired = new Set(
     network.repairs
       .filter(({ id }) => repairIds.includes(id))
       .flatMap(({ barrier_ids }) => barrier_ids),
   );
-  const before = openLinks(network, profile.impassable_types, new Set());
-  const after = openLinks(network, profile.impassable_types, repaired);
-  const homes = network.origins.map(({ node_id }) => node_id);
-  return network.destinations
-    .filter(({ node_id: place }) => {
-      const reachedBefore = within(before, place, profile.threshold_m);
-      const reachedAfter = within(after, place, profile.threshold_m);
-      return homes.some((home) => reachedAfter.has(home) && !reachedBefore.has(home));
-    })
-    .map(({ id }) => id);
+  const standing = network.barriers.filter(
+    ({ id, type }) => profile.impassable_types.includes(type) && !repaired.has(id),
+  );
+  const closedEdges = new Set(standing.map(({ edge_id }) => edge_id));
+  const closedNodes = new Set(standing.map(({ node_id }) => node_id));
+  // A corner that a barrier closes gets no number, so nothing starts, passes or ends there.
+  const corners = new Map(
+    network.nodes.flatMap(({ id }, index) => (closedNodes.has(id) ? [] : [[id, index] as const])),
+  );
+  const links: [number, number][][] = network.nodes.map(() => []);
+  network.edges.forEach(({ id, u, v, length_m: meters }) => {
+    const [from, to] = [corners.get(u), corners.get(v)];
+    if (closedEdges.has(id) || from === undefined || to === undefined) return;
+    links[from]!.push([to, meters]);
+    links[to]!.push([from, meters]);
+  });
+  const places = network.destinations.flatMap(({ id, node_id }) => {
+    const corner = corners.get(node_id);
+    return corner === undefined ? [] : [{ id, corner }];
+  });
+  return network.origins.map(({ node_id }) => {
+    const home = corners.get(node_id);
+    if (home === undefined) return new Set();
+    const distances = distancesFrom(links, home, profile.threshold_m);
+    return new Set(
+      places.filter(({ corner }) => distances[corner]! < Infinity).map(({ id }) => id),
+    );
+  });
+}
+
+type Answers = Map<string, readonly string[]>;
+const answersFor = new WeakMap<Network, Answers>();
+const reachTodayFor = new WeakMap<Network, readonly ReadonlySet<string>[]>();
+
+/**
+ * Listed places that at least one listed home can reach by wheelchair with these repairs and
+ * could not reach without them, by the planning engine's own rule: walking distance along streets
+ * that no recorded barrier blocks, up to the profile's limit. Modeled, never an observed count.
+ * Remembered per network, because the budget slider asks for the same plans again and again.
+ */
+export function placesReconnected(
+  network: Network,
+  repairIds: readonly string[],
+): readonly string[] {
+  if (!repairIds.length) return [];
+  const answers = answersFor.get(network) ?? new Map<string, readonly string[]>();
+  answersFor.set(network, answers);
+  const key = [...repairIds].sort().join();
+  const known = answers.get(key);
+  if (known) return known;
+  const today = reachTodayFor.get(network) ?? placesInReach(network, []);
+  reachTodayFor.set(network, today);
+  const repaired = placesInReach(network, repairIds);
+  const places = network.destinations
+    .map(({ id }) => id)
+    .filter((place) =>
+      repaired.some((reach, home) => reach.has(place) && !today[home]!.has(place)),
+    );
+  answers.set(key, places);
+  return places;
 }

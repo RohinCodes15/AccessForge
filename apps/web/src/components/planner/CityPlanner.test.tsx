@@ -61,7 +61,7 @@ afterEach(() => {
 describe("CityPlanner", () => {
   it("asks for the chosen city's dollar plan and its route on the same snapshot", async () => {
     await renderPlanner();
-    await userEvent.selectOptions(screen.getByLabelText("City"), "seattle");
+    await userEvent.click(screen.getByRole("radio", { name: "Seattle" }));
 
     await waitFor(() =>
       expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(
@@ -244,7 +244,7 @@ describe("CityPlanner", () => {
 
     setBudget(4500);
 
-    await waitFor(() => expect(impact).toHaveTextContent(/0\s*places reconnected/));
+    await waitFor(() => expect(impact).toHaveTextContent(/\+40%\s*modeled access/));
     expect(impact.querySelectorAll(".af-fill")).toHaveLength(1);
     expect(impact).toHaveTextContent("Typical cost $4,436");
   });
@@ -341,7 +341,7 @@ describe("Dollar costs", () => {
 
 it("uses the same equity setting for the city plan and before/after route", async () => {
   await renderPlanner();
-  const toggle = screen.getByRole("checkbox", { name: /prioritize repairs/i });
+  const toggle = screen.getByRole("switch", { name: /prioritize repairs/i });
   expect(toggle).toBeChecked();
 
   await userEvent.click(toggle);

@@ -1,14 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import dc from "../../public/plans/dc.json" with { type: "json" };
 import fremont from "../../public/plans/fremont.json" with { type: "json" };
+import seattle from "../../public/plans/seattle.json" with { type: "json" };
 import { fetchPlan, formatNumber, recommended } from "./planning-api";
 import { placesReconnected } from "./places-reconnected";
 import { fetchLocations, fetchRouteAnalysis } from "./routing-api";
 import { savedPlan, savedRouteAnalysis, savedStreetRoute, type SavedPlans } from "./saved-plans";
 
 const FREMONT = fremont as unknown as SavedPlans;
-const CITIES = [FREMONT, dc as unknown as SavedPlans];
+const SEATTLE = seattle as unknown as SavedPlans;
+const CITIES = [FREMONT, dc as unknown as SavedPlans, SEATTLE];
 const PAIR_COST = 8872;
+/** Edge lengths are saved to a tenth of a metre, so a long route may be off by a few of them. */
+const ROUNDING_M = 5;
 const signal = () => new AbortController().signal;
 const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
 
@@ -66,16 +70,41 @@ describe("the saved plans", () => {
             expect(line[0]).toEqual(lines[index]!.at(-1));
           });
           expect(route.node_ids).toHaveLength(lines.length ? lines.length + 1 : 0);
-          if (route.distance_m !== null)
-            expect(sum(route.edge_ids.map((id) => lengths.get(id)!))).toBeCloseTo(
-              route.distance_m,
-              // Edge lengths are saved to a tenth of a metre.
-              -1.5,
-            );
+          if (route.distance_m === null) return;
+          const walked = sum(route.edge_ids.map((id) => lengths.get(id)!));
+          expect(Math.abs(walked - route.distance_m)).toBeLessThan(ROUNDING_M);
         });
       });
     },
   );
+
+  it("list each budget that buys another repair, within reach of the slider", () => {
+    const note = savedPlan(SEATTLE, 0).saved!;
+
+    expect(note.steps.map(({ repairs }) => repairs)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(note.steps.at(-1)!.cost).toBeLessThanOrEqual(note.largest_budget);
+    expect(savedPlan(FREMONT, 0).saved!.steps).toEqual([{ cost: PAIR_COST, repairs: 2 }]);
+  });
+
+  it("open on the trip the repairs shorten most, or one they open", () => {
+    const outcomes = (saved: SavedPlans) => {
+      const note = savedPlan(saved, 0).saved!;
+      const { current, after_repairs } = savedStreetRoute(saved, {
+        start: note.trip.origin,
+        end: note.trip.destination,
+        profile: "wheelchair",
+        budget: note.largest_budget,
+      });
+      return { current, after_repairs };
+    };
+
+    const shortened = outcomes(SEATTLE);
+    const opened = outcomes(FREMONT);
+
+    expect(shortened.after_repairs.distance_m).toBeLessThan(shortened.current.distance_m! / 1.5);
+    expect(opened.current.status).toBe("uncertain");
+    expect(opened.after_repairs.status).toBe("accessible");
+  });
 
   it("mark the barriers a repair removed from a wheelchair route", () => {
     const { start, end, profile } = FREMONT.trips[0]!;

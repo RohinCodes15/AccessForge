@@ -424,6 +424,7 @@
 @utility af-segment {
   @apply relative flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-3 text-center text-small font-semibold text-ink select-none sm:px-4;
   &:has(:checked),
+  &[aria-pressed="true"],
   &[aria-selected="true"] {
     color: var(--color-on-lamp);
   }
@@ -480,72 +481,28 @@
     outline-offset: 3px;
   }
 }
-/* A range input with a heavy thumb that grows in the hand. The filled track is drawn beside it
-   (components/ui/Slider.tsx), scaled rather than resized. */
+/* The real range input of components/ui/Slider.tsx, unseen over the slab drawn for it. Its own
+   thumb is as big as that slab, so a press lands where it looks. */
 @utility af-range {
-  @apply relative z-10 h-12 w-full cursor-grab appearance-none bg-transparent active:cursor-grabbing;
-  outline: none;
-  --thumb: 2.25rem;
-  &::-webkit-slider-runnable-track {
-    height: 100%;
-    background: transparent;
-  }
-  &::-moz-range-track {
-    height: 100%;
-    background: transparent;
-  }
+  @apply absolute inset-0 z-10 m-0 size-full cursor-grab appearance-none opacity-0 active:cursor-grabbing forced-colors:opacity-100;
   &::-webkit-slider-thumb {
     appearance: none;
-    width: var(--thumb);
-    height: var(--thumb);
-    margin-top: calc((3rem - var(--thumb)) / 2);
-    border-radius: 9999px;
-    border: 5px solid var(--color-surface);
-    background: radial-gradient(circle at 50% 35%, #fff3d6, var(--color-lamp) 62%);
-    box-shadow:
-      0 0 0 2px var(--color-lamp),
-      0 0 26px 2px color-mix(in srgb, var(--color-lamp) 65%, transparent),
-      0 8px 18px rgb(0 8 14 / 0.6);
-    transition: transform 320ms var(--ease-spring);
+    width: 3rem;
+    height: 3rem;
   }
   &::-moz-range-thumb {
-    width: calc(var(--thumb) - 10px);
-    height: calc(var(--thumb) - 10px);
-    border-radius: 9999px;
-    border: 5px solid var(--color-surface);
-    background: radial-gradient(circle at 50% 35%, #fff3d6, var(--color-lamp) 62%);
-    box-shadow:
-      0 0 0 2px var(--color-lamp),
-      0 0 26px 2px color-mix(in srgb, var(--color-lamp) 65%, transparent),
-      0 8px 18px rgb(0 8 14 / 0.6);
-    transition: transform 320ms var(--ease-spring);
-  }
-  &:hover::-webkit-slider-thumb {
-    transform: scale(1.1);
-  }
-  &:active::-webkit-slider-thumb {
-    transform: scale(1.24);
-  }
-  &:hover::-moz-range-thumb {
-    transform: scale(1.1);
-  }
-  &:active::-moz-range-thumb {
-    transform: scale(1.24);
-  }
-  &:focus-visible::-webkit-slider-thumb {
-    outline: 3px solid var(--color-ink);
-    outline-offset: 4px;
-  }
-  &:focus-visible::-moz-range-thumb {
-    outline: 3px solid var(--color-ink);
-    outline-offset: 4px;
+    width: 3rem;
+    height: 3rem;
+    border: 0;
   }
 }
 
 /* ---- Site bar ---- */
 /* Clear over the top of a page; glass, and a little smaller, once the page scrolls under it. The
    glass is a layer of its own, so it only fades, and its blur never traps fixed children. */
-.af-bar {
+/* Named only while a page transition runs: a named element cuts its children off from the page
+   behind it, and the glass would have nothing to blur. */
+:root:active-view-transition .af-bar {
   view-transition-name: site-bar;
 }
 .af-bar-body {

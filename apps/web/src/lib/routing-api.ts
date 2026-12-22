@@ -231,6 +231,20 @@ export function fetchStreetRoute(
   );
 }
 
+/** The same comparison between two listed places of a plan that was worked out earlier. */
+export async function fetchSavedStreetRoute(
+  dataset: CityDataset,
+  trip: {
+    readonly start: string;
+    readonly end: string;
+    readonly profile: string;
+    readonly budget: number;
+  },
+): Promise<StreetRouteAnalysis> {
+  const { loadSavedPlans, savedStreetRoute } = await import("./saved-plans");
+  return savedStreetRoute(await loadSavedPlans(dataset), trip);
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
