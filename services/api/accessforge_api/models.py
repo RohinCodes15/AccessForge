@@ -10,6 +10,7 @@ from sqlalchemy import (
     Enum,
     ForeignKey,
     Index,
+    LargeBinary,
     SmallInteger,
     String,
     Text,
@@ -20,6 +21,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .database import Base
+from .photo_processing import MAX_PHOTO_DIMENSION, MAX_STORED_BYTES, OUTPUT_MEDIA_TYPE
 from .review_schemas import REVIEW_TRANSITIONS
 from .schemas import (
     DESCRIPTION_MAX_LENGTH,
@@ -153,6 +155,63 @@ class Report(Base):
         ForeignKey("barrier.id", ondelete="RESTRICT"), nullable=False, index=True
     )
     description: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class ReportPhoto(Base):
+    """EXIF-stripped, resized report photo and browser suggestion; reviewer-only."""
+
+    __tablename__ = "report_photo"
+    __table_args__ = (
+        CheckConstraint(
+            f"media_type = '{OUTPUT_MEDIA_TYPE}'",
+            name="ck_report_photo_media_type",
+        ),
+        CheckConstraint(
+            f"width BETWEEN 1 AND {MAX_PHOTO_DIMENSION} AND height BETWEEN 1 AND {MAX_PHOTO_DIMENSION}",
+            name="ck_report_photo_dimensions",
+        ),
+        CheckConstraint(
+            f"octet_length(image_bytes) BETWEEN 1 AND {MAX_STORED_BYTES}",
+            name="ck_report_photo_bytes",
+        ),
+        CheckConstraint(
+            "suggested_severity BETWEEN 1 AND 5",
+            name="ck_report_photo_suggested_severity",
+        ),
+        CheckConstraint(
+            "suggested_confidence BETWEEN 0 AND 1",
+            name="ck_report_photo_suggested_confidence",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(
+        Uuid, primary_key=True, server_default=text("gen_random_uuid()")
+    )
+    report_id: Mapped[UUID] = mapped_column(
+        ForeignKey("report.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+        unique=True,
+    )
+    media_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    width: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    height: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    image_bytes: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    suggested_type: Mapped[BarrierType] = mapped_column(
+        Enum(
+            BarrierType,
+            name="suggested_barrier_type",
+            native_enum=False,
+            create_constraint=True,
+            validate_strings=True,
+        ),
+        nullable=False,
+    )
+    suggested_severity: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    suggested_confidence: Mapped[float] = mapped_column(nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )

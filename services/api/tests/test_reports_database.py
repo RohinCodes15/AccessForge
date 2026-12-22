@@ -14,7 +14,13 @@ from test_api import application
 from test_reports_unit import PAYLOAD
 
 from accessforge_api.database import get_session
-from accessforge_api.models import Barrier, EvidenceProvenance, Location, Report
+from accessforge_api.models import (
+    Barrier,
+    EvidenceProvenance,
+    Location,
+    Report,
+    ReportPhoto,
+)
 from accessforge_api.schemas import VerificationStatus
 
 pytestmark = pytest.mark.integration
@@ -166,3 +172,64 @@ def test_summary_counts_reports_by_state_and_type_without_details(
         "first_report_at",
         "last_report_at",
     }
+
+
+def test_photo_report_persists_stripped_resized_jpeg_and_suggestions_for_reviewers_only(
+    report_client: TestClient, postgis_engine: Engine
+) -> None:
+    from hashlib import sha256
+    from io import BytesIO
+
+    from conftest import UNIT_DATABASE_URL
+    from PIL import Image
+    from test_photo_reports import EXIF_GPS_IFD_TAG, make_jpeg_with_gps_exif
+
+    from accessforge_api.config import Settings
+    from accessforge_api.main import create_app
+
+    reviewer_key = "postgis-reviewer-key"
+    reviewer_id = uuid4()
+    app = create_app(
+        Settings(
+            database_url=UNIT_DATABASE_URL,
+            reviewer_keys=f"{reviewer_id}:{sha256(reviewer_key.encode()).hexdigest()}",
+            _env_file=None,
+        )
+    )
+
+    def real_session() -> Iterator[Session]:
+        with Session(postgis_engine) as session:
+            yield session
+
+    app.dependency_overrides[get_session] = real_session
+    raw_jpeg = make_jpeg_with_gps_exif(width=2000, height=1500)
+
+    with TestClient(app) as client:
+        uploaded = client.post(
+            "/reports/photo",
+            data={
+                "description": "Broken curb ramp with photo",
+                "longitude": "-121.9886",
+                "latitude": "37.5485",
+                "suggested_type": "missing_curb_ramp",
+                "suggested_severity": "4",
+                "suggested_confidence": "0.88",
+            },
+            files={"photo": ("ramp.jpg", raw_jpeg, "image/jpeg")},
+        )
+        assert uploaded.status_code == 201
+        report_id = uploaded.json()["data"]["id"]
+
+        assert client.get(f"/reports/{report_id}/photo").status_code == 401
+        assert client.get(f"/reports/{report_id}").json()["data"]["photo"] is None
+
+        auth = {"Authorization": f"Bearer {reviewer_key}"}
+        photo_resp = client.get(f"/reports/{report_id}/photo", headers=auth)
+        assert photo_resp.status_code == 200
+        assert photo_resp.headers["content-type"] == "image/jpeg"
+        with Image.open(BytesIO(photo_resp.content)) as img:
+            assert img.size == (1280, 960)
+            assert img.getexif().get_ifd(EXIF_GPS_IFD_TAG) == {}
+
+    with Session(postgis_engine) as session:
+        assert session.scalar(select(func.count()).select_from(ReportPhoto)) == 1

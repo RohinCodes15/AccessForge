@@ -1,1 +1,1 @@
-"""Barrier fallback pipelines for cities without municipal barrier datasets."""
+"""Barrier data pipelines: Project Sidewalk imports, OSM fallback, and repair costs."""
