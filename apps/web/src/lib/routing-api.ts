@@ -208,11 +208,13 @@ export function describeOutcome(outcome: RouteOutcome, label: string, thresholdM
 /** Full non-map summary in reading order; the same facts the tables show. */
 export function routeSummary(analysis: RouteAnalysis): readonly string[] {
   const { threshold_m: threshold, recommended_repair_ids: repairs } = analysis;
-  const budget = formatNumber(analysis.budget);
+  const cost = (value: number) =>
+    analysis.synthetic ? `${formatNumber(value)} cost units` : `$${formatNumber(value)}`;
+  const budget = cost(analysis.budget);
   const recommendation =
     repairs.length === 0
-      ? `Within the budget of ${budget} cost units, no repair combination opens a route in the model.`
-      : `Within the budget of ${budget} cost units, the recommended repairs are ${repairs.join(", ")}, costing ${formatNumber(analysis.recommended_cost)} units.`;
+      ? `Within the budget of ${budget}, no repair combination opens a route in the model.`
+      : `Within the budget of ${budget}, the recommended repairs are ${repairs.join(", ")}, costing ${cost(analysis.recommended_cost)}.`;
   const blocking = analysis.affecting_barriers.filter((item) => item.blocks_profile).length;
   const affecting =
     analysis.affecting_barriers.length === 0

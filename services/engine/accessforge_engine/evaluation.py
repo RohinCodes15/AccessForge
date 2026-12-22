@@ -1,7 +1,7 @@
 """Cumulative-opportunity accessibility estimates, without portfolio optimization."""
 
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from math import fsum
 from random import Random
@@ -114,24 +114,36 @@ def _scenarios(
 
 
 def _reachable(
-    instance: ProblemInstance, present: frozenset[str], *, directed: bool
+    instance: ProblemInstance,
+    present: frozenset[str],
+    *,
+    directed: bool,
+    check_deadline: Callable[[], None] | None = None,
 ) -> Iterator[ReachKey]:
     origins_by_node: dict[str, list[str]] = defaultdict(list)
     for origin in instance.origins:
         origins_by_node[origin.node_id].append(origin.id)
 
+    destinations_by_node: dict[str, list[str]] = defaultdict(list)
+    for destination in instance.destinations:
+        destinations_by_node[destination.node_id].append(destination.id)
+
     for profile in instance.profiles:
+        if check_deadline is not None:
+            check_deadline()
         graph = build_graph(
             instance, profile.id, directed=directed, present_barrier_ids=present
         )
         for node_id, origin_ids in origins_by_node.items():
+            if check_deadline is not None:
+                check_deadline()
             if graph.nodes[node_id].get(BLOCKED_BY_BARRIER):
                 continue
             distances = nx.single_source_dijkstra_path_length(
                 graph, node_id, cutoff=profile.threshold_m, weight="weight"
             )
             destinations = [
-                item.id for item in instance.destinations if item.node_id in distances
+                key for node in distances for key in destinations_by_node.get(node, ())
             ]
             for origin_id in origin_ids:
                 for destination_id in destinations:
@@ -143,13 +155,15 @@ def _accessibility(
 ) -> Accessibility:
     by_profile: dict[str, list[float]] = {p.id: [] for p in instance.profiles}
     by_group: dict[str, list[float]] = {o.group: [] for o in instance.origins}
+    weights = {d.id: d.weight for d in instance.destinations}
+    reachable: dict[tuple[str, str], list[float]] = defaultdict(list)
+    for (profile_id, origin_id, destination_id), count in counts.items():
+        reachable[profile_id, origin_id].append(
+            weights[destination_id] * (count / n_scenarios)
+        )
     for profile in instance.profiles:
         for origin in instance.origins:
-            opportunities = _finite_sum(
-                destination.weight
-                * (counts[profile.id, origin.id, destination.id] / n_scenarios)
-                for destination in instance.destinations
-            )
+            opportunities = _finite_sum(reachable.get((profile.id, origin.id), ()))
             contribution = profile.weight * origin.weight * opportunities
             number(contribution, "weighted accessibility")
             by_profile[profile.id].append(contribution)
@@ -171,6 +185,7 @@ def evaluate(
     params: SolveParams,
     *,
     directed: bool = False,
+    check_deadline: Callable[[], None] | None = None,
 ) -> EvaluationMetrics:
     """Compare modeled access using matched before/after presence scenarios.
 
@@ -187,14 +202,23 @@ def evaluate(
     after: Counter[ReachKey] = Counter()
     for present in _scenarios(instance, n_scenarios=n_scenarios, seed=params.seed):
         remaining = present - removed
-        trips = _reachable(instance, present, directed=directed)
+        trips = _reachable(
+            instance, present, directed=directed, check_deadline=check_deadline
+        )
         if remaining == present:
             for trip in trips:
                 before[trip] += 1
                 after[trip] += 1
         else:
             before.update(trips)
-            after.update(_reachable(instance, remaining, directed=directed))
+            after.update(
+                _reachable(
+                    instance,
+                    remaining,
+                    directed=directed,
+                    check_deadline=check_deadline,
+                )
+            )
     return EvaluationMetrics(
         _accessibility(instance, before, n_scenarios),
         _accessibility(instance, after, n_scenarios),

@@ -35,3 +35,15 @@ def test_get_json_wraps_network_errors(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(http, "urlopen", refuse)
     with pytest.raises(RuntimeError, match="fetch failed"):
         http.get_json("https://example.invalid/x", {"a": "b"})
+
+
+def test_city_import_passes_explicit_bounds(monkeypatch: pytest.MonkeyPatch) -> None:
+    from accessforge_ingest.areas import BBox
+
+    def run(area: str, bbox: BBox) -> dict[str, object]:
+        assert area == "city:dc"
+        assert bbox == BBox(38.89, -77.04, 38.90, -77.03)
+        return {"area": area}
+
+    monkeypatch.setattr(cli, "run", run)
+    assert cli.main(["city:dc", "--bbox", "38.89", "-77.04", "38.90", "-77.03"]) == 0

@@ -9,6 +9,7 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
+    Index,
     Integer,
     String,
     Text,
@@ -123,6 +124,12 @@ class Destination(Base):
             _in("category", DESTINATION_CATEGORIES), name="ck_destination_category"
         ),
         CheckConstraint("weight > 0", name="ck_destination_weight"),
+        Index(
+            "ix_destination_equity_geography",
+            text("(geom::geography)"),
+            postgresql_using="gist",
+            postgresql_where=text("equity_anchor"),
+        ),
     )
 
     id: Mapped[UUID] = _uuid_pk()
@@ -131,6 +138,9 @@ class Destination(Base):
     )
     category: Mapped[str] = mapped_column(String(CATEGORY_MAX_LENGTH), nullable=False)
     name: Mapped[str | None] = mapped_column(Text)
+    equity_anchor: Mapped[bool] = mapped_column(
+        nullable=False, server_default=text("false")
+    )
     weight: Mapped[float] = mapped_column(
         Float, nullable=False, server_default=text("1.0")
     )

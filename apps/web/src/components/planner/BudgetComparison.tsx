@@ -27,10 +27,16 @@ export function BudgetComparison({ current, saved }: { current: Plan; saved: rea
     (p) =>
       !!current.snapshot_id &&
       p.snapshot_id === current.snapshot_id &&
-      p.engine_version === current.engine_version,
+      p.engine_version === current.engine_version &&
+      p.equity_weighting === current.equity_weighting,
   );
   if (!comparable.length)
-    return <p>To compare budget changes, run both budgets on the same network snapshot.</p>;
+    return (
+      <p>
+        To compare budget changes, run both budgets on the same network snapshot with the same
+        equity setting.
+      </p>
+    );
   const baseline = comparable.find((p) => String(p.budget) === chosen) ?? comparable[0];
   const a = recommended(baseline),
     b = recommended(current);
@@ -39,6 +45,7 @@ export function BudgetComparison({ current, saved }: { current: Plan; saved: rea
   const changes =
     a.route_impacts && b.route_impacts ? reachChanges(a.route_impacts, b.route_impacts) : null;
   const cost = b.total_cost - a.total_cost;
+  const units = current.currency === "USD" ? "USD" : "cost units";
   return (
     <section className="mt-4 space-y-2" aria-label="Budget changes">
       <h3 className="text-lg font-semibold">
@@ -53,14 +60,14 @@ export function BudgetComparison({ current, saved }: { current: Plan; saved: rea
         >
           {comparable.map((p) => (
             <option key={p.budget} value={String(p.budget)}>
-              {formatNumber(p.budget)} cost units
+              {formatNumber(p.budget)} {units}
             </option>
           ))}
         </select>
       </label>
       <p>
-        Modeled repair spending: {formatNumber(a.total_cost)} to {formatNumber(b.total_cost)} cost
-        units ({cost > 0 ? "+" : ""}
+        Modeled repair spending: {formatNumber(a.total_cost)} to {formatNumber(b.total_cost)}{" "}
+        {units} ({cost > 0 ? "+" : ""}
         {formatNumber(cost)}).
       </p>
       <p>

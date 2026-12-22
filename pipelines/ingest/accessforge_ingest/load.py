@@ -7,11 +7,13 @@ ever added: a barrier already recorded from the same OSM node keeps its row and 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
+from math import floor
 from typing import Any
 
 from accessforge_api.report_repository import UNVERIFIED_PRESENCE_PROBABILITY
 from sqlalchemy import Connection, text
 
+from .areas import BBox
 from .census import Origin
 from .osm import Network, validate
 
@@ -19,7 +21,10 @@ RAISED_KERB_SEVERITY = 4  # assumption: blocks wheelchair users at that crossing
 RAISED_KERB_DESCRIPTION = (
     "OpenStreetMap tags this kerb as raised (kerb=raised). Not field-verified."
 )
-METRIC_SRID = 32610  # UTM 10N, for lengths in Fremont
+UTM_NORTH_SRID_BASE = 32600
+UTM_ZONE_AT_GREENWICH = 31
+UTM_ZONE_WIDTH_DEG = 6
+UTM_LAST_ZONE = 60
 
 
 @dataclass(frozen=True)
@@ -71,6 +76,8 @@ def load(
     osm_source: str,
     population_source: str,
     disability_source: str,
+    *,
+    bbox: BBox,
 ) -> LoadSummary:
     validate(network)  # before the first write, so a bad extract changes nothing
     # The API's 2 s request timeout is too short for replacing the whole network; LOCAL ends
@@ -80,7 +87,7 @@ def load(
     for table in ("origin", "destination", "network_edge", "network_node"):
         connection.execute(text(f"DELETE FROM {table}"))  # fixed table names only
     _insert_nodes(connection, network, osm_source)
-    _insert_edges(connection, network, osm_source)
+    _insert_edges(connection, network, osm_source, _utm_srid(bbox))
     _insert_destinations(connection, network, osm_source)
     _insert_origins(connection, origins, population_source, disability_source)
     added = _add_kerb_barriers(connection, network, osm_source)
@@ -131,7 +138,15 @@ def _insert_nodes(connection: Connection, network: Network, source: str) -> None
     ])  # fmt: skip
 
 
-def _insert_edges(connection: Connection, network: Network, source: str) -> None:
+def _utm_srid(bbox: BBox) -> int:
+    center_lon = (bbox.west + bbox.east) / 2
+    zone = UTM_ZONE_AT_GREENWICH + floor(center_lon / UTM_ZONE_WIDTH_DEG)
+    return UTM_NORTH_SRID_BASE + min(zone, UTM_LAST_ZONE)
+
+
+def _insert_edges(
+    connection: Connection, network: Network, source: str, metric_srid: int
+) -> None:
     rows, seen = [], dict[int, int]()
     for edge in network.edges:
         part = seen.get(edge.osm_way_id, 0)
@@ -143,10 +158,11 @@ def _insert_edges(connection: Connection, network: Network, source: str) -> None
             "wkt": f"LINESTRING({coords})", "kind": edge.kind, "surface": edge.surface,
             "source": source, "ref": f"way/{edge.osm_way_id}:{part}",
             "from_ref": f"node/{edge.node_ids[0]}", "to_ref": f"node/{edge.node_ids[-1]}",
+            "metric_srid": metric_srid,
         })  # fmt: skip
-    _execute_many(connection, f"""
+    _execute_many(connection, """
         INSERT INTO network_edge(from_node, to_node, geom, length_m, kind, surface, source_id, source_ref)
-        SELECT f.id, t.id, g.geom, ST_Length(ST_Transform(g.geom, {METRIC_SRID})),
+        SELECT f.id, t.id, g.geom, ST_Length(ST_Transform(g.geom, :metric_srid)),
                :kind, :surface, :source, :ref
         FROM (SELECT ST_GeomFromText(:wkt, 4326) AS geom) g
         JOIN network_node f ON f.source_id = :source AND f.source_ref = :from_ref
@@ -156,14 +172,14 @@ def _insert_edges(connection: Connection, network: Network, source: str) -> None
 
 def _insert_destinations(connection: Connection, network: Network, source: str) -> None:
     _execute_many(connection, f"""
-        INSERT INTO destination(geom, category, name, node_id, source_id, source_ref)
-        SELECT p.g, :category, :name, l.node_id, :source, :ref
+        INSERT INTO destination(geom, category, name, node_id, source_id, source_ref, equity_anchor)
+        SELECT p.g, :category, :name, l.node_id, :source, :ref, :equity_anchor
         FROM (SELECT {_POINT} AS g) p
         CROSS JOIN LATERAL (SELECT {_LINKED_NODE.format(p="p.g")} AS node_id) l
         WHERE l.node_id IS NOT NULL
     """, [
         {"lon": d.lon, "lat": d.lat, "category": d.category, "name": d.name,
-         "source": source, "ref": d.osm_ref}
+         "source": source, "ref": d.osm_ref, "equity_anchor": d.equity_anchor}
         for d in network.destinations
     ])  # fmt: skip
 

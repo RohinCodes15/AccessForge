@@ -54,6 +54,7 @@ def test_only_documented_routes_exist() -> None:
         "/reports/{report_id}/reviews",
         "/reviewer/session",
         "/routing/analysis",
+        "/routing/city-analysis",
         "/trips",
         "/trips/{trip_id}",
     }

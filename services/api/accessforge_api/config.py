@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     )
 
     database_url: SecretStr
+    dc_database_url: SecretStr | None = None
+    seattle_database_url: SecretStr | None = None
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     # Comma-separated reviewer-uuid:sha256-hex pairs. Empty means nobody can review.
     reviewer_keys: SecretStr = SecretStr("")
@@ -39,9 +41,11 @@ class Settings(BaseSettings):
         parse_reviewer_keys(value.get_secret_value())
         return value
 
-    @field_validator("database_url")
+    @field_validator("database_url", "dc_database_url", "seattle_database_url")
     @classmethod
-    def postgres_url(cls, value: SecretStr) -> SecretStr:
+    def postgres_url(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is None:
+            return None
         try:
             url = make_url(value.get_secret_value())
         except (ArgumentError, ValueError) as error:

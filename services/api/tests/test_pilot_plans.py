@@ -9,7 +9,7 @@ from sqlalchemy import Engine, text
 from test_api import application
 
 from accessforge_api import pilot_plans
-from accessforge_api.pilot_network import REPAIR_UNIT_COST, load_pilot_network
+from accessforge_api.pilot_network import load_pilot_network
 from accessforge_api.planning import PLAN_NOT_READY_RETRY_S
 from accessforge_api.planning_schemas import PlanningDataset, PlanningMethod
 
@@ -62,7 +62,8 @@ def test_pilot_network_is_built_from_postgis_rows(tiny_pilot: Engine) -> None:
     (barrier,) = instance.barriers
     assert barrier.node_id == N2
     (repair,) = instance.repairs
-    assert repair.cost == REPAIR_UNIT_COST
+    assert repair.cost == 4436
+    assert {s.tier for s in pilot.cost_sources[repair.id]} == {"low", "typical", "high"}
     assert pilot.destination_names == {instance.destinations[0].id: "Clinic"}
     assert min(x for x, _ in pilot.network.positions.values()) == 0
 
@@ -74,7 +75,7 @@ def test_precomputed_plan_repairs_the_curb_that_blocks_the_only_path(
     snapshot = pilot_plans.compute_snapshot(tiny_pilot)
 
     assert snapshot is not None
-    plan = pilot_plans.pilot_plan(1.0, snapshot)
+    plan = pilot_plans.pilot_plan(4436.0, snapshot)
     best = next(p for p in plan.plans if p.method == PlanningMethod.exhaustive)
     assert plan.synthetic is False
     assert best.selected_repair_ids == (plan.network.repairs[0].id,)
@@ -82,11 +83,11 @@ def test_precomputed_plan_repairs_the_curb_that_blocks_the_only_path(
     assert plan.network.destinations[0].name == "Clinic"
 
 
-def test_pilot_budget_outside_the_precomputed_set_is_rejected() -> None:
+def test_negative_city_budget_is_rejected() -> None:
     with TestClient(application()) as client:
         response = client.get(
             "/planning/plans",
-            params={"dataset": PlanningDataset.fremont_pilot.value, "budget": 3},
+            params={"dataset": PlanningDataset.fremont_pilot.value, "budget": -1},
         )
     assert response.status_code == 422
 
@@ -103,3 +104,181 @@ def test_pilot_plan_still_computing_answers_503_with_retry_after() -> None:
         )
     assert response.status_code == 503
     assert response.headers["Retry-After"] == PLAN_NOT_READY_RETRY_S
+
+
+@pytest.mark.parametrize(
+    ("dataset", "refresher"),
+    [
+        (PlanningDataset.city_dc, "_dc_refresher"),
+        (PlanningDataset.city_fremont, "_refresher"),
+        (PlanningDataset.fremont_pilot, "_refresher"),
+    ],
+)
+def test_planning_serves_the_requested_city_snapshot(
+    dataset: PlanningDataset, refresher: str
+) -> None:
+    from accessforge_api.planning_adapter import build_plan, demo_network
+
+    network = demo_network(PlanningDataset.corridor)
+    canonical = (
+        PlanningDataset.city_dc
+        if refresher == "_dc_refresher"
+        else PlanningDataset.city_fremont
+    )
+    plan = build_plan(network, canonical, 0, 5, {})
+    snapshot = pilot_plans.PilotSnapshot(
+        pilot_plans.PilotNetwork(network, {}), {0: plan}
+    )
+    with (
+        patch.object(
+            getattr(pilot_plans, refresher), "snapshot", return_value=snapshot
+        ),
+        TestClient(application()) as client,
+    ):
+        response = client.get(
+            "/planning/plans", params={"dataset": dataset.value, "budget": 0}
+        )
+
+    assert response.status_code == 200
+    assert response.json()["data"]["dataset"] == dataset.value
+    assert response.json()["data"]["synthetic"] is False
+
+
+def test_city_plan_uses_only_greedy_above_exhaustive_edge_limit() -> None:
+    from accessforge_engine.synthetic import SyntheticConfig, generate_network
+
+    from accessforge_api.planning_adapter import build_plan
+
+    network = generate_network(
+        SyntheticConfig(width=12, height=8, barrier_count=2), seed=1
+    )
+    plan = build_plan(network, PlanningDataset.city_seattle, 0, 5, {})
+
+    (method,) = plan.plans
+    assert method.method == PlanningMethod.greedy
+    assert method.optimality_proven is False
+    assert method.total_cost == 0
+
+
+def test_equity_toggle_defaults_on_and_changes_the_repair(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from accessforge_engine.contract import (
+        Barrier,
+        Destination,
+        Edge,
+        Node,
+        Origin,
+        ProblemInstance,
+        Profile,
+        Repair,
+    )
+    from accessforge_engine.synthetic import SyntheticNetwork
+
+    from accessforge_api.planning_adapter import build_plan
+    from accessforge_api.routing_adapter import recommended_plan
+
+    instance = ProblemInstance(
+        edges=(Edge("left", "a", "b", 50, {}), Edge("right", "a", "c", 50, {})),
+        barriers=(
+            Barrier("left", "left", None, "step", 3, 1),
+            Barrier("right", "right", None, "step", 3, 1),
+        ),
+        repairs=(Repair("a", ("left",), 1, 1, 1), Repair("b", ("right",), 1, 1, 1)),
+        profiles=(Profile("wheelchair", 1, None, frozenset({"step"}), {}, 50),),
+        origins=(Origin("home", "a", 1, "all"),),
+        destinations=(
+            Destination("regular", "b", "grocery", 3),
+            Destination("school", "c", "education", 2),
+        ),
+        nodes=tuple(Node(key) for key in "abc"),
+    )
+    network = SyntheticNetwork(instance, {"a": (0, 0), "b": (50, 0), "c": (0, 50)})
+    priority = frozenset({"b"})
+    pilot = pilot_plans.PilotNetwork(network, {}, priority_repair_ids=priority)
+    city = PlanningDataset.city_seattle
+    plain = build_plan(network, city, 1, 4, {})
+    weighted = build_plan(network, city, 1, 4, {}, priority_repair_ids=priority)
+    snapshot = pilot_plans.PilotSnapshot(pilot, {1: weighted}, {1: plain})
+    monkeypatch.setattr(pilot_plans._seattle_refresher, "snapshot", lambda: snapshot)
+
+    with TestClient(application()) as client:
+        params = {"dataset": city.value, "budget": 1}
+        default_response = client.get("/planning/plans", params=params)
+        unweighted_response = client.get(
+            "/planning/plans", params={**params, "equity_weighting": False}
+        )
+
+    assert default_response.status_code == unweighted_response.status_code == 200
+    from accessforge_api.planning_schemas import PlanView
+
+    default = PlanView.model_validate(default_response.json()["data"])
+    unweighted = PlanView.model_validate(unweighted_response.json()["data"])
+    assert default.equity_weighting is True
+    assert unweighted.equity_weighting is False
+    assert recommended_plan(default).selected_repair_ids == ("b",)
+    assert recommended_plan(default).delta_a == 2
+    assert recommended_plan(unweighted).selected_repair_ids == ("a",)
+    assert recommended_plan(unweighted).delta_a == 3
+
+
+@pytest.mark.integration
+def test_city_prioritizes_only_repairs_within_the_anchor_radius(
+    tiny_pilot: Engine,
+) -> None:
+    with tiny_pilot.begin() as connection:
+        connection.execute(text("UPDATE destination SET equity_anchor = true"))
+    nearby = load_pilot_network(tiny_pilot)
+
+    with tiny_pilot.begin() as connection:
+        connection.execute(
+            text(
+                "UPDATE destination SET geom = ST_SetSRID(ST_MakePoint(-121.95, 37.55), 4326)"
+            )
+        )
+    distant = load_pilot_network(tiny_pilot)
+
+    assert nearby is not None and distant is not None
+    assert nearby.priority_repair_ids == frozenset(
+        {nearby.network.instance.repairs[0].id}
+    )
+    assert distant.priority_repair_ids == frozenset()
+
+
+def test_city_custom_dollar_budget_keeps_sourced_cost_explanation() -> None:
+    from dataclasses import replace
+
+    from accessforge_engine.contract import Barrier
+    from accessforge_engine.repair_pricing import price_repair
+    from accessforge_engine.synthetic import SyntheticNetwork, complementarity_case
+
+    from accessforge_api.planning_adapter import build_plan
+    from accessforge_api.routing_adapter import recommended_plan
+
+    base = complementarity_case()
+    prices = tuple(
+        price_repair(Barrier(b.id, b.edge_id, None, "missing_curb_ramp", 3, 1))
+        for b in base.instance.barriers
+    )
+    network = SyntheticNetwork(
+        replace(base.instance, repairs=tuple(price.repair for price in prices)),
+        base.positions,
+    )
+    sources = {price.repair.id: price.sources for price in prices}
+    pilot = pilot_plans.PilotNetwork(network, {}, cost_sources=sources)
+    city = PlanningDataset.city_fremont
+    zero = build_plan(network, city, 0, 4, {})
+    snapshot = pilot_plans.PilotSnapshot(pilot, {0: zero})
+
+    plan = pilot_plans.pilot_plan(8_872, snapshot, dataset=city)
+
+    assert plan.currency == "USD"
+    assert recommended_plan(plan).total_cost == 8_872
+    assert plan.network.repairs[0].cost_explanation
+    assert "$4,436" in plan.network.repairs[0].cost_explanation
+    assert {source.tier for source in plan.network.repairs[0].cost_sources} == {
+        "low",
+        "typical",
+        "high",
+    }
+    assert (True, 8_872) in snapshot.custom_plans

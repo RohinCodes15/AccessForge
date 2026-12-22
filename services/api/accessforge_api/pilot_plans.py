@@ -1,16 +1,16 @@
 """Fremont pilot plans, kept in memory and refreshed whenever barriers change.
 
-Exhaustive search on the real network takes about 40 s at a budget of 2 repair units and does not
-finish at 3 (measured 2026-11-18), far past a web request. Plans are computed in one background
-thread: at startup, and again after each new report or review decision. Requests that arrive
+Plans are computed in a background thread per city at startup. Fremont also refreshes
+after each new report or review decision. Requests that arrive
 while a refresh runs collapse into one more run. The previous plans keep being served until the
 new ones are ready, and a failed refresh keeps the last good plans.
 """
 
 import logging
 import threading
+from collections import OrderedDict
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from types import MappingProxyType
 
@@ -22,9 +22,14 @@ from .planning_schemas import PlanningDataset, PlanView
 
 logger = logging.getLogger(__name__)
 
-# Repair units. Larger budgets are out of reach of exhaustive search on this network.
-PILOT_BUDGETS = (0.0, 1.0, 2.0)
-PILOT_TIME_LIMIT_S = 180.0
+# Common USD budgets precomputed on refresh.
+PILOT_BUDGETS = (0.0, 5_000.0, 10_000.0)
+PILOT_TIME_LIMIT_S = 4.0
+CUSTOM_BUDGET_CACHE_SIZE = 32
+CITY_METRIC_SRIDS = {
+    PlanningDataset.city_dc: 32618,
+    PlanningDataset.city_seattle: 32610,
+}
 
 
 class PlanNotReadyError(Exception):
@@ -37,26 +42,56 @@ class PilotSnapshot:
 
     network: PilotNetwork
     plans: Mapping[float, PlanView]
+    unweighted_plans: Mapping[float, PlanView] = field(default_factory=dict)
+    custom_plans: OrderedDict[tuple[bool, float], PlanView] = field(
+        default_factory=OrderedDict
+    )
+    custom_lock: threading.Lock = field(default_factory=threading.Lock)
 
 
-def compute_snapshot(engine: Engine) -> PilotSnapshot | None:
+def compute_snapshot(
+    engine: Engine, dataset: PlanningDataset = PlanningDataset.city_fremont
+) -> PilotSnapshot | None:
     """Reads the current barriers and plans every pilot budget. None when no network is loaded."""
     # Taken before the read, so the plans include every barrier recorded up to this moment.
     barriers_as_of = datetime.now(UTC)
-    pilot = load_pilot_network(engine)
+    srid = CITY_METRIC_SRIDS.get(dataset)
+    pilot = (
+        load_pilot_network(engine, srid)
+        if srid is not None
+        else load_pilot_network(engine)
+    )
     if pilot is None:
         return None
     plans = {
         budget: build_plan(
             pilot.network,
-            PlanningDataset.fremont_pilot,
+            dataset,
             budget,
             PILOT_TIME_LIMIT_S,
             pilot.destination_names,
+            cost_sources=pilot.cost_sources,
         ).model_copy(update={"barriers_as_of": barriers_as_of})
         for budget in PILOT_BUDGETS
     }
-    return PilotSnapshot(pilot, MappingProxyType(plans))
+    weighted = dict(plans)
+    if pilot.priority_repair_ids:
+        weighted.update(
+            {
+                budget: build_plan(
+                    pilot.network,
+                    dataset,
+                    budget,
+                    PILOT_TIME_LIMIT_S,
+                    pilot.destination_names,
+                    priority_repair_ids=pilot.priority_repair_ids,
+                    cost_sources=pilot.cost_sources,
+                ).model_copy(update={"barriers_as_of": barriers_as_of})
+                for budget in PILOT_BUDGETS
+                if budget > 0
+            }
+        )
+    return PilotSnapshot(pilot, MappingProxyType(weighted), MappingProxyType(plans))
 
 
 class _Refresher:
@@ -108,19 +143,33 @@ class _Refresher:
             snapshot = self._compute(engine)
         except Exception:
             # A failed refresh must not stop the API or the worker; the last good plans stay.
-            logger.exception(
-                "Fremont pilot plan refresh failed; serving the previous plans"
-            )
+            logger.exception("City plan refresh failed; serving the previous plans")
             return
         if snapshot is None:
-            logger.info("no Fremont pilot network loaded; pilot plans disabled")
+            logger.info("no city network loaded; plans unavailable")
             return
         with self._lock:
             self._snapshot = snapshot
-        logger.info("Fremont pilot plans refreshed")
+        logger.info("City plans refreshed")
 
 
 _refresher = _Refresher(compute_snapshot)
+_dc_refresher = _Refresher(
+    lambda engine: compute_snapshot(engine, PlanningDataset.city_dc)
+)
+
+
+_seattle_refresher = _Refresher(
+    lambda engine: compute_snapshot(engine, PlanningDataset.city_seattle)
+)
+
+
+def start_dc_precompute(engine: Engine) -> None:
+    _dc_refresher.start(engine)
+
+
+def start_seattle_precompute(engine: Engine) -> None:
+    _seattle_refresher.start(engine)
 
 
 def start_precompute(engine: Engine) -> None:
@@ -132,13 +181,53 @@ def request_refresh() -> None:
     _refresher.request()
 
 
-def pilot_snapshot() -> PilotSnapshot:
+def pilot_snapshot(
+    dataset: PlanningDataset = PlanningDataset.city_fremont,
+) -> PilotSnapshot:
     """Raises PlanNotReadyError before the first snapshot is ready."""
+    if dataset == PlanningDataset.city_dc:
+        return _dc_refresher.snapshot()
+    if dataset == PlanningDataset.city_seattle:
+        return _seattle_refresher.snapshot()
     return _refresher.snapshot()
 
 
-def pilot_plan(budget: float, snapshot: PilotSnapshot | None = None) -> PlanView:
-    """Raises ValueError for a budget that is not precomputed, PlanNotReadyError before it is."""
-    if budget not in PILOT_BUDGETS:
-        raise ValueError(f"budget must be one of {PILOT_BUDGETS} repair units")
-    return (snapshot or pilot_snapshot()).plans[budget]
+def pilot_plan(
+    budget: float,
+    snapshot: PilotSnapshot | None = None,
+    *,
+    dataset: PlanningDataset = PlanningDataset.fremont_pilot,
+    equity_weighting: bool = True,
+) -> PlanView:
+    """Return a precomputed or cached custom USD-budget plan on one city snapshot."""
+    snapshot = snapshot or pilot_snapshot(dataset)
+    plans = (
+        snapshot.plans
+        if equity_weighting
+        else snapshot.unweighted_plans or snapshot.plans
+    )
+    key = (equity_weighting, budget)
+    with snapshot.custom_lock:
+        plan = plans.get(budget) or snapshot.custom_plans.get(key)
+    if plan is None:
+        pilot = snapshot.network
+        plan = build_plan(
+            pilot.network,
+            dataset,
+            budget,
+            PILOT_TIME_LIMIT_S,
+            pilot.destination_names,
+            priority_repair_ids=pilot.priority_repair_ids
+            if equity_weighting
+            else frozenset(),
+            cost_sources=pilot.cost_sources,
+        ).model_copy(
+            update={"barriers_as_of": next(iter(plans.values())).barriers_as_of}
+        )
+        with snapshot.custom_lock:
+            plan = snapshot.custom_plans.setdefault(key, plan)
+            if len(snapshot.custom_plans) > CUSTOM_BUDGET_CACHE_SIZE:
+                snapshot.custom_plans.popitem(last=False)
+    return plan.model_copy(
+        update={"dataset": dataset, "equity_weighting": equity_weighting}
+    )

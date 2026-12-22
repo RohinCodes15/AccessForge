@@ -32,6 +32,7 @@ function list(values: readonly string[]): string {
 export function PlanResults({ plan }: { readonly plan: Plan }) {
   const best = recommended(plan);
   const costs = new Map(plan.network.repairs.map((repair) => [repair.id, repair.cost]));
+  const money = (amount: number) => `${plan.currency === "USD" ? "$" : ""}${formatNumber(amount)}`;
   const cheapest = Math.min(...costs.values());
   const swing = Math.round(plan.cost_perturbation_fraction * PERCENT);
   const gainShare =
@@ -46,8 +47,8 @@ export function PlanResults({ plan }: { readonly plan: Plan }) {
         <dl className="mt-4 grid gap-4 sm:grid-cols-3">
           <Stat
             label="Budget used"
-            value={`${formatNumber(best.total_cost)} of ${formatNumber(plan.budget)}`}
-            note={`Cost units. All ${plan.network.repairs.length} repairs together cost ${formatNumber(plan.total_repair_cost)}.`}
+            value={`${money(best.total_cost)} of ${money(plan.budget)}`}
+            note={`${plan.currency === "USD" ? "Modeled USD." : "Cost units."} All ${plan.network.repairs.length} repairs together cost ${money(plan.total_repair_cost)}.`}
           />
           <Stat
             label="Modeled access"
@@ -67,8 +68,9 @@ export function PlanResults({ plan }: { readonly plan: Plan }) {
         {best.selected_repair_ids.length === 0 ? (
           <p className="mt-4 rounded-lg border border-warning bg-warning-soft p-4 text-ink">
             No combination of repairs within this budget improves modeled access. The cheapest
-            single repair costs {formatNumber(cheapest)} cost units, and some repairs only help when
-            funded together. Try a larger budget.
+            single repair costs {money(cheapest)}
+            {plan.currency === "USD" ? "" : " cost units"}, and some repairs only help when funded
+            together. Try a larger budget.
           </p>
         ) : null}
       </section>
@@ -185,7 +187,14 @@ export function PlanResults({ plan }: { readonly plan: Plan }) {
                       {repairName(plan.network, repair.id)}
                     </th>
                     <td className={TD}>{repairSummary(plan.network, repair.id)}</td>
-                    <td className={TD}>{formatNumber(repair.cost)}</td>
+                    <td className={TD}>
+                      {repair.cost_explanation ?? money(repair.cost)}
+                      {repair.cost_sources?.map((source) => (
+                        <a className="block underline" key={source.tier} href={source.url}>
+                          {source.tier} estimate source
+                        </a>
+                      ))}
+                    </td>
                     <td className={TD}>
                       {best.selected_repair_ids.includes(repair.id) ? "✓ Yes" : "No"}
                     </td>
@@ -197,7 +206,7 @@ export function PlanResults({ plan }: { readonly plan: Plan }) {
         </div>
       </section>
 
-      <MethodComparison plan={plan} style={reveal(3)} />
+      {plan.plans.length > 1 && <MethodComparison plan={plan} style={reveal(3)} />}
 
       <section aria-labelledby="who-heading" className="af-rise" style={reveal(4)}>
         <h2 id="who-heading" className="af-h2">

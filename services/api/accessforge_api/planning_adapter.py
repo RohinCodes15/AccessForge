@@ -14,7 +14,12 @@ from math import fsum
 from accessforge_engine import EvaluationMetrics, SolveParams, evaluate, solve
 from accessforge_engine.baselines import BASELINE_METHODS, select_baseline
 from accessforge_engine.evaluation import evaluate_route_impacts
-from accessforge_engine.optimization import COST_PERTURBATION_FRACTION, ENGINE_VERSION
+from accessforge_engine.optimization import (
+    COST_PERTURBATION_FRACTION,
+    ENGINE_VERSION,
+    greedy_with_deadline,
+)
+from accessforge_engine.repair_pricing import CostSource
 from accessforge_engine.synthetic import (
     SyntheticConfig,
     SyntheticNetwork,
@@ -24,6 +29,7 @@ from accessforge_engine.synthetic import (
 
 from .planning_schemas import (
     BarrierView,
+    CostSourceView,
     DestinationView,
     EdgeView,
     ExplanationView,
@@ -48,6 +54,8 @@ GRID_HEIGHT = 3
 # Exhaustive search stays well inside the engine's 20-repair limit.
 GRID_BARRIERS = 8
 PLAN_CACHE_SIZE = 256
+SMALL_PLAN_MAX_REPAIRS = 8
+SMALL_PLAN_MAX_EDGES = 100
 
 
 @lru_cache(maxsize=len(PlanningDataset))
@@ -65,7 +73,9 @@ def demo_network(dataset: PlanningDataset) -> SyntheticNetwork:
 
 
 def _network_view(
-    network: SyntheticNetwork, names: Mapping[str, str | None]
+    network: SyntheticNetwork,
+    names: Mapping[str, str | None],
+    cost_sources: Mapping[str, tuple[CostSource, ...]],
 ) -> NetworkView:
     instance = network.instance
     return NetworkView(
@@ -86,7 +96,23 @@ def _network_view(
             for b in instance.barriers
         ),
         repairs=tuple(
-            RepairView(id=r.id, barrier_ids=r.barrier_ids, cost=r.cost)
+            RepairView(
+                id=r.id,
+                barrier_ids=r.barrier_ids,
+                cost=r.cost,
+                cost_low=r.cost_low if r.id in cost_sources else None,
+                cost_high=r.cost_high if r.id in cost_sources else None,
+                cost_sources=tuple(
+                    CostSourceView.model_validate(source, from_attributes=True)
+                    for source in cost_sources.get(r.id, ())
+                ),
+                cost_explanation=(
+                    f"Modeled repair cost: ${r.cost:,.0f} typical "
+                    f"(${r.cost_low:,.0f}–${r.cost_high:,.0f})."
+                    if r.id in cost_sources
+                    else None
+                ),
+            )
             for r in instance.repairs
         ),
         origins=tuple(
@@ -183,9 +209,35 @@ def _canonical(value: object) -> object:
 @lru_cache(maxsize=PLAN_CACHE_SIZE)
 def run_plan(dataset: PlanningDataset, budget: float) -> PlanView:
     """Fictional networks only. Deterministic for a dataset and budget, so runs are cached."""
-    if dataset == PlanningDataset.fremont_pilot:
-        raise ValueError("the Fremont pilot plans come from pilot_plans, not run_plan")
+    if dataset.is_city:
+        raise ValueError("city plans come from pilot_plans")
     return build_plan(demo_network(dataset), dataset, budget, PLAN_TIME_LIMIT_S, {})
+
+
+def _city_greedy_plan(
+    network: SyntheticNetwork,
+    budget: float,
+    time_limit_s: float,
+    priority_repair_ids: frozenset[str],
+) -> tuple[MethodPlanView, EvaluationMetrics]:
+    method = PlanningMethod.greedy
+    params = SolveParams(
+        budget, method.value, DEMO_SCENARIOS, DEMO_SEED, None, time_limit_s
+    )
+    selected, metrics = greedy_with_deadline(
+        network.instance, params, priority_repair_ids=priority_repair_ids
+    )
+    return MethodPlanView(
+        method=method,
+        selected_repair_ids=selected,
+        total_cost=metrics.total_cost,
+        accessibility_after=metrics.after.total,
+        delta_a=metrics.delta_a_expected,
+        delta_a_by_profile=dict(metrics.delta_a_by_profile),
+        delta_a_by_group=dict(metrics.delta_a_by_group),
+        optimality_proven=False,
+        explanations=(),
+    ), metrics
 
 
 def build_plan(
@@ -194,19 +246,33 @@ def build_plan(
     budget: float,
     time_limit_s: float,
     destination_names: Mapping[str, str | None],
+    *,
+    priority_repair_ids: frozenset[str] = frozenset(),
+    cost_sources: Mapping[str, tuple[CostSource, ...]] | None = None,
 ) -> PlanView:
-    results = tuple(
-        _method_plan(network, method, budget, time_limit_s) for method in PlanningMethod
-    )
+    if (
+        not priority_repair_ids
+        and len(network.instance.repairs) <= SMALL_PLAN_MAX_REPAIRS
+        and len(network.instance.edges) <= SMALL_PLAN_MAX_EDGES
+    ):
+        results = tuple(
+            _method_plan(network, method, budget, time_limit_s)
+            for method in PlanningMethod
+        )
+    else:
+        results = (
+            _city_greedy_plan(network, budget, time_limit_s, priority_repair_ids),
+        )
     return PlanView(
         dataset=dataset,
-        synthetic=dataset != PlanningDataset.fremont_pilot,
+        synthetic=not dataset.is_city,
+        currency="USD" if dataset.is_city else None,
         budget=budget,
         total_repair_cost=fsum(r.cost for r in network.instance.repairs),
         accessibility_before=results[0][1].before.total,
         cost_perturbation_fraction=COST_PERTURBATION_FRACTION,
         engine_version=ENGINE_VERSION,
         snapshot_id=network_snapshot_id(network),
-        network=_network_view(network, destination_names),
+        network=_network_view(network, destination_names, cost_sources or {}),
         plans=tuple(plan for plan, _ in results),
     )

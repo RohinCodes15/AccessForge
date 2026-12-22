@@ -1,12 +1,12 @@
 """Small-instance exhaustive reference and fully recomputed single-repair greedy."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from fractions import Fraction
 from itertools import combinations
 from math import fsum, inf
 from sys import float_info
 from time import monotonic
-from collections.abc import Mapping
 
 from .contract import Explanation, ProblemInstance, SolveParams, SolveResult
 from .evaluation import EvaluationMetrics, evaluate
@@ -17,6 +17,7 @@ MAX_EXHAUSTIVE_REPAIRS = 20
 COST_PERTURBATION_FRACTION = 0.30
 EXHAUSTIVE_METHOD = "exhaustive"
 GREEDY_METHODS = frozenset({"B3", "greedy"})
+PRIORITY_REPAIR_MULTIPLIER = 2
 
 
 @dataclass(frozen=True)
@@ -25,6 +26,7 @@ class _Run:
     params: SolveParams
     directed: bool
     deadline: float
+    check_during_evaluation: bool = False
 
     def check_deadline(self) -> None:
         if monotonic() >= self.deadline:
@@ -32,7 +34,15 @@ class _Run:
 
     def evaluate(self, ids: tuple[str, ...]) -> EvaluationMetrics:
         self.check_deadline()
-        metrics = evaluate(self.instance, ids, self.params, directed=self.directed)
+        metrics = evaluate(
+            self.instance,
+            ids,
+            self.params,
+            directed=self.directed,
+            check_deadline=self.check_deadline
+            if self.check_during_evaluation
+            else None,
+        )
         self.check_deadline()
         return metrics
 
@@ -71,21 +81,69 @@ def _exhaustive(run: _Run) -> tuple[str, ...]:
 
 
 def _greedy(run: _Run) -> tuple[str, ...]:
+    return _greedy_search(run)[0]
+
+
+def greedy_with_deadline(
+    instance: ProblemInstance,
+    params: SolveParams,
+    *,
+    priority_repair_ids: frozenset[str] = frozenset(),
+) -> tuple[tuple[str, ...], EvaluationMetrics]:
+    """Return the best evaluated greedy portfolio by the deadline."""
+    run = _Run(
+        instance,
+        params,
+        False,
+        monotonic() + params.time_limit_s,
+        check_during_evaluation=True,
+    )
+    return _greedy_search(run, bounded=True, priority_repair_ids=priority_repair_ids)
+
+
+def _greedy_search(
+    run: _Run,
+    *,
+    bounded: bool = False,
+    priority_repair_ids: frozenset[str] = frozenset(),
+) -> tuple[tuple[str, ...], EvaluationMetrics]:
     selected: tuple[str, ...] = ()
     current = run.evaluate(selected)
-    repairs = sorted(run.instance.repairs, key=lambda repair: repair.id)
+    costs = {repair.id: repair.cost for repair in run.instance.repairs}
+    repairs = sorted(
+        run.instance.repairs,
+        key=lambda repair: (repair.id not in priority_repair_ids, repair.id),
+    )
     while True:
         best: tuple[str, ...] | None = None
         best_priority: tuple[bool, Fraction] | None = None
         best_metrics = current
         for repair in repairs:
-            run.check_deadline()
+            if monotonic() >= run.deadline:
+                if bounded:
+                    return (
+                        (best, best_metrics)
+                        if best is not None
+                        else (selected, current)
+                    )
+                raise TimeoutError(
+                    "optimization time limit exceeded; no result returned"
+                )
             if repair.id in selected:
                 continue
             candidate = tuple(sorted((*selected, repair.id)))
-            if run.cost(candidate) > run.params.budget:
+            try:
+                cost = fsum(costs[key] for key in candidate)
+            except OverflowError:
                 continue
-            metrics = run.evaluate(candidate)
+            if cost > run.params.budget:
+                continue
+            try:
+                metrics = run.evaluate(candidate)
+            except TimeoutError:
+                if not bounded:
+                    raise
+                return (best, best_metrics) if best is not None else (selected, current)
             gain = metrics.delta_a_expected - current.delta_a_expected
             if gain <= 0:
                 continue
@@ -94,11 +152,13 @@ def _greedy(run: _Run) -> tuple[str, ...]:
                 if repair.cost
                 else Fraction(gain)
             )
+            if repair.id in priority_repair_ids:
+                ratio *= PRIORITY_REPAIR_MULTIPLIER
             priority = repair.cost == 0, ratio
             if best_priority is None or priority > best_priority:
                 best, best_priority, best_metrics = candidate, priority, metrics
         if best is None:
-            return selected
+            return selected, current
         selected, current = best, best_metrics
 
 

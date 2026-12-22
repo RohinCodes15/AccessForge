@@ -23,7 +23,14 @@ const fetchMock = vi.fn();
 beforeEach(() => {
   fetchMock.mockImplementation((url: string) =>
     Promise.resolve(
-      new Response(JSON.stringify({ data: url.includes("budget=10") ? tight : corridor })),
+      new Response(
+        JSON.stringify({
+          data:
+            new URL(url, "https://example.test").searchParams.get("budget") === "10"
+              ? tight
+              : corridor,
+        }),
+      ),
     ),
   );
   vi.stubGlobal("fetch", fetchMock);
@@ -87,18 +94,18 @@ it("tells pilot users which reports the plan includes and that new ones are adde
   expect(screen.getByText(/severity 3 or higher, of any type/)).toBeInTheDocument();
 });
 
-it("defaults to the Fremont pilot and accepts only its precomputed budgets", async () => {
+it("defaults to the Fremont pilot and validates its dollar budget", async () => {
   const user = userEvent.setup();
   render(<RepairPlanner />);
-  expect(fetchMock.mock.calls[0][0]).toBe("/api/planning/plans?dataset=fremont_pilot&budget=2");
+  expect(fetchMock.mock.calls[0][0]).toBe("/api/planning/plans?dataset=fremont_pilot&budget=10000");
   expect(screen.getByText("Real Fremont streets, unverified barriers")).toBeInTheDocument();
   await screen.findByText("20 of 20");
-  const budget = screen.getByLabelText("Budget (cost units)");
+  const budget = screen.getByLabelText("Budget (USD)");
   await user.clear(budget);
-  await user.type(budget, "3");
+  await user.type(budget, "-3");
   await user.click(screen.getByRole("button", { name: "Run plan" }));
 
-  expect(budget).toHaveAccessibleDescription("For the Fremont pilot, enter 0, 1, 2 repair units.");
+  expect(budget).toHaveAccessibleDescription(/Enter a budget between 0 and/);
   expect(fetchMock).toHaveBeenCalledTimes(1);
 });
 
@@ -167,7 +174,8 @@ it("compares repair choices, cost and modeled trips only on matching network sna
   };
   let snapshot = "same";
   fetchMock.mockImplementation((url: string) => {
-    const source = url.includes("budget=10") ? tight : corridor;
+    const source =
+      new URL(url, "https://example.test").searchParams.get("budget") === "10" ? tight : corridor;
     return Promise.resolve(
       Response.json({
         data: {
@@ -197,4 +205,22 @@ it("compares repair choices, cost and modeled trips only on matching network sna
   await user.click(await screen.findByRole("button", { name: "Run plan" }, { timeout: 3000 }));
   expect(await screen.findByText(/run both budgets on the same network snapshot/i)).toBeVisible();
   expect(screen.queryByRole("region", { name: "Budget changes" })).toBeNull();
+});
+
+it("defaults to equity weighting and sends the city toggle when disabled", async () => {
+  const user = userEvent.setup();
+  render(<RepairPlanner defaultDataset="city:seattle" />);
+
+  const toggle = screen.getByRole("checkbox", { name: /prioritize repairs near clinics/i });
+  expect(toggle).toBeChecked();
+  expect(fetchMock.mock.calls[0][0]).toBe(
+    "/api/planning/plans?dataset=city%3Aseattle&budget=10000",
+  );
+  await screen.findByText("20 of 20");
+  await user.click(toggle);
+  await user.click(screen.getByRole("button", { name: "Run plan" }));
+
+  expect(fetchMock.mock.calls[1][0]).toBe(
+    "/api/planning/plans?dataset=city%3Aseattle&budget=10000&equity_weighting=false",
+  );
 });
