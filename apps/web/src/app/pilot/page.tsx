@@ -13,8 +13,9 @@ export default function Page() {
   return (
     <>
       <PageHeader title={item.label}>
-        A preview of what a Fremont pilot would report: how many barriers people have submitted, how
-        many a reviewer has checked, and what the numbers can and cannot tell you.
+        A preview of what a Fremont pilot would report, not an official dashboard: how many barriers
+        people have submitted, how many a reviewer has checked, and what the numbers can and cannot
+        tell you.
       </PageHeader>
       <div className="af-page py-14 sm:py-20">
         <PilotDashboard feedbackEmail={feedbackEmail} />
