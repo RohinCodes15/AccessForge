@@ -44,12 +44,17 @@ export function pointBounds(points: readonly LngLat[]): [[number, number], [numb
 }
 
 type LoadedMap = { readonly map: MapLibreMap; readonly MarkerClass: typeof Marker };
+type MapManner = {
+  readonly isFlyover: boolean;
+  readonly isTilted: boolean;
+  /** The wheel and one finger scroll the page past the map. Ctrl or ⌘, or two fingers, move it. */
+  readonly isCooperative: boolean;
+};
 
 export function useMapInstance(
   containerRef: RefObject<HTMLDivElement | null>,
-  isFlyover: boolean,
-  isTilted: boolean,
   { lng, lat }: LngLat,
+  { isFlyover, isTilted, isCooperative }: MapManner,
 ) {
   const [loaded, setLoaded] = useState<LoadedMap | null>(null);
   const [status, setStatus] = useState<MapStatus>("loading");
@@ -91,6 +96,7 @@ export function useMapInstance(
         style: BASEMAP.styleUrl,
         center: [lng, lat],
         ...view,
+        cooperativeGestures: isCooperative,
         locale: { "Map.Title": MAP_TITLE },
         // Expanded attribution is plain inline text, so it needs no small toggle button.
         attributionControl: { compact: false },
@@ -150,7 +156,7 @@ export function useMapInstance(
       clearTimeout(deadline);
       instance?.remove();
     };
-  }, [containerRef, isFlyover, isTilted, lng, lat, attempt]);
+  }, [containerRef, isFlyover, isTilted, isCooperative, lng, lat, attempt]);
 
   function retry(): void {
     setStatus("loading");

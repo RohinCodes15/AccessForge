@@ -87,12 +87,11 @@ export function PlanMap({
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   // Flat, so 3D buildings never hide a route.
-  const { loaded, status, hasTileError, retry } = useMapInstance(
-    containerRef,
-    false,
-    false,
-    center,
-  );
+  const { loaded, status, hasTileError, retry } = useMapInstance(containerRef, center, {
+    isFlyover: false,
+    isTilted: false,
+    isCooperative: true,
+  });
   const positions = useMemo(() => nodePositions(network), [network]);
 
   const [view, setView] = useState<PlanView>("after");

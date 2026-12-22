@@ -386,6 +386,48 @@ describe("BarrierMap cityscape", () => {
     expect(map.setSky).toHaveBeenCalledOnce();
   });
 
+  it("leaves the wheel to the page where the map is one field of a form", async () => {
+    // Arrange & Act
+    render(<BarrierMap barriers={[]} selectedId={null} onSelect={() => {}} />);
+    const browsing = await createdMap();
+    render(
+      <BarrierMap
+        barriers={[]}
+        selectedId={null}
+        onSelect={() => {}}
+        onLocationSelect={() => {}}
+      />,
+    );
+    await waitFor(() => expect(fakeMapControl.instances).toHaveLength(2));
+
+    // Assert
+    expect(browsing.options.cooperativeGestures).toBe(false);
+    expect(fakeMapControl.instances[1].options.cooperativeGestures).toBe(true);
+  });
+
+  it("lets one finger move the location picker on a touch screen", async () => {
+    // Arrange
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("coarse"),
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+
+    // Act
+    render(
+      <BarrierMap
+        barriers={[]}
+        selectedId={null}
+        onSelect={() => {}}
+        onLocationSelect={() => {}}
+      />,
+    );
+
+    // Assert
+    expect((await createdMap()).options.cooperativeGestures).toBe(false);
+    vi.unstubAllGlobals();
+  });
+
   it("keys every map layer, and the barrier reach only where barriers can be selected", async () => {
     // Arrange & Act
     const { rerender } = render(<BarrierMap barriers={[]} selectedId={null} onSelect={() => {}} />);
@@ -495,7 +537,11 @@ describe("BarrierMap flyover", () => {
 
   it("opens straight on the final 3D view under reduced motion", async () => {
     // Arrange
-    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce") }));
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("reduce"),
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
     render(<BarrierMap barriers={[]} selectedId={null} onSelect={() => {}} isFlyover />);
     const map = await createdMap();
 
@@ -544,6 +590,28 @@ describe("BarrierMap flyover", () => {
     // Assert
     expect(map.stop).toHaveBeenCalledOnce();
     expect(screen.queryByRole("button", { name: "Skip animation" })).not.toBeInTheDocument();
+  });
+
+  it("flies on while someone scrolls the page past the location picker", async () => {
+    // Arrange
+    render(
+      <BarrierMap
+        barriers={[]}
+        selectedId={null}
+        onSelect={() => {}}
+        onLocationSelect={() => {}}
+        isFlyover
+      />,
+    );
+    const map = await createdMap();
+    act(() => map.emit("load"));
+
+    // Act
+    act(() => map.emit("wheel"));
+
+    // Assert
+    expect(map.stop).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Skip animation" })).toBeInTheDocument();
   });
 
   it("does not fly once someone has moved the map from the overview", async () => {

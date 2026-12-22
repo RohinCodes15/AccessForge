@@ -17,6 +17,7 @@ type MapOptions = {
   pitch?: number;
   style?: unknown;
   maxBounds?: [LngLatTuple, LngLatTuple];
+  cooperativeGestures?: boolean;
 };
 
 export const fakeMapControl = {
@@ -56,6 +57,9 @@ export class FakeMap {
   readonly setSky = vi.fn();
   readonly setLight = vi.fn();
   readonly getLayer = vi.fn(() => undefined);
+  readonly cooperativeGestures = {
+    isEnabled: (): boolean => this.options.cooperativeGestures === true,
+  };
   /** Layers in the loaded basemap style; tests add a building layer to exercise 3D buildings. */
   styleLayers: { id: string; type?: string; source?: string; "source-layer"?: string }[] = [];
   getStyle(): {

@@ -53,6 +53,19 @@ body {
   .maplibregl-ctrl-attrib-button {
     filter: invert(1);
   }
+  /* Said while the page scrolls past a map inside it. The library would dim the whole map. */
+  .maplibregl-cooperative-gesture-screen {
+    background: none;
+    font-size: var(--text-small);
+  }
+  .maplibregl-cooperative-gesture-screen > div {
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--color-abyss) 90%, transparent);
+    box-shadow: var(--shadow-card);
+    padding: 0.625rem 1.125rem;
+    color: var(--color-ink);
+    font-weight: 600;
+  }
   .maplibregl-popup-content {
     border-radius: 1rem;
     border: 1px solid color-mix(in oklab, var(--color-ink) 14%, transparent);

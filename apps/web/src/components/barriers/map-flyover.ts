@@ -17,6 +17,8 @@ const CAMERA_MS = 2000;
 /** How close, in zoom levels and degrees, counts as the same view. */
 const VIEW_TOLERANCE = 1e-3;
 const GRABS = ["wheel", "mousedown", "touchstart"] as const;
+/** Where the wheel and one finger scroll the page past the map, only a press is meant for it. */
+const COOPERATIVE_GRABS = ["mousedown"] as const;
 
 export const BUILDINGS_LAYER = "af-buildings-3d";
 export const BUILDING_SOURCE_LAYER = "building";
@@ -234,6 +236,7 @@ export function playFlyover(
   onEnd: (hasLanded: boolean) => void,
 ): () => void {
   const landing = { ...END_VIEW, center: [center.lng, center.lat] as [number, number] };
+  const grabs = map.cooperativeGestures.isEnabled() ? COOPERATIVE_GRABS : GRABS;
   map.flyTo({ ...landing, duration: CAMERA_MS });
   // MapLibre waits to see what a gesture is before it stops the camera; touching the map is enough.
   const grab = () => {
@@ -241,12 +244,12 @@ export function playFlyover(
   };
   const finish = (hasLanded: boolean) => {
     map.off("moveend", end);
-    GRABS.forEach((type) => map.off(type, grab));
+    grabs.forEach((type) => map.off(type, grab));
     onEnd(hasLanded);
   };
   const end = () => finish(Math.abs(map.getZoom() - END_VIEW.zoom) < VIEW_TOLERANCE);
   map.on("moveend", end);
-  GRABS.forEach((type) => map.on(type, grab));
+  grabs.forEach((type) => map.on(type, grab));
   return () => {
     map.off("moveend", end);
     map.jumpTo(landing);

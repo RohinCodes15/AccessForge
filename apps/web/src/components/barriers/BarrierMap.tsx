@@ -6,6 +6,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { Barrier, LngLat } from "@/lib/barriers";
 import { FREMONT_CENTER, MAX_FIT_ZOOM } from "@/lib/basemap";
 import { fetchStreets, lockBounds, streetBounds } from "@/lib/network-api";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { MapLocationSelection } from "./MapLocationSelection";
 import { MapOverlay } from "./MapOverlay";
 import { PlaceTag } from "./PlaceTag";
@@ -65,13 +66,19 @@ export function BarrierMap({
 }: BarrierMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const markersRef = useRef<ReadonlyMap<string, Marker>>(new Map());
-  // The location picker stays top-down, so a tap lands where it looks like it lands.
   const { lng: centerLng, lat: centerLat } = center ?? FREMONT_CENTER;
+  const isPicker = onLocationSelect !== undefined;
+  const isTouch = useMediaQuery("(pointer: coarse)");
   const { loaded, status, hasTileError, hasLanded, skipFlight, retry } = useMapInstance(
     containerRef,
-    isFlyover,
-    onLocationSelect === undefined,
     { lng: centerLng, lat: centerLat },
+    {
+      isFlyover,
+      // The location picker stays top-down, so a tap lands where it looks like it lands.
+      isTilted: !isPicker,
+      // It is one field of a long form. One finger still aims it, for hands that cannot use two.
+      isCooperative: isPicker && !isTouch,
+    },
   );
   const isPilotMap = center === undefined;
   // Before anything moves the camera, so every later move already centres beside the panel.

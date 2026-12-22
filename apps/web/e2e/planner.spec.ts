@@ -63,3 +63,13 @@ test("a keyboard user can change the budget, rerun, and save a scenario", async 
     /accessforge-plan-corridor/,
   );
 });
+
+test("the wheel scrolls the page past the planner's map", async ({ page }) => {
+  await page.goto("/planner");
+  await page.locator(".maplibregl-canvas").hover();
+  const start = await page.evaluate(() => window.scrollY);
+
+  await page.mouse.wheel(0, 300);
+
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(start);
+});

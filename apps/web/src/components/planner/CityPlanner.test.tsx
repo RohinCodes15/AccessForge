@@ -87,7 +87,7 @@ describe("CityPlanner", () => {
     expect(screen.getByRole("slider")).toHaveAttribute("aria-valuetext", "$5,000");
     expect(chosenMarkers()).toEqual([]); // Never the old plan under the new budget.
     expect(await screen.findByText(/Chosen: 1 repair, .*Typical cost \$4,436/)).toBeVisible();
-    expect(chosenMarkers()).toEqual(["Repair 1"]);
+    await waitFor(() => expect(chosenMarkers()).toEqual(["Repair 1"]));
     expect(chosenRows()).toEqual(["Repair 1"]);
     expect(fetchMock.mock.calls.map(([url]) => url)).toContain(
       "/api/planning/plans?dataset=city%3Afremont&budget=5000",
@@ -116,6 +116,14 @@ describe("CityPlanner", () => {
 
     // Assert
     expect(map.fitBounds.mock.calls.length > 0).toBe(reframes);
+  });
+
+  it("lets the wheel scroll the page past its map", async () => {
+    // Arrange & Act
+    await renderPlanner();
+
+    // Assert
+    expect(fakeMapControl.instances[0].options.cooperativeGestures).toBe(true);
   });
 
   it("asks for one plan when the slider passes over several budgets", async () => {
