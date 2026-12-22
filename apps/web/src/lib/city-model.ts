@@ -16,6 +16,8 @@ export type CityModel = {
 };
 
 export const DECIMETRES = 10;
+/** The same figure scripts/build-city-models.mjs uses. */
+export const METRES_PER_DEGREE = 111_320;
 /** Values before the outline in a building row. */
 const OUTLINE_START = 2;
 
