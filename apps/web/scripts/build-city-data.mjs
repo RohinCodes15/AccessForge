@@ -86,8 +86,11 @@ function citywide(stats) {
     citywide: {
       labels: labels.count,
       barriers: count,
-      // Rounded down, so a city is only at 100% when all of it is mapped.
-      mappedPercent: Math.min(100, Math.floor((mapped / explorable) * 100)),
+      // Never rounded up to 100%: that would say all of the city is mapped.
+      mappedPercent: Math.min(
+        mapped < explorable ? 99 : 100,
+        Math.round((mapped / explorable) * 100),
+      ),
       retrieved: stats.retrieved_at,
     },
   };

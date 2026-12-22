@@ -29,7 +29,7 @@
     "citywide": {
       "labels": 263487,
       "barriers": 152063,
-      "mappedPercent": 98,
+      "mappedPercent": 99,
       "retrieved": "2026-12-22T17:47:45Z"
     }
   },
@@ -57,7 +57,7 @@
     "citywide": {
       "labels": 180862,
       "barriers": 56453,
-      "mappedPercent": 11,
+      "mappedPercent": 12,
       "retrieved": "2026-12-22T17:47:45Z"
     }
   },
@@ -108,7 +108,7 @@
     "citywide": {
       "labels": 25827,
       "barriers": 14630,
-      "mappedPercent": 22,
+      "mappedPercent": 23,
       "retrieved": "2026-12-22T17:47:45Z"
     }
   },

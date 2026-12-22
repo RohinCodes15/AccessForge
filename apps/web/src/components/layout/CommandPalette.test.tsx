@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { CITIES } from "@/lib/cities";
 import { CommandPalette, filterPages } from "./CommandPalette";
 
 const push = vi.hoisted(() => vi.fn());
@@ -23,6 +24,10 @@ describe("filterPages", () => {
 
     // Assert
     expect(results.map((item) => item.href)).toEqual(["/planner"]);
+  });
+
+  test.each(CITIES.map(({ name }) => name))("finds the city maps by the name %s", (name) => {
+    expect(filterPages(name).map((item) => item.href)).toEqual(["/city/fremont"]);
   });
 
   test("puts a page with the words in its name before pages that only mention them", () => {
