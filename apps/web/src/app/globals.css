@@ -371,6 +371,13 @@ body {
   background-size: 1rem;
 }
 
+/* While the details sheet covers the bottom of the page, keep focused controls above it. */
+@media (width < 80rem) {
+  html:has(.af-sheet) {
+    scroll-padding-bottom: 52svh;
+  }
+}
+
 /* MapLibre controls, restyled to match: larger targets (WCAG 2.5.8) and the shared depth. */
 .maplibregl-ctrl-group:not(:empty) {
   border-radius: 0.75rem;

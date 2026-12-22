@@ -29,10 +29,12 @@ const SLIDE_PX = 12;
 
 export function BarrierDetails({
   barrier,
+  onClose,
   children,
   className = "",
 }: {
   readonly barrier: Barrier | null;
+  readonly onClose: () => void;
   /** Extra controls for the selected barrier, such as reviewer decisions. */
   readonly children?: ReactNode;
   readonly className?: string;
@@ -41,28 +43,48 @@ export function BarrierDetails({
     <section
       aria-labelledby={HEADING_ID}
       aria-live="polite"
-      // Can scroll when height-capped beside the map, so keyboard users can reach its content.
-      tabIndex={0}
-      className={`af-panel overflow-y-auto p-5 ${className}`}
+      // Stays in the page while empty, so screen readers announce the first selection too.
+      className={barrier ? `af-panel flex flex-col overflow-hidden ${className}` : "sr-only"}
     >
-      <p className="af-eyebrow text-xs">{barrier ? "Selected barrier" : "Details"}</p>
-      <h2 id={HEADING_ID} className="af-display mt-1 text-2xl break-words">
-        {barrier ? barrier.name : "Barrier details"}
-      </h2>
-      <AnimatePresence mode="popLayout" initial={false}>
-        <PresenceBody key={barrier?.id ?? "none"}>
-          {barrier ? (
-            <>
-              <BarrierFacts barrier={barrier} />
-              {children}
-            </>
-          ) : (
-            <p className="mt-2 text-sm text-muted">
-              Select a barrier on the map or in the list to see its details.
-            </p>
-          )}
-        </PresenceBody>
-      </AnimatePresence>
+      <div className="flex items-start justify-between gap-3 border-b border-line py-3 pr-3 pl-5">
+        <div className="min-w-0">
+          <p className="af-eyebrow text-xs">{barrier ? "Selected barrier" : "Details"}</p>
+          <h2 id={HEADING_ID} className="af-display mt-1 text-xl break-words">
+            {barrier ? barrier.name : "Barrier details"}
+          </h2>
+        </div>
+        {barrier ? (
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold text-accent hover:bg-accent-soft"
+          >
+            Close <span className="sr-only">barrier details</span>
+          </button>
+        ) : null}
+      </div>
+      {/* Takes focus so keyboard users can scroll it. */}
+      <div
+        role="group"
+        aria-label="Barrier facts"
+        tabIndex={barrier ? 0 : undefined}
+        className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-5 pt-1 pb-5 -outline-offset-2"
+      >
+        <AnimatePresence mode="popLayout" initial={false}>
+          <PresenceBody key={barrier?.id ?? "none"}>
+            {barrier ? (
+              <>
+                <BarrierFacts barrier={barrier} />
+                {children}
+              </>
+            ) : (
+              <p className="mt-2 text-sm text-muted">
+                Select a barrier on the map or in the list to see its details.
+              </p>
+            )}
+          </PresenceBody>
+        </AnimatePresence>
+      </div>
     </section>
   );
 }

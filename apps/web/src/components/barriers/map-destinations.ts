@@ -25,7 +25,9 @@ import {
 import {
   DESTINATION_TYPES,
   HOVER_STATE,
+  PLACE_CLASSES,
   PLACE_COLOR,
+  placeType,
   type DestinationType,
   type DestinationTypeId,
 } from "./place-types";
@@ -78,10 +80,6 @@ const TAG_ROOM = { x: 280, y: 96 } as const;
 type Place = { readonly type: DestinationType; readonly name: string };
 type Building = { readonly pieces: readonly Footprint[]; readonly places: readonly Place[] };
 
-const CLASS_TO_TYPE = new Map<string, DestinationType>(
-  DESTINATION_TYPES.flatMap((type) => type.classes.map((name) => [name, type] as const)),
-);
-const ALL_CLASSES = [...CLASS_TO_TYPE.keys()];
 const TYPE_RANK = new Map<DestinationTypeId, number>(
   DESTINATION_TYPES.map((type, index) => [type.id, index]),
 );
@@ -105,7 +103,7 @@ export function addDestinationLayers(map: MapLibreMap): void {
     type: "circle",
     source,
     "source-layer": POI_SOURCE_LAYER,
-    filter: ["in", ["get", "class"], ["literal", ALL_CLASSES]],
+    filter: ["in", ["get", "class"], ["literal", PLACE_CLASSES]],
     paint: { "circle-opacity": 0, "circle-radius": 1 },
   });
   map.addSource(PLACES_SOURCE, {
@@ -212,11 +210,11 @@ function collectPlaces(map: MapLibreMap, source: string): Collected {
   const owner = new Map<Footprint, string>();
   const pois = map.querySourceFeatures(source, {
     sourceLayer: POI_SOURCE_LAYER,
-    filter: ["in", ["get", "class"], ["literal", ALL_CLASSES]],
+    filter: ["in", ["get", "class"], ["literal", PLACE_CLASSES]],
   });
   for (const feature of pois) {
     const { geometry } = feature.toJSON();
-    const type = CLASS_TO_TYPE.get(String(feature.properties?.class ?? ""));
+    const type = placeType(feature.properties);
     if (!type || geometry.type !== "Point") continue;
     const point: [number, number] = [geometry.coordinates[0] ?? 0, geometry.coordinates[1] ?? 0];
     const name = String(feature.properties?.name ?? "");

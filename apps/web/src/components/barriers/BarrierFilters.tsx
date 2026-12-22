@@ -16,7 +16,7 @@ type BarrierFiltersProps = {
 
 export function BarrierFilters({ filter, onChange }: BarrierFiltersProps) {
   return (
-    <fieldset className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+    <fieldset className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
       <legend className="sr-only">Filter barriers</legend>
       <label className="af-label">
         Barrier type

@@ -71,7 +71,9 @@ function BarrierRow({
     >
       <div className="flex items-start justify-between gap-3">
         <h3 className="font-semibold break-words text-ink">{barrier.name}</h3>
-        <Badge label={`${state.symbol} ${state.label}`} tone={state.tone} />
+        <span className="shrink-0 whitespace-nowrap">
+          <Badge label={`${state.symbol} ${state.label}`} tone={state.tone} />
+        </span>
       </div>
       <p className="mt-0.5 text-sm text-muted">
         {BARRIER_TYPE_LABELS[barrier.type]} · {severityLabel(barrier.severity)}

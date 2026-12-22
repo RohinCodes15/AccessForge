@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import {
   NO_FILTER,
   BARRIER_SOURCES,
@@ -14,15 +14,18 @@ import {
 import { BarrierDetails } from "./BarrierDetails";
 import { BarrierFilters } from "./BarrierFilters";
 import { BarrierList } from "./BarrierList";
-import { BarrierMap } from "./BarrierMap";
+import { BarrierMap, prefersReducedMotion } from "./BarrierMap";
 import { SourceBadge } from "./SourceBadge";
 
 const FILTERS_ID = "barrier-filters";
+/** Matches the `xl` classes below: from here the details sit beside the map, not over the page. */
+const SIDE_PANEL_QUERY = "(min-width: 80rem)";
 
 type Remote = {
   readonly filter: BarrierFilter;
   readonly onFilter: (filter: BarrierFilter) => void;
   readonly onSelect: (id: string) => void;
+  readonly onClose: () => void;
   readonly detail: Barrier | null;
   readonly selectedId: string | null;
   readonly detailActions?: ReactNode;
@@ -30,7 +33,8 @@ type Remote = {
 
 // One filter and one selection drive both the map and the list, so they always show the same data.
 // Map-first workspace: on wide screens the header and results sit left of a full-height map;
-// on small screens the map comes right after the header, then filters and the list.
+// on small screens the map comes right after the header, then filters and the list. The selected
+// barrier opens in a panel beside the map, or in a bottom sheet when there is no room for one.
 export function BarrierExplorer({
   barriers,
   remote,
@@ -58,19 +62,38 @@ export function BarrierExplorer({
     visible.find((barrier) => barrier.id === (remote ? remote.selectedId : selectedId)) ?? null;
   const remoteDetail = selected && remote?.detail?.id === selected.id ? remote.detail : null;
 
+  const mapRef = useRef<HTMLElement>(null);
+  const openerRef = useRef<Element | null>(null);
+
   function select(id: string) {
+    openerRef.current = document.activeElement;
     setSelectedId(id);
     remote?.onSelect(id);
+    // The sheet covers the lower half of the screen, so bring the map into the upper half.
+    if (!window.matchMedia?.(SIDE_PANEL_QUERY).matches)
+      mapRef.current?.scrollIntoView?.({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  }
+  function close() {
+    if (openerRef.current instanceof HTMLElement) openerRef.current.focus();
+    setSelectedId(null);
+    remote?.onClose();
   }
   return (
     <div
       data-layout="wide"
-      className="grid min-w-0 grid-cols-1 gap-4 lg:min-h-[calc(100dvh-3rem)] lg:grid-cols-[minmax(20rem,24rem)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]"
+      // Here rather than on the panel: focus stays on the marker or row that opened it.
+      onKeyDown={(event) => {
+        if (selected && event.key === "Escape") close();
+      }}
+      className="grid min-w-0 grid-cols-1 gap-4 lg:min-h-[calc(100dvh-3rem)] lg:grid-cols-[20rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] xl:grid-cols-[18rem_minmax(0,1fr)] 2xl:grid-cols-[24rem_minmax(0,1fr)]"
     >
-      {header ? <div className="af-panel space-y-4 p-5 lg:col-start-1">{header}</div> : null}
+      {header ? (
+        <div className="af-panel min-w-0 space-y-4 p-5 lg:col-start-1">{header}</div>
+      ) : null}
       <section
         aria-labelledby="barrier-map-heading"
-        className="relative flex min-h-0 flex-col gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+        ref={mapRef}
+        className="flex min-h-0 min-w-0 scroll-mt-2 flex-col gap-4 xl:flex-row lg:col-start-2 lg:row-span-2 lg:row-start-1"
       >
         <h2 id="barrier-map-heading" className="sr-only">
           Map
@@ -87,7 +110,8 @@ export function BarrierExplorer({
         </BarrierMap>
         <BarrierDetails
           barrier={remote ? remoteDetail : selected}
-          className="lg:max-h-[45%] xl:absolute xl:top-3 xl:right-3 xl:max-h-[calc(100%-4rem)] xl:w-[22rem] xl:shadow-lift"
+          onClose={close}
+          className="af-sheet max-xl:fixed max-xl:inset-x-0 max-xl:bottom-0 max-xl:z-40 max-xl:max-h-[50svh] max-xl:rounded-b-none max-xl:shadow-lift lg:max-xl:left-64 xl:sticky xl:top-6 xl:max-h-[calc(100dvh-3rem)] xl:w-[19rem] xl:shrink-0 xl:[contain:size]"
         >
           {remote?.detailActions}
         </BarrierDetails>
@@ -117,7 +141,7 @@ function ResultsPanel({
   // On small screens people can fold the filters away to bring the results closer.
   const [isFiltersOpen, setIsFiltersOpen] = useState(true);
   return (
-    <div className="af-panel flex min-h-0 flex-col lg:col-start-1 lg:row-start-2">
+    <div className="af-panel flex min-h-0 min-w-0 flex-col lg:col-start-1 lg:row-start-2">
       <div className="space-y-3 border-b border-line p-4">
         <div className="flex items-center justify-between gap-3">
           <p role="status" className="text-sm font-semibold text-ink">
@@ -188,6 +212,10 @@ function MapLegend() {
             </li>
           ))}
         </ul>
+        <p className="mt-2">
+          A number stands for that many barriers close together. Select it to zoom in and see each
+          one.
+        </p>
         <p className="mt-2">
           Tab reaches each marker; Enter selects it. With the map focused, arrow keys pan and + or −
           zoom.

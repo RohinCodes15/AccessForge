@@ -15,7 +15,7 @@ describe("BarrierDetails watch toggle", () => {
 
   it("watches a barrier in this browser and says no alerts are sent", async () => {
     const user = userEvent.setup();
-    render(<BarrierDetails barrier={barrier} />);
+    render(<BarrierDetails onClose={() => {}} barrier={barrier} />);
     const watch = screen.getByRole("button", { name: "Watch this barrier" });
     expect(watch).toHaveAttribute("aria-pressed", "false");
     expect(watch).toHaveAccessibleDescription(/Saved in this browser only\. No alerts are sent\./);
@@ -29,7 +29,7 @@ describe("BarrierDetails watch toggle", () => {
 
   it("shows a saved watch on the next visit", () => {
     localStorage.setItem("accessforge:watched-barriers", JSON.stringify([barrier.id]));
-    render(<BarrierDetails barrier={barrier} />);
+    render(<BarrierDetails onClose={() => {}} barrier={barrier} />);
     expect(screen.getByRole("button", { name: "Watch this barrier" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -41,7 +41,7 @@ describe("BarrierDetails watch toggle", () => {
       throw new DOMException("quota", "QuotaExceededError");
     });
     const user = userEvent.setup();
-    render(<BarrierDetails barrier={barrier} />);
+    render(<BarrierDetails onClose={() => {}} barrier={barrier} />);
     const watch = screen.getByRole("button", { name: "Watch this barrier" });
     await user.click(watch);
     expect(watch).toHaveAttribute("aria-pressed", "false");

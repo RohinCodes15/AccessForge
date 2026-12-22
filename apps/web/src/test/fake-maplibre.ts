@@ -14,10 +14,11 @@ type MapOptions = {
   maxBounds?: [LngLatTuple, LngLatTuple];
 };
 
-export const fakeMapControl = { throwOnCreate: false, instances: [] as FakeMap[] };
+export const fakeMapControl = { throwOnCreate: false, zoom: 13, instances: [] as FakeMap[] };
 
 export function resetFakeMaplibre(): void {
   fakeMapControl.throwOnCreate = false;
+  fakeMapControl.zoom = 13;
   fakeMapControl.instances = [];
 }
 
@@ -27,6 +28,8 @@ export class FakeMap {
   readonly fitBounds = vi.fn();
   readonly setMaxBounds = vi.fn();
   readonly getBounds = vi.fn(() => ({ contains: () => true }));
+  readonly cameraForBounds = vi.fn(() => ({ zoom: 15 }));
+  readonly project = vi.fn(([lng, lat]: LngLatTuple) => ({ x: lng * 1e5, y: -lat * 1e5 }));
   readonly isMoving = vi.fn(() => false);
   readonly streets = { setData: vi.fn() };
   readonly addSource = vi.fn();
@@ -78,11 +81,14 @@ export class FakeMap {
   getSource(id: string): { setData: (data: unknown) => void } | undefined {
     return id === "streets" ? this.streets : undefined;
   }
+  getCanvas(): HTMLElement {
+    return this.container;
+  }
   getCenter(): { lng: number; lat: number } {
     return { lng: this.center[0], lat: this.center[1] };
   }
   getZoom(): number {
-    return 13;
+    return fakeMapControl.zoom;
   }
   loaded(): boolean {
     return this.isLoaded;
@@ -111,6 +117,9 @@ export class Marker {
   }
   getLngLat(): LngLatTuple {
     return this.lngLat;
+  }
+  setOffset(): this {
+    return this;
   }
   getElement(): HTMLElement {
     return this.element;

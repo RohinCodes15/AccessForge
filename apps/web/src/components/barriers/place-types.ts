@@ -23,7 +23,7 @@ export const DESTINATION_TYPES = [
     label: "Libraries and civic",
     color: "#8e5bd1",
     hover: "#5f3497",
-    classes: ["library", "town_hall", "post", "community_centre"],
+    classes: ["library", "town_hall", "post"],
   },
   { id: "food", label: "Groceries", color: "#e08a1e", hover: "#a35d07", classes: ["grocery"] },
   {
@@ -37,6 +37,30 @@ export const DESTINATION_TYPES = [
 
 export type DestinationType = (typeof DESTINATION_TYPES)[number];
 export type DestinationTypeId = DestinationType["id"];
+
+const CLASS_TO_TYPE = new Map<string, DestinationType>(
+  DESTINATION_TYPES.flatMap((type) => type.classes.map((name) => [name, type] as const)),
+);
+export const PLACE_CLASSES = [...CLASS_TO_TYPE.keys()];
+const POST_OFFICE_NAME = /post office|\busps\b|postal service/i;
+
+/** The type of a basemap place, or undefined when it is not one of ours. */
+export function placeType(
+  properties: Readonly<Record<string, unknown>> | null,
+): DestinationType | undefined {
+  const placeClass = String(properties?.class ?? "");
+  // The basemap files bookshops under "library", and shipping shops, post boxes and parcel
+  // lockers under "post". Shipping shops even share the post office tag, so only the name tells.
+  if (placeClass === "library" && properties?.subclass !== "library") return undefined;
+  if (
+    placeClass === "post" &&
+    !(
+      properties?.subclass === "post_office" && POST_OFFICE_NAME.test(String(properties.name ?? ""))
+    )
+  )
+    return undefined;
+  return CLASS_TO_TYPE.get(placeClass);
+}
 
 /** Feature-state key set on the place under the pointer. */
 export const HOVER_STATE = "hover";

@@ -9,6 +9,7 @@ import { axeViolations } from "@/test/axe";
 import { fakeMapControl, resetFakeMaplibre } from "@/test/fake-maplibre";
 import { BarrierExplorer } from "./BarrierExplorer";
 import { CityBarrierMap } from "./CityBarrierMap";
+import { SPREAD_ZOOM } from "./marker-layout";
 
 vi.mock("maplibre-gl", () => import("@/test/fake-maplibre"));
 
@@ -33,7 +34,11 @@ const rows = () =>
 const markerNames = () => markers().map((marker) => marker.ariaLabel!.split(".")[0]);
 const rowNames = () => rows().map((row) => row.textContent);
 
-beforeEach(resetFakeMaplibre);
+beforeEach(() => {
+  resetFakeMaplibre();
+  // Close enough that every barrier has its own marker.
+  fakeMapControl.zoom = SPREAD_ZOOM;
+});
 
 describe("CityBarrierMap", () => {
   it.each(["dc", "seattle"])("lists exactly the barriers on the %s map", async (slug) => {
@@ -54,6 +59,42 @@ describe("CityBarrierMap", () => {
     // Assert
     expect(markerNames()).toHaveLength(8);
     expect(markerNames()).toEqual(rowNames());
+  });
+
+  it("groups overlapping markers when zoomed out, and a group zooms in", async () => {
+    fakeMapControl.zoom = 13;
+    await renderCity("seattle");
+    const groups = screen.getAllByRole("button", { name: /barriers close together/ });
+    const grouped = groups.reduce((sum, group) => sum + Number(group.textContent), 0);
+
+    expect(grouped + markers().length).toBe(CITY_BARRIERS.seattle.length);
+    await userEvent.click(groups[0]);
+
+    expect(fakeMapControl.instances[0].easeTo).toHaveBeenCalledWith(
+      expect.objectContaining({ zoom: 15 }),
+    );
+  });
+
+  it("closes the selected barrier and returns focus to where it was opened", async () => {
+    await renderCity("seattle");
+    const opener = screen.getAllByRole("button", { name: /^View details for/ })[0];
+    await userEvent.click(opener);
+    expect(screen.getByText("Selected barrier")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Close barrier details" }));
+
+    expect(screen.queryByText("Selected barrier")).not.toBeInTheDocument();
+    expect(opener).toHaveFocus();
+  });
+
+  it("closes with Escape while focus is still on the marker", async () => {
+    await renderCity("seattle");
+    await userEvent.click(markers()[0]);
+    expect(screen.getByText("Selected barrier")).toBeInTheDocument();
+
+    await userEvent.keyboard("{Escape}");
+
+    expect(screen.queryByText("Selected barrier")).not.toBeInTheDocument();
   });
 
   it("says so when a city has no barrier data", async () => {

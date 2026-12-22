@@ -122,6 +122,9 @@ export function LiveReports({
     setPage(nextPage);
     setResult(null);
     setError("");
+    clearSelection();
+  }
+  function clearSelection() {
     setSelected(null);
     setDetail(null);
     setDetailLoading(false);
@@ -155,6 +158,7 @@ export function LiveReports({
         filter,
         onFilter: change,
         onSelect: select,
+        onClose: clearSelection,
         detail,
         selectedId: selected,
         detailActions: detail && review ? review(detail, reload) : undefined,

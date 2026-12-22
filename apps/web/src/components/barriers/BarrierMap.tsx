@@ -16,6 +16,7 @@ import { fetchStreets, lockBounds, streetBounds } from "@/lib/network-api";
 
 import { MapLocationSelection } from "./MapLocationSelection";
 import { MapKey } from "./MapKey";
+import { arrangeMarkers } from "./marker-layout";
 import { FLYOVER_MAX_PITCH, addCityscape, flyoverStartView, playFlyover } from "./map-flyover";
 import { addInteractionLayers, showBarrierReach } from "./map-interactions";
 import {
@@ -327,14 +328,46 @@ export function BarrierMap({
     });
   }, [loaded, barriers, selectedId]);
 
+  // Markers that would cover each other are grouped or nudged apart whenever the view settles.
+  useEffect(() => {
+    if (!loaded) return;
+    const locations = new Map(barriers.map((barrier) => [barrier.id, barrier.location]));
+    let clusters: readonly Marker[] = [];
+    const arrange = () => {
+      clusters.forEach((marker) => marker.remove());
+      clusters = arrangeMarkers(
+        loaded.map,
+        loaded.MarkerClass,
+        markersRef.current,
+        locations,
+        selectedId,
+        !prefersReducedMotion(),
+      );
+    };
+    arrange();
+    loaded.map.on("moveend", arrange);
+    return () => {
+      loaded.map.off("moveend", arrange);
+      clusters.forEach((marker) => marker.remove());
+    };
+  }, [loaded, barriers, selectedId]);
+
   useEffect(() => {
     const selected = selectedId ? markersRef.current.get(selectedId) : undefined;
     if (!loaded || !selected) return;
-    loaded.map.easeTo({
-      center: selected.getLngLat(),
-      zoom: Math.max(loaded.map.getZoom(), SELECT_ZOOM),
-      animate: !prefersReducedMotion(),
-    });
+    const center = selected.getLngLat();
+    const showSelected = () =>
+      loaded.map.easeTo({
+        center,
+        zoom: Math.max(loaded.map.getZoom(), SELECT_ZOOM),
+        animate: !prefersReducedMotion(),
+      });
+    showSelected();
+    // The details panel opening beside the map narrows it, which would leave the marker off centre.
+    loaded.map.on("resize", showSelected);
+    return () => {
+      loaded.map.off("resize", showSelected);
+    };
   }, [loaded, selectedId]);
 
   // Selecting a barrier lights up the footpaths around it; clearing the selection clears them.
@@ -384,7 +417,7 @@ export function BarrierMap({
       {/* A size container, so overlays can rearrange when the map itself is narrow. On a wide
           map a legend sits in the bottom-left corner, and attribution keeps to the space beside it. */}
       <div
-        className={`@container relative overflow-hidden rounded-2xl border border-line bg-canvas shadow-card @xl:has-[.af-map-legend]:[&_.maplibregl-ctrl-bottom-right]:max-w-[calc(100%-15rem)] ${className}`}
+        className={`@container relative isolate overflow-hidden rounded-2xl border border-line bg-canvas shadow-card @xl:has-[.af-map-legend]:[&_.maplibregl-ctrl-bottom-right]:max-w-[calc(100%-15rem)] ${className}`}
       >
         {/* Sized by height, not inset: MapLibre forces position: relative on this element. */}
         <div ref={containerRef} className="h-full w-full" />
@@ -403,7 +436,7 @@ export function BarrierMap({
         )}
         {hover ? <PlaceTag hover={hover} nearestBarrierM={nearestBarrierM} /> : null}
         {hasTileError ? (
-          <p className="absolute top-16 right-3 left-16 max-w-[16rem] rounded-lg @xl:top-3 xl:right-[23.5rem] border border-warning bg-warning-soft px-3 py-2 text-sm text-warning shadow-card">
+          <p className="absolute top-16 right-3 left-16 max-w-[16rem] rounded-lg @xl:top-3 border border-warning bg-warning-soft px-3 py-2 text-sm text-warning shadow-card">
             Some map tiles failed to load. Markers and the list still work.
           </p>
         ) : null}
