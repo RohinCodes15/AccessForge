@@ -2,7 +2,13 @@
 
 import { Odometer } from "@/components/ui/Odometer";
 import { formatDollars, repairsCost } from "@/lib/city-planning";
-import { formatNumber, recommended, repairName, type Plan } from "@/lib/planning-api";
+import {
+  formatNumber,
+  recommended,
+  repairName,
+  type Plan,
+  type WheelchairImpact,
+} from "@/lib/planning-api";
 import { PlacesReconnected } from "./PlacesReconnected";
 import { lightUpDelay } from "./plan-pins";
 
@@ -36,6 +42,7 @@ export function ImpactPanel({
         </div>
       </div>
       <CostBar plan={plan} chosenIds={chosenIds} isUpdating={isUpdating} />
+      {best.wheelchair_impact ? <Reach impact={best.wheelchair_impact} /> : null}
       <dl className="grid grid-cols-2 items-end gap-5">
         <Figure
           label="Modeled access before"
@@ -46,7 +53,52 @@ export function ImpactPanel({
           value={formatNumber(Math.round(best.accessibility_after))}
         />
       </dl>
+      <ReportLink dataset={plan.dataset} />
     </section>
+  );
+}
+
+function Reach({ impact }: { readonly impact: WheelchairImpact }) {
+  const homes =
+    impact.residents === null
+      ? { label: "Sample homes", value: impact.sample_origins ?? 0 }
+      : { label: "Residents", value: impact.residents };
+  return (
+    <div>
+      <h4 id="reach-heading" className="text-small font-semibold text-ink">
+        New wheelchair trips (modeled)
+      </h4>
+      <dl aria-labelledby="reach-heading" className="mt-2 grid grid-cols-3 items-end gap-3">
+        <Figure label={homes.label} value={formatNumber(Math.round(homes.value))} />
+        <Figure label="Clinics" value={formatNumber(impact.clinics)} />
+        <Figure label="Transit stops" value={formatNumber(impact.transit_stops)} />
+      </dl>
+      <p className="mt-2 text-caption text-muted">
+        {impact.residents === null
+          ? "Sample homes that can newly reach at least one place."
+          : "Residents counts everyone in 2020 Census blocks that can newly reach at least one place, not wheelchair users."}{" "}
+        Clinics and stops are newly reachable from at least one block.
+      </p>
+    </div>
+  );
+}
+
+/** The one-page report is printed ahead of time, for one budget and setting. */
+function ReportLink({ dataset }: { readonly dataset: Plan["dataset"] }) {
+  if (!dataset.startsWith("city:")) return null;
+  return (
+    <div>
+      <a
+        className="af-button-secondary"
+        href={`/reports/${dataset.slice("city:".length)}.pdf`}
+        download
+      >
+        Download report
+      </a>
+      <p className="mt-2 text-caption text-muted">
+        PDF of the $10,000 plan that favors clinics, transit and schools.
+      </p>
+    </div>
   );
 }
 

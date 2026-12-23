@@ -16,7 +16,7 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
 endobj
 6 0 obj
-<< /Length 14965 >>
+<< /Length 12724 >>
 stream
 BT /F2 14.5 Tf 0.060 0.090 0.160 rg 32.0 746.0 Td (Washington, DC - Accessibility Repair Report) Tj ET
 BT /F1 8.5 Tf 0.250 0.320 0.420 rg 32.0 734.0 Td (AccessForge AI | Modeled Planning Estimate | Generated 2026-12-22) Tj ET
@@ -32,7 +32,7 @@ BT /F2 6.5 Tf 0.280 0.340 0.420 rg 316.0 708.0 Td (LOW-HIGH RANGE) Tj ET
 BT /F2 10.5 Tf 0.060 0.090 0.160 rg 316.0 695.0 Td ($3,028 - $26,408) Tj ET
 0.973 0.980 0.988 rg 0.796 0.835 0.882 RG 0.6 w 449.0 688.0 131.0 32.0 re B
 BT /F2 6.5 Tf 0.280 0.340 0.420 rg 455.0 708.0 Td (MAPPED BARRIERS) Tj ET
-BT /F2 10.5 Tf 0.060 0.090 0.160 rg 455.0 695.0 Td (160) Tj ET
+BT /F2 10.5 Tf 0.060 0.090 0.160 rg 455.0 695.0 Td (40) Tj ET
 q
 0.973 0.980 0.988 rg 0.796 0.835 0.882 RG 0.8 w 32.0 493.0 548.0 185.0 re B
 33.0 494.0 546.0 183.0 re W n
@@ -136,107 +136,31 @@ q
 304.3 637.6 m 303.2 638.1 l S
 303.0 637.0 m 303.2 638.1 l S
 0.580 0.639 0.722 rg
-308.1 547.3 2.2 2.2 re f
-307.2 548.6 2.2 2.2 re f
-308.6 542.9 2.2 2.2 re f
-307.5 542.2 2.2 2.2 re f
-303.5 542.9 2.2 2.2 re f
 303.3 544.0 2.2 2.2 re f
-290.9 548.7 2.2 2.2 re f
-289.5 548.6 2.2 2.2 re f
 289.8 549.1 2.2 2.2 re f
-299.6 548.0 2.2 2.2 re f
-297.4 549.3 2.2 2.2 re f
 298.5 550.4 2.2 2.2 re f
 299.6 549.5 2.2 2.2 re f
-282.4 549.1 2.2 2.2 re f
-281.9 548.4 2.2 2.2 re f
 279.3 549.5 2.2 2.2 re f
-286.1 542.4 2.2 2.2 re f
-284.1 543.9 2.2 2.2 re f
 285.0 542.2 2.2 2.2 re f
-300.5 544.4 2.2 2.2 re f
 301.3 545.8 2.2 2.2 re f
-284.7 542.4 2.2 2.2 re f
 281.6 543.3 2.2 2.2 re f
-307.8 548.4 2.2 2.2 re f
 309.5 548.7 2.2 2.2 re f
-306.9 550.0 2.2 2.2 re f
 307.5 551.3 2.2 2.2 re f
-302.1 558.9 2.2 2.2 re f
-302.1 570.1 2.2 2.2 re f
-308.3 572.6 2.2 2.2 re f
+302.2 558.9 2.2 2.2 re f
+302.2 570.1 2.2 2.2 re f
+308.4 572.6 2.2 2.2 re f
 302.4 596.1 2.2 2.2 re f
 302.7 596.7 2.2 2.2 re f
 302.7 597.0 2.2 2.2 re f
-302.7 601.6 2.2 2.2 re f
+302.7 601.5 2.2 2.2 re f
 302.4 610.8 2.2 2.2 re f
-301.6 627.1 2.2 2.2 re f
-301.0 628.5 2.2 2.2 re f
-306.6 626.2 2.2 2.2 re f
-307.2 626.5 2.2 2.2 re f
-308.6 625.3 2.2 2.2 re f
-307.5 625.3 2.2 2.2 re f
 307.2 624.7 2.2 2.2 re f
 308.9 626.0 2.2 2.2 re f
-301.6 627.6 2.2 2.2 re f
-301.0 628.7 2.2 2.2 re f
-302.4 544.0 2.2 2.2 re f
-302.1 543.7 2.2 2.2 re f
-300.2 544.6 2.2 2.2 re f
 301.6 543.1 2.2 2.2 re f
 299.6 543.3 2.2 2.2 re f
-298.5 548.4 2.2 2.2 re f
-296.5 549.8 2.2 2.2 re f
-299.0 548.6 2.2 2.2 re f
-302.4 550.2 2.2 2.2 re f
-306.9 549.8 2.2 2.2 re f
-307.5 547.8 2.2 2.2 re f
+299.1 548.6 2.2 2.2 re f
 306.9 548.2 2.2 2.2 re f
-307.5 543.5 2.2 2.2 re f
-306.1 542.6 2.2 2.2 re f
-298.8 543.5 2.2 2.2 re f
-293.4 549.3 2.2 2.2 re f
-295.4 548.2 2.2 2.2 re f
-300.5 628.3 2.2 2.2 re f
-300.7 626.7 2.2 2.2 re f
-307.5 625.3 2.2 2.2 re f
-308.9 625.4 2.2 2.2 re f
-299.9 628.5 2.2 2.2 re f
-301.9 627.6 2.2 2.2 re f
-308.6 625.6 2.2 2.2 re f
-307.5 625.1 2.2 2.2 re f
-296.8 549.6 2.2 2.2 re f
-289.5 550.0 2.2 2.2 re f
-301.6 627.8 2.2 2.2 re f
-306.6 625.4 2.2 2.2 re f
-308.1 543.3 2.2 2.2 re f
-307.2 541.7 2.2 2.2 re f
-308.3 541.9 2.2 2.2 re f
-281.0 548.6 2.2 2.2 re f
-281.9 549.8 2.2 2.2 re f
-296.2 549.5 2.2 2.2 re f
-297.1 547.8 2.2 2.2 re f
-286.1 542.2 2.2 2.2 re f
-284.1 543.7 2.2 2.2 re f
-290.9 549.8 2.2 2.2 re f
-296.8 549.8 2.2 2.2 re f
-298.8 548.6 2.2 2.2 re f
-300.2 544.4 2.2 2.2 re f
-298.8 543.5 2.2 2.2 re f
-281.3 548.4 2.2 2.2 re f
-282.2 549.5 2.2 2.2 re f
-284.4 543.7 2.2 2.2 re f
-285.8 542.2 2.2 2.2 re f
-308.3 626.9 2.2 2.2 re f
-307.8 623.6 2.2 2.2 re f
-301.3 627.1 2.2 2.2 re f
-307.5 624.9 2.2 2.2 re f
-308.1 626.2 2.2 2.2 re f
-301.6 627.4 2.2 2.2 re f
-301.3 628.5 2.2 2.2 re f
-308.3 625.4 2.2 2.2 re f
-307.5 625.1 2.2 2.2 re f
+308.4 541.9 2.2 2.2 re f
 0.114 0.306 0.847 rg 1 1 1 RG 0.6 w 308.8 626.0 m 311.8 623.0 l 308.8 620.0 l 305.8 623.0 l h B
 0.114 0.306 0.847 rg 1 1 1 RG 0.6 w 282.4 556.7 m 285.4 553.7 l 282.4 550.7 l 279.4 553.7 l h B
 0.114 0.306 0.847 rg 1 1 1 RG 0.6 w 287.7 667.6 m 290.7 664.6 l 287.7 661.6 l 284.7 664.6 l h B
@@ -302,11 +226,9 @@ BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 356.7 Td (https://dotd.la.gov/media/hnug
 BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 348.2 Td ([HIGH] City of Sacramento - Streets for People Plan, Appendix 8 Project Costs \($25,000-$50,000/ramp, 2024...) Tj ET
 BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 340.0 Td (https://www.cityofsacramento.gov/content/dam/portal/pw/mas/transportation-planning/streets-for-people/streets...) Tj ET
 BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 331.5 Td ([TYPICAL] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 19: $1,408 each) Tj ET
-BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 323.3 Td (https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/osc...) Tj ET
-BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 314.8 Td ([LOW] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 19: $828 before mul...) Tj ET
-BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 306.6 Td (https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/osc...) Tj ET
-BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 298.1 Td ([HIGH] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 19: $1,408 each) Tj ET
-BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 289.9 Td (https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/osc...) Tj ET
+BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 323.3 Td ([LOW] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 19: $828 before mul...) Tj ET
+BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 315.1 Td ([HIGH] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 19: $1,408 each) Tj ET
+BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 306.9 Td (https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/osc...) Tj ET
 0.796 0.835 0.882 RG 0.6 w 32.0 58.0 m 580.0 58.0 l S
 BT /F1 6.8 Tf 0.300 0.360 0.450 rg 32.0 50.0 Td (Notice: Modeled planning estimate only. Repair priorities and USD costs are derived from public municipal unit-cost) Tj ET
 BT /F1 6.8 Tf 0.300 0.360 0.450 rg 32.0 41.5 Td (benchmarks and mapped barrier data; they are not official inspections, ADA compliance determinations, or safe-route) Tj ET
@@ -324,5 +246,5 @@ xref
 trailer
 << /Size 7 /Root 1 0 R >>
 startxref
-15419
+13178
 %%EOF

@@ -41,6 +41,7 @@ from accessforge_api.pilot_plans import CITY_METRIC_SRIDS
 from accessforge_api.planning_adapter import (
     DEMO_SEED,
     _network_view,
+    _wheelchair_impact,
     if_the_map_is_right,
     network_snapshot_id,
 )
@@ -128,6 +129,18 @@ def _outcome(chosen: Chosen) -> Outcome:
             if chance > before.get(trip, 0)
         ),
     )
+
+
+def wheelchair_impact(
+    instance: ProblemInstance, chosen: Chosen, clinic_ids: frozenset[str]
+) -> dict[str, object]:
+    """Who newly reaches what, counted the way the planning API counts it."""
+    budget = sum(repair.cost for repair in instance.repairs)
+    found = evaluate(
+        instance, chosen, SolveParams(budget, "B3", 1, DEMO_SEED, None, TIME_LIMIT_S)
+    )
+    # A database network's homes carry Census population.
+    return _wheelchair_impact(instance, found, clinic_ids, True).model_dump()
 
 
 class RouteTask(NamedTuple):
@@ -483,7 +496,15 @@ def export(city: str) -> dict[str, object]:
         "gain_from_every_repair": search.found[everything].gain,
         "cost_perturbation_fraction": COST_PERTURBATION_FRACTION,
         "network": exporter.network(),
-        "plans": [exporter.plan(search, chosen) for chosen in plans],
+        "plans": [
+            exporter.plan(search, chosen)
+            | {
+                "wheelchair_impact": wheelchair_impact(
+                    instance, chosen, pilot.clinic_ids
+                )
+            }
+            for chosen in plans
+        ],
         "trips": trips,
         "shapes": {str(key): shape for key, shape in sorted(exporter.shapes.items())},
     }

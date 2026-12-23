@@ -5,7 +5,15 @@
 // come from data/cities/stats.json. Pass another data folder as the first argument if needed.
 // Writes src/lib/city-index.json, src/lib/city-points.json and src/lib/city-barriers/<slug>.json, because the website is
 // deployed from apps/web alone and cannot read data/ there.
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -196,3 +204,12 @@ writeFileSync(
     .map(({ entry, rows }) => `"${entry.slug}": ${JSON.stringify(marks(entry, rows))}`)
     .join(",\n")}\n}\n`,
 );
+
+// The one-page reports (pipelines/reports) are built into data/, which is not deployed.
+const REPORTS = new URL("reports/", PUBLIC);
+rmSync(REPORTS, { recursive: true, force: true });
+mkdirSync(REPORTS, { recursive: true });
+for (const { entry } of cities) {
+  const report = new URL(`reports/${entry.slug}.pdf`, DATA);
+  if (existsSync(report)) copyFileSync(report, new URL(`${entry.slug}.pdf`, REPORTS));
+}

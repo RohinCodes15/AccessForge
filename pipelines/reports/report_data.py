@@ -47,6 +47,8 @@ BBOX_PAD_FRACTION = 0.08
 MIN_BBOX_SPAN_DEG = 0.0025
 MAX_MAP_STREETS = 1200
 MAX_MAP_BARRIERS = 800
+# The planner opens at this budget (MAX_DOLLARS in apps/web/src/lib/city-planning.ts).
+PLAN_BUDGET_USD = 10_000.0
 
 _OBSTACLE_REPAIRS: tuple[tuple[str, frozenset[str]], ...] = (
     ("pole_relocation", frozenset({"pole"})),
@@ -313,7 +315,8 @@ def _extract_public_plan_repairs(
     plans = raw.get("plans") or []
     if not plans:
         return None, ()
-    top_step = max(plans, key=lambda s: (len(s.get("repairs", ())), float(s.get("cost", 0.0))))
+    # Cheapest first; the planner shows the dearest one the budget pays for.
+    top_step = [s for s in plans if float(s.get("cost", 0.0)) <= PLAN_BUDGET_USD][-1]
     net = raw["network"]
     nodes = net["nodes"]
     edges = net["edges"]
@@ -440,8 +443,15 @@ def build_city_report(
         raise ValueError(f"Unknown city slug: {slug}")
 
     benchmarks = load_cost_benchmarks(repo_root / "data" / "costs" / "repair_costs.json")
-    barrier_lookup, barrier_coords = _load_barrier_lookup(repo_root / "data" / "barriers", slug)
+    barrier_lookup, _ = _load_barrier_lookup(repo_root / "data" / "barriers", slug)
     network_nodes, streets, destinations = _load_network_context(repo_root / "data" / "networks", slug)
+
+    # The dots and their count are the ones the website shows, not every raw record.
+    shown = repo_root / "apps" / "web" / "src" / "lib" / "city-barriers" / f"{slug}.json"
+    barrier_coords = [
+        (float(row["lng"]), float(row["lat"]))
+        for row in json.loads(shown.read_text(encoding="utf-8"))
+    ]
 
     public_plan = repo_root / "apps" / "web" / "public" / "plans" / f"{slug}.json"
     data_plan = repo_root / "data" / "plans" / f"{slug}.json"

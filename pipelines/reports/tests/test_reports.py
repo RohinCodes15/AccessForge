@@ -14,6 +14,7 @@ from pipelines.reports.report_data import (
     CostSource,
     MapSnapshotData,
     TopRepair,
+    build_city_report,
     deduplicate_sources,
     infer_repair_kind,
 )
@@ -165,3 +166,12 @@ class TestCityReports(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_every_cost_source_fits_on_the_page() -> None:
+    root = Path(__file__).resolve().parents[3]
+    for slug in CITY_NAMES:
+        report = build_city_report(slug, repo_root=root, generated_date="2026-12-22")
+        pdf = render_pdf_report(report).decode("latin-1")
+        printed = sum(pdf.count(f"([{tier}]") for tier in ("TYPICAL", "LOW", "HIGH"))
+        assert printed == len(report.cost_sources), slug

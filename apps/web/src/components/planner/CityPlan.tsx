@@ -210,7 +210,7 @@ export function CityPlan({
       {opening.bundled_network && (
         <p className="text-small text-muted">
           This plan covers about 2 by 2 kilometers of OpenStreetMap streets. Its homes are sample
-          points, not real addresses.
+          points, not real addresses. Resident counts use 2020 Census blocks instead.
         </p>
       )}
       <p className="text-small text-muted">

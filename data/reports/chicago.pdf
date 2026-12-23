@@ -16,7 +16,7 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
 endobj
 6 0 obj
-<< /Length 85836 >>
+<< /Length 84638 >>
 stream
 BT /F2 14.5 Tf 0.060 0.090 0.160 rg 32.0 746.0 Td (Chicago, IL - Accessibility Repair Report) Tj ET
 BT /F1 8.5 Tf 0.250 0.320 0.420 rg 32.0 734.0 Td (AccessForge AI | Modeled Planning Estimate | Generated 2026-12-22) Tj ET
@@ -32,7 +32,7 @@ BT /F2 6.5 Tf 0.280 0.340 0.420 rg 316.0 708.0 Td (LOW-HIGH RANGE) Tj ET
 BT /F2 10.5 Tf 0.060 0.090 0.160 rg 316.0 695.0 Td ($5,886 - $12,537) Tj ET
 0.973 0.980 0.988 rg 0.796 0.835 0.882 RG 0.6 w 449.0 688.0 131.0 32.0 re B
 BT /F2 6.5 Tf 0.280 0.340 0.420 rg 455.0 708.0 Td (MAPPED BARRIERS) Tj ET
-BT /F2 10.5 Tf 0.060 0.090 0.160 rg 455.0 695.0 Td (671) Tj ET
+BT /F2 10.5 Tf 0.060 0.090 0.160 rg 455.0 695.0 Td (601) Tj ET
 q
 0.973 0.980 0.988 rg 0.796 0.835 0.882 RG 0.8 w 32.0 493.0 548.0 185.0 re B
 33.0 494.0 546.0 183.0 re W n
@@ -1238,53 +1238,35 @@ q
 263.8 581.3 m 263.8 582.3 l 263.4 582.3 l 263.4 581.5 l 263.0 581.5 l S
 272.7 573.4 m 272.7 574.8 l 272.5 575.2 l S
 0.580 0.639 0.722 rg
-368.0 506.4 2.2 2.2 re f
-336.0 607.5 2.2 2.2 re f
 238.5 529.3 2.2 2.2 re f
 238.5 530.3 2.2 2.2 re f
-236.9 532.4 2.2 2.2 re f
-238.7 532.6 2.2 2.2 re f
 238.6 531.8 2.2 2.2 re f
-238.5 534.4 2.2 2.2 re f
 259.3 504.8 2.2 2.2 re f
 256.7 504.7 2.2 2.2 re f
-240.4 585.0 2.2 2.2 re f
-259.5 585.3 2.2 2.2 re f
 262.9 587.4 2.2 2.2 re f
 266.3 587.5 2.2 2.2 re f
 270.3 587.5 2.2 2.2 re f
 273.3 587.4 2.2 2.2 re f
 285.2 590.8 2.2 2.2 re f
 286.7 574.9 2.2 2.2 re f
-285.3 571.0 2.2 2.2 re f
 322.2 588.6 2.2 2.2 re f
 328.2 588.5 2.2 2.2 re f
 331.0 588.7 2.2 2.2 re f
 332.5 588.6 2.2 2.2 re f
-336.5 586.3 2.2 2.2 re f
-336.3 588.7 2.2 2.2 re f
 366.1 615.3 2.2 2.2 re f
 366.1 627.6 2.2 2.2 re f
 371.4 624.9 2.2 2.2 re f
-367.2 552.4 2.2 2.2 re f
-367.2 554.4 2.2 2.2 re f
 363.7 574.3 2.2 2.2 re f
 366.7 589.4 2.2 2.2 re f
-365.2 641.3 2.2 2.2 re f
 322.0 627.2 2.2 2.2 re f
 315.4 623.7 2.2 2.2 re f
 311.7 640.1 2.2 2.2 re f
 332.0 640.9 2.2 2.2 re f
 334.4 638.7 2.2 2.2 re f
 337.9 643.8 2.2 2.2 re f
-361.8 641.1 2.2 2.2 re f
 372.0 626.9 2.2 2.2 re f
 239.7 534.2 2.2 2.2 re f
 243.7 534.4 2.2 2.2 re f
-338.9 552.1 2.2 2.2 re f
-337.2 551.9 2.2 2.2 re f
-337.1 553.7 2.2 2.2 re f
-338.9 553.8 2.2 2.2 re f
 336.9 550.2 2.2 2.2 re f
 339.2 540.7 2.2 2.2 re f
 337.2 539.2 2.2 2.2 re f
@@ -1312,7 +1294,6 @@ q
 323.9 544.1 2.2 2.2 re f
 326.3 532.8 2.2 2.2 re f
 333.7 519.8 2.2 2.2 re f
-258.2 622.6 2.2 2.2 re f
 364.2 531.9 2.2 2.2 re f
 363.8 542.5 2.2 2.2 re f
 363.3 554.5 2.2 2.2 re f
@@ -1344,13 +1325,11 @@ q
 364.4 515.0 2.2 2.2 re f
 355.0 515.7 2.2 2.2 re f
 351.6 515.6 2.2 2.2 re f
-348.0 515.6 2.2 2.2 re f
 323.7 505.3 2.2 2.2 re f
 317.0 505.2 2.2 2.2 re f
 316.1 505.2 2.2 2.2 re f
 309.0 623.8 2.2 2.2 re f
 309.8 594.5 2.2 2.2 re f
-234.3 584.7 2.2 2.2 re f
 288.1 519.0 2.2 2.2 re f
 285.8 519.1 2.2 2.2 re f
 249.9 549.2 2.2 2.2 re f
@@ -1412,7 +1391,6 @@ q
 368.9 587.2 2.2 2.2 re f
 318.0 588.2 2.2 2.2 re f
 310.8 505.1 2.2 2.2 re f
-284.2 504.3 2.2 2.2 re f
 281.3 504.5 2.2 2.2 re f
 270.1 504.2 2.2 2.2 re f
 265.8 504.1 2.2 2.2 re f
@@ -1446,20 +1424,10 @@ q
 259.7 524.8 2.2 2.2 re f
 258.4 527.9 2.2 2.2 re f
 260.0 538.4 2.2 2.2 re f
-256.8 550.0 2.2 2.2 re f
-256.2 584.6 2.2 2.2 re f
-259.4 586.7 2.2 2.2 re f
-257.4 586.5 2.2 2.2 re f
 255.5 587.4 2.2 2.2 re f
-242.4 586.8 2.2 2.2 re f
-238.3 584.8 2.2 2.2 re f
 237.3 581.3 2.2 2.2 re f
 233.3 576.9 2.2 2.2 re f
 231.9 577.3 2.2 2.2 re f
-309.6 572.2 2.2 2.2 re f
-311.6 572.2 2.2 2.2 re f
-309.6 567.7 2.2 2.2 re f
-309.6 568.7 2.2 2.2 re f
 232.9 654.5 2.2 2.2 re f
 239.4 654.7 2.2 2.2 re f
 335.7 592.5 2.2 2.2 re f
@@ -1476,13 +1444,11 @@ q
 341.7 586.2 2.2 2.2 re f
 286.5 570.6 2.2 2.2 re f
 284.0 583.5 2.2 2.2 re f
-284.2 585.8 2.2 2.2 re f
 304.1 585.2 2.2 2.2 re f
 299.2 585.1 2.2 2.2 re f
 298.0 585.0 2.2 2.2 re f
 361.8 520.7 2.2 2.2 re f
 371.8 659.1 2.2 2.2 re f
-361.4 658.6 2.2 2.2 re f
 360.4 658.9 2.2 2.2 re f
 355.9 658.6 2.2 2.2 re f
 355.2 658.8 2.2 2.2 re f
@@ -1797,30 +1763,28 @@ BT /F2 7.8 Tf 0.060 0.090 0.160 rg 494.0 303.8 Td ($5,886-$12,537) Tj ET
 BT /F2 9.8 Tf 0.060 0.090 0.160 rg 32.0 285.8 Td (Verified Public Cost Sources) Tj ET
 0.85 0.88 0.92 RG 0.6 w 32.0 281.8 m 580.0 281.8 l S
 BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 271.8 Td ([TYPICAL] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 18: $170 each) Tj ET
-BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 263.6 Td (https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/osc...) Tj ET
-BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 255.1 Td ([LOW] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 18: $100 before mul...) Tj ET
-BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 246.9 Td (https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/osc...) Tj ET
-BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 238.4 Td ([HIGH] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 18: $170 each) Tj ET
-BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 230.2 Td (https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/osc...) Tj ET
-BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 221.7 Td ([TYPICAL] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 18: $6,375 each) Tj ET
-BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 213.5 Td (https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/osc...) Tj ET
-BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 205.0 Td ([LOW] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 18: $3,750 before m...) Tj ET
-BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 196.8 Td (https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/osc...) Tj ET
-BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 188.3 Td ([HIGH] City of Hapeville, GA - ADA Transition Plan \(2012\), p. 14: $8,000 per pole) Tj ET
-BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 180.1 Td (https://hapeville.org/DocumentCenter/View/1612/ADA-Transition-Plan?bidId=) Tj ET
-BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 171.6 Td ([TYPICAL] City of Sierra Madre, CA - 2022 Sidewalk Assessment Staff Report \($220,301.46 for 2,216 lifts; $99/...) Tj ET
-BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 163.4 Td (https://www.sierramadreca.gov/media/sukcrel1/8-2022-sidewalk-assessment-project-staff-report-combinedpdf.pdf) Tj ET
-BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 154.9 Td ([LOW] City of Lakeside Park, KY - Dec 2023 Monthly Project Status Report & PCC Proposal \($123,515 for 1,4...) Tj ET
-BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 146.7 Td (https://lakesideparkky.gov/wp-content/uploads/2024/02/December-2023.pdf) Tj ET
-BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 138.2 Td ([HIGH] City of Brentwood, TN - Sidewalk Repair Project Proposal \($20,553.91 for 127 repairs, ~$162/location\)) Tj ET
-BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 130.0 Td (https://cobaq.brentwoodtn.gov/docs/2022/CC/20220822_1241/6933_PCC_City_of_Brentwood_Sidewalk_Repair_Project%5...) Tj ET
-BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 121.5 Td ([TYPICAL] Town of Southington, CT Engineering Department - FY 2026-2027 Sidewalk Reimbursement Unit Rates \($1...) Tj ET
-BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 113.3 Td (https://www.southingtonct.gov/departments/engineering_department/sidewalks.php) Tj ET
-BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 104.8 Td ([LOW] Village of Penn Yan, NY - 2026 Sidewalk Improvement Program \($10.00/sq ft commercial rate\)) Tj ET
-BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 96.6 Td (https://www.villageofpennyan.gov/uploads/1/2/3/8/123892065/sidewalk-improvement-2026.pdf) Tj ET
-BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 88.1 Td ([HIGH] City of Brookings, SD - Resolution 26-064 3-Year Bid Average \($28.42/sq ft remove & install 4-in co...) Tj ET
-BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 79.9 Td (https://www.cityofbrookings-sd.gov/m/newsflash/Home/Detail/5713) Tj ET
-BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 71.4 Td ([TYPICAL] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 19: $1,408 each) Tj ET
+BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 263.6 Td ([LOW] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 18: $100 before mul...) Tj ET
+BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 255.4 Td ([HIGH] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 18: $170 each) Tj ET
+BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 247.2 Td ([TYPICAL] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 18: $6,375 each) Tj ET
+BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 239.0 Td ([LOW] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 18: $3,750 before m...) Tj ET
+BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 230.8 Td ([TYPICAL] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 19: $1,408 each) Tj ET
+BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 222.6 Td ([LOW] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 19: $828 before mul...) Tj ET
+BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 214.4 Td ([HIGH] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 19: $1,408 each) Tj ET
+BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 206.2 Td (https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/osc...) Tj ET
+BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 197.7 Td ([HIGH] City of Hapeville, GA - ADA Transition Plan \(2012\), p. 14: $8,000 per pole) Tj ET
+BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 189.5 Td (https://hapeville.org/DocumentCenter/View/1612/ADA-Transition-Plan?bidId=) Tj ET
+BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 181.0 Td ([TYPICAL] City of Sierra Madre, CA - 2022 Sidewalk Assessment Staff Report \($220,301.46 for 2,216 lifts; $99/...) Tj ET
+BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 172.8 Td (https://www.sierramadreca.gov/media/sukcrel1/8-2022-sidewalk-assessment-project-staff-report-combinedpdf.pdf) Tj ET
+BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 164.3 Td ([LOW] City of Lakeside Park, KY - Dec 2023 Monthly Project Status Report & PCC Proposal \($123,515 for 1,4...) Tj ET
+BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 156.1 Td (https://lakesideparkky.gov/wp-content/uploads/2024/02/December-2023.pdf) Tj ET
+BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 147.6 Td ([HIGH] City of Brentwood, TN - Sidewalk Repair Project Proposal \($20,553.91 for 127 repairs, ~$162/location\)) Tj ET
+BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 139.4 Td (https://cobaq.brentwoodtn.gov/docs/2022/CC/20220822_1241/6933_PCC_City_of_Brentwood_Sidewalk_Repair_Project%5...) Tj ET
+BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 130.9 Td ([TYPICAL] Town of Southington, CT Engineering Department - FY 2026-2027 Sidewalk Reimbursement Unit Rates \($1...) Tj ET
+BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 122.7 Td (https://www.southingtonct.gov/departments/engineering_department/sidewalks.php) Tj ET
+BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 114.2 Td ([LOW] Village of Penn Yan, NY - 2026 Sidewalk Improvement Program \($10.00/sq ft commercial rate\)) Tj ET
+BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 106.0 Td (https://www.villageofpennyan.gov/uploads/1/2/3/8/123892065/sidewalk-improvement-2026.pdf) Tj ET
+BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 97.5 Td ([HIGH] City of Brookings, SD - Resolution 26-064 3-Year Bid Average \($28.42/sq ft remove & install 4-in co...) Tj ET
+BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 89.3 Td (https://www.cityofbrookings-sd.gov/m/newsflash/Home/Detail/5713) Tj ET
 0.796 0.835 0.882 RG 0.6 w 32.0 58.0 m 580.0 58.0 l S
 BT /F1 6.8 Tf 0.300 0.360 0.450 rg 32.0 50.0 Td (Notice: Modeled planning estimate only. Repair priorities and USD costs are derived from public municipal unit-cost) Tj ET
 BT /F1 6.8 Tf 0.300 0.360 0.450 rg 32.0 41.5 Td (benchmarks and mapped barrier data; they are not official inspections, ADA compliance determinations, or safe-route) Tj ET
@@ -1838,5 +1802,5 @@ xref
 trailer
 << /Size 7 /Root 1 0 R >>
 startxref
-86290
+85092
 %%EOF

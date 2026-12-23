@@ -88,7 +88,17 @@ export type Explanation = {
   readonly complementary_repair_ids: readonly string[];
   readonly stable_under_cost_perturbation: boolean;
 };
+/** Places and people with a modeled wheelchair trip that the repairs make possible. */
+export type WheelchairImpact = {
+  /** Everyone in the Census blocks that gain a trip; null where homes are only sample points. */
+  readonly residents: number | null;
+  readonly sample_origins: number | null;
+  readonly clinics: number;
+  readonly transit_stops: number;
+};
+
 export type MethodPlan = {
+  readonly wheelchair_impact?: WheelchairImpact | null;
   readonly route_impacts?: readonly RouteImpact[];
   readonly method: Method;
   readonly selected_repair_ids: readonly string[];

@@ -292,13 +292,17 @@ def _build_content_stream(report: CityReport) -> bytes:
     y -= 10
 
     min_y_for_sources = MARGIN + 34.0
-    for src in report.cost_sources:
+    # One document prices several items: list its entries together and print its address once.
+    first_seen = [src.url for src in report.cost_sources]
+    ordered = sorted(report.cost_sources, key=lambda src: first_seen.index(src.url))
+    for index, src in enumerate(ordered):
         if y < min_y_for_sources:
             break
         line1 = f"[{src.tier.upper()}] {_truncate(src.name, 102)}"
         cmds.append(_text_cmd(MARGIN + 2, y, line1, font="F1", size=6.8))
         y -= 8.2
-        if y >= min_y_for_sources:
+        is_last_of_document = index + 1 == len(ordered) or ordered[index + 1].url != src.url
+        if is_last_of_document and y >= min_y_for_sources:
             cmds.append(
                 _text_cmd(
                     MARGIN + 10,

@@ -12,6 +12,7 @@ import type {
   Network,
   Plan,
   SavedNote,
+  WheelchairImpact,
 } from "./planning-api";
 import type {
   RouteAnalysis,
@@ -39,6 +40,7 @@ type SavedStep = {
   readonly gain_by_group: Readonly<Record<string, number>>;
   readonly is_proven: boolean;
   readonly reasons: readonly SavedReason[];
+  readonly wheelchair_impact?: WheelchairImpact;
 };
 type SavedOutcome = readonly [
   status: RouteStatus,
@@ -268,6 +270,7 @@ export function savedPlan(saved: SavedPlans, budget: number): Plan {
     delta_a_by_group: step.gain_by_group,
     optimality_proven: step.is_proven,
     explanations: explanations(saved, budget),
+    wheelchair_impact: step.wheelchair_impact,
   };
   return {
     currency: "USD",

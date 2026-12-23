@@ -16,7 +16,7 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
 endobj
 6 0 obj
-<< /Length 10788 >>
+<< /Length 10108 >>
 stream
 BT /F2 14.5 Tf 0.060 0.090 0.160 rg 32.0 746.0 Td (Pittsburgh, PA - Accessibility Repair Report) Tj ET
 BT /F1 8.5 Tf 0.250 0.320 0.420 rg 32.0 734.0 Td (AccessForge AI | Modeled Planning Estimate | Generated 2026-12-22) Tj ET
@@ -32,7 +32,7 @@ BT /F2 6.5 Tf 0.280 0.340 0.420 rg 316.0 708.0 Td (LOW-HIGH RANGE) Tj ET
 BT /F2 10.5 Tf 0.060 0.090 0.160 rg 316.0 695.0 Td ($4,578 - $9,408) Tj ET
 0.973 0.980 0.988 rg 0.796 0.835 0.882 RG 0.6 w 449.0 688.0 131.0 32.0 re B
 BT /F2 6.5 Tf 0.280 0.340 0.420 rg 455.0 708.0 Td (MAPPED BARRIERS) Tj ET
-BT /F2 10.5 Tf 0.060 0.090 0.160 rg 455.0 695.0 Td (745) Tj ET
+BT /F2 10.5 Tf 0.060 0.090 0.160 rg 455.0 695.0 Td (739) Tj ET
 q
 0.973 0.980 0.988 rg 0.796 0.835 0.882 RG 0.8 w 32.0 493.0 548.0 185.0 re B
 33.0 494.0 546.0 183.0 re W n
@@ -163,17 +163,13 @@ BT /F2 7.8 Tf 0.060 0.090 0.160 rg 494.0 413.6 Td ($4,578-$9,408) Tj ET
 BT /F2 9.8 Tf 0.060 0.090 0.160 rg 32.0 395.6 Td (Verified Public Cost Sources) Tj ET
 0.85 0.88 0.92 RG 0.6 w 32.0 391.6 m 580.0 391.6 l S
 BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 381.6 Td ([TYPICAL] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 18: $6,375 each) Tj ET
-BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 373.4 Td (https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/osc...) Tj ET
-BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 364.9 Td ([LOW] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 18: $3,750 before m...) Tj ET
-BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 356.7 Td (https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/osc...) Tj ET
-BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 348.2 Td ([HIGH] City of Hapeville, GA - ADA Transition Plan \(2012\), p. 14: $8,000 per pole) Tj ET
-BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 340.0 Td (https://hapeville.org/DocumentCenter/View/1612/ADA-Transition-Plan?bidId=) Tj ET
-BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 331.5 Td ([TYPICAL] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 19: $1,408 each) Tj ET
-BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 323.3 Td (https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/osc...) Tj ET
-BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 314.8 Td ([LOW] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 19: $828 before mul...) Tj ET
-BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 306.6 Td (https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/osc...) Tj ET
-BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 298.1 Td ([HIGH] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 19: $1,408 each) Tj ET
-BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 289.9 Td (https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/osc...) Tj ET
+BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 373.4 Td ([LOW] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 18: $3,750 before m...) Tj ET
+BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 365.2 Td ([TYPICAL] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 19: $1,408 each) Tj ET
+BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 357.0 Td ([LOW] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 19: $828 before mul...) Tj ET
+BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 348.8 Td ([HIGH] Osceola County, FL - ADA Transition Plan for the Public Right-of-Way \(2021\), p. 19: $1,408 each) Tj ET
+BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 340.6 Td (https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/osc...) Tj ET
+BT /F1 6.8 Tf 0.060 0.090 0.160 rg 34.0 332.1 Td ([HIGH] City of Hapeville, GA - ADA Transition Plan \(2012\), p. 14: $8,000 per pole) Tj ET
+BT /F1 6.3 Tf 0.110 0.300 0.780 rg 42.0 323.9 Td (https://hapeville.org/DocumentCenter/View/1612/ADA-Transition-Plan?bidId=) Tj ET
 0.796 0.835 0.882 RG 0.6 w 32.0 58.0 m 580.0 58.0 l S
 BT /F1 6.8 Tf 0.300 0.360 0.450 rg 32.0 50.0 Td (Notice: Modeled planning estimate only. Repair priorities and USD costs are derived from public municipal unit-cost) Tj ET
 BT /F1 6.8 Tf 0.300 0.360 0.450 rg 32.0 41.5 Td (benchmarks and mapped barrier data; they are not official inspections, ADA compliance determinations, or safe-route) Tj ET
@@ -191,5 +187,5 @@ xref
 trailer
 << /Size 7 /Root 1 0 R >>
 startxref
-11242
+10562
 %%EOF
