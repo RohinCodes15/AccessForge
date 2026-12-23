@@ -9,6 +9,7 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 
 from .city_estimates import CityEstimateCache, EstimateBusy, normalize_city
+from .logging import logger
 from .responses import Envelope
 from .schemas import BarrierType, FrozenInput
 
@@ -414,6 +415,8 @@ def get_city_barrier_estimate(
             429, detail="City lookup is busy.", headers={"Retry-After": "1"}
         ) from exc
     except (OSError, RuntimeError, ValueError, KeyError, TypeError) as exc:
+        # The upstream's own words: the only way to tell which service refused, and why.
+        logger.warning("city_estimate_failed: %s", exc)
         raise HTTPException(
             503, detail="OpenStreetMap lookup is temporarily unavailable."
         ) from exc
