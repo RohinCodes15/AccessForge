@@ -120,11 +120,31 @@ const places = read(new URL("demo-places.json", LIB)).cities;
 const listed = Object.values(places).map(({ city: name }) => name);
 const rank = (name) => (listed.includes(name) ? listed.indexOf(name) : listed.length);
 
+/** Modeled equity scores (pipelines/equity) by the id each source gives a barrier. */
+function withEquity(slug, rows) {
+  const file = new URL(`equity/${slug}.json`, DATA);
+  if (!existsSync(file)) return rows;
+  const prefix = `ps-${slug}-`;
+  const scores = new Map(
+    read(file).barriers.map(({ id, equity_score: score }) => [
+      String(id).replace(prefix, ""),
+      score,
+    ]),
+  );
+  return rows.map((row) => {
+    const equity = scores.get(String(row.ref ?? row.id));
+    return equity === undefined ? row : { ...row, equity };
+  });
+}
+
 function city(file) {
   const slug = file.replace(/(_barriers)?\.(geo)?json$/, "");
   const data = read(new URL(`barriers/${file}`, DATA));
   const isProjectSidewalk = Array.isArray(data.features);
-  const rows = isProjectSidewalk ? fromProjectSidewalk(data) : fromOpenStreetMap(slug, data);
+  const rows = withEquity(
+    slug,
+    isProjectSidewalk ? fromProjectSidewalk(data) : fromOpenStreetMap(slug, data),
+  );
   const name = places[PLACE_KEYS[slug] ?? slug]?.city ?? stats[slug]?.name;
   if (!name) throw new Error(`No name for ${slug}: add it to data/cities/stats.json`);
   if (!rows.length) throw new Error(`No usable barriers in data/barriers/${file}`);

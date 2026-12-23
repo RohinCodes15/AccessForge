@@ -1,5 +1,6 @@
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import type { LngLat } from "@/lib/barriers";
+import { equityLevel } from "@/lib/equity";
 import { STEM_PX } from "./barrier-marker";
 import { SPREAD_ZOOM, isGroupingAt, layoutMarkers, type MarkerGroup } from "./marker-layout";
 
@@ -149,6 +150,16 @@ export function createMarkerArranger({
     ];
   }
 
+  /** The step of the members' mean equity score; nothing where none has a score. */
+  function meanEquityLevel(ids: readonly string[]): number | null {
+    const scores = ids.flatMap((id) => {
+      const score = markers.get(id)?.getElement().dataset.equityScore;
+      return score === undefined ? [] : [Number(score)];
+    });
+    if (!scores.length) return null;
+    return equityLevel(scores.reduce((sum, score) => sum + score, 0) / scores.length);
+  }
+
   function placeCluster({ ids, offset }: MarkerGroup): readonly [string, Cluster] {
     const key = keyOf(ids);
     const places = ids.flatMap((id) => locations.get(id) ?? []);
@@ -159,6 +170,8 @@ export function createMarkerArranger({
       return [key, { ...kept, offset }];
     }
     const element = createClusterElement(ids.length, () => openCluster(map, places, isAnimated));
+    const level = meanEquityLevel(ids);
+    if (level) element.dataset.equity = String(level);
     const marker = new MarkerClass({ element, offset: lifted(offset) })
       .setLngLat([at.lng, at.lat])
       .addTo(map);

@@ -65,6 +65,7 @@ export function CityChooser({
             found={found}
             suggestions={suggestCities(cities, query)}
             onChoose={flyTo}
+            onEstimate={(name) => router.push(`/city/estimate?city=${encodeURIComponent(name)}`)}
             onPreview={setPreviewed}
           />
         </div>

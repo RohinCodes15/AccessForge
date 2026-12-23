@@ -121,6 +121,27 @@ body {
   --beacon: var(--color-muted);
   --beacon-ink: var(--color-abyss);
 }
+/* Coloured by equity score instead of status. The score is in each marker's name and list row. */
+[data-color-by="equity"] :is(.af-beacon, .af-cluster)[data-equity="1"] {
+  --beacon: var(--color-equity-1);
+}
+[data-color-by="equity"] :is(.af-beacon, .af-cluster)[data-equity="2"] {
+  --beacon: var(--color-equity-2);
+}
+[data-color-by="equity"] :is(.af-beacon, .af-cluster)[data-equity="3"] {
+  --beacon: var(--color-equity-3);
+}
+[data-color-by="equity"] :is(.af-beacon, .af-cluster)[data-equity="4"] {
+  --beacon: var(--color-equity-4);
+}
+[data-color-by="equity"] :is(.af-beacon, .af-cluster)[data-equity="5"] {
+  --beacon: var(--color-equity-5);
+}
+/* A group carries no checked-or-not meaning, so it can be filled and seen from far off. */
+[data-color-by="equity"] .af-cluster[data-equity] .af-cluster-face {
+  background: var(--beacon);
+  color: var(--color-abyss);
+}
 .af-beacon-pin {
   position: relative;
   display: flex;

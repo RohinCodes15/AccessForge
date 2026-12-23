@@ -13,6 +13,7 @@ type Label = {
   readonly area: string;
   readonly photographed: string;
   readonly labeled: string;
+  readonly equity?: number;
 };
 
 const TYPES: Readonly<Record<string, BarrierType>> = {
@@ -31,6 +32,7 @@ function toBarrier(slug: string, label: Label): Barrier {
     type,
     // Their scale is not ours, so their rating is quoted in the description instead.
     severity: null,
+    equityScore: label.equity,
     state: "unverified",
     source: "project_sidewalk",
     dataKind: "imported",
@@ -65,6 +67,7 @@ type MappedFeature = {
   readonly lat: number;
   readonly street: string | null;
   readonly retrieved: string;
+  readonly equity?: number;
 };
 
 function isBarrierType(type: string): type is BarrierType {
@@ -80,6 +83,7 @@ function fromOpenStreetMap(city: string, feature: MappedFeature): Barrier {
     name: `OpenStreetMap ${ref.replace("/", " ")}`,
     type,
     severity: null,
+    equityScore: feature.equity,
     state: "unverified",
     source: "open_map_data",
     dataKind: "imported",

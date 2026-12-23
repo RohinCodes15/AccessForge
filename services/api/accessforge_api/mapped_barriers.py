@@ -57,15 +57,17 @@ def _blocking(slug: str) -> Iterator[tuple[CityBarrier, list[str]]]:
             json.loads(path.read_text(encoding="utf-8")), "project_sidewalk"
         )
         for index, (record, source) in enumerate(records):
+            raw = record.get("tags")
+            tags = [str(tag) for tag in raw] if isinstance(raw, list) else []
             if (
                 record.get("label_type") not in BARRIER_LABELS
                 or record.get("correct") is False
-                or TEMPORARY_TAGS.intersection(record.get("tags") or ())
+                or TEMPORARY_TAGS.intersection(tags)
             ):
                 continue
             barrier = _parse_barrier(record, source, index)
             if barrier and (barrier.severity or 0) >= BLOCKING_SEVERITY:
-                yield barrier, list(record.get("tags") or ())
+                yield barrier, tags
 
 
 def _link(

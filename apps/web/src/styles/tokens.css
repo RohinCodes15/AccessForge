@@ -45,6 +45,12 @@
   --color-soil: #5c4a38;
 
   /* Severity 1 to 5. A severity is always written with its number, in on-severity. */
+  /* Modeled equity score, low to high: lilac means modeled. */
+  --color-equity-1: #6f86b8;
+  --color-equity-2: #8d97e0;
+  --color-equity-3: #b3a1ff;
+  --color-equity-4: #e0a8ff;
+  --color-equity-5: #ff9be4;
   --color-severity-1: #ffe3c4;
   --color-severity-2: #ffc39c;
   --color-severity-3: #ff9d7d;

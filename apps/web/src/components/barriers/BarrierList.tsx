@@ -88,6 +88,9 @@ function BarrierRow({
           {barrier.dataKind ? null : <Badge label="Fictional sample" />}
           <SourceBadge source={barrier.source} className="text-caption" />
           {barrier.severity === null ? null : <span>{severityLabel(barrier.severity)}</span>}
+          {barrier.equityScore === undefined ? null : (
+            <span>Modeled equity score {barrier.equityScore.toFixed(2)}</span>
+          )}
         </p>
         {barrier.dataKind ? <ReportFacts barrier={barrier} /> : null}
       </div>

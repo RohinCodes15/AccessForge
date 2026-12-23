@@ -72,13 +72,26 @@ describe("Choosing a city on the home page", () => {
   });
 
   it("keeps every city card when no name matches, and says how to go on", async () => {
-    await userEvent.type(box(), "Boston{Enter}");
+    await userEvent.type(box(), "Boston");
 
     expect(signs()).toEqual(["/city/dc", "/city/seattle", "/city/fremont"]);
     expect(
-      screen.getByText("No city or place matches that name. Check the spelling or choose a card."),
+      screen.getByText("Not on the site yet. Press Enter to estimate it from OpenStreetMap."),
     ).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
+  });
+
+  it("estimates a city the site does not have when Enter is pressed", async () => {
+    await userEvent.type(box(), "Portland, Maine{Enter}");
+
+    expect(push).toHaveBeenCalledExactlyOnceWith("/city/estimate?city=Portland%2C%20Maine");
+  });
+
+  it("offers an estimate when the words only name a place", async () => {
+    await userEvent.type(box(), "harborview");
+    await userEvent.click(screen.getByRole("option", { name: /Estimate “harborview”/ }));
+
+    expect(push).toHaveBeenCalledExactlyOnceWith("/city/estimate?city=harborview");
   });
 
   it("never says how many cities there are", async () => {

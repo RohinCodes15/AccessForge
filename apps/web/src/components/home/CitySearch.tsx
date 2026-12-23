@@ -7,12 +7,13 @@ import type { CityMatches, Suggestion } from "@/lib/city-search";
 const INPUT_ID = "city-search";
 const STATUS_ID = "city-search-status";
 const LIST_ID = "city-search-suggestions";
+const ESTIMATE_ID = "estimate";
 const optionId = (suggestion: Suggestion) => `${LIST_ID}-${suggestion.id}`;
 
 function statusText(query: string, { cities, place }: CityMatches): string {
   const [first] = cities;
   if (!query.trim()) return "Type a city, or a place in it such as a library.";
-  if (!first) return "No city or place matches that name. Check the spelling or choose a card.";
+  if (!first) return "Not on the site yet. Press Enter to estimate it from OpenStreetMap.";
   if (cities.length > 1) return "Choose a city from the list or the cards.";
   return place ? `${place} is in ${first.name}.` : `Press Enter to open ${first.name}.`;
 }
@@ -27,6 +28,7 @@ export function CitySearch({
   found,
   suggestions,
   onChoose,
+  onEstimate,
   onPreview,
 }: {
   readonly query: string;
@@ -34,19 +36,34 @@ export function CitySearch({
   readonly found: CityMatches;
   readonly suggestions: readonly Suggestion[];
   readonly onChoose: (slug: string) => void;
+  /** Looks up a US city the site does not have. */
+  readonly onEstimate: (city: string) => void;
   /** The suggestion now under the pointer or the arrow keys. */
   readonly onPreview: (slug: string) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
-  const isListShown = isOpen && suggestions.length > 0;
-  const active = isListShown ? suggestions[activeIndex] : undefined;
+  // A name that only matched a place may still be a city of its own.
+  const canEstimate = query.trim() !== "" && (!found.cities.length || found.place !== undefined);
+  const estimateLabel = `Estimate “${query.trim()}” as a US city`;
+  // The list covers what is under the box, so while it is open the estimate is one of its choices.
+  const options =
+    canEstimate && suggestions.length
+      ? [...suggestions, { id: ESTIMATE_ID, slug: "", label: estimateLabel }]
+      : suggestions;
+  const isListShown = isOpen && options.length > 0;
+  const active = isListShown ? options[activeIndex] : undefined;
+
+  function choose({ id, slug }: Suggestion) {
+    if (id === ESTIMATE_ID) onEstimate(query.trim());
+    else onChoose(slug);
+  }
 
   function lookAt(index: number) {
     setActiveIndex(index);
-    const suggestion = suggestions[index];
-    if (suggestion) onPreview(suggestion.slug);
+    const suggestion = options[index];
+    if (suggestion?.slug) onPreview(suggestion.slug);
   }
 
   function change(next: string) {
@@ -63,19 +80,20 @@ export function CitySearch({
       return;
     }
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-    if (!step || !suggestions.length) return;
+    if (!step || !options.length) return;
     event.preventDefault();
     setIsOpen(true);
     // One stop past the ends is the text itself, so arrows can always get back to typing.
-    const stops = suggestions.length + 1;
+    const stops = options.length + 1;
     lookAt(((activeIndex + 1 + step + stops) % stops) - 1);
   }
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const [only] = found.cities;
-    if (active) onChoose(active.slug);
+    if (active) choose(active);
     else if (query.trim() && only && found.cities.length === 1) onChoose(only.slug);
+    else if (query.trim() && !only) onEstimate(query.trim());
     else inputRef.current?.focus();
   }
 
@@ -116,6 +134,15 @@ export function CitySearch({
       >
         {statusText(query, found)}
       </p>
+      {canEstimate && !isListShown ? (
+        <button
+          type="button"
+          className="af-button-secondary mt-1 min-h-11 max-w-full px-4 text-small"
+          onClick={() => onEstimate(query.trim())}
+        >
+          {estimateLabel}
+        </button>
+      ) : null}
       {isListShown ? (
         <ul
           id={LIST_ID}
@@ -123,7 +150,7 @@ export function CitySearch({
           aria-label="Matching cities and places"
           className="af-glass absolute inset-x-0 top-[6.25rem] flex flex-col gap-1 overflow-hidden bg-surface p-2"
         >
-          {suggestions.map((suggestion, index) => (
+          {options.map((suggestion, index) => (
             <li
               key={suggestion.id}
               id={optionId(suggestion)}
@@ -136,7 +163,7 @@ export function CitySearch({
               onPointerMove={() => {
                 if (index !== activeIndex) lookAt(index);
               }}
-              onClick={() => onChoose(suggestion.slug)}
+              onClick={() => choose(suggestion)}
               className="af-row af-unfold flex min-h-12 cursor-pointer items-center gap-3 px-3.5 py-2 text-ink"
             >
               <PageIcon href={suggestion.city ? "/barriers" : "/city/fremont"} />

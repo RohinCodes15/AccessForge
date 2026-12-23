@@ -1,4 +1,5 @@
 import { BARRIER_DRAWINGS, drawingElement } from "@/lib/drawings";
+import { equityLevel } from "@/lib/equity";
 import { SOURCE_CODES, barrierSummary, verificationDisplay, type Barrier } from "@/lib/barriers";
 
 // One barrier on the map: a button MapLibre positions, holding a beacon that is free to move
@@ -19,6 +20,11 @@ export function createMarkerElement(barrier: Barrier, index: number): HTMLButton
   button.setAttribute("aria-label", barrierSummary(barrier));
   button.dataset.barrierId = barrier.id;
   button.dataset.state = barrier.state;
+  if (barrier.equityScore !== undefined) {
+    button.dataset.equityScore = String(barrier.equityScore);
+    // Painted only while the map is coloured by equity (styles/map.css).
+    button.dataset.equity = String(equityLevel(barrier.equityScore));
+  }
   const pin = document.createElement("span");
   pin.setAttribute("aria-hidden", "true");
   pin.className = "af-beacon-pin af-drop";

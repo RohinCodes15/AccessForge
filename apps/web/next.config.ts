@@ -17,10 +17,12 @@ const nextConfig: NextConfig = {
     }
     // A bare path gets its own rule: on Vercel an empty `:path*` becomes a trailing slash,
     // which the API answers with a redirect to its own origin that the browser cannot follow.
-    const prefixed = ["trips", "reports", "planning", "reviewer", "routing"].flatMap((name) => [
-      { source: `/api/${name}`, destination: `${origin.origin}/${name}` },
-      { source: `/api/${name}/:path+`, destination: `${origin.origin}/${name}/:path+` },
-    ]);
+    const prefixed = ["trips", "reports", "planning", "reviewer", "routing", "cities"].flatMap(
+      (name) => [
+        { source: `/api/${name}`, destination: `${origin.origin}/${name}` },
+        { source: `/api/${name}/:path+`, destination: `${origin.origin}/${name}/:path+` },
+      ],
+    );
     return [
       ...prefixed,
       { source: "/api/feedback", destination: `${origin.origin}/feedback` },

@@ -45,6 +45,20 @@ beforeEach(() => {
 const AXE_TIMEOUT_MS = 20_000;
 
 describe("CityBarrierMap", () => {
+  it("colours the barriers by equity score only while the switch is on", async () => {
+    const { container } = await renderCity("dc");
+    const wrapper = () => container.querySelector('[data-color-by="equity"]');
+
+    expect(wrapper()).toBeNull();
+    expect(markers().every((marker) => /^[1-5]$/.test(marker.dataset.equity!))).toBe(true);
+    expect(markers()[0].ariaLabel).toMatch(/Modeled equity score: \d\.\d\d\./);
+
+    await userEvent.click(screen.getByRole("switch", { name: "Color by equity score" }));
+
+    expect(wrapper()).not.toBeNull();
+    expect(screen.getByRole("list", { name: "Equity score colors" })).toBeInTheDocument();
+  });
+
   it.each(["dc", "seattle"])(
     "lists exactly the barriers on the %s map",
     async (slug) => {

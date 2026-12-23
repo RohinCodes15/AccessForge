@@ -27,3 +27,12 @@ export const SEVERITY_FILLS: Record<Severity, string> = {
   4: "bg-severity-4",
   5: "bg-severity-5",
 };
+
+/** In the order of EQUITY_LEVELS (lib/equity.ts). */
+export const EQUITY_FILLS = [
+  "bg-equity-1",
+  "bg-equity-2",
+  "bg-equity-3",
+  "bg-equity-4",
+  "bg-equity-5",
+] as const;

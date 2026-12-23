@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, ViewTransition, type ReactNode } from "react";
+import { useMemo, useState, ViewTransition, type ReactNode } from "react";
 import { cityTitleTransition } from "@/components/home/fly-transition";
 import { KineticTitle } from "@/components/ui/KineticTitle";
+import { Switch } from "@/components/ui/Switch";
 import { CITIES, type City } from "@/lib/cities";
 import { toBarriers, type CityRow } from "@/lib/city-barriers";
+import { EQUITY_FILLS } from "@/lib/tones";
+import { EQUITY_LEVELS } from "@/lib/equity";
 import { BarrierExplorer } from "./BarrierExplorer";
 import { CityPlaces } from "./CityPlaces";
 
@@ -40,7 +43,9 @@ export function CityBarrierMap({
   readonly rows: readonly CityRow[];
 }) {
   const barriers = useMemo(() => toBarriers(city, rows), [city, rows]);
-  return (
+  const [isByEquity, setIsByEquity] = useState(false);
+  const hasScores = barriers.some((barrier) => barrier.equityScore !== undefined);
+  const explorer = (
     <BarrierExplorer
       barriers={barriers}
       noun="imported barriers."
@@ -56,10 +61,49 @@ export function CityBarrierMap({
             {PROVENANCE[city.source]} AccessForge has not checked these barriers.
           </p>
           <CitySwitch current={city.slug} />
+          {hasScores ? <EquityToggle isOn={isByEquity} onChange={setIsByEquity} /> : null}
         </>
       }
       places={city.places.length ? <CityPlaces city={city} /> : null}
     />
+  );
+  // `contents` keeps the wrapper out of the layout; it only tells the markers how to colour.
+  return (
+    <div className="contents" data-color-by={isByEquity ? "equity" : undefined}>
+      {explorer}
+    </div>
+  );
+}
+
+function EquityToggle({
+  isOn,
+  onChange,
+}: {
+  readonly isOn: boolean;
+  readonly onChange: (isOn: boolean) => void;
+}) {
+  return (
+    <div className="mt-3 text-caption text-muted">
+      <Switch isOn={isOn} onToggle={onChange}>
+        Color by equity score
+      </Switch>
+      {isOn ? (
+        <>
+          <ul aria-label="Equity score colors" className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+            {EQUITY_LEVELS.map((range, index) => (
+              <li key={range} className="flex items-center gap-1.5">
+                <span aria-hidden="true" className={`size-3 rounded-full ${EQUITY_FILLS[index]}`} />
+                {range}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2">
+            Modeled from Census tract income and disability figures and the distance to clinics and
+            transit. Higher means more need. A group shows the average of its barriers.
+          </p>
+        </>
+      ) : null}
+    </div>
   );
 }
 

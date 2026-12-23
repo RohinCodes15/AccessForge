@@ -53,6 +53,8 @@ export type Barrier = {
   readonly type: BarrierType;
   /** null: not rated on our scale. */
   readonly severity: Severity | null;
+  /** Modeled, 0 to 1 (pipelines/equity). Missing where no score was computed. */
+  readonly equityScore?: number;
   readonly state: VerificationState | "unknown";
   readonly source: BarrierSource;
   readonly location: LngLat;
@@ -177,5 +179,9 @@ export function severityLabel(severity: Severity | null): string {
 }
 
 export function barrierSummary(barrier: Barrier): string {
-  return `${barrier.name}. ${BARRIER_TYPE_LABELS[barrier.type]}. Status: ${verificationDisplay(barrier.state).label}. Source: ${SOURCE_CODES[barrier.source]}, ${SOURCE_LABELS[barrier.source]}.`;
+  return `${barrier.name}. ${BARRIER_TYPE_LABELS[barrier.type]}. Status: ${verificationDisplay(barrier.state).label}. Source: ${SOURCE_CODES[barrier.source]}, ${SOURCE_LABELS[barrier.source]}.${equityText(barrier)}`;
+}
+
+function equityText({ equityScore }: Barrier): string {
+  return equityScore === undefined ? "" : ` Modeled equity score: ${equityScore.toFixed(2)}.`;
 }
