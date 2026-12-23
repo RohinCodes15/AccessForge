@@ -1,3 +1,4 @@
+import { CostSources } from "./CostSources";
 import {
   formatNumber,
   recommended,
@@ -179,14 +180,6 @@ function Candidates({
   readonly money: (amount: number) => string;
 }) {
   const chosen = recommended(plan).selected_repair_ids;
-  // Every repair of a kind is priced from the same sources, so each source is named once.
-  const sources = [
-    ...new Map(
-      plan.network.repairs.flatMap((repair) =>
-        (repair.cost_sources ?? []).map((source) => [source.url, source] as const),
-      ),
-    ).values(),
-  ];
   return (
     <section aria-labelledby="candidates-heading" className={`${CARD} flex min-w-0 flex-col`}>
       <h3 id="candidates-heading" className="af-h3">
@@ -218,21 +211,7 @@ function Candidates({
           );
         })}
       </ScrollTable>
-      {sources.length ? (
-        <div className="mt-4 text-small text-muted">
-          <p>Costs are modeled from published prices:</p>
-          <ul className="mt-1 list-disc space-y-1 pl-5 marker:text-control">
-            {sources.map(({ url, tier, name }) => (
-              <li key={url}>
-                <a className="af-link" href={url}>
-                  {name}
-                </a>{" "}
-                ({tier} estimate)
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+      <CostSources repairs={plan.network.repairs} />
     </section>
   );
 }

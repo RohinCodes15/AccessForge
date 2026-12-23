@@ -1,30 +1,23 @@
 {
  "city": "teaneck",
- "snapshot_id": "055fff9361622a53166be882096e8637a9e8b737ad3241d0a892c9f4b1654bcc",
+ "snapshot_id": "fde3eb7eab5fa8b65e8df50dd08a641f8c746fd90d66b737244c1dbd6c05af39",
  "weighted": [
   {
    "budget": 250,
    "repair_ids": [
-    "repair:map:ps-teaneck-24320",
     "repair:map:ps-teaneck-4634"
    ]
   },
   {
    "budget": 500,
    "repair_ids": [
-    "repair:map:ps-teaneck-19802",
-    "repair:map:ps-teaneck-22240",
-    "repair:map:ps-teaneck-24320",
-    "repair:map:ps-teaneck-24589",
+    "repair:map:ps-teaneck-1656",
     "repair:map:ps-teaneck-4634"
    ]
   },
   {
    "budget": 750,
    "repair_ids": [
-    "repair:map:ps-teaneck-19802",
-    "repair:map:ps-teaneck-22240",
-    "repair:map:ps-teaneck-24320",
     "repair:map:ps-teaneck-3232",
     "repair:map:ps-teaneck-3253",
     "repair:map:ps-teaneck-3255",
@@ -35,10 +28,6 @@
    "budget": 1000,
    "repair_ids": [
     "repair:map:ps-teaneck-1656",
-    "repair:map:ps-teaneck-19802",
-    "repair:map:ps-teaneck-22240",
-    "repair:map:ps-teaneck-24320",
-    "repair:map:ps-teaneck-24589",
     "repair:map:ps-teaneck-3232",
     "repair:map:ps-teaneck-3253",
     "repair:map:ps-teaneck-3255",
@@ -46,15 +35,10 @@
    ]
   },
   {
-   "budget": 5500,
+   "budget": 1250,
    "repair_ids": [
     "repair:map:ps-teaneck-1656",
-    "repair:map:ps-teaneck-18959",
     "repair:map:ps-teaneck-19802",
-    "repair:map:ps-teaneck-22240",
-    "repair:map:ps-teaneck-23870",
-    "repair:map:ps-teaneck-24320",
-    "repair:map:ps-teaneck-24589",
     "repair:map:ps-teaneck-3232",
     "repair:map:ps-teaneck-3253",
     "repair:map:ps-teaneck-3255",
@@ -62,20 +46,121 @@
    ]
   },
   {
-   "budget": 10000,
+   "budget": 1750,
    "repair_ids": [
     "repair:map:ps-teaneck-1656",
-    "repair:map:ps-teaneck-18959",
     "repair:map:ps-teaneck-19802",
-    "repair:map:ps-teaneck-22238",
-    "repair:map:ps-teaneck-22240",
-    "repair:map:ps-teaneck-23870",
+    "repair:map:ps-teaneck-3232",
+    "repair:map:ps-teaneck-3253",
+    "repair:map:ps-teaneck-3255",
+    "repair:map:ps-teaneck-4634",
+    "repair:map:ps-teaneck-7956"
+   ]
+  },
+  {
+   "budget": 2250,
+   "repair_ids": [
+    "repair:map:ps-teaneck-1656",
     "repair:map:ps-teaneck-24320",
-    "repair:map:ps-teaneck-24589",
     "repair:map:ps-teaneck-3232",
     "repair:map:ps-teaneck-3253",
     "repair:map:ps-teaneck-3255",
     "repair:map:ps-teaneck-4634"
+   ]
+  },
+  {
+   "budget": 2750,
+   "repair_ids": [
+    "repair:map:ps-teaneck-1656",
+    "repair:map:ps-teaneck-19802",
+    "repair:map:ps-teaneck-24320",
+    "repair:map:ps-teaneck-3232",
+    "repair:map:ps-teaneck-3253",
+    "repair:map:ps-teaneck-3255",
+    "repair:map:ps-teaneck-4634"
+   ]
+  },
+  {
+   "budget": 3250,
+   "repair_ids": [
+    "repair:map:ps-teaneck-1656",
+    "repair:map:ps-teaneck-19802",
+    "repair:map:ps-teaneck-24320",
+    "repair:map:ps-teaneck-3232",
+    "repair:map:ps-teaneck-3253",
+    "repair:map:ps-teaneck-3255",
+    "repair:map:ps-teaneck-4634",
+    "repair:map:ps-teaneck-7956"
+   ]
+  },
+  {
+   "budget": 3750,
+   "repair_ids": [
+    "repair:map:ps-teaneck-1656",
+    "repair:map:ps-teaneck-22240",
+    "repair:map:ps-teaneck-24320",
+    "repair:map:ps-teaneck-3232",
+    "repair:map:ps-teaneck-3253",
+    "repair:map:ps-teaneck-3255",
+    "repair:map:ps-teaneck-4634"
+   ]
+  },
+  {
+   "budget": 4250,
+   "repair_ids": [
+    "repair:map:ps-teaneck-1656",
+    "repair:map:ps-teaneck-19802",
+    "repair:map:ps-teaneck-22240",
+    "repair:map:ps-teaneck-24320",
+    "repair:map:ps-teaneck-3232",
+    "repair:map:ps-teaneck-3253",
+    "repair:map:ps-teaneck-3255",
+    "repair:map:ps-teaneck-4634"
+   ]
+  },
+  {
+   "budget": 4500,
+   "repair_ids": [
+    "repair:map:ps-teaneck-1656",
+    "repair:map:ps-teaneck-19802",
+    "repair:map:ps-teaneck-22240",
+    "repair:map:ps-teaneck-24320",
+    "repair:map:ps-teaneck-3232",
+    "repair:map:ps-teaneck-3253",
+    "repair:map:ps-teaneck-3255",
+    "repair:map:ps-teaneck-4634",
+    "repair:map:ps-teaneck-7956"
+   ]
+  },
+  {
+   "budget": 9000,
+   "repair_ids": [
+    "repair:map:ps-teaneck-1656",
+    "repair:map:ps-teaneck-19802",
+    "repair:map:ps-teaneck-22240",
+    "repair:map:ps-teaneck-23870",
+    "repair:map:ps-teaneck-24320",
+    "repair:map:ps-teaneck-3232",
+    "repair:map:ps-teaneck-3253",
+    "repair:map:ps-teaneck-3255",
+    "repair:map:ps-teaneck-4634",
+    "repair:map:ps-teaneck-7956"
+   ]
+  },
+  {
+   "budget": 9250,
+   "repair_ids": [
+    "repair:map:ps-teaneck-1656",
+    "repair:map:ps-teaneck-18959",
+    "repair:map:ps-teaneck-19802",
+    "repair:map:ps-teaneck-22240",
+    "repair:map:ps-teaneck-23870",
+    "repair:map:ps-teaneck-24320",
+    "repair:map:ps-teaneck-3232",
+    "repair:map:ps-teaneck-3253",
+    "repair:map:ps-teaneck-3255",
+    "repair:map:ps-teaneck-4634",
+    "repair:map:ps-teaneck-7956"
    ]
   }
  ],
@@ -83,7 +168,6 @@
   {
    "budget": 250,
    "repair_ids": [
-    "repair:map:ps-teaneck-22240",
     "repair:map:ps-teaneck-4634"
    ]
   },
@@ -91,18 +175,12 @@
    "budget": 500,
    "repair_ids": [
     "repair:map:ps-teaneck-1656",
-    "repair:map:ps-teaneck-19802",
-    "repair:map:ps-teaneck-22240",
-    "repair:map:ps-teaneck-24320",
     "repair:map:ps-teaneck-4634"
    ]
   },
   {
    "budget": 750,
    "repair_ids": [
-    "repair:map:ps-teaneck-19802",
-    "repair:map:ps-teaneck-22240",
-    "repair:map:ps-teaneck-24320",
     "repair:map:ps-teaneck-3232",
     "repair:map:ps-teaneck-3253",
     "repair:map:ps-teaneck-3255",
@@ -113,10 +191,6 @@
    "budget": 1000,
    "repair_ids": [
     "repair:map:ps-teaneck-1656",
-    "repair:map:ps-teaneck-19802",
-    "repair:map:ps-teaneck-22240",
-    "repair:map:ps-teaneck-24320",
-    "repair:map:ps-teaneck-24589",
     "repair:map:ps-teaneck-3232",
     "repair:map:ps-teaneck-3253",
     "repair:map:ps-teaneck-3255",
@@ -124,15 +198,10 @@
    ]
   },
   {
-   "budget": 5500,
+   "budget": 1250,
    "repair_ids": [
     "repair:map:ps-teaneck-1656",
-    "repair:map:ps-teaneck-18959",
     "repair:map:ps-teaneck-19802",
-    "repair:map:ps-teaneck-22240",
-    "repair:map:ps-teaneck-23870",
-    "repair:map:ps-teaneck-24320",
-    "repair:map:ps-teaneck-24589",
     "repair:map:ps-teaneck-3232",
     "repair:map:ps-teaneck-3253",
     "repair:map:ps-teaneck-3255",
@@ -140,20 +209,109 @@
    ]
   },
   {
-   "budget": 10000,
+   "budget": 1750,
    "repair_ids": [
     "repair:map:ps-teaneck-1656",
-    "repair:map:ps-teaneck-18959",
     "repair:map:ps-teaneck-19802",
-    "repair:map:ps-teaneck-21962",
+    "repair:map:ps-teaneck-3232",
+    "repair:map:ps-teaneck-3253",
+    "repair:map:ps-teaneck-3255",
+    "repair:map:ps-teaneck-4634",
+    "repair:map:ps-teaneck-7956"
+   ]
+  },
+  {
+   "budget": 2250,
+   "repair_ids": [
+    "repair:map:ps-teaneck-1656",
     "repair:map:ps-teaneck-22240",
-    "repair:map:ps-teaneck-23870",
-    "repair:map:ps-teaneck-24320",
-    "repair:map:ps-teaneck-24589",
     "repair:map:ps-teaneck-3232",
     "repair:map:ps-teaneck-3253",
     "repair:map:ps-teaneck-3255",
     "repair:map:ps-teaneck-4634"
+   ]
+  },
+  {
+   "budget": 2750,
+   "repair_ids": [
+    "repair:map:ps-teaneck-1656",
+    "repair:map:ps-teaneck-19802",
+    "repair:map:ps-teaneck-22240",
+    "repair:map:ps-teaneck-3232",
+    "repair:map:ps-teaneck-3253",
+    "repair:map:ps-teaneck-3255",
+    "repair:map:ps-teaneck-4634"
+   ]
+  },
+  {
+   "budget": 3250,
+   "repair_ids": [
+    "repair:map:ps-teaneck-1656",
+    "repair:map:ps-teaneck-19802",
+    "repair:map:ps-teaneck-22240",
+    "repair:map:ps-teaneck-3232",
+    "repair:map:ps-teaneck-3253",
+    "repair:map:ps-teaneck-3255",
+    "repair:map:ps-teaneck-4634",
+    "repair:map:ps-teaneck-7956"
+   ]
+  },
+  {
+   "budget": 4250,
+   "repair_ids": [
+    "repair:map:ps-teaneck-1656",
+    "repair:map:ps-teaneck-19802",
+    "repair:map:ps-teaneck-22240",
+    "repair:map:ps-teaneck-24320",
+    "repair:map:ps-teaneck-3232",
+    "repair:map:ps-teaneck-3253",
+    "repair:map:ps-teaneck-3255",
+    "repair:map:ps-teaneck-4634"
+   ]
+  },
+  {
+   "budget": 4500,
+   "repair_ids": [
+    "repair:map:ps-teaneck-1656",
+    "repair:map:ps-teaneck-19802",
+    "repair:map:ps-teaneck-22240",
+    "repair:map:ps-teaneck-24320",
+    "repair:map:ps-teaneck-3232",
+    "repair:map:ps-teaneck-3253",
+    "repair:map:ps-teaneck-3255",
+    "repair:map:ps-teaneck-4634",
+    "repair:map:ps-teaneck-7956"
+   ]
+  },
+  {
+   "budget": 9000,
+   "repair_ids": [
+    "repair:map:ps-teaneck-1656",
+    "repair:map:ps-teaneck-19802",
+    "repair:map:ps-teaneck-22240",
+    "repair:map:ps-teaneck-23870",
+    "repair:map:ps-teaneck-24320",
+    "repair:map:ps-teaneck-3232",
+    "repair:map:ps-teaneck-3253",
+    "repair:map:ps-teaneck-3255",
+    "repair:map:ps-teaneck-4634",
+    "repair:map:ps-teaneck-7956"
+   ]
+  },
+  {
+   "budget": 9250,
+   "repair_ids": [
+    "repair:map:ps-teaneck-1656",
+    "repair:map:ps-teaneck-18959",
+    "repair:map:ps-teaneck-19802",
+    "repair:map:ps-teaneck-22240",
+    "repair:map:ps-teaneck-23870",
+    "repair:map:ps-teaneck-24320",
+    "repair:map:ps-teaneck-3232",
+    "repair:map:ps-teaneck-3253",
+    "repair:map:ps-teaneck-3255",
+    "repair:map:ps-teaneck-4634",
+    "repair:map:ps-teaneck-7956"
    ]
   }
  ]

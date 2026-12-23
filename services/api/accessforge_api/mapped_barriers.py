@@ -2,7 +2,8 @@
 
 Same records as the website's map (apps/web/scripts/build-city-data.mjs): Project Sidewalk
 labels of a real barrier that its validators did not reject. Only labels rated BLOCKING_SEVERITY
-or higher block a route, the rule load_pilot_network applies to reports. Records without a rating
+or higher block a route, the rule load_pilot_network applies to reports. Construction and parked
+cars are temporary, so no plan repairs them. Records without a rating
 (every missing sidewalk, and all of Fremont's OpenStreetMap tags) stay on the map only; the raised
 curbs and stairs among those tags are already part of the network.
 """
@@ -40,12 +41,14 @@ PRIORITY_CATEGORIES = frozenset({"education", "healthcare", "transit"})
 METERS_PER_DEGREE = 111_320.0
 # Nobody from this project checked these on site, so routes call them unverified.
 PRESENCE_PROB = 0.5
+# Gone before a repair crew could arrive, so there is nothing to build.
+TEMPORARY_TAGS = frozenset({"construction", "parked car"})
 
 Point = tuple[float, float]
 Line = tuple[float, float, float, float]
 
 
-def _blocking(slug: str) -> Iterator[CityBarrier]:
+def _blocking(slug: str) -> Iterator[tuple[CityBarrier, list[str]]]:
     folder = DEFAULT_BARRIERS_DIR
     if not folder.is_dir():
         folder = Path.cwd() / BARRIERS_RELATIVE_PATH
@@ -57,11 +60,12 @@ def _blocking(slug: str) -> Iterator[CityBarrier]:
             if (
                 record.get("label_type") not in BARRIER_LABELS
                 or record.get("correct") is False
+                or TEMPORARY_TAGS.intersection(record.get("tags") or ())
             ):
                 continue
             barrier = _parse_barrier(record, source, index)
             if barrier and (barrier.severity or 0) >= BLOCKING_SEVERITY:
-                yield barrier
+                yield barrier, list(record.get("tags") or ())
 
 
 def _link(
@@ -96,9 +100,11 @@ def _segments(pilot: PilotNetwork, scale: Point) -> list[tuple[str, Line]]:
 
 
 def with_mapped_barriers(pilot: PilotNetwork, slug: str) -> PilotNetwork:
-    rows = tuple(_blocking(slug))
-    if not rows:
+    found = tuple(_blocking(slug))
+    if not found:
         return pilot
+    rows = tuple(row for row, _ in found)
+    tags = {f"map:{row.id}": row_tags for row, row_tags in found}
     latitude = next(iter(pilot.coordinates.values()))[1]
     scale = (METERS_PER_DEGREE * cos(radians(latitude)), METERS_PER_DEGREE)
     segments = _segments(pilot, scale)
@@ -128,7 +134,7 @@ def with_mapped_barriers(pilot: PilotNetwork, slug: str) -> PilotNetwork:
         for row in rows
         if (edge_id := _link(row, segments, scale)) is not None
     )
-    prices = tuple(price_repair(barrier) for barrier in linked)
+    prices = tuple(price_repair(barrier, tags[barrier.id]) for barrier in linked)
     instance = pilot.network.instance
     return replace(
         pilot,

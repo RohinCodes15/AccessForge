@@ -1,131 +1,49 @@
 {
  "city": "paterson",
- "snapshot_id": "04cfc3aa6e29d7ac7ef94c4693d543cf4466e38004a50e7e98568b223f432d9f",
+ "snapshot_id": "7da9380707e26a1dd0c5c4d9f4ef03a6203e03b9473e82cd3a7b69e6507319b0",
  "weighted": [
   {
    "budget": 250,
    "repair_ids": [
-    "repair:map:ps-paterson-33355",
-    "repair:map:ps-paterson-47576"
+    "repair:map:ps-paterson-27334"
    ]
   },
   {
    "budget": 500,
    "repair_ids": [
-    "repair:map:ps-paterson-33355",
-    "repair:map:ps-paterson-40689",
-    "repair:map:ps-paterson-47576",
-    "repair:map:ps-paterson-49466",
     "repair:map:ps-paterson-49486"
    ]
   },
   {
    "budget": 750,
    "repair_ids": [
-    "repair:map:ps-paterson-33355",
-    "repair:map:ps-paterson-40689",
-    "repair:map:ps-paterson-47506",
-    "repair:map:ps-paterson-47576",
-    "repair:map:ps-paterson-49466",
-    "repair:map:ps-paterson-49486",
-    "repair:map:ps-paterson-54113"
+    "repair:map:ps-paterson-27334",
+    "repair:map:ps-paterson-49486"
    ]
   },
   {
    "budget": 1000,
    "repair_ids": [
     "repair:map:ps-paterson-27334",
-    "repair:map:ps-paterson-33355",
-    "repair:map:ps-paterson-40689",
-    "repair:map:ps-paterson-42715",
-    "repair:map:ps-paterson-47506",
     "repair:map:ps-paterson-47576",
-    "repair:map:ps-paterson-48151",
-    "repair:map:ps-paterson-49466",
-    "repair:map:ps-paterson-49486",
-    "repair:map:ps-paterson-54113"
-   ]
-  },
-  {
-   "budget": 1250,
-   "repair_ids": [
-    "repair:map:ps-paterson-27334",
-    "repair:map:ps-paterson-33271",
-    "repair:map:ps-paterson-33355",
-    "repair:map:ps-paterson-40689",
-    "repair:map:ps-paterson-42715",
-    "repair:map:ps-paterson-47506",
-    "repair:map:ps-paterson-47576",
-    "repair:map:ps-paterson-48151",
-    "repair:map:ps-paterson-49466",
-    "repair:map:ps-paterson-49486",
-    "repair:map:ps-paterson-52352",
-    "repair:map:ps-paterson-54113"
+    "repair:map:ps-paterson-49486"
    ]
   },
   {
    "budget": 1500,
    "repair_ids": [
     "repair:map:ps-paterson-27334",
-    "repair:map:ps-paterson-33355",
-    "repair:map:ps-paterson-40689",
-    "repair:map:ps-paterson-42715",
-    "repair:map:ps-paterson-46211",
-    "repair:map:ps-paterson-46212",
-    "repair:map:ps-paterson-47506",
     "repair:map:ps-paterson-47576",
-    "repair:map:ps-paterson-48151",
-    "repair:map:ps-paterson-49466",
     "repair:map:ps-paterson-49486",
-    "repair:map:ps-paterson-49549",
-    "repair:map:ps-paterson-49552",
-    "repair:map:ps-paterson-52352",
-    "repair:map:ps-paterson-54113"
-   ]
-  },
-  {
-   "budget": 1750,
-   "repair_ids": [
-    "repair:map:ps-paterson-27334",
-    "repair:map:ps-paterson-33271",
-    "repair:map:ps-paterson-33355",
-    "repair:map:ps-paterson-40689",
-    "repair:map:ps-paterson-42715",
-    "repair:map:ps-paterson-46211",
-    "repair:map:ps-paterson-46212",
-    "repair:map:ps-paterson-47506",
-    "repair:map:ps-paterson-47576",
-    "repair:map:ps-paterson-48151",
-    "repair:map:ps-paterson-49466",
-    "repair:map:ps-paterson-49486",
-    "repair:map:ps-paterson-49549",
-    "repair:map:ps-paterson-49552",
-    "repair:map:ps-paterson-52352",
-    "repair:map:ps-paterson-52853",
-    "repair:map:ps-paterson-54113"
+    "repair:map:ps-paterson-52868"
    ]
   },
   {
    "budget": 2000,
    "repair_ids": [
     "repair:map:ps-paterson-27334",
-    "repair:map:ps-paterson-33271",
-    "repair:map:ps-paterson-33355",
-    "repair:map:ps-paterson-40689",
-    "repair:map:ps-paterson-42715",
-    "repair:map:ps-paterson-46211",
-    "repair:map:ps-paterson-46212",
-    "repair:map:ps-paterson-47506",
     "repair:map:ps-paterson-47576",
-    "repair:map:ps-paterson-48151",
-    "repair:map:ps-paterson-49466",
     "repair:map:ps-paterson-49486",
-    "repair:map:ps-paterson-49549",
-    "repair:map:ps-paterson-49552",
-    "repair:map:ps-paterson-52352",
-    "repair:map:ps-paterson-52853",
-    "repair:map:ps-paterson-52865",
-    "repair:map:ps-paterson-52866",
     "repair:map:ps-paterson-52868",
     "repair:map:ps-paterson-54113"
    ]
@@ -134,82 +52,178 @@
    "budget": 2250,
    "repair_ids": [
     "repair:map:ps-paterson-27334",
-    "repair:map:ps-paterson-33271",
-    "repair:map:ps-paterson-33355",
-    "repair:map:ps-paterson-40689",
-    "repair:map:ps-paterson-42715",
-    "repair:map:ps-paterson-46211",
-    "repair:map:ps-paterson-46212",
-    "repair:map:ps-paterson-47506",
+    "repair:map:ps-paterson-38347",
     "repair:map:ps-paterson-47576",
-    "repair:map:ps-paterson-48151",
-    "repair:map:ps-paterson-49466",
     "repair:map:ps-paterson-49486",
-    "repair:map:ps-paterson-49549",
-    "repair:map:ps-paterson-49552",
-    "repair:map:ps-paterson-49615",
-    "repair:map:ps-paterson-52352",
-    "repair:map:ps-paterson-52853",
-    "repair:map:ps-paterson-52865",
-    "repair:map:ps-paterson-52866",
     "repair:map:ps-paterson-52868",
-    "repair:map:ps-paterson-54113",
-    "repair:map:ps-paterson-55751"
+    "repair:map:ps-paterson-54113"
    ]
   },
   {
    "budget": 2500,
    "repair_ids": [
     "repair:map:ps-paterson-27334",
-    "repair:map:ps-paterson-33271",
-    "repair:map:ps-paterson-33355",
-    "repair:map:ps-paterson-40689",
-    "repair:map:ps-paterson-41991",
-    "repair:map:ps-paterson-41998",
-    "repair:map:ps-paterson-42715",
-    "repair:map:ps-paterson-46211",
-    "repair:map:ps-paterson-46212",
-    "repair:map:ps-paterson-47506",
+    "repair:map:ps-paterson-47576",
+    "repair:map:ps-paterson-49486",
+    "repair:map:ps-paterson-49549",
+    "repair:map:ps-paterson-49552",
+    "repair:map:ps-paterson-52868",
+    "repair:map:ps-paterson-54113"
+   ]
+  },
+  {
+   "budget": 2750,
+   "repair_ids": [
+    "repair:map:ps-paterson-27334",
+    "repair:map:ps-paterson-38347",
+    "repair:map:ps-paterson-47576",
+    "repair:map:ps-paterson-49486",
+    "repair:map:ps-paterson-49549",
+    "repair:map:ps-paterson-49552",
+    "repair:map:ps-paterson-52868",
+    "repair:map:ps-paterson-54113"
+   ]
+  },
+  {
+   "budget": 3250,
+   "repair_ids": [
+    "repair:map:ps-paterson-27334",
+    "repair:map:ps-paterson-38347",
     "repair:map:ps-paterson-47576",
     "repair:map:ps-paterson-48151",
-    "repair:map:ps-paterson-49466",
+    "repair:map:ps-paterson-49486",
+    "repair:map:ps-paterson-49549",
+    "repair:map:ps-paterson-49552",
+    "repair:map:ps-paterson-52868",
+    "repair:map:ps-paterson-54113"
+   ]
+  },
+  {
+   "budget": 3750,
+   "repair_ids": [
+    "repair:map:ps-paterson-27334",
+    "repair:map:ps-paterson-38347",
+    "repair:map:ps-paterson-47576",
+    "repair:map:ps-paterson-48151",
     "repair:map:ps-paterson-49486",
     "repair:map:ps-paterson-49549",
     "repair:map:ps-paterson-49552",
     "repair:map:ps-paterson-49615",
-    "repair:map:ps-paterson-52352",
-    "repair:map:ps-paterson-52853",
-    "repair:map:ps-paterson-52865",
-    "repair:map:ps-paterson-52866",
+    "repair:map:ps-paterson-52868",
+    "repair:map:ps-paterson-54113"
+   ]
+  },
+  {
+   "budget": 4000,
+   "repair_ids": [
+    "repair:map:ps-paterson-27334",
+    "repair:map:ps-paterson-38347",
+    "repair:map:ps-paterson-47576",
+    "repair:map:ps-paterson-48151",
+    "repair:map:ps-paterson-49486",
+    "repair:map:ps-paterson-49549",
+    "repair:map:ps-paterson-49552",
+    "repair:map:ps-paterson-49615",
     "repair:map:ps-paterson-52868",
     "repair:map:ps-paterson-54113",
     "repair:map:ps-paterson-55751"
    ]
   },
   {
-   "budget": 7000,
+   "budget": 5500,
    "repair_ids": [
     "repair:map:ps-paterson-27334",
-    "repair:map:ps-paterson-33271",
     "repair:map:ps-paterson-33355",
-    "repair:map:ps-paterson-40689",
-    "repair:map:ps-paterson-41991",
-    "repair:map:ps-paterson-41998",
-    "repair:map:ps-paterson-42715",
-    "repair:map:ps-paterson-46211",
-    "repair:map:ps-paterson-46212",
-    "repair:map:ps-paterson-47506",
+    "repair:map:ps-paterson-38347",
     "repair:map:ps-paterson-47576",
     "repair:map:ps-paterson-48151",
-    "repair:map:ps-paterson-49466",
+    "repair:map:ps-paterson-49486",
+    "repair:map:ps-paterson-49549",
+    "repair:map:ps-paterson-49552",
+    "repair:map:ps-paterson-49615",
+    "repair:map:ps-paterson-52868",
+    "repair:map:ps-paterson-54113",
+    "repair:map:ps-paterson-55751"
+   ]
+  },
+  {
+   "budget": 6000,
+   "repair_ids": [
+    "repair:map:ps-paterson-27334",
+    "repair:map:ps-paterson-33355",
+    "repair:map:ps-paterson-38347",
+    "repair:map:ps-paterson-47576",
+    "repair:map:ps-paterson-48151",
     "repair:map:ps-paterson-49486",
     "repair:map:ps-paterson-49549",
     "repair:map:ps-paterson-49552",
     "repair:map:ps-paterson-49615",
     "repair:map:ps-paterson-52352",
-    "repair:map:ps-paterson-52853",
-    "repair:map:ps-paterson-52865",
-    "repair:map:ps-paterson-52866",
+    "repair:map:ps-paterson-52868",
+    "repair:map:ps-paterson-54113",
+    "repair:map:ps-paterson-55751"
+   ]
+  },
+  {
+   "budget": 7750,
+   "repair_ids": [
+    "repair:map:ps-paterson-27334",
+    "repair:map:ps-paterson-38347",
+    "repair:map:ps-paterson-47576",
+    "repair:map:ps-paterson-48151",
+    "repair:map:ps-paterson-49486",
+    "repair:map:ps-paterson-49549",
+    "repair:map:ps-paterson-49552",
+    "repair:map:ps-paterson-52868",
+    "repair:map:ps-paterson-54060",
+    "repair:map:ps-paterson-54113"
+   ]
+  },
+  {
+   "budget": 8000,
+   "repair_ids": [
+    "repair:map:ps-paterson-27334",
+    "repair:map:ps-paterson-38347",
+    "repair:map:ps-paterson-47576",
+    "repair:map:ps-paterson-48151",
+    "repair:map:ps-paterson-49486",
+    "repair:map:ps-paterson-49549",
+    "repair:map:ps-paterson-49552",
+    "repair:map:ps-paterson-49615",
+    "repair:map:ps-paterson-52868",
+    "repair:map:ps-paterson-54060",
+    "repair:map:ps-paterson-54113"
+   ]
+  },
+  {
+   "budget": 8500,
+   "repair_ids": [
+    "repair:map:ps-paterson-27334",
+    "repair:map:ps-paterson-38347",
+    "repair:map:ps-paterson-47576",
+    "repair:map:ps-paterson-48151",
+    "repair:map:ps-paterson-49486",
+    "repair:map:ps-paterson-49549",
+    "repair:map:ps-paterson-49552",
+    "repair:map:ps-paterson-49615",
+    "repair:map:ps-paterson-52868",
+    "repair:map:ps-paterson-54060",
+    "repair:map:ps-paterson-54113",
+    "repair:map:ps-paterson-55751"
+   ]
+  },
+  {
+   "budget": 10000,
+   "repair_ids": [
+    "repair:map:ps-paterson-27334",
+    "repair:map:ps-paterson-33355",
+    "repair:map:ps-paterson-38347",
+    "repair:map:ps-paterson-47576",
+    "repair:map:ps-paterson-48151",
+    "repair:map:ps-paterson-49486",
+    "repair:map:ps-paterson-49549",
+    "repair:map:ps-paterson-49552",
+    "repair:map:ps-paterson-49615",
     "repair:map:ps-paterson-52868",
     "repair:map:ps-paterson-54060",
     "repair:map:ps-paterson-54113",
@@ -221,208 +235,194 @@
   {
    "budget": 250,
    "repair_ids": [
-    "repair:map:ps-paterson-33355",
-    "repair:map:ps-paterson-47576"
+    "repair:map:ps-paterson-27334"
    ]
   },
   {
    "budget": 500,
    "repair_ids": [
-    "repair:map:ps-paterson-33355",
-    "repair:map:ps-paterson-40689",
-    "repair:map:ps-paterson-47576",
-    "repair:map:ps-paterson-49466",
     "repair:map:ps-paterson-49486"
    ]
   },
   {
    "budget": 750,
    "repair_ids": [
-    "repair:map:ps-paterson-33355",
-    "repair:map:ps-paterson-40689",
-    "repair:map:ps-paterson-47506",
-    "repair:map:ps-paterson-47576",
-    "repair:map:ps-paterson-49466",
-    "repair:map:ps-paterson-49486",
-    "repair:map:ps-paterson-54113"
+    "repair:map:ps-paterson-27334",
+    "repair:map:ps-paterson-49486"
    ]
   },
   {
    "budget": 1000,
    "repair_ids": [
     "repair:map:ps-paterson-27334",
-    "repair:map:ps-paterson-33271",
-    "repair:map:ps-paterson-33355",
-    "repair:map:ps-paterson-40689",
-    "repair:map:ps-paterson-42715",
-    "repair:map:ps-paterson-47506",
     "repair:map:ps-paterson-47576",
-    "repair:map:ps-paterson-49466",
-    "repair:map:ps-paterson-49486",
-    "repair:map:ps-paterson-54113"
-   ]
-  },
-  {
-   "budget": 1250,
-   "repair_ids": [
-    "repair:map:ps-paterson-27334",
-    "repair:map:ps-paterson-33271",
-    "repair:map:ps-paterson-33355",
-    "repair:map:ps-paterson-40689",
-    "repair:map:ps-paterson-42715",
-    "repair:map:ps-paterson-47506",
-    "repair:map:ps-paterson-47576",
-    "repair:map:ps-paterson-48151",
-    "repair:map:ps-paterson-49466",
-    "repair:map:ps-paterson-49486",
-    "repair:map:ps-paterson-49615",
-    "repair:map:ps-paterson-54113"
+    "repair:map:ps-paterson-49486"
    ]
   },
   {
    "budget": 1500,
    "repair_ids": [
     "repair:map:ps-paterson-27334",
-    "repair:map:ps-paterson-33271",
-    "repair:map:ps-paterson-33355",
-    "repair:map:ps-paterson-40689",
-    "repair:map:ps-paterson-42715",
-    "repair:map:ps-paterson-47506",
     "repair:map:ps-paterson-47576",
-    "repair:map:ps-paterson-48151",
-    "repair:map:ps-paterson-49466",
     "repair:map:ps-paterson-49486",
-    "repair:map:ps-paterson-49615",
-    "repair:map:ps-paterson-52352",
-    "repair:map:ps-paterson-54113",
-    "repair:map:ps-paterson-55751"
-   ]
-  },
-  {
-   "budget": 1750,
-   "repair_ids": [
-    "repair:map:ps-paterson-27334",
-    "repair:map:ps-paterson-33271",
-    "repair:map:ps-paterson-33355",
-    "repair:map:ps-paterson-40689",
-    "repair:map:ps-paterson-42715",
-    "repair:map:ps-paterson-47506",
-    "repair:map:ps-paterson-47576",
-    "repair:map:ps-paterson-48151",
-    "repair:map:ps-paterson-49466",
-    "repair:map:ps-paterson-49486",
-    "repair:map:ps-paterson-49549",
-    "repair:map:ps-paterson-49552",
-    "repair:map:ps-paterson-49615",
-    "repair:map:ps-paterson-52352",
-    "repair:map:ps-paterson-54113",
-    "repair:map:ps-paterson-55751"
+    "repair:map:ps-paterson-52868"
    ]
   },
   {
    "budget": 2000,
    "repair_ids": [
     "repair:map:ps-paterson-27334",
-    "repair:map:ps-paterson-33271",
-    "repair:map:ps-paterson-33355",
-    "repair:map:ps-paterson-40689",
-    "repair:map:ps-paterson-42715",
-    "repair:map:ps-paterson-46193",
-    "repair:map:ps-paterson-46211",
-    "repair:map:ps-paterson-46212",
-    "repair:map:ps-paterson-47506",
     "repair:map:ps-paterson-47576",
-    "repair:map:ps-paterson-48151",
-    "repair:map:ps-paterson-49466",
     "repair:map:ps-paterson-49486",
-    "repair:map:ps-paterson-49549",
-    "repair:map:ps-paterson-49552",
-    "repair:map:ps-paterson-49615",
-    "repair:map:ps-paterson-52352",
-    "repair:map:ps-paterson-54113",
-    "repair:map:ps-paterson-55751"
+    "repair:map:ps-paterson-52868",
+    "repair:map:ps-paterson-54113"
    ]
   },
   {
    "budget": 2250,
    "repair_ids": [
     "repair:map:ps-paterson-27334",
-    "repair:map:ps-paterson-33271",
-    "repair:map:ps-paterson-33355",
-    "repair:map:ps-paterson-40689",
-    "repair:map:ps-paterson-42715",
-    "repair:map:ps-paterson-46193",
-    "repair:map:ps-paterson-46211",
-    "repair:map:ps-paterson-46212",
-    "repair:map:ps-paterson-47506",
+    "repair:map:ps-paterson-38347",
     "repair:map:ps-paterson-47576",
-    "repair:map:ps-paterson-48151",
-    "repair:map:ps-paterson-49466",
     "repair:map:ps-paterson-49486",
-    "repair:map:ps-paterson-49549",
-    "repair:map:ps-paterson-49552",
-    "repair:map:ps-paterson-49615",
-    "repair:map:ps-paterson-52352",
-    "repair:map:ps-paterson-52865",
-    "repair:map:ps-paterson-52866",
     "repair:map:ps-paterson-52868",
-    "repair:map:ps-paterson-54113",
-    "repair:map:ps-paterson-55751"
+    "repair:map:ps-paterson-54113"
    ]
   },
   {
    "budget": 2500,
    "repair_ids": [
     "repair:map:ps-paterson-27334",
-    "repair:map:ps-paterson-33271",
-    "repair:map:ps-paterson-33355",
-    "repair:map:ps-paterson-40689",
-    "repair:map:ps-paterson-41991",
-    "repair:map:ps-paterson-41998",
-    "repair:map:ps-paterson-42715",
-    "repair:map:ps-paterson-46193",
-    "repair:map:ps-paterson-46211",
-    "repair:map:ps-paterson-46212",
-    "repair:map:ps-paterson-47506",
+    "repair:map:ps-paterson-47576",
+    "repair:map:ps-paterson-49486",
+    "repair:map:ps-paterson-49549",
+    "repair:map:ps-paterson-49552",
+    "repair:map:ps-paterson-52868",
+    "repair:map:ps-paterson-54113"
+   ]
+  },
+  {
+   "budget": 2750,
+   "repair_ids": [
+    "repair:map:ps-paterson-27334",
+    "repair:map:ps-paterson-38347",
+    "repair:map:ps-paterson-47576",
+    "repair:map:ps-paterson-49486",
+    "repair:map:ps-paterson-49549",
+    "repair:map:ps-paterson-49552",
+    "repair:map:ps-paterson-52868",
+    "repair:map:ps-paterson-54113"
+   ]
+  },
+  {
+   "budget": 3250,
+   "repair_ids": [
+    "repair:map:ps-paterson-27334",
+    "repair:map:ps-paterson-38347",
     "repair:map:ps-paterson-47576",
     "repair:map:ps-paterson-48151",
-    "repair:map:ps-paterson-49466",
+    "repair:map:ps-paterson-49486",
+    "repair:map:ps-paterson-49549",
+    "repair:map:ps-paterson-49552",
+    "repair:map:ps-paterson-52868",
+    "repair:map:ps-paterson-54113"
+   ]
+  },
+  {
+   "budget": 3750,
+   "repair_ids": [
+    "repair:map:ps-paterson-27334",
+    "repair:map:ps-paterson-38347",
+    "repair:map:ps-paterson-47576",
+    "repair:map:ps-paterson-48151",
     "repair:map:ps-paterson-49486",
     "repair:map:ps-paterson-49549",
     "repair:map:ps-paterson-49552",
     "repair:map:ps-paterson-49615",
-    "repair:map:ps-paterson-52352",
-    "repair:map:ps-paterson-52865",
-    "repair:map:ps-paterson-52866",
+    "repair:map:ps-paterson-52868",
+    "repair:map:ps-paterson-54113"
+   ]
+  },
+  {
+   "budget": 4000,
+   "repair_ids": [
+    "repair:map:ps-paterson-27334",
+    "repair:map:ps-paterson-38347",
+    "repair:map:ps-paterson-47576",
+    "repair:map:ps-paterson-48151",
+    "repair:map:ps-paterson-49486",
+    "repair:map:ps-paterson-49549",
+    "repair:map:ps-paterson-49552",
+    "repair:map:ps-paterson-49615",
     "repair:map:ps-paterson-52868",
     "repair:map:ps-paterson-54113",
     "repair:map:ps-paterson-55751"
    ]
   },
   {
-   "budget": 7000,
+   "budget": 5500,
    "repair_ids": [
     "repair:map:ps-paterson-27334",
-    "repair:map:ps-paterson-33271",
     "repair:map:ps-paterson-33355",
-    "repair:map:ps-paterson-40689",
-    "repair:map:ps-paterson-41991",
-    "repair:map:ps-paterson-41998",
-    "repair:map:ps-paterson-42715",
-    "repair:map:ps-paterson-46193",
-    "repair:map:ps-paterson-46211",
-    "repair:map:ps-paterson-46212",
-    "repair:map:ps-paterson-47506",
+    "repair:map:ps-paterson-38347",
     "repair:map:ps-paterson-47576",
     "repair:map:ps-paterson-48151",
-    "repair:map:ps-paterson-49466",
+    "repair:map:ps-paterson-49486",
+    "repair:map:ps-paterson-49549",
+    "repair:map:ps-paterson-49552",
+    "repair:map:ps-paterson-49615",
+    "repair:map:ps-paterson-52868",
+    "repair:map:ps-paterson-54113",
+    "repair:map:ps-paterson-55751"
+   ]
+  },
+  {
+   "budget": 6000,
+   "repair_ids": [
+    "repair:map:ps-paterson-27334",
+    "repair:map:ps-paterson-33355",
+    "repair:map:ps-paterson-38347",
+    "repair:map:ps-paterson-47576",
+    "repair:map:ps-paterson-48151",
     "repair:map:ps-paterson-49486",
     "repair:map:ps-paterson-49549",
     "repair:map:ps-paterson-49552",
     "repair:map:ps-paterson-49615",
     "repair:map:ps-paterson-52352",
-    "repair:map:ps-paterson-52865",
-    "repair:map:ps-paterson-52866",
+    "repair:map:ps-paterson-52868",
+    "repair:map:ps-paterson-54113",
+    "repair:map:ps-paterson-55751"
+   ]
+  },
+  {
+   "budget": 8500,
+   "repair_ids": [
+    "repair:map:ps-paterson-27334",
+    "repair:map:ps-paterson-38347",
+    "repair:map:ps-paterson-47576",
+    "repair:map:ps-paterson-48151",
+    "repair:map:ps-paterson-49486",
+    "repair:map:ps-paterson-49549",
+    "repair:map:ps-paterson-49552",
+    "repair:map:ps-paterson-49615",
+    "repair:map:ps-paterson-52868",
+    "repair:map:ps-paterson-54060",
+    "repair:map:ps-paterson-54113",
+    "repair:map:ps-paterson-55751"
+   ]
+  },
+  {
+   "budget": 10000,
+   "repair_ids": [
+    "repair:map:ps-paterson-27334",
+    "repair:map:ps-paterson-33355",
+    "repair:map:ps-paterson-38347",
+    "repair:map:ps-paterson-47576",
+    "repair:map:ps-paterson-48151",
+    "repair:map:ps-paterson-49486",
+    "repair:map:ps-paterson-49549",
+    "repair:map:ps-paterson-49552",
+    "repair:map:ps-paterson-49615",
     "repair:map:ps-paterson-52868",
     "repair:map:ps-paterson-54060",
     "repair:map:ps-paterson-54113",

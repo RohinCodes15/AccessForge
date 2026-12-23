@@ -1,5 +1,6 @@
 import { formatDollars, repairsCost } from "@/lib/city-planning";
 import { formatNumber, recommended, type Network, type Plan } from "@/lib/planning-api";
+import { CostSources } from "./CostSources";
 import { TD } from "./result-styles";
 import { RepairHeader, ScrollTable } from "./ScrollTable";
 
@@ -40,17 +41,33 @@ export function RepairList({
         {chosenFirst.map(({ id }) => {
           const cost = repairsCost(network, [id]);
           const isChosen = chosenIds.includes(id);
+          const price = network.repairs
+            .find((repair) => repair.id === id)
+            ?.cost_sources?.find(({ tier }) => tier === "typical");
           return (
             <tr key={id} className={isChosen ? "af-unfold bg-lamp-soft text-ink" : "text-muted"}>
               <RepairHeader network={network} id={id} />
               <td className={`${TD} whitespace-nowrap ${isChosen ? "font-bold text-accent" : ""}`}>
                 {isChosen ? "✓ Chosen" : "Not chosen"}
               </td>
-              <td className={`${TD} tabular-nums`}>{formatDollars(cost.typical)}</td>
+              <td className={`${TD} tabular-nums`}>
+                {price ? (
+                  <a
+                    className="af-link"
+                    href={price.url}
+                    aria-label={`Price source for ${formatDollars(cost.typical)}: ${price.name}`}
+                  >
+                    {formatDollars(cost.typical)}
+                  </a>
+                ) : (
+                  formatDollars(cost.typical)
+                )}
+              </td>
             </tr>
           );
         })}
       </ScrollTable>
+      <CostSources repairs={network.repairs} />
     </section>
   );
 }

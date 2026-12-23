@@ -1,3 +1,4 @@
+import costs from "../../../../data/costs/repair_costs.json";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import dc from "../../public/plans/dc.json" with { type: "json" };
 import fremont from "../../public/plans/fremont.json" with { type: "json" };
@@ -38,8 +39,10 @@ describe("the saved plans", () => {
       expect(chosen.length).toBeGreaterThan(0);
       for (const id of chosen) {
         const { cost, cost_sources } = plan.network.repairs.find((repair) => repair.id === id)!;
-        const isRamp = cost_sources!.some(({ name }) => /curb ramp/i.test(name));
-        expect(isRamp).toBe(cost > 1_000);
+        const published = Object.values(costs.items)
+          .filter((item) => item.typical === cost)
+          .map((item) => item.source_name);
+        expect(published).toContain(cost_sources!.find(({ tier }) => tier === "typical")?.name);
       }
     },
   );

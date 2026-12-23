@@ -1,105 +1,81 @@
 {
  "city": "columbus",
- "snapshot_id": "ff40b1a3e3fdfdd17b286e61f038cd4bcc1ff3a2d951d7e40200c309a500edc8",
+ "snapshot_id": "696b02cc7d554ca5a56e2daf2f99168fa980bdc9c751cd5d2e6133375cd4faf8",
  "weighted": [
-  {
-   "budget": 250,
-   "repair_ids": [
-    "repair:map:ps-columbus-1869",
-    "repair:map:ps-columbus-3549"
-   ]
-  },
   {
    "budget": 500,
    "repair_ids": [
-    "repair:map:ps-columbus-1772",
-    "repair:map:ps-columbus-1782",
-    "repair:map:ps-columbus-1869",
-    "repair:map:ps-columbus-3549",
-    "repair:map:ps-columbus-4209"
-   ]
-  },
-  {
-   "budget": 750,
-   "repair_ids": [
-    "repair:map:ps-columbus-1772",
-    "repair:map:ps-columbus-1782",
-    "repair:map:ps-columbus-1869",
-    "repair:map:ps-columbus-1996",
-    "repair:map:ps-columbus-3369",
-    "repair:map:ps-columbus-3549",
-    "repair:map:ps-columbus-4209"
+    "repair:map:ps-columbus-9199"
    ]
   },
   {
    "budget": 1000,
    "repair_ids": [
-    "repair:map:ps-columbus-1772",
-    "repair:map:ps-columbus-1782",
-    "repair:map:ps-columbus-1869",
-    "repair:map:ps-columbus-1996",
-    "repair:map:ps-columbus-3369",
-    "repair:map:ps-columbus-3549",
-    "repair:map:ps-columbus-40424",
+    "repair:map:ps-columbus-9199",
+    "repair:map:ps-columbus-9933"
+   ]
+  },
+  {
+   "budget": 2250,
+   "repair_ids": [
     "repair:map:ps-columbus-4209",
     "repair:map:ps-columbus-9199",
     "repair:map:ps-columbus-9933"
    ]
   },
   {
-   "budget": 1250,
+   "budget": 3750,
    "repair_ids": [
-    "repair:map:ps-columbus-1772",
-    "repair:map:ps-columbus-1782",
-    "repair:map:ps-columbus-1869",
     "repair:map:ps-columbus-1996",
-    "repair:map:ps-columbus-2168",
-    "repair:map:ps-columbus-30349",
-    "repair:map:ps-columbus-3369",
-    "repair:map:ps-columbus-3549",
-    "repair:map:ps-columbus-40424",
     "repair:map:ps-columbus-4209",
     "repair:map:ps-columbus-9199",
     "repair:map:ps-columbus-9933"
    ]
   },
   {
-   "budget": 1500,
+   "budget": 5250,
    "repair_ids": [
-    "repair:map:ps-columbus-10555",
-    "repair:map:ps-columbus-1772",
-    "repair:map:ps-columbus-1782",
-    "repair:map:ps-columbus-1869",
     "repair:map:ps-columbus-1996",
     "repair:map:ps-columbus-2168",
-    "repair:map:ps-columbus-30349",
-    "repair:map:ps-columbus-3369",
-    "repair:map:ps-columbus-3549",
-    "repair:map:ps-columbus-40424",
-    "repair:map:ps-columbus-40589",
     "repair:map:ps-columbus-4209",
-    "repair:map:ps-columbus-43198",
     "repair:map:ps-columbus-9199",
     "repair:map:ps-columbus-9933"
    ]
   },
   {
-   "budget": 6000,
+   "budget": 5500,
    "repair_ids": [
-    "repair:map:ps-columbus-10555",
-    "repair:map:ps-columbus-1772",
-    "repair:map:ps-columbus-1782",
-    "repair:map:ps-columbus-1869",
+    "repair:map:ps-columbus-1861",
+    "repair:map:ps-columbus-9199",
+    "repair:map:ps-columbus-9933"
+   ]
+  },
+  {
+   "budget": 6750,
+   "repair_ids": [
+    "repair:map:ps-columbus-1861",
+    "repair:map:ps-columbus-4209",
+    "repair:map:ps-columbus-9199",
+    "repair:map:ps-columbus-9933"
+   ]
+  },
+  {
+   "budget": 8250,
+   "repair_ids": [
+    "repair:map:ps-columbus-1861",
+    "repair:map:ps-columbus-1996",
+    "repair:map:ps-columbus-4209",
+    "repair:map:ps-columbus-9199",
+    "repair:map:ps-columbus-9933"
+   ]
+  },
+  {
+   "budget": 9500,
+   "repair_ids": [
+    "repair:map:ps-columbus-1861",
     "repair:map:ps-columbus-1996",
     "repair:map:ps-columbus-2168",
-    "repair:map:ps-columbus-30349",
-    "repair:map:ps-columbus-3369",
-    "repair:map:ps-columbus-3549",
-    "repair:map:ps-columbus-40424",
-    "repair:map:ps-columbus-40589",
     "repair:map:ps-columbus-4209",
-    "repair:map:ps-columbus-43198",
-    "repair:map:ps-columbus-8178",
     "repair:map:ps-columbus-9199",
     "repair:map:ps-columbus-9933"
    ]
@@ -107,103 +83,79 @@
  ],
  "unweighted": [
   {
-   "budget": 250,
-   "repair_ids": [
-    "repair:map:ps-columbus-1869",
-    "repair:map:ps-columbus-3549"
-   ]
-  },
-  {
    "budget": 500,
    "repair_ids": [
-    "repair:map:ps-columbus-1772",
-    "repair:map:ps-columbus-1782",
-    "repair:map:ps-columbus-1869",
-    "repair:map:ps-columbus-3549",
-    "repair:map:ps-columbus-4209"
-   ]
-  },
-  {
-   "budget": 750,
-   "repair_ids": [
-    "repair:map:ps-columbus-1772",
-    "repair:map:ps-columbus-1782",
-    "repair:map:ps-columbus-1869",
-    "repair:map:ps-columbus-1996",
-    "repair:map:ps-columbus-3369",
-    "repair:map:ps-columbus-3549",
-    "repair:map:ps-columbus-4209"
+    "repair:map:ps-columbus-9199"
    ]
   },
   {
    "budget": 1000,
    "repair_ids": [
-    "repair:map:ps-columbus-1772",
-    "repair:map:ps-columbus-1782",
-    "repair:map:ps-columbus-1869",
-    "repair:map:ps-columbus-1996",
-    "repair:map:ps-columbus-3369",
-    "repair:map:ps-columbus-3549",
-    "repair:map:ps-columbus-40424",
+    "repair:map:ps-columbus-9199",
+    "repair:map:ps-columbus-9933"
+   ]
+  },
+  {
+   "budget": 2250,
+   "repair_ids": [
     "repair:map:ps-columbus-4209",
     "repair:map:ps-columbus-9199",
     "repair:map:ps-columbus-9933"
    ]
   },
   {
-   "budget": 1250,
+   "budget": 3750,
    "repair_ids": [
-    "repair:map:ps-columbus-1772",
-    "repair:map:ps-columbus-1782",
-    "repair:map:ps-columbus-1869",
     "repair:map:ps-columbus-1996",
-    "repair:map:ps-columbus-2168",
-    "repair:map:ps-columbus-30349",
-    "repair:map:ps-columbus-3369",
-    "repair:map:ps-columbus-3549",
-    "repair:map:ps-columbus-40424",
     "repair:map:ps-columbus-4209",
     "repair:map:ps-columbus-9199",
     "repair:map:ps-columbus-9933"
    ]
   },
   {
-   "budget": 1500,
+   "budget": 5250,
    "repair_ids": [
-    "repair:map:ps-columbus-10555",
-    "repair:map:ps-columbus-1772",
-    "repair:map:ps-columbus-1782",
-    "repair:map:ps-columbus-1869",
     "repair:map:ps-columbus-1996",
     "repair:map:ps-columbus-2168",
-    "repair:map:ps-columbus-30349",
-    "repair:map:ps-columbus-3369",
-    "repair:map:ps-columbus-3549",
-    "repair:map:ps-columbus-40424",
-    "repair:map:ps-columbus-40589",
     "repair:map:ps-columbus-4209",
-    "repair:map:ps-columbus-43198",
     "repair:map:ps-columbus-9199",
     "repair:map:ps-columbus-9933"
    ]
   },
   {
-   "budget": 6000,
+   "budget": 5500,
    "repair_ids": [
-    "repair:map:ps-columbus-10555",
-    "repair:map:ps-columbus-1772",
-    "repair:map:ps-columbus-1782",
-    "repair:map:ps-columbus-1869",
+    "repair:map:ps-columbus-1861",
+    "repair:map:ps-columbus-9199",
+    "repair:map:ps-columbus-9933"
+   ]
+  },
+  {
+   "budget": 6750,
+   "repair_ids": [
+    "repair:map:ps-columbus-1861",
+    "repair:map:ps-columbus-4209",
+    "repair:map:ps-columbus-9199",
+    "repair:map:ps-columbus-9933"
+   ]
+  },
+  {
+   "budget": 8250,
+   "repair_ids": [
+    "repair:map:ps-columbus-1861",
+    "repair:map:ps-columbus-1996",
+    "repair:map:ps-columbus-4209",
+    "repair:map:ps-columbus-9199",
+    "repair:map:ps-columbus-9933"
+   ]
+  },
+  {
+   "budget": 9500,
+   "repair_ids": [
+    "repair:map:ps-columbus-1861",
     "repair:map:ps-columbus-1996",
     "repair:map:ps-columbus-2168",
-    "repair:map:ps-columbus-30349",
-    "repair:map:ps-columbus-3369",
-    "repair:map:ps-columbus-3549",
-    "repair:map:ps-columbus-40424",
-    "repair:map:ps-columbus-40589",
     "repair:map:ps-columbus-4209",
-    "repair:map:ps-columbus-43198",
-    "repair:map:ps-columbus-8178",
     "repair:map:ps-columbus-9199",
     "repair:map:ps-columbus-9933"
    ]

@@ -215,9 +215,11 @@ export function CityPlan({
       )}
       <p className="text-small text-muted">
         In this plan stairs, raised curbs and mapped barriers rated 3 or higher block a wheelchair
-        route. Milder and unrated barriers stay on the city&apos;s map but do not change the plan.
-        An obstacle or broken surface is priced at the benchmark for grinding one raised joint, so
-        the real repair may cost far more.
+        route. Milder and unrated barriers stay on the city&apos;s map but do not change the plan,
+        and neither do construction or parked cars. Each price is a published benchmark for that
+        kind of barrier, so the real repair may cost more or less. An obstacle that volunteers did
+        not identify is priced as rebuilding the sidewalk around it, and litter, bins and parked
+        bikes as moving a sign.
       </p>
       {saved ? (
         <Notice label="Saved plan">

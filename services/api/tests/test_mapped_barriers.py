@@ -47,6 +47,9 @@ def test_only_severe_barriers_near_a_street_block_a_plan(
         _feature(4, middle, label_type="CurbRamp"),
         _feature(5, middle, correct=False),
         _feature(6, (middle[0], middle[1] + 1)),
+        _feature(7, middle, tags=["construction"]),
+        _feature(8, middle, tags=["parked car"]),
+        _feature(9, middle, label_type="SurfaceProblem", tags=["grass", "construction"]),
     ]
     (tmp_path / "teaneck.json").write_text(
         json.dumps({"type": "FeatureCollection", "features": features})

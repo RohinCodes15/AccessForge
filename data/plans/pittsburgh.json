@@ -1,117 +1,71 @@
 {
  "city": "pittsburgh",
- "snapshot_id": "b9f729f0e58927a418a3b4a7dfe6d74ca16919853a2b72cb8d2bac3a4cd5df80",
+ "snapshot_id": "a881af75d0509f3567284101a52ef8d55706ddf373f9fc86328a44bb9f794a4d",
  "weighted": [
   {
-   "budget": 250,
+   "budget": 1500,
    "repair_ids": [
-    "repair:map:ps-pittsburgh-19714",
+    "repair:map:ps-pittsburgh-2629"
+   ]
+  },
+  {
+   "budget": 4500,
+   "repair_ids": [
+    "repair:osm:node/12100111872"
+   ]
+  },
+  {
+   "budget": 6000,
+   "repair_ids": [
+    "repair:map:ps-pittsburgh-2629",
+    "repair:osm:node/12100111872"
+   ]
+  },
+  {
+   "budget": 6500,
+   "repair_ids": [
     "repair:map:ps-pittsburgh-23803"
    ]
   },
   {
-   "budget": 500,
+   "budget": 8000,
    "repair_ids": [
-    "repair:map:ps-pittsburgh-19714",
     "repair:map:ps-pittsburgh-23803",
     "repair:map:ps-pittsburgh-2629"
-   ]
-  },
-  {
-   "budget": 750,
-   "repair_ids": [
-    "repair:map:ps-pittsburgh-16979",
-    "repair:map:ps-pittsburgh-16985",
-    "repair:map:ps-pittsburgh-16987",
-    "repair:map:ps-pittsburgh-16994",
-    "repair:map:ps-pittsburgh-19714",
-    "repair:map:ps-pittsburgh-23803",
-    "repair:map:ps-pittsburgh-2629"
-   ]
-  },
-  {
-   "budget": 5250,
-   "repair_ids": [
-    "repair:map:ps-pittsburgh-16979",
-    "repair:map:ps-pittsburgh-16985",
-    "repair:map:ps-pittsburgh-16987",
-    "repair:map:ps-pittsburgh-16994",
-    "repair:map:ps-pittsburgh-19714",
-    "repair:map:ps-pittsburgh-23803",
-    "repair:map:ps-pittsburgh-2629",
-    "repair:osm:node/12100111872"
-   ]
-  },
-  {
-   "budget": 9750,
-   "repair_ids": [
-    "repair:map:ps-pittsburgh-16979",
-    "repair:map:ps-pittsburgh-16985",
-    "repair:map:ps-pittsburgh-16987",
-    "repair:map:ps-pittsburgh-16994",
-    "repair:map:ps-pittsburgh-19714",
-    "repair:map:ps-pittsburgh-23803",
-    "repair:map:ps-pittsburgh-23812",
-    "repair:map:ps-pittsburgh-23814",
-    "repair:map:ps-pittsburgh-2629",
-    "repair:osm:node/12100111872"
    ]
   }
  ],
  "unweighted": [
   {
-   "budget": 250,
+   "budget": 1500,
    "repair_ids": [
-    "repair:map:ps-pittsburgh-19714",
+    "repair:map:ps-pittsburgh-2629"
+   ]
+  },
+  {
+   "budget": 4500,
+   "repair_ids": [
+    "repair:osm:node/12100111872"
+   ]
+  },
+  {
+   "budget": 6000,
+   "repair_ids": [
+    "repair:map:ps-pittsburgh-2629",
+    "repair:osm:node/12100111872"
+   ]
+  },
+  {
+   "budget": 6500,
+   "repair_ids": [
     "repair:map:ps-pittsburgh-23803"
    ]
   },
   {
-   "budget": 500,
+   "budget": 8000,
    "repair_ids": [
-    "repair:map:ps-pittsburgh-19714",
     "repair:map:ps-pittsburgh-23803",
     "repair:map:ps-pittsburgh-2629"
-   ]
-  },
-  {
-   "budget": 750,
-   "repair_ids": [
-    "repair:map:ps-pittsburgh-16979",
-    "repair:map:ps-pittsburgh-16985",
-    "repair:map:ps-pittsburgh-16987",
-    "repair:map:ps-pittsburgh-16994",
-    "repair:map:ps-pittsburgh-19714",
-    "repair:map:ps-pittsburgh-23803",
-    "repair:map:ps-pittsburgh-2629"
-   ]
-  },
-  {
-   "budget": 5250,
-   "repair_ids": [
-    "repair:map:ps-pittsburgh-16979",
-    "repair:map:ps-pittsburgh-16985",
-    "repair:map:ps-pittsburgh-16987",
-    "repair:map:ps-pittsburgh-16994",
-    "repair:map:ps-pittsburgh-19714",
-    "repair:map:ps-pittsburgh-23803",
-    "repair:map:ps-pittsburgh-2629",
-    "repair:osm:node/12100111872"
-   ]
-  },
-  {
-   "budget": 9750,
-   "repair_ids": [
-    "repair:map:ps-pittsburgh-16979",
-    "repair:map:ps-pittsburgh-16985",
-    "repair:map:ps-pittsburgh-16987",
-    "repair:map:ps-pittsburgh-16994",
-    "repair:map:ps-pittsburgh-19714",
-    "repair:map:ps-pittsburgh-23803",
-    "repair:map:ps-pittsburgh-23812",
-    "repair:map:ps-pittsburgh-23814",
-    "repair:map:ps-pittsburgh-2629",
-    "repair:osm:node/12100111872"
    ]
   }
  ]

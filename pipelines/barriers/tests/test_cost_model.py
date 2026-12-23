@@ -20,7 +20,10 @@ class TestCostModel(unittest.TestCase):
         self.costs = load_repair_costs(DEFAULT_COSTS_PATH)
 
     def test_load_repair_costs_preserves_sources_and_ordering(self) -> None:
-        self.assertEqual(set(self.costs.keys()), {"curb_ramp", "sidewalk_panel", "trip_hazard_fix"})
+        self.assertEqual(set(self.costs.keys()), {
+            "curb_ramp", "sidewalk_panel", "trip_hazard_fix", "pole_relocation",
+            "sign_relocation", "vegetation_trim", "object_bypass",
+        })
         for entry in self.costs.values():
             self.assertLessEqual(entry.low, entry.typical)
             self.assertLessEqual(entry.typical, entry.high)

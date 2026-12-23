@@ -1,291 +1,331 @@
 {
  "city": "chicago",
- "snapshot_id": "e7fc87fc3855a86caed2fd2df3d9d007a8b63b1ae1daa6f1f9fbd1514cd8e5d9",
+ "snapshot_id": "630677457e6996f91533e4bfdab8bda01b876578b337821930da2d41e31fa0f4",
  "weighted": [
   {
    "budget": 250,
    "repair_ids": [
-    "repair:map:ps-chicago-216716",
-    "repair:map:ps-chicago-79739"
+    "repair:map:ps-chicago-83609"
    ]
   },
   {
    "budget": 500,
    "repair_ids": [
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
     "repair:map:ps-chicago-216720",
-    "repair:map:ps-chicago-79619",
-    "repair:map:ps-chicago-79739"
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609"
    ]
   },
   {
    "budget": 750,
    "repair_ids": [
-    "repair:map:ps-chicago-144109",
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
+    "repair:map:ps-chicago-144096",
     "repair:map:ps-chicago-216720",
-    "repair:map:ps-chicago-79619",
-    "repair:map:ps-chicago-79739",
-    "repair:map:ps-chicago-83610"
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609"
    ]
   },
   {
    "budget": 1000,
    "repair_ids": [
-    "repair:map:ps-chicago-144109",
-    "repair:map:ps-chicago-216656",
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
     "repair:map:ps-chicago-216720",
     "repair:map:ps-chicago-79619",
-    "repair:map:ps-chicago-79667",
-    "repair:map:ps-chicago-79739",
     "repair:map:ps-chicago-79764",
-    "repair:map:ps-chicago-83610"
+    "repair:map:ps-chicago-83609"
    ]
   },
   {
    "budget": 1250,
    "repair_ids": [
-    "repair:map:ps-chicago-144109",
-    "repair:map:ps-chicago-216655",
-    "repair:map:ps-chicago-216656",
-    "repair:map:ps-chicago-216657",
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
+    "repair:map:ps-chicago-144096",
     "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-46477",
+    "repair:map:ps-chicago-46478",
     "repair:map:ps-chicago-79619",
-    "repair:map:ps-chicago-79667",
-    "repair:map:ps-chicago-79739",
     "repair:map:ps-chicago-79764",
-    "repair:map:ps-chicago-83610"
+    "repair:map:ps-chicago-83609"
    ]
   },
   {
    "budget": 1500,
    "repair_ids": [
-    "repair:map:ps-chicago-144109",
-    "repair:map:ps-chicago-144217",
-    "repair:map:ps-chicago-216246",
-    "repair:map:ps-chicago-216655",
-    "repair:map:ps-chicago-216656",
-    "repair:map:ps-chicago-216657",
-    "repair:map:ps-chicago-216664",
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
+    "repair:map:ps-chicago-144096",
     "repair:map:ps-chicago-216720",
     "repair:map:ps-chicago-79619",
     "repair:map:ps-chicago-79667",
-    "repair:map:ps-chicago-79739",
     "repair:map:ps-chicago-79764",
-    "repair:map:ps-chicago-83610"
+    "repair:map:ps-chicago-83609"
    ]
   },
   {
    "budget": 1750,
    "repair_ids": [
-    "repair:map:ps-chicago-144109",
-    "repair:map:ps-chicago-144217",
-    "repair:map:ps-chicago-216246",
-    "repair:map:ps-chicago-216655",
-    "repair:map:ps-chicago-216656",
-    "repair:map:ps-chicago-216657",
-    "repair:map:ps-chicago-216664",
-    "repair:map:ps-chicago-216693",
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
     "repair:map:ps-chicago-216720",
-    "repair:map:ps-chicago-216733",
-    "repair:map:ps-chicago-79619",
-    "repair:map:ps-chicago-79667",
-    "repair:map:ps-chicago-79739",
-    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
     "repair:map:ps-chicago-83610"
    ]
   },
   {
    "budget": 2000,
    "repair_ids": [
-    "repair:map:ps-chicago-144109",
-    "repair:map:ps-chicago-144217",
-    "repair:map:ps-chicago-216195",
-    "repair:map:ps-chicago-216246",
-    "repair:map:ps-chicago-216655",
-    "repair:map:ps-chicago-216656",
-    "repair:map:ps-chicago-216657",
-    "repair:map:ps-chicago-216664",
-    "repair:map:ps-chicago-216693",
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
     "repair:map:ps-chicago-216720",
-    "repair:map:ps-chicago-216733",
-    "repair:map:ps-chicago-216735",
-    "repair:map:ps-chicago-62546",
-    "repair:map:ps-chicago-79619",
-    "repair:map:ps-chicago-79667",
-    "repair:map:ps-chicago-79739",
     "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
     "repair:map:ps-chicago-83610"
    ]
   },
   {
    "budget": 2250,
    "repair_ids": [
-    "repair:map:ps-chicago-144109",
-    "repair:map:ps-chicago-144217",
-    "repair:map:ps-chicago-216195",
-    "repair:map:ps-chicago-216246",
-    "repair:map:ps-chicago-216655",
-    "repair:map:ps-chicago-216656",
-    "repair:map:ps-chicago-216657",
-    "repair:map:ps-chicago-216664",
-    "repair:map:ps-chicago-216693",
-    "repair:map:ps-chicago-216705",
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
+    "repair:map:ps-chicago-144096",
     "repair:map:ps-chicago-216720",
-    "repair:map:ps-chicago-216733",
-    "repair:map:ps-chicago-216735",
-    "repair:map:ps-chicago-46601",
-    "repair:map:ps-chicago-62546",
-    "repair:map:ps-chicago-79619",
-    "repair:map:ps-chicago-79667",
-    "repair:map:ps-chicago-79739",
+    "repair:map:ps-chicago-46477",
+    "repair:map:ps-chicago-46478",
     "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
     "repair:map:ps-chicago-83610"
    ]
   },
   {
    "budget": 2500,
    "repair_ids": [
-    "repair:map:ps-chicago-143902",
-    "repair:map:ps-chicago-144109",
-    "repair:map:ps-chicago-144217",
-    "repair:map:ps-chicago-216195",
-    "repair:map:ps-chicago-216246",
-    "repair:map:ps-chicago-216655",
-    "repair:map:ps-chicago-216656",
-    "repair:map:ps-chicago-216657",
-    "repair:map:ps-chicago-216664",
-    "repair:map:ps-chicago-216693",
-    "repair:map:ps-chicago-216705",
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
+    "repair:map:ps-chicago-144096",
     "repair:map:ps-chicago-216720",
-    "repair:map:ps-chicago-216733",
-    "repair:map:ps-chicago-216735",
-    "repair:map:ps-chicago-46601",
-    "repair:map:ps-chicago-62546",
     "repair:map:ps-chicago-79619",
-    "repair:map:ps-chicago-79658",
-    "repair:map:ps-chicago-79667",
-    "repair:map:ps-chicago-79739",
     "repair:map:ps-chicago-79764",
-    "repair:map:ps-chicago-80401",
+    "repair:map:ps-chicago-83609",
     "repair:map:ps-chicago-83610"
    ]
   },
   {
    "budget": 2750,
    "repair_ids": [
-    "repair:map:ps-chicago-143902",
-    "repair:map:ps-chicago-144109",
-    "repair:map:ps-chicago-144217",
-    "repair:map:ps-chicago-216195",
-    "repair:map:ps-chicago-216246",
-    "repair:map:ps-chicago-216655",
-    "repair:map:ps-chicago-216656",
-    "repair:map:ps-chicago-216657",
-    "repair:map:ps-chicago-216664",
-    "repair:map:ps-chicago-216693",
-    "repair:map:ps-chicago-216705",
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
     "repair:map:ps-chicago-216720",
-    "repair:map:ps-chicago-216733",
-    "repair:map:ps-chicago-216735",
-    "repair:map:ps-chicago-46477",
-    "repair:map:ps-chicago-46478",
-    "repair:map:ps-chicago-46601",
-    "repair:map:ps-chicago-62546",
     "repair:map:ps-chicago-79619",
-    "repair:map:ps-chicago-79658",
     "repair:map:ps-chicago-79667",
-    "repair:map:ps-chicago-79739",
     "repair:map:ps-chicago-79764",
-    "repair:map:ps-chicago-80401",
+    "repair:map:ps-chicago-83609",
     "repair:map:ps-chicago-83610"
    ]
   },
   {
    "budget": 3000,
    "repair_ids": [
-    "repair:map:ps-chicago-143874",
-    "repair:map:ps-chicago-143884",
-    "repair:map:ps-chicago-143902",
-    "repair:map:ps-chicago-144109",
-    "repair:map:ps-chicago-144217",
-    "repair:map:ps-chicago-216195",
-    "repair:map:ps-chicago-216246",
-    "repair:map:ps-chicago-216655",
-    "repair:map:ps-chicago-216656",
-    "repair:map:ps-chicago-216657",
-    "repair:map:ps-chicago-216664",
-    "repair:map:ps-chicago-216693",
-    "repair:map:ps-chicago-216705",
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
+    "repair:map:ps-chicago-144096",
     "repair:map:ps-chicago-216720",
-    "repair:map:ps-chicago-216733",
-    "repair:map:ps-chicago-216735",
-    "repair:map:ps-chicago-46477",
-    "repair:map:ps-chicago-46478",
-    "repair:map:ps-chicago-46601",
-    "repair:map:ps-chicago-62546",
     "repair:map:ps-chicago-79619",
-    "repair:map:ps-chicago-79658",
     "repair:map:ps-chicago-79667",
-    "repair:map:ps-chicago-79739",
     "repair:map:ps-chicago-79764",
-    "repair:map:ps-chicago-80401",
+    "repair:map:ps-chicago-83609",
     "repair:map:ps-chicago-83610"
    ]
   },
   {
-   "budget": 7500,
+   "budget": 3250,
+   "repair_ids": [
+    "repair:map:ps-chicago-144096",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-46477",
+    "repair:map:ps-chicago-46478",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79667",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 3500,
+   "repair_ids": [
+    "repair:map:ps-chicago-144096",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-46477",
+    "repair:map:ps-chicago-46478",
+    "repair:map:ps-chicago-46601",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79667",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 4000,
+   "repair_ids": [
+    "repair:map:ps-chicago-144096",
+    "repair:map:ps-chicago-144217",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-46477",
+    "repair:map:ps-chicago-46478",
+    "repair:map:ps-chicago-46601",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79667",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 4500,
+   "repair_ids": [
+    "repair:map:ps-chicago-144096",
+    "repair:map:ps-chicago-144217",
+    "repair:map:ps-chicago-216195",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-46477",
+    "repair:map:ps-chicago-46478",
+    "repair:map:ps-chicago-46601",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79667",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 4750,
+   "repair_ids": [
+    "repair:map:ps-chicago-144096",
+    "repair:map:ps-chicago-144217",
+    "repair:map:ps-chicago-216195",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-46477",
+    "repair:map:ps-chicago-46478",
+    "repair:map:ps-chicago-46601",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79658",
+    "repair:map:ps-chicago-79667",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 5250,
+   "repair_ids": [
+    "repair:map:ps-chicago-144096",
+    "repair:map:ps-chicago-144217",
+    "repair:map:ps-chicago-216195",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-46477",
+    "repair:map:ps-chicago-46478",
+    "repair:map:ps-chicago-46601",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79658",
+    "repair:map:ps-chicago-79667",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-80401",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 5750,
+   "repair_ids": [
+    "repair:map:ps-chicago-143902",
+    "repair:map:ps-chicago-144096",
+    "repair:map:ps-chicago-144217",
+    "repair:map:ps-chicago-216195",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-46477",
+    "repair:map:ps-chicago-46478",
+    "repair:map:ps-chicago-46601",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79658",
+    "repair:map:ps-chicago-79667",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-80401",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 6500,
    "repair_ids": [
     "repair:map:ps-chicago-143874",
     "repair:map:ps-chicago-143884",
     "repair:map:ps-chicago-143902",
-    "repair:map:ps-chicago-144109",
+    "repair:map:ps-chicago-144096",
     "repair:map:ps-chicago-144217",
     "repair:map:ps-chicago-216195",
-    "repair:map:ps-chicago-216246",
-    "repair:map:ps-chicago-216655",
-    "repair:map:ps-chicago-216656",
-    "repair:map:ps-chicago-216657",
-    "repair:map:ps-chicago-216664",
-    "repair:map:ps-chicago-216693",
-    "repair:map:ps-chicago-216705",
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
     "repair:map:ps-chicago-216720",
-    "repair:map:ps-chicago-216733",
-    "repair:map:ps-chicago-216735",
     "repair:map:ps-chicago-46477",
     "repair:map:ps-chicago-46478",
     "repair:map:ps-chicago-46601",
-    "repair:map:ps-chicago-62546",
     "repair:map:ps-chicago-79619",
     "repair:map:ps-chicago-79658",
     "repair:map:ps-chicago-79667",
-    "repair:map:ps-chicago-79739",
     "repair:map:ps-chicago-79764",
     "repair:map:ps-chicago-80401",
-    "repair:map:ps-chicago-83610",
-    "repair:map:ps-chicago-85446"
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 8750,
+   "repair_ids": [
+    "repair:map:ps-chicago-216707",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 9000,
+   "repair_ids": [
+    "repair:map:ps-chicago-144096",
+    "repair:map:ps-chicago-216707",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 9250,
+   "repair_ids": [
+    "repair:map:ps-chicago-144096",
+    "repair:map:ps-chicago-216707",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79667",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 9500,
+   "repair_ids": [
+    "repair:map:ps-chicago-144096",
+    "repair:map:ps-chicago-216707",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-46477",
+    "repair:map:ps-chicago-46478",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79667",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 10000,
+   "repair_ids": [
+    "repair:map:ps-chicago-144096",
+    "repair:map:ps-chicago-216707",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-46477",
+    "repair:map:ps-chicago-46478",
+    "repair:map:ps-chicago-46601",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79667",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
    ]
   }
  ],
@@ -293,287 +333,327 @@
   {
    "budget": 250,
    "repair_ids": [
-    "repair:map:ps-chicago-216716",
-    "repair:map:ps-chicago-79739"
+    "repair:map:ps-chicago-83609"
    ]
   },
   {
    "budget": 500,
    "repair_ids": [
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
     "repair:map:ps-chicago-216720",
-    "repair:map:ps-chicago-79619",
-    "repair:map:ps-chicago-79739"
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609"
    ]
   },
   {
    "budget": 750,
    "repair_ids": [
-    "repair:map:ps-chicago-144109",
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
+    "repair:map:ps-chicago-144096",
     "repair:map:ps-chicago-216720",
-    "repair:map:ps-chicago-79619",
-    "repair:map:ps-chicago-79739",
-    "repair:map:ps-chicago-83610"
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609"
    ]
   },
   {
    "budget": 1000,
    "repair_ids": [
-    "repair:map:ps-chicago-144109",
-    "repair:map:ps-chicago-216656",
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
     "repair:map:ps-chicago-216720",
     "repair:map:ps-chicago-79619",
-    "repair:map:ps-chicago-79667",
-    "repair:map:ps-chicago-79739",
     "repair:map:ps-chicago-79764",
-    "repair:map:ps-chicago-83610"
+    "repair:map:ps-chicago-83609"
    ]
   },
   {
    "budget": 1250,
    "repair_ids": [
-    "repair:map:ps-chicago-144109",
-    "repair:map:ps-chicago-216655",
-    "repair:map:ps-chicago-216656",
-    "repair:map:ps-chicago-216657",
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
+    "repair:map:ps-chicago-144096",
     "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-46477",
+    "repair:map:ps-chicago-46478",
     "repair:map:ps-chicago-79619",
-    "repair:map:ps-chicago-79667",
-    "repair:map:ps-chicago-79739",
     "repair:map:ps-chicago-79764",
-    "repair:map:ps-chicago-83610"
+    "repair:map:ps-chicago-83609"
    ]
   },
   {
    "budget": 1500,
    "repair_ids": [
-    "repair:map:ps-chicago-144109",
-    "repair:map:ps-chicago-144217",
-    "repair:map:ps-chicago-216246",
-    "repair:map:ps-chicago-216655",
-    "repair:map:ps-chicago-216656",
-    "repair:map:ps-chicago-216657",
-    "repair:map:ps-chicago-216664",
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
+    "repair:map:ps-chicago-144096",
     "repair:map:ps-chicago-216720",
     "repair:map:ps-chicago-79619",
     "repair:map:ps-chicago-79667",
-    "repair:map:ps-chicago-79739",
     "repair:map:ps-chicago-79764",
-    "repair:map:ps-chicago-83610"
+    "repair:map:ps-chicago-83609"
    ]
   },
   {
    "budget": 1750,
    "repair_ids": [
-    "repair:map:ps-chicago-144109",
-    "repair:map:ps-chicago-144217",
-    "repair:map:ps-chicago-216246",
-    "repair:map:ps-chicago-216655",
-    "repair:map:ps-chicago-216656",
-    "repair:map:ps-chicago-216657",
-    "repair:map:ps-chicago-216664",
-    "repair:map:ps-chicago-216693",
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
     "repair:map:ps-chicago-216720",
-    "repair:map:ps-chicago-216733",
-    "repair:map:ps-chicago-79619",
-    "repair:map:ps-chicago-79667",
-    "repair:map:ps-chicago-79739",
-    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
     "repair:map:ps-chicago-83610"
    ]
   },
   {
    "budget": 2000,
    "repair_ids": [
-    "repair:map:ps-chicago-143902",
-    "repair:map:ps-chicago-144109",
-    "repair:map:ps-chicago-144217",
-    "repair:map:ps-chicago-216246",
-    "repair:map:ps-chicago-216655",
-    "repair:map:ps-chicago-216656",
-    "repair:map:ps-chicago-216657",
-    "repair:map:ps-chicago-216664",
-    "repair:map:ps-chicago-216693",
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
     "repair:map:ps-chicago-216720",
-    "repair:map:ps-chicago-216733",
-    "repair:map:ps-chicago-216735",
-    "repair:map:ps-chicago-62546",
-    "repair:map:ps-chicago-79619",
-    "repair:map:ps-chicago-79667",
-    "repair:map:ps-chicago-79739",
     "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
     "repair:map:ps-chicago-83610"
    ]
   },
   {
    "budget": 2250,
    "repair_ids": [
-    "repair:map:ps-chicago-143902",
-    "repair:map:ps-chicago-144109",
-    "repair:map:ps-chicago-144217",
-    "repair:map:ps-chicago-216195",
-    "repair:map:ps-chicago-216246",
-    "repair:map:ps-chicago-216655",
-    "repair:map:ps-chicago-216656",
-    "repair:map:ps-chicago-216657",
-    "repair:map:ps-chicago-216664",
-    "repair:map:ps-chicago-216693",
-    "repair:map:ps-chicago-216705",
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
+    "repair:map:ps-chicago-144096",
     "repair:map:ps-chicago-216720",
-    "repair:map:ps-chicago-216733",
-    "repair:map:ps-chicago-216735",
-    "repair:map:ps-chicago-62546",
-    "repair:map:ps-chicago-79619",
-    "repair:map:ps-chicago-79667",
-    "repair:map:ps-chicago-79739",
+    "repair:map:ps-chicago-46477",
+    "repair:map:ps-chicago-46478",
     "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
     "repair:map:ps-chicago-83610"
    ]
   },
   {
    "budget": 2500,
    "repair_ids": [
-    "repair:map:ps-chicago-143902",
-    "repair:map:ps-chicago-144109",
-    "repair:map:ps-chicago-144217",
-    "repair:map:ps-chicago-216195",
-    "repair:map:ps-chicago-216246",
-    "repair:map:ps-chicago-216655",
-    "repair:map:ps-chicago-216656",
-    "repair:map:ps-chicago-216657",
-    "repair:map:ps-chicago-216664",
-    "repair:map:ps-chicago-216693",
-    "repair:map:ps-chicago-216705",
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
+    "repair:map:ps-chicago-144096",
     "repair:map:ps-chicago-216720",
-    "repair:map:ps-chicago-216733",
-    "repair:map:ps-chicago-216735",
-    "repair:map:ps-chicago-46601",
-    "repair:map:ps-chicago-62546",
     "repair:map:ps-chicago-79619",
-    "repair:map:ps-chicago-79658",
-    "repair:map:ps-chicago-79667",
-    "repair:map:ps-chicago-79739",
     "repair:map:ps-chicago-79764",
-    "repair:map:ps-chicago-80401",
+    "repair:map:ps-chicago-83609",
     "repair:map:ps-chicago-83610"
    ]
   },
   {
    "budget": 2750,
    "repair_ids": [
-    "repair:map:ps-chicago-143902",
-    "repair:map:ps-chicago-144109",
-    "repair:map:ps-chicago-144217",
-    "repair:map:ps-chicago-216195",
-    "repair:map:ps-chicago-216246",
-    "repair:map:ps-chicago-216655",
-    "repair:map:ps-chicago-216656",
-    "repair:map:ps-chicago-216657",
-    "repair:map:ps-chicago-216664",
-    "repair:map:ps-chicago-216693",
-    "repair:map:ps-chicago-216705",
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
     "repair:map:ps-chicago-216720",
-    "repair:map:ps-chicago-216733",
-    "repair:map:ps-chicago-216735",
-    "repair:map:ps-chicago-46477",
-    "repair:map:ps-chicago-46478",
-    "repair:map:ps-chicago-46601",
-    "repair:map:ps-chicago-62546",
     "repair:map:ps-chicago-79619",
-    "repair:map:ps-chicago-79658",
     "repair:map:ps-chicago-79667",
-    "repair:map:ps-chicago-79739",
     "repair:map:ps-chicago-79764",
-    "repair:map:ps-chicago-80401",
+    "repair:map:ps-chicago-83609",
     "repair:map:ps-chicago-83610"
    ]
   },
   {
    "budget": 3000,
    "repair_ids": [
-    "repair:map:ps-chicago-143874",
-    "repair:map:ps-chicago-143884",
-    "repair:map:ps-chicago-143902",
-    "repair:map:ps-chicago-144109",
-    "repair:map:ps-chicago-144217",
-    "repair:map:ps-chicago-216195",
-    "repair:map:ps-chicago-216246",
-    "repair:map:ps-chicago-216655",
-    "repair:map:ps-chicago-216656",
-    "repair:map:ps-chicago-216657",
-    "repair:map:ps-chicago-216664",
-    "repair:map:ps-chicago-216693",
-    "repair:map:ps-chicago-216705",
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
+    "repair:map:ps-chicago-144096",
     "repair:map:ps-chicago-216720",
-    "repair:map:ps-chicago-216733",
-    "repair:map:ps-chicago-216735",
-    "repair:map:ps-chicago-46477",
-    "repair:map:ps-chicago-46478",
-    "repair:map:ps-chicago-46601",
-    "repair:map:ps-chicago-62546",
     "repair:map:ps-chicago-79619",
-    "repair:map:ps-chicago-79658",
     "repair:map:ps-chicago-79667",
-    "repair:map:ps-chicago-79739",
     "repair:map:ps-chicago-79764",
-    "repair:map:ps-chicago-80401",
+    "repair:map:ps-chicago-83609",
     "repair:map:ps-chicago-83610"
    ]
   },
   {
-   "budget": 7500,
+   "budget": 3250,
+   "repair_ids": [
+    "repair:map:ps-chicago-144096",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-46477",
+    "repair:map:ps-chicago-46478",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79667",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 3500,
+   "repair_ids": [
+    "repair:map:ps-chicago-144096",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-46477",
+    "repair:map:ps-chicago-46478",
+    "repair:map:ps-chicago-46601",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79667",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 4000,
+   "repair_ids": [
+    "repair:map:ps-chicago-143902",
+    "repair:map:ps-chicago-144096",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-46477",
+    "repair:map:ps-chicago-46478",
+    "repair:map:ps-chicago-46601",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79667",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 4500,
+   "repair_ids": [
+    "repair:map:ps-chicago-143902",
+    "repair:map:ps-chicago-144096",
+    "repair:map:ps-chicago-144217",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-46477",
+    "repair:map:ps-chicago-46478",
+    "repair:map:ps-chicago-46601",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79667",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 4750,
+   "repair_ids": [
+    "repair:map:ps-chicago-143902",
+    "repair:map:ps-chicago-144096",
+    "repair:map:ps-chicago-144217",
+    "repair:map:ps-chicago-216195",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-46477",
+    "repair:map:ps-chicago-46478",
+    "repair:map:ps-chicago-46601",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79667",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 5250,
+   "repair_ids": [
+    "repair:map:ps-chicago-143902",
+    "repair:map:ps-chicago-144096",
+    "repair:map:ps-chicago-144217",
+    "repair:map:ps-chicago-216195",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-46477",
+    "repair:map:ps-chicago-46478",
+    "repair:map:ps-chicago-46601",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79658",
+    "repair:map:ps-chicago-79667",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 5750,
+   "repair_ids": [
+    "repair:map:ps-chicago-143902",
+    "repair:map:ps-chicago-144096",
+    "repair:map:ps-chicago-144217",
+    "repair:map:ps-chicago-216195",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-46477",
+    "repair:map:ps-chicago-46478",
+    "repair:map:ps-chicago-46601",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79658",
+    "repair:map:ps-chicago-79667",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-80401",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 6500,
    "repair_ids": [
     "repair:map:ps-chicago-143874",
     "repair:map:ps-chicago-143884",
     "repair:map:ps-chicago-143902",
-    "repair:map:ps-chicago-144109",
+    "repair:map:ps-chicago-144096",
     "repair:map:ps-chicago-144217",
     "repair:map:ps-chicago-216195",
-    "repair:map:ps-chicago-216246",
-    "repair:map:ps-chicago-216655",
-    "repair:map:ps-chicago-216656",
-    "repair:map:ps-chicago-216657",
-    "repair:map:ps-chicago-216664",
-    "repair:map:ps-chicago-216693",
-    "repair:map:ps-chicago-216705",
-    "repair:map:ps-chicago-216707",
-    "repair:map:ps-chicago-216716",
     "repair:map:ps-chicago-216720",
-    "repair:map:ps-chicago-216733",
-    "repair:map:ps-chicago-216735",
     "repair:map:ps-chicago-46477",
     "repair:map:ps-chicago-46478",
     "repair:map:ps-chicago-46601",
-    "repair:map:ps-chicago-62546",
     "repair:map:ps-chicago-79619",
     "repair:map:ps-chicago-79658",
     "repair:map:ps-chicago-79667",
-    "repair:map:ps-chicago-79739",
     "repair:map:ps-chicago-79764",
     "repair:map:ps-chicago-80401",
-    "repair:map:ps-chicago-83610",
-    "repair:map:ps-chicago-85446"
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 8750,
+   "repair_ids": [
+    "repair:map:ps-chicago-216707",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 9000,
+   "repair_ids": [
+    "repair:map:ps-chicago-144096",
+    "repair:map:ps-chicago-216707",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 9250,
+   "repair_ids": [
+    "repair:map:ps-chicago-144096",
+    "repair:map:ps-chicago-216707",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79667",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 9500,
+   "repair_ids": [
+    "repair:map:ps-chicago-144096",
+    "repair:map:ps-chicago-216707",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-46477",
+    "repair:map:ps-chicago-46478",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79667",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
+   ]
+  },
+  {
+   "budget": 10000,
+   "repair_ids": [
+    "repair:map:ps-chicago-144096",
+    "repair:map:ps-chicago-216707",
+    "repair:map:ps-chicago-216720",
+    "repair:map:ps-chicago-46477",
+    "repair:map:ps-chicago-46478",
+    "repair:map:ps-chicago-46601",
+    "repair:map:ps-chicago-79619",
+    "repair:map:ps-chicago-79667",
+    "repair:map:ps-chicago-79764",
+    "repair:map:ps-chicago-83609",
+    "repair:map:ps-chicago-83610"
    ]
   }
  ]
