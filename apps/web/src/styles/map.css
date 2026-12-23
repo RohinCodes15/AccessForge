@@ -142,6 +142,27 @@ body {
   background: var(--beacon);
   color: var(--color-abyss);
 }
+.af-equity-score {
+  display: none;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  line-height: 1;
+}
+[data-color-by="equity"] .af-equity-score {
+  display: block;
+}
+.af-equity-score::before {
+  content: attr(data-score);
+}
+.af-beacon .af-equity-score {
+  position: absolute;
+  top: -8px;
+  left: -14px;
+  padding: 2px 4px;
+  border-radius: 9999px;
+  background: var(--color-abyss);
+  color: var(--color-ink);
+}
 .af-beacon-pin {
   position: relative;
   display: flex;
@@ -248,6 +269,7 @@ body {
 }
 .af-cluster-face {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   width: 100%;

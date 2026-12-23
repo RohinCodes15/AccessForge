@@ -210,6 +210,8 @@ const REPORTS = new URL("reports/", PUBLIC);
 rmSync(REPORTS, { recursive: true, force: true });
 mkdirSync(REPORTS, { recursive: true });
 for (const { entry } of cities) {
-  const report = new URL(`reports/${entry.slug}.pdf`, DATA);
-  if (existsSync(report)) copyFileSync(report, new URL(`${entry.slug}.pdf`, REPORTS));
+  for (const file of [`${entry.slug}.pdf`, `${entry.slug}.html`]) {
+    const report = new URL(`reports/${file}`, DATA);
+    if (existsSync(report)) copyFileSync(report, new URL(file, REPORTS));
+  }
 }

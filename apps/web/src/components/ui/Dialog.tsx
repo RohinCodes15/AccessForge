@@ -49,7 +49,7 @@ export function Dialog({
       className={`af-dialog m-auto max-h-[min(44rem,85dvh)] overflow-hidden rounded-panel border border-ink/12 bg-surface p-0 text-ink shadow-lift ${className}`}
     >
       <div className="flex max-h-[min(44rem,85dvh)] flex-col">
-        <header
+        <div
           className={
             isTitleHidden ? "sr-only" : "flex items-center justify-between gap-4 px-6 pt-5 pb-3"
           }
@@ -62,7 +62,7 @@ export function Dialog({
               <X aria-hidden="true" className="size-5" />
             </button>
           )}
-        </header>
+        </div>
         <div className="af-more min-h-0 overflow-y-auto">{children}</div>
       </div>
     </dialog>

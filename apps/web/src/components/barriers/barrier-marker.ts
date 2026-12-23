@@ -13,6 +13,16 @@ export const STEM_PX = 14;
 const DROP_STAGGER_MS = 45;
 const DROP_MAX_PINS = 16;
 
+/** The score in figures, shown while the map is coloured by equity: colour never stands alone. */
+export function equityScoreElement(score: number): HTMLSpanElement {
+  const element = document.createElement("span");
+  element.setAttribute("aria-hidden", "true");
+  element.className = "af-equity-score";
+  // Drawn from an attribute, so a group's count stays its only text.
+  element.dataset.score = score.toFixed(2);
+  return element;
+}
+
 export function createMarkerElement(barrier: Barrier, index: number): HTMLButtonElement {
   const button = document.createElement("button");
   button.type = "button";
@@ -39,6 +49,7 @@ export function createMarkerElement(barrier: Barrier, index: number): HTMLButton
   source.dataset.source = barrier.source;
   source.dataset.code = SOURCE_CODES[barrier.source];
   pin.append(drawingElement(BARRIER_DRAWINGS[barrier.type], "size-[1.375rem]"), symbol, source);
+  if (barrier.equityScore !== undefined) pin.append(equityScoreElement(barrier.equityScore));
   button.append(pin);
   return button;
 }

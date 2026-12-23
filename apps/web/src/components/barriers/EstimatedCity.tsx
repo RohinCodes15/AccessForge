@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { StatePanel } from "@/components/ui/StatePanel";
 import { toBarriers } from "@/lib/city-barriers";
@@ -68,6 +68,9 @@ export function EstimatedCity() {
 function EstimateMap({ estimate }: { readonly estimate: CityEstimate }) {
   const { name, rows, center } = estimate;
   const barriers = useMemo(() => toBarriers({ slug: "estimate", name }, rows), [name, rows]);
+  // The answer replaces what was on screen, so focus moves to its name and it is read out.
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => headingRef.current?.focus({ preventScroll: true }), []);
   return (
     <BarrierExplorer
       barriers={barriers}
@@ -75,7 +78,9 @@ function EstimateMap({ estimate }: { readonly estimate: CityEstimate }) {
       center={center}
       header={
         <>
-          <h1 className="af-stage-title">{name}</h1>
+          <h1 ref={headingRef} tabIndex={-1} className="af-stage-title">
+            {name}
+          </h1>
           <p className="mt-2">
             <Badge label="Estimate" tone="modeled" />
           </p>

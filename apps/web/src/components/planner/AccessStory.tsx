@@ -158,7 +158,7 @@ export function AccessStory() {
                 key={title}
                 aria-current={isCurrent ? "step" : undefined}
                 data-selected={isCurrent || undefined}
-                className="af-row px-4 py-3"
+                className="af-row px-4 py-3 -outline-offset-2 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-accent"
               >
                 <h3 className={`af-h3 ${isCurrent ? "text-accent" : ""}`}>
                   <button

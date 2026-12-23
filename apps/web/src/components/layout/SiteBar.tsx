@@ -196,7 +196,6 @@ function MoreMenu({
                     <li key={item.href}>
                       <Link
                         href={item.href}
-                        aria-label={item.label}
                         aria-current={isCurrentPath(pathname, item.href) ? "page" : undefined}
                         onClick={() => setIsOpen(false)}
                         className="af-menu-link"

@@ -318,7 +318,7 @@ def _build_content_stream(report: CityReport) -> bytes:
     # Footer disclaimer anchored at bottom margin
     foot_y = MARGIN + 18.0
     cmds.append(f"0.796 0.835 0.882 RG 0.6 w {MARGIN:.1f} {foot_y + 8:.1f} m {PAGE_WIDTH - MARGIN:.1f} {foot_y + 8:.1f} l S")
-    for idx, line in enumerate(_wrap_text(f"Notice: {report.disclaimer}", 118)[:2]):
+    for idx, line in enumerate(_wrap_text(f"Notice: {report.disclaimer}", 118)):
         cmds.append(
             _text_cmd(
                 MARGIN,

@@ -175,3 +175,10 @@ def test_every_cost_source_fits_on_the_page() -> None:
         pdf = render_pdf_report(report).decode("latin-1")
         printed = sum(pdf.count(f"([{tier}]") for tier in ("TYPICAL", "LOW", "HIGH"))
         assert printed == len(report.cost_sources), slug
+
+
+def test_the_whole_disclaimer_is_printed() -> None:
+    root = Path(__file__).resolve().parents[3]
+    report = build_city_report("chicago", repo_root=root, generated_date="2026-12-22")
+    pdf = render_pdf_report(report).decode("latin-1")
+    assert "guarantees." in pdf

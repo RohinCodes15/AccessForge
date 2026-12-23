@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pittsburgh, PA — One-Page Accessibility Repair Report</title>
+<style>
+  @page {
+    size: letter portrait;
+    margin: 0.4in;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px;
+    background: #f1f5f9;
+    color: #0f172a;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .page {
+    max-width: 7.7in;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 18px 20px;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    gap: 12px;
+  }
+  h1 { margin: 0; font-size: 18px; line-height: 1.2; }
+  .subtitle { margin: 2px 0 0; color: #334155; font-size: 10.5px; }
+  .badge {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #f59e0b;
+    border-radius: 999px;
+    padding: 1px 7px;
+    font-size: 9.5px;
+    font-weight: 600;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .actions { display: flex; gap: 8px; align-items: center; }
+  .print-btn {
+    background: #0f172a;
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .kpi {
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 6px 8px;
+    background: #f8fafc;
+  }
+  .kpi-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; }
+  .kpi-value { font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+  figure { margin: 0 0 10px; }
+  .map-svg { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 9.5px; color: #475569; margin-top: 3px; }
+  h2 { font-size: 12px; margin: 8px 0 5px; border-bottom: 1px solid #e2e8f0; padding-bottom: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 10px; }
+  th, td { border-bottom: 1px solid #e2e8f0; padding: 3.5px 5px; text-align: left; }
+  th { background: #f8fafc; font-weight: 700; color: #1e293b; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9px; color: #334155; }
+  td.strong { font-weight: 700; }
+  tfoot td { border-top: 1.5px solid #0f172a; border-bottom: none; font-weight: 700; background: #f8fafc; }
+  .sources { margin: 4px 0 0; padding-left: 16px; font-size: 9px; color: #334155; }
+  .sources li { margin-bottom: 2px; }
+  .sources a { color: #1d4ed8; text-decoration: none; }
+  .tier {
+    display: inline-block;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 8px;
+    color: #0f172a;
+    background: #e2e8f0;
+    border-radius: 3px;
+    padding: 0 4px;
+    margin-right: 3px;
+  }
+  .url { color: #64748b; word-break: break-all; }
+  .disclaimer {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid #cbd5e1;
+    font-size: 8.8px;
+    color: #475569;
+  }
+  @media print {
+    body { background: #ffffff; padding: 0; }
+    .page { border: none; border-radius: 0; padding: 0; max-width: none; }
+    .no-print { display: none !important; }
+    .page, figure, table, .sources { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="header">
+    <div>
+      <h1>Pittsburgh, PA <span class="badge">Modeled Estimate</span></h1>
+      <p class="subtitle">AccessForge AI &middot; One-Page Accessibility Repair Report &middot; Generated 2026-12-22</p>
+    </div>
+    <div class="actions no-print">
+      <button type="button" class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+  </header>
+
+  <section class="kpis" aria-label="Modeled summary metrics">
+    <div class="kpi">
+      <div class="kpi-label">Top Repairs</div>
+      <div class="kpi-value">2</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total Modeled Cost</div>
+      <div class="kpi-value">$7,783</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Low–High Range</div>
+      <div class="kpi-value">$4,578–$9,408</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Mapped Barriers</div>
+      <div class="kpi-value">739</div>
+    </div>
+  </section>
+
+  <figure>
+    <svg class="map-svg" viewBox="0 0 680 215" role="img" aria-label="Map snapshot of Pittsburgh, PA showing 2 top modeled repairs and surrounding street network">
+<rect x="0" y="0" width="680" height="215" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M286.6 112.8 L286.8 120.0 M286.8 120.0 L290.2 231.2 M360.3 253.2 L361.3 250.1 L362.7 238.9 L362.0 231.9 L361.3 224.3 L362.0 219.4 L362.7 212.4 L362.0 206.1 L362.5 196.8 L366.9 194.3 L373.8 190.3 M186.4 129.6 L180.0 130.1 M422.6 250.3 L407.2 110.0 M405.7 257.8 L407.8 256.9 L408.2 240.4 L402.0 175.5 L400.6 161.7 L397.8 133.9 L397.4 129.4 L395.5 111.3 M395.5 111.3 L393.1 109.9 L391.3 110.0 M391.3 110.0 L286.8 120.0 M286.8 120.0 L239.3 124.6 L217.3 126.7 L210.2 127.4 M210.2 127.4 L201.0 128.2 M201.0 128.2 L186.4 129.6 M168.9 116.0 L220.1 111.4 M220.1 111.4 L228.6 110.6 M228.6 110.6 L259.1 107.6 L266.0 107.0 M266.0 107.0 L269.0 106.7 L300.2 103.7 L339.0 100.0 M339.0 100.0 L342.3 99.6 L389.9 95.2 M240.3 188.7 L240.6 206.6 M232.2 141.4 L218.4 141.7 M192.2 142.0 L196.3 141.9 M196.3 141.9 L203.2 141.8 M217.8 95.4 L219.4 97.8 M219.4 97.8 L221.6 100.9 M221.6 100.9 L228.6 110.6 M221.6 100.9 L220.1 111.4 M201.0 128.2 L202.8 132.7 L202.3 134.0 L202.0 136.2 L202.1 137.7 L202.7 138.5 L203.3 139.0 L203.2 141.8 M203.2 141.8 L204.3 142.9 L208.6 142.8 L218.4 142.6 L218.4 141.7 M218.4 141.7 L218.1 136.6 L210.5 136.7 L210.2 127.4 M210.2 127.4 L201.0 128.2 M389.9 95.2 L390.5 103.0 L391.3 110.0 M395.5 111.3 L401.4 110.8 L407.2 110.0 M389.9 95.2 L389.9 94.1 L386.4 57.0 L386.3 55.8 M386.3 55.8 L381.9 6.4 L379.6 -14.4 L377.8 -32.2 L374.9 -65.8 L371.7 -85.6 L370.8 -91.2 L367.6 -113.9 L365.7 -126.7 L364.4 -135.8 L362.0 -151.0 L360.1 -164.3 L356.5 -196.3 L348.2 -257.5 L347.2 -259.1 M198.8 -217.6 L199.0 -216.2 L227.3 -131.3 L261.7 -28.4 L262.6 0.8 L263.2 20.2 L264.7 67.6 L264.8 70.3 L264.9 73.3 L265.9 105.1 L266.0 107.0 M524.7 82.3 L407.4 93.4 L405.0 93.0 M405.0 93.0 L402.6 90.9 L393.1 -5.4 L387.6 -61.4 L387.9 -62.9 M407.2 110.0 L408.9 108.8 L487.9 101.0 L502.9 99.5 L562.2 93.6 L572.7 92.6 M389.9 95.2 L397.0 94.1 L405.0 93.0 M407.2 110.0 L406.1 101.6 L405.0 93.0 M339.0 100.0 L338.8 97.6 L336.2 64.7 L347.4 63.7 L347.1 59.7 L379.0 56.5 L386.3 55.8 M373.8 190.3 L386.4 183.1 L397.3 176.4 L400.7 178.5 M400.7 178.5 L399.6 187.3 L398.9 195.7 L398.5 204.4 L398.4 217.4 L398.7 228.8 L399.6 240.3 L405.7 257.8" fill="none" stroke="#cbd5e1" stroke-width="1.0" stroke-linecap="round"/>
+<g aria-hidden="true"><circle cx="401.0" cy="80.8" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="401.5" cy="89.3" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="428.1" cy="106.1" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="185.1" cy="130.2" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="190.9" cy="129.9" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="196.3" cy="129.4" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="221.4" cy="126.2" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="220.1" cy="113.3" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="250.9" cy="124.5" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="251.9" cy="108.9" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="265.6" cy="106.8" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="267.3" cy="120.8" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="275.8" cy="106.0" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="278.2" cy="120.3" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="290.5" cy="105.6" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="295.9" cy="118.5" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="330.9" cy="115.5" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="290.9" cy="124.8" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="284.6" cy="130.2" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="284.9" cy="148.8" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="284.1" cy="141.5" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="291.3" cy="143.6" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="290.6" cy="157.1" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="285.5" cy="155.7" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="285.5" cy="160.9" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="285.2" cy="166.6" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="285.3" cy="177.4" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="285.8" cy="185.6" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="285.5" cy="195.1" r="1.7" fill="#94a3b8" fill-opacity="0.55"/></g>
+<g aria-hidden="true"><polygon points="392.8,106.7 396.6,110.5 392.8,114.3 389.0,110.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="0.9"/><polygon points="407.4,90.8 411.2,94.6 407.4,98.4 403.6,94.6" fill="#1d4ed8" stroke="#ffffff" stroke-width="0.9"/><polygon points="196.2,126.0 200.0,129.8 196.2,133.6 192.4,129.8" fill="#1d4ed8" stroke="#ffffff" stroke-width="0.9"/></g>
+<g><circle cx="251.9" cy="108.9" r="8.5" fill="#b91c1c" stroke="#ffffff" stroke-width="1.5"/><text x="251.9" y="111.9" text-anchor="middle" font-size="8.5" font-weight="700" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif">1</text></g>
+<g><circle cx="428.1" cy="106.1" r="8.5" fill="#b91c1c" stroke="#ffffff" stroke-width="1.5"/><text x="428.1" y="109.1" text-anchor="middle" font-size="8.5" font-weight="700" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif">2</text></g>
+<g><rect x="10.0" y="187.0" width="91.9" height="18" rx="3" fill="#ffffff" fill-opacity="0.9" stroke="#cbd5e1" stroke-width="0.7"/><line x1="14.0" y1="198.0" x2="61.9" y2="198.0" stroke="#0f172a" stroke-width="2"/><text x="66.9" y="201.0" font-size="8.5" fill="#0f172a" font-family="system-ui, -apple-system, sans-serif">50 m</text></g>
+<g><rect x="434" y="187" width="236" height="20" rx="3" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="0.7"/><circle cx="445" cy="197" r="4.5" fill="#b91c1c"/><text x="453" y="200" font-size="8.5" fill="#0f172a">Top repair</text><rect x="506" y="193.5" width="7" height="7" fill="#0f766e"/><text x="517" y="200" font-size="8.5" fill="#0f172a">Clinic</text><polygon points="553,193 557,197 553,201 549,197" fill="#1d4ed8"/><text x="561" y="200" font-size="8.5" fill="#0f172a">Transit</text><circle cx="602" cy="197" r="2.2" fill="#94a3b8"/><text x="608" y="200" font-size="8.5" fill="#0f172a">Other barrier</text></g>
+</svg>
+    <figcaption>Focus-area street network snapshot. Numbered markers match the prioritized repair table below.</figcaption>
+  </figure>
+
+  <section aria-label="Top modeled repairs">
+    <h2>Top Modeled Repairs</h2>
+    <table>
+      <thead>
+        <tr>
+          <th class="num">#</th>
+          <th>Repair Type</th>
+          <th>Barrier</th>
+          <th class="num">Sev.</th>
+          <th>Coordinates (Lat, Lon)</th>
+          <th class="num">Typical Cost</th>
+          <th class="num">Low–High Range</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">#1</td><td>Utility Pole Relocation</td><td>Sidewalk obstruction</td><td class="num">3</td><td class="mono">40.44736, -79.94426</td><td class="num strong">$6,375</td><td class="num">$3,750–$8,000</td></tr><tr><td class="num">#2</td><td>Sidewalk Rebuild at a Fixed Object</td><td>Sidewalk obstruction</td><td class="num">3</td><td class="mono">40.44739, -79.94209</td><td class="num strong">$1,408</td><td class="num">$828–$1,408</td></tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Total Modeled Cost (2 repairs)</td>
+          <td class="num">$7,783</td>
+          <td class="num">$4,578–$9,408</td>
+        </tr>
+      </tfoot>
+    </table>
+  </section>
+
+  <section aria-label="Public cost sources">
+    <h2>Verified Public Cost Sources</h2>
+    <ul class="sources">
+      <li><span class="tier">typical</span> <a href="https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/oscco_ada_transitionplan_prow_oct2021.pdf">Osceola County, FL — ADA Transition Plan for the Public Right-of-Way (2021), p. 18: $6,375 each</a> <span class="url">(https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/oscco_ada_transitionplan_prow_oct2021.pdf)</span></li><li><span class="tier">low</span> <a href="https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/oscco_ada_transitionplan_prow_oct2021.pdf">Osceola County, FL — ADA Transition Plan for the Public Right-of-Way (2021), p. 18: $3,750 before multipliers</a> <span class="url">(https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/oscco_ada_transitionplan_prow_oct2021.pdf)</span></li><li><span class="tier">high</span> <a href="https://hapeville.org/DocumentCenter/View/1612/ADA-Transition-Plan?bidId=">City of Hapeville, GA — ADA Transition Plan (2012), p. 14: $8,000 per pole</a> <span class="url">(https://hapeville.org/DocumentCenter/View/1612/ADA-Transition-Plan?bidId=)</span></li><li><span class="tier">typical</span> <a href="https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/oscco_ada_transitionplan_prow_oct2021.pdf">Osceola County, FL — ADA Transition Plan for the Public Right-of-Way (2021), p. 19: $1,408 each</a> <span class="url">(https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/oscco_ada_transitionplan_prow_oct2021.pdf)</span></li><li><span class="tier">low</span> <a href="https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/oscco_ada_transitionplan_prow_oct2021.pdf">Osceola County, FL — ADA Transition Plan for the Public Right-of-Way (2021), p. 19: $828 before multipliers</a> <span class="url">(https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/oscco_ada_transitionplan_prow_oct2021.pdf)</span></li><li><span class="tier">high</span> <a href="https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/oscco_ada_transitionplan_prow_oct2021.pdf">Osceola County, FL — ADA Transition Plan for the Public Right-of-Way (2021), p. 19: $1,408 each</a> <span class="url">(https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/oscco_ada_transitionplan_prow_oct2021.pdf)</span></li>
+    </ul>
+  </section>
+
+  <footer class="disclaimer">
+    <strong>Notice:</strong> Modeled planning estimate only. Repair priorities and USD costs are derived from public municipal unit-cost benchmarks and mapped barrier data; they are not official inspections, ADA compliance determinations, or safe-route guarantees.
+  </footer>
+</main>
+</body>
+</html>

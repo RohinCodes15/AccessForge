@@ -88,13 +88,19 @@ function ReportLink({ dataset }: { readonly dataset: Plan["dataset"] }) {
   if (!dataset.startsWith("city:")) return null;
   return (
     <div>
-      <a
-        className="af-button-secondary"
-        href={`/reports/${dataset.slice("city:".length)}.pdf`}
-        download
-      >
-        Download report
-      </a>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <a
+          className="af-button-secondary"
+          href={`/reports/${dataset.slice("city:".length)}.pdf`}
+          download
+        >
+          Download report
+        </a>
+        {/* The PDF carries no tags for screen readers; the same report as a web page does. */}
+        <a className="af-link text-small" href={`/reports/${dataset.slice("city:".length)}.html`}>
+          Read it as a web page
+        </a>
+      </div>
       <p className="mt-2 text-caption text-muted">
         PDF of the $10,000 plan that favors clinics, transit and schools.
       </p>

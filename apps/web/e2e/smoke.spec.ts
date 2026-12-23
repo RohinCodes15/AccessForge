@@ -96,14 +96,15 @@ test.describe("desktop navigation", () => {
         await page.getByRole("banner").getByRole("link", { name: item.label }).click();
       } else {
         if (!item.isInBar) await openMore();
-        await nav.getByRole("link", { name: item.label, exact: true }).click();
+        // A menu entry is named by its title and then its description.
+        await nav.getByRole("link", { name: new RegExp(`^${item.label}`) }).click();
       }
 
       await expect(page).toHaveURL(item.href);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(item.heading ?? item.label);
       if (item.href !== REPORT_HREF && !item.isInBar) await openMore();
       const current = page.getByRole("banner").locator('[aria-current="page"]');
-      await expect(current).toHaveAccessibleName(item.label);
+      await expect(current).toHaveAccessibleName(new RegExp(`^${item.label}`));
     }
   });
 

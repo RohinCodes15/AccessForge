@@ -1,7 +1,7 @@
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import type { LngLat } from "@/lib/barriers";
 import { equityLevel } from "@/lib/equity";
-import { STEM_PX } from "./barrier-marker";
+import { STEM_PX, equityScoreElement } from "./barrier-marker";
 import { SPREAD_ZOOM, isGroupingAt, layoutMarkers, type MarkerGroup } from "./marker-layout";
 
 // Keeps the map's markers and clusters matched to the view. When a cluster breaks up, its markers
@@ -34,15 +34,28 @@ function meanLocation(locations: readonly LngLat[]): LngLat {
   return { lng: mean((point) => point.lng), lat: mean((point) => point.lat) };
 }
 
-function createClusterElement(count: number, onOpen: () => void): HTMLButtonElement {
+function createClusterElement(
+  count: number,
+  equityScore: number | null,
+  onOpen: () => void,
+): HTMLButtonElement {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "af-cluster";
-  button.setAttribute("aria-label", `${count} barriers close together. Zoom in to show each one.`);
+  const equity =
+    equityScore === null ? "" : ` Average modeled equity score: ${equityScore.toFixed(2)}.`;
+  button.setAttribute(
+    "aria-label",
+    `${count} barriers close together. Zoom in to show each one.${equity}`,
+  );
   button.addEventListener("click", onOpen);
   const face = document.createElement("span");
   face.className = "af-cluster-face";
   face.textContent = String(count);
+  if (equityScore !== null) {
+    button.dataset.equity = String(equityLevel(equityScore));
+    face.append(equityScoreElement(equityScore));
+  }
   button.append(face);
   return button;
 }
@@ -150,14 +163,68 @@ export function createMarkerArranger({
     ];
   }
 
-  /** The step of the members' mean equity score; nothing where none has a score. */
-  function meanEquityLevel(ids: readonly string[]): number | null {
+  /** The members' mean equity score; nothing where none has a score. */
+  function meanEquityScore(ids: readonly string[]): number | null {
     const scores = ids.flatMap((id) => {
       const score = markers.get(id)?.getElement().dataset.equityScore;
       return score === undefined ? [] : [Number(score)];
     });
     if (!scores.length) return null;
-    return equityLevel(scores.reduce((sum, score) => sum + score, 0) / scores.length);
+    return scores.reduce((sum, score) => sum + score, 0) / scores.length;
+  }
+
+  /** A marker reached with the keyboard outside the visible map is brought into it. */
+  function reveal(element: HTMLElement, at: LngLat): void {
+    const container = map.getContainer();
+    // The browser scrolls a clipped box to show what has focus, which would skew the map.
+    container.scrollTo?.(0, 0);
+    const { x, y } = map.project([at.lng, at.lat]);
+    const { top = 0, right = 0, bottom = 0, left = 0 } = map.getPadding?.() ?? {};
+    const isInside =
+      x >= left &&
+      x <= container.clientWidth - right &&
+      y >= top &&
+      y <= container.clientHeight - bottom;
+    if (!isInside && element === document.activeElement)
+      map.easeTo({ center: [at.lng, at.lat], animate: isAnimated });
+  }
+
+  const listeners = [...markers].flatMap(([id, marker]) => {
+    const at = locations.get(id);
+    if (!at) return [];
+    const element = marker.getElement();
+    const onFocus = () => reveal(element, at);
+    element.addEventListener("focus", onFocus);
+    return [() => element.removeEventListener("focus", onFocus)];
+  });
+
+  /**
+   * Tab follows the order of the page, and MapLibre appends whatever is put back on the map. This
+   * puts markers and groups in the list's order again, moving everything except the focused one.
+   */
+  function restoreTabOrder(): void {
+    const rank = new Map([...locations.keys()].map((id, index) => [id, index]));
+    const placed = [
+      ...[...clusters.values()].map((cluster) => ({
+        element: cluster.marker.getElement(),
+        first: Math.min(...cluster.ids.map((id) => rank.get(id) ?? 0)),
+      })),
+      ...[...markers].map(([id, marker]) => ({
+        element: marker.getElement(),
+        first: rank.get(id) ?? 0,
+      })),
+    ]
+      .filter(({ element }) => element.isConnected)
+      .sort((a, b) => a.first - b.first)
+      .map(({ element }) => element);
+    const focused = placed.indexOf(document.activeElement as HTMLElement);
+    const pivot = Math.max(0, focused);
+    for (let index = pivot - 1; index >= 0; index -= 1)
+      if (placed[index]!.nextElementSibling !== placed[index + 1])
+        placed[index + 1]!.before(placed[index]!);
+    for (let index = pivot + 1; index < placed.length; index += 1)
+      if (placed[index - 1]!.nextElementSibling !== placed[index])
+        placed[index - 1]!.after(placed[index]!);
   }
 
   function placeCluster({ ids, offset }: MarkerGroup): readonly [string, Cluster] {
@@ -169,9 +236,10 @@ export function createMarkerArranger({
       kept.marker.setOffset(lifted(offset));
       return [key, { ...kept, offset }];
     }
-    const element = createClusterElement(ids.length, () => openCluster(map, places, isAnimated));
-    const level = meanEquityLevel(ids);
-    if (level) element.dataset.equity = String(level);
+    const element = createClusterElement(ids.length, meanEquityScore(ids), () =>
+      openCluster(map, places, isAnimated),
+    );
+    element.addEventListener("focus", () => reveal(element, at));
     const marker = new MarkerClass({ element, offset: lifted(offset) })
       .setLngLat([at.lng, at.lat])
       .addTo(map);
@@ -196,6 +264,9 @@ export function createMarkerArranger({
   }
 
   function arrange(groups: readonly MarkerGroup[]): void {
+    const focusedCluster = [...clusters.values()].find(
+      (cluster) => cluster.marker.getElement() === document.activeElement,
+    );
     const next = new Map(groups.filter(({ ids }) => ids.length > 1).map(placeCluster));
     const singles = groups.filter(({ ids }) => ids.length === 1);
     singles.forEach(placeSingle);
@@ -214,6 +285,13 @@ export function createMarkerArranger({
       .map(({ ids }) => keyOf(ids))
       .sort()
       .join("/");
+    restoreTabOrder();
+    // A focused group that was regrouped hands its focus to whatever now holds its first barrier.
+    if (focusedCluster && !focusedCluster.marker.getElement().isConnected) {
+      const [first] = focusedCluster.ids;
+      const successor = clusterOf.get(first!)?.marker ?? markers.get(first!);
+      successor?.getElement().focus({ preventScroll: true });
+    }
   }
 
   return {
@@ -234,6 +312,7 @@ export function createMarkerArranger({
       arrange(currentGroups());
     },
     dispose(): void {
+      listeners.forEach((stop) => stop());
       clusters.forEach(({ marker }) => marker.remove());
       clusters = new Map();
       clusterOf = new Map();
