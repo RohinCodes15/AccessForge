@@ -52,6 +52,16 @@ def bundled_choice(slug: str, budget: float, equity_weighting: bool) -> tuple[st
     return tuple(affordable[-1]) if affordable else ()
 
 
+def _city_metadata(path: Path, name: str) -> list[Any] | None:
+    metadata = path.parent / "metadata" / f"{name}.json"
+    if metadata.is_file():
+        rows: list[Any] | None = json.loads(metadata.read_text(encoding="utf-8"))[
+            "cities"
+        ].get(path.stem)
+        return rows
+    return None
+
+
 def _read_network(path: Path, slug: str) -> PilotNetwork:
     data = json.loads(path.read_text(encoding="utf-8"))
     if (
@@ -85,6 +95,21 @@ def _read_network(path: Path, slug: str) -> PilotNetwork:
     )
     prices = tuple(price_repair(barrier) for barrier in kerbs)
     destinations = data["destinations"]
+    known_clinics = _city_metadata(path, "clinic_ids")
+    clinic_ids = frozenset(
+        d["id"]
+        for d in destinations
+        if d.get("clinic", d["id"] in (known_clinics or ()))
+    )
+    population = _city_metadata(path, "population_origins")
+    impact_origins = (
+        tuple(
+            Origin(row["id"], row["node"], row["population"], "all")
+            for row in population
+        )
+        if population is not None
+        else None
+    )
     instance = ProblemInstance(
         edges=edges,
         barriers=kerbs + steps,
@@ -114,4 +139,6 @@ def _read_network(path: Path, slug: str) -> PilotNetwork:
         frozenset(data["priority_repair_ids"]),
         {price.repair.id: price.sources for price in prices},
         bundled=True,
+        clinic_ids=clinic_ids,
+        impact_origins=impact_origins,
     )

@@ -82,6 +82,9 @@ def _build_snapshot(
             PILOT_TIME_LIMIT_S,
             pilot.destination_names,
             cost_sources=pilot.cost_sources,
+            clinic_ids=pilot.clinic_ids,
+            population_available=not pilot.bundled,
+            impact_origins=pilot.impact_origins,
             chosen=() if pilot.bundled else None,
         ).model_copy(update={"barriers_as_of": barriers_as_of})
         for budget in budgets
@@ -98,6 +101,9 @@ def _build_snapshot(
                     pilot.destination_names,
                     priority_repair_ids=pilot.priority_repair_ids,
                     cost_sources=pilot.cost_sources,
+                    clinic_ids=pilot.clinic_ids,
+                    population_available=not pilot.bundled,
+                    impact_origins=pilot.impact_origins,
                 ).model_copy(update={"barriers_as_of": barriers_as_of})
                 for budget in budgets
                 if budget > 0
@@ -285,6 +291,9 @@ def pilot_plan(
             if equity_weighting
             else frozenset(),
             cost_sources=pilot.cost_sources,
+            clinic_ids=pilot.clinic_ids,
+            population_available=not pilot.bundled,
+            impact_origins=pilot.impact_origins,
             chosen=bundled_choice(_slug(dataset), budget, equity_weighting)
             if pilot.bundled
             else None,

@@ -60,6 +60,7 @@ def export_network(
                 {
                     "id": dest.osm_ref,
                     "category": dest.category,
+                    "clinic": dest.category == "healthcare" and dest.equity_anchor,
                     "coordinates": [dest.lon, dest.lat],
                     "name": dest.name,
                     "node": str(node),

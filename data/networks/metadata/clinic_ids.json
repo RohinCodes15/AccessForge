@@ -1,0 +1,64 @@
+{
+  "source": "OpenStreetMap",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "license": "ODbL-1.0",
+  "retrieved_on": "2026-12-22",
+  "selection": "Bundled destination IDs tagged amenity=clinic or healthcare=clinic.",
+  "cities": {
+    "paterson": [
+      "node/3827424938",
+      "way/352337585",
+      "way/379489879"
+    ],
+    "dc": [
+      "node/12563240165"
+    ],
+    "st-louis": [
+      "node/358086771",
+      "way/303553444",
+      "way/483560691",
+      "way/559564995",
+      "way/617097752"
+    ],
+    "seattle": [
+      "node/10183379656",
+      "node/2404244874",
+      "node/3428135285",
+      "node/9815565782"
+    ],
+    "chicago": [
+      "node/11015056857",
+      "node/13766048806",
+      "node/13766075842",
+      "node/13771767143",
+      "node/9695680555",
+      "way/1038930007",
+      "way/209810273",
+      "way/209810628",
+      "way/319925280",
+      "way/509302088",
+      "way/747424616"
+    ],
+    "columbus": [
+      "way/1330052826"
+    ],
+    "fremont": [
+      "node/13594203523",
+      "node/13594203524",
+      "node/13594203525",
+      "node/14057340347",
+      "node/14090587435",
+      "node/14090587443",
+      "node/2509820301",
+      "node/3676718592"
+    ],
+    "teaneck": [],
+    "pittsburgh": [
+      "node/11049997638",
+      "node/11057760337",
+      "node/11062720391",
+      "node/3197308473",
+      "way/166903181"
+    ]
+  }
+}
