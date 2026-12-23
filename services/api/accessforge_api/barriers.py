@@ -8,6 +8,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 
+from .city_estimates import CityEstimateCache, EstimateBusy, normalize_city
 from .responses import Envelope
 from .schemas import BarrierType, FrozenInput
 
@@ -61,6 +62,7 @@ class CityBarriers(FrozenInput):
     sources: tuple[SourceAttribution, ...]
     total: int
     note: str
+    estimate: bool = False
 
 
 @dataclass(frozen=True)
@@ -389,6 +391,59 @@ def load_city_barriers(slug: str, barriers_dir: Path) -> CityBarriers:
     )
 
 
+_city_estimates = CityEstimateCache()
+
+
+@router.get("/estimate", response_model=Envelope[CityBarriers])
+def get_city_barrier_estimate(
+    response: Response,
+    city: Annotated[str, Query(min_length=1, max_length=120)],
+    source: Annotated[str | None, Query(min_length=1, max_length=64)] = None,
+    barrier_type: BarrierType | None = None,
+    limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = DEFAULT_LIMIT,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> Envelope[CityBarriers]:
+    """Estimate barriers in a 2 km square around the US city's mapped center."""
+    key = normalize_city(city)
+    if not key.partition(",")[0]:
+        raise HTTPException(422, detail="Enter a US city name.")
+    try:
+        estimate = _city_estimates.get(key)
+    except EstimateBusy as exc:
+        raise HTTPException(
+            429, detail="City lookup is busy.", headers={"Retry-After": "1"}
+        ) from exc
+    except (OSError, RuntimeError, ValueError, KeyError, TypeError) as exc:
+        raise HTTPException(
+            503, detail="OpenStreetMap lookup is temporarily unavailable."
+        ) from exc
+    if estimate is None:
+        raise HTTPException(404, detail="US city not found.")
+    attribution = SOURCE_CATALOG["osm_inferred"]
+    barriers = tuple(
+        barrier
+        for index, item in enumerate(estimate.barriers)
+        if (barrier := _parse_barrier(item.to_dict(), attribution.source, index))
+        is not None
+    )
+    return _barrier_page(
+        CityBarriers(
+            city=estimate.slug,
+            city_name=estimate.name,
+            barriers=barriers,
+            sources=(attribution,),
+            total=len(barriers),
+            estimate=True,
+            note="Estimated from OpenStreetMap tags within a 2 km square of the city center.",
+        ),
+        response,
+        source,
+        barrier_type,
+        limit,
+        offset,
+    )
+
+
 @router.get("/{slug}/barriers", response_model=Envelope[CityBarriers])
 def get_city_barriers(
     slug: str,
@@ -400,6 +455,17 @@ def get_city_barriers(
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> Envelope[CityBarriers]:
     city_data = load_city_barriers(slug, _barriers_dir(request))
+    return _barrier_page(city_data, response, source, barrier_type, limit, offset)
+
+
+def _barrier_page(
+    city_data: CityBarriers,
+    response: Response,
+    source: str | None,
+    barrier_type: BarrierType | None,
+    limit: int,
+    offset: int,
+) -> Envelope[CityBarriers]:
     filtered = city_data.barriers
     if source is not None:
         normalized_source = source.strip().lower()
@@ -417,6 +483,7 @@ def get_city_barriers(
             sources=city_data.sources,
             total=total,
             note=city_data.note,
+            estimate=city_data.estimate,
         ),
         meta={
             "total": total,

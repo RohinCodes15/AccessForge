@@ -147,7 +147,7 @@ class TestOsmBarrierFallback(unittest.TestCase):
             '"sidewalk"="no"',
             '"wheelchair"="no"',
             '"surface"~',
-            "out center tags;",
+            "out body center;",
         ):
             self.assertIn(token, query)
 
