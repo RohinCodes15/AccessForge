@@ -41,6 +41,7 @@ def test_only_documented_routes_exist() -> None:
     app = application()
     assert set(app.openapi()["paths"]) == {
         "/cities/{slug}/barriers",
+        "/cities/estimate",
         "/feedback",
         "/health/live",
         "/health/ready",
