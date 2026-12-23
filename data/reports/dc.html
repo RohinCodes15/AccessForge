@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Washington, DC — One-Page Accessibility Repair Report</title>
+<style>
+  @page {
+    size: letter portrait;
+    margin: 0.4in;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px;
+    background: #f1f5f9;
+    color: #0f172a;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .page {
+    max-width: 7.7in;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 18px 20px;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    gap: 12px;
+  }
+  h1 { margin: 0; font-size: 18px; line-height: 1.2; }
+  .subtitle { margin: 2px 0 0; color: #334155; font-size: 10.5px; }
+  .badge {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #f59e0b;
+    border-radius: 999px;
+    padding: 1px 7px;
+    font-size: 9.5px;
+    font-weight: 600;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .actions { display: flex; gap: 8px; align-items: center; }
+  .print-btn {
+    background: #0f172a;
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .kpi {
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 6px 8px;
+    background: #f8fafc;
+  }
+  .kpi-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; }
+  .kpi-value { font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+  figure { margin: 0 0 10px; }
+  .map-svg { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 9.5px; color: #475569; margin-top: 3px; }
+  h2 { font-size: 12px; margin: 8px 0 5px; border-bottom: 1px solid #e2e8f0; padding-bottom: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 10px; }
+  th, td { border-bottom: 1px solid #e2e8f0; padding: 3.5px 5px; text-align: left; }
+  th { background: #f8fafc; font-weight: 700; color: #1e293b; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9px; color: #334155; }
+  td.strong { font-weight: 700; }
+  tfoot td { border-top: 1.5px solid #0f172a; border-bottom: none; font-weight: 700; background: #f8fafc; }
+  .sources { margin: 4px 0 0; padding-left: 16px; font-size: 9px; color: #334155; }
+  .sources li { margin-bottom: 2px; }
+  .sources a { color: #1d4ed8; text-decoration: none; }
+  .tier {
+    display: inline-block;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 8px;
+    color: #0f172a;
+    background: #e2e8f0;
+    border-radius: 3px;
+    padding: 0 4px;
+    margin-right: 3px;
+  }
+  .url { color: #64748b; word-break: break-all; }
+  .disclaimer {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid #cbd5e1;
+    font-size: 8.8px;
+    color: #475569;
+  }
+  @media print {
+    body { background: #ffffff; padding: 0; }
+    .page { border: none; border-radius: 0; padding: 0; max-width: none; }
+    .no-print { display: none !important; }
+    .page, figure, table, .sources { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="header">
+    <div>
+      <h1>Washington, DC <span class="badge">Modeled Estimate</span></h1>
+      <p class="subtitle">AccessForge AI &middot; One-Page Accessibility Repair Report &middot; Generated 2026-12-22</p>
+    </div>
+    <div class="actions no-print">
+      <button type="button" class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+  </header>
+
+  <section class="kpis" aria-label="Modeled summary metrics">
+    <div class="kpi">
+      <div class="kpi-label">Top Repairs</div>
+      <div class="kpi-value">2</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total Modeled Cost</div>
+      <div class="kpi-value">$5,844</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Low–High Range</div>
+      <div class="kpi-value">$3,028–$26,408</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Mapped Barriers</div>
+      <div class="kpi-value">160</div>
+    </div>
+  </section>
+
+  <figure>
+    <svg class="map-svg" viewBox="0 0 680 215" role="img" aria-label="Map snapshot of Washington, DC showing 2 top modeled repairs and surrounding street network">
+<rect x="0" y="0" width="680" height="215" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M336.9 166.9 L330.6 153.2 M330.6 153.2 L329.2 150.2 M340.2 175.0 L336.9 166.9 M466.6 19.8 L437.4 19.6 L344.2 19.5 M336.9 20.6 L336.9 23.6 L336.8 26.8 M314.3 146.6 L307.9 132.3 L294.7 103.0 L285.9 84.1 L284.4 81.0 M301.1 44.0 L307.5 46.9 L309.0 47.5 L311.3 48.6 L335.5 59.4 M344.4 27.8 L377.3 27.7 L399.3 27.6 L427.2 27.5 L466.8 27.4 M306.6 27.7 L337.0 27.8 M305.2 34.9 L304.3 33.4 L304.2 31.3 L305.1 28.8 L306.6 27.7 M466.6 106.6 L463.0 104.9 L461.1 103.9 L451.9 100.0 L450.5 99.4 L449.2 98.7 L444.6 96.6 L443.4 96.0 L442.0 95.4 L434.0 91.9 L432.3 91.2 L425.8 88.3 L401.5 77.7 L393.1 74.2 L383.1 69.3 L381.6 68.5 L379.5 67.5 L373.8 65.3 L372.6 64.6 L363.6 60.3 L362.1 59.6 L359.0 58.4 L355.5 57.0 L354.5 56.5 L349.5 54.1 L344.1 52.1 M294.3 -3.9 L295.3 0.1 L299.4 7.1 L302.3 15.1 L304.2 18.6 L306.5 19.6 M337.0 19.3 L337.5 3.6 L337.5 2.6 L337.4 -0.2 L337.2 -9.6 L337.2 -10.5 L337.3 -12.7 L337.2 -24.5 L337.2 -25.8 L337.1 -29.5 L337.2 -39.8 L337.2 -50.6 M335.4 152.7 L335.2 151.8 M333.6 189.0 L328.7 177.7 M344.5 154.0 L344.5 154.6 M344.5 154.6 L344.6 173.4 L350.3 186.6 M350.3 186.6 L362.6 214.4 L367.4 225.0 M289.9 54.1 L302.8 79.9 L310.8 98.1 L332.1 146.3 M317.2 153.8 L317.1 152.9 M271.6 146.5 L312.1 146.6 L314.3 146.6 M335.3 194.2 L335.2 193.9 M348.5 187.7 L350.3 186.6 M344.8 206.2 L345.5 202.6 L346.6 196.9 L347.4 192.1 L348.5 187.7 M335.7 198.1 L335.3 194.2 M335.2 193.9 L334.5 191.6 L333.9 189.6 M333.9 189.6 L333.6 189.0 M335.3 194.2 L314.6 194.4 L271.4 194.6 M333.6 189.0 L311.0 188.9 L292.5 188.9 L271.3 188.8 M335.2 151.8 L334.5 150.1 L333.6 147.9 M333.6 147.9 L333.0 146.2 M317.1 152.9 L315.9 150.6 L314.4 147.8 M318.3 154.5 L319.5 154.3 M328.7 177.7 L318.3 154.5 M318.3 154.5 L317.8 154.1 M319.5 154.3 L323.0 154.0 L330.6 153.2 M330.6 153.2 L333.4 152.9 M333.4 152.9 L335.4 152.7 M335.4 152.7 L337.9 152.8 M337.9 152.8 L340.1 153.5 L342.6 154.2 M342.6 154.2 L344.5 154.6 M344.5 154.0 L382.6 154.2 M344.0 152.8 L344.5 154.0 M344.1 147.8 L344.0 150.2 L344.0 152.8 M344.1 146.6 L344.1 147.8 M418.6 146.7 L344.1 146.6 M344.1 146.6 L343.7 146.4 M343.7 146.4 L343.6 145.9 M343.6 145.9 L343.7 128.2 L343.7 91.5 M342.7 145.9 L343.6 145.9 M337.9 145.7 L340.3 145.8 L342.7 145.9 M336.7 145.7 L337.9 145.7 M336.7 128.7 L336.7 145.7 M336.7 145.7 L333.0 146.2 M333.0 146.2 L332.1 146.3 M332.1 146.3 L331.2 146.4 M331.2 146.4 L327.3 146.5 L324.3 146.5 M324.3 146.5 L322.4 146.5 M322.4 146.5 L319.7 146.5 L315.6 146.5 M314.4 147.8 L314.3 146.6 M315.6 146.5 L314.3 146.6 M335.5 59.4 L335.5 73.1 L337.3 76.6 L336.8 108.2 L336.7 128.7 M271.6 153.6 L299.3 153.8 L317.2 153.8 M317.2 153.8 L317.8 154.1 M394.9 86.0 L386.4 82.2 L382.6 80.6 L377.3 78.2 L344.0 63.5 M344.0 63.5 L343.7 91.5 M342.9 63.0 L340.4 61.8 L336.7 59.9 M344.6 62.0 L344.4 57.7 L344.2 53.6 M335.7 58.1 L336.2 54.1 L336.6 50.3 M336.8 49.0 L332.1 46.9 L330.7 46.2 L329.2 45.8 L318.4 40.9 L316.8 40.0 L315.4 39.7 L307.2 35.9 L305.2 34.9 M342.8 51.5 L340.6 50.4 L338.1 49.5 M344.1 52.1 L344.1 46.3 L344.4 27.8 M306.5 19.6 L337.0 19.3 M344.4 26.7 L344.3 23.6 L344.2 20.8 M338.1 28.0 L340.8 27.8 L342.8 27.8 M337.0 27.8 L336.8 49.0 M343.1 19.5 L340.9 19.4 L338.0 19.3 M344.2 19.5 L344.1 4.1 L344.0 2.5 L344.0 0.1 L343.9 -12.9 M306.2 27.1 L305.8 25.8 L305.5 24.5 M337.0 27.8 L338.1 28.0 M336.8 26.8 L337.0 27.8 M337.0 19.3 L336.9 20.6 M338.0 19.3 L337.3 19.3 L337.0 19.3 M344.2 19.5 L343.1 19.5 M344.2 20.8 L344.2 19.5 M344.4 27.8 L344.4 26.7 M342.8 27.8 L344.4 27.8 M306.2 20.2 L306.5 19.6 M305.3 23.1 L305.7 21.9 L306.2 20.2 M306.6 27.7 L306.2 27.1 M336.7 59.9 L335.5 59.4 M335.5 59.4 L335.7 58.1 M344.0 63.5 L342.9 63.0 M344.0 63.5 L344.6 62.0 M344.2 53.6 L344.1 52.1 M344.1 52.1 L342.8 51.5 M338.1 49.5 L336.8 49.0 M336.6 50.3 L336.8 49.0" fill="none" stroke="#cbd5e1" stroke-width="1.0" stroke-linecap="round"/>
+<g aria-hidden="true"><circle cx="343.5" cy="148.8" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="342.6" cy="147.4" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="344.1" cy="153.6" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="342.9" cy="154.4" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="338.5" cy="153.6" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="338.2" cy="152.4" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="324.4" cy="147.1" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="322.8" cy="147.4" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="323.2" cy="146.7" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="334.1" cy="148.0" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="331.6" cy="146.5" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="332.9" cy="145.3" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="334.1" cy="146.3" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="315.0" cy="146.7" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="314.4" cy="147.6" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="311.6" cy="146.3" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="319.1" cy="154.2" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="316.9" cy="152.6" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="317.8" cy="154.4" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="335.1" cy="152.0" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="336.0" cy="150.4" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="317.5" cy="154.2" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="314.1" cy="153.2" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="343.2" cy="147.6" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="345.1" cy="147.1" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="342.3" cy="145.7" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="342.9" cy="144.3" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="336.9" cy="135.9" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="336.9" cy="123.4" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="343.8" cy="120.6" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="337.2" cy="94.5" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="337.6" cy="93.9" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="337.6" cy="93.4" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="337.6" cy="88.4" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="337.2" cy="78.2" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="336.3" cy="60.1" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="335.7" cy="58.5" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="341.9" cy="61.1" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="342.6" cy="60.7" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="344.1" cy="62.1" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="342.9" cy="62.1" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="342.6" cy="62.7" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="344.4" cy="61.3" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="336.3" cy="59.5" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="335.7" cy="58.3" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="337.2" cy="152.4" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="336.9" cy="152.8" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="334.7" cy="151.8" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="336.3" cy="153.4" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="334.1" cy="153.2" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="332.9" cy="147.6" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="330.7" cy="145.9" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="333.5" cy="147.4" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="337.2" cy="145.5" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="342.3" cy="145.9" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="342.9" cy="148.2" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="342.3" cy="147.8" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="342.9" cy="153.0" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="341.3" cy="154.0" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="333.2" cy="153.0" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="327.2" cy="146.5" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="329.4" cy="147.8" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="335.1" cy="58.7" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="335.4" cy="60.5" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="342.9" cy="62.1" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="344.4" cy="61.9" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="334.4" cy="58.5" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="336.6" cy="59.5" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="344.1" cy="61.7" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="342.9" cy="62.3" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="331.0" cy="146.1" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="322.8" cy="145.7" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="336.3" cy="59.3" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="341.9" cy="61.9" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="343.5" cy="153.2" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="342.6" cy="155.0" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="343.8" cy="154.8" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="313.5" cy="147.4" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="314.4" cy="145.9" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="330.4" cy="146.3" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="331.3" cy="148.2" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="319.1" cy="154.4" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="316.9" cy="152.8" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="324.4" cy="145.9" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="331.0" cy="145.9" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="333.2" cy="147.4" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="334.7" cy="152.0" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="333.2" cy="153.0" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="313.8" cy="147.6" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="314.7" cy="146.3" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="317.2" cy="152.8" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="318.8" cy="154.4" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="343.8" cy="60.3" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="343.2" cy="63.9" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="336.0" cy="60.1" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="342.9" cy="62.5" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="343.5" cy="61.1" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="336.3" cy="59.7" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="336.0" cy="58.5" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="343.8" cy="61.9" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="342.9" cy="62.3" r="1.7" fill="#94a3b8" fill-opacity="0.55"/></g>
+<g aria-hidden="true"><polygon points="343.1,62.0 346.9,65.8 343.1,69.6 339.3,65.8" fill="#1d4ed8" stroke="#ffffff" stroke-width="0.9"/><polygon points="313.7,139.1 317.5,142.9 313.7,146.7 309.9,142.9" fill="#1d4ed8" stroke="#ffffff" stroke-width="0.9"/><polygon points="319.6,15.7 323.4,19.5 319.6,23.3 315.8,19.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="0.9"/><polygon points="329.4,23.1 333.2,26.9 329.4,30.7 325.6,26.9" fill="#1d4ed8" stroke="#ffffff" stroke-width="0.9"/><polygon points="350.7,187.8 354.5,191.6 350.7,195.4 346.9,191.6" fill="#1d4ed8" stroke="#ffffff" stroke-width="0.9"/><polygon points="319.9,49.1 323.7,52.9 319.9,56.7 316.1,52.9" fill="#1d4ed8" stroke="#ffffff" stroke-width="0.9"/><polygon points="308.7,34.0 312.5,37.8 308.7,41.6 304.9,37.8" fill="#1d4ed8" stroke="#ffffff" stroke-width="0.9"/></g>
+<g><circle cx="339.8" cy="61.5" r="8.5" fill="#b91c1c" stroke="#ffffff" stroke-width="1.5"/><text x="339.8" y="64.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif">1</text></g>
+<g><circle cx="340.2" cy="153.5" r="8.5" fill="#b91c1c" stroke="#ffffff" stroke-width="1.5"/><text x="340.2" y="156.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif">2</text></g>
+<g><rect x="10.0" y="187.0" width="85.7" height="18" rx="3" fill="#ffffff" fill-opacity="0.9" stroke="#cbd5e1" stroke-width="0.7"/><line x1="14.0" y1="198.0" x2="55.7" y2="198.0" stroke="#0f172a" stroke-width="2"/><text x="60.7" y="201.0" font-size="8.5" fill="#0f172a" font-family="system-ui, -apple-system, sans-serif">50 m</text></g>
+<g><rect x="434" y="187" width="236" height="20" rx="3" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="0.7"/><circle cx="445" cy="197" r="4.5" fill="#b91c1c"/><text x="453" y="200" font-size="8.5" fill="#0f172a">Top repair</text><rect x="506" y="193.5" width="7" height="7" fill="#0f766e"/><text x="517" y="200" font-size="8.5" fill="#0f172a">Clinic</text><polygon points="553,193 557,197 553,201 549,197" fill="#1d4ed8"/><text x="561" y="200" font-size="8.5" fill="#0f172a">Transit</text><circle cx="602" cy="197" r="2.2" fill="#94a3b8"/><text x="608" y="200" font-size="8.5" fill="#0f172a">Other barrier</text></g>
+</svg>
+    <figcaption>Focus-area street network snapshot. Numbered markers match the prioritized repair table below.</figcaption>
+  </figure>
+
+  <section aria-label="Top modeled repairs">
+    <h2>Top Modeled Repairs</h2>
+    <table>
+      <thead>
+        <tr>
+          <th class="num">#</th>
+          <th>Repair Type</th>
+          <th>Barrier</th>
+          <th class="num">Sev.</th>
+          <th>Coordinates (Lat, Lon)</th>
+          <th class="num">Typical Cost</th>
+          <th class="num">Low–High Range</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">#1</td><td>ADA Curb Ramp</td><td>Missing curb ramp</td><td class="num">3</td><td class="mono">38.90893, -77.04169</td><td class="num strong">$4,436</td><td class="num">$2,200–$25,000</td></tr><tr><td class="num">#2</td><td>Sidewalk Rebuild at a Fixed Object</td><td>Sidewalk obstruction</td><td class="num">3</td><td class="mono">38.90719, -77.04168</td><td class="num strong">$1,408</td><td class="num">$828–$1,408</td></tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Total Modeled Cost (2 repairs)</td>
+          <td class="num">$5,844</td>
+          <td class="num">$3,028–$26,408</td>
+        </tr>
+      </tfoot>
+    </table>
+  </section>
+
+  <section aria-label="Public cost sources">
+    <h2>Verified Public Cost Sources</h2>
+    <ul class="sources">
+      <li><span class="tier">typical</span> <a href="https://www.sandiego.gov/sites/default/files/accessibility_advisory_board_-_downtown_curb_ramp_presentation_5-11-22.pdf">City of San Diego Engineering &amp; Capital Projects — Curb Ramp Improvement Group 1701 (2022, Type A: $4,435.84/ramp)</a> <span class="url">(https://www.sandiego.gov/sites/default/files/accessibility_advisory_board_-_downtown_curb_ramp_presentation_5-11-22.pdf)</span></li><li><span class="tier">low</span> <a href="https://dotd.la.gov/media/hnugdhwk/2023-srtppp-construction-item-average-price.pdf">Louisiana DOTD — 2023 Safe Routes to Public Places Estimated Unit Prices ($2,200.00/each)</a> <span class="url">(https://dotd.la.gov/media/hnugdhwk/2023-srtppp-construction-item-average-price.pdf)</span></li><li><span class="tier">high</span> <a href="https://www.cityofsacramento.gov/content/dam/portal/pw/mas/transportation-planning/streets-for-people/streets-for-people-public-draft-plan_appendices/Appendix%208%20-%20Project%20Costs.pdf">City of Sacramento — Streets for People Plan, Appendix 8 Project Costs ($25,000–$50,000/ramp, 2024 dollars)</a> <span class="url">(https://www.cityofsacramento.gov/content/dam/portal/pw/mas/transportation-planning/streets-for-people/streets-for-people-public-draft-plan_appendices/Appendix%208%20-%20Project%20Costs.pdf)</span></li><li><span class="tier">typical</span> <a href="https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/oscco_ada_transitionplan_prow_oct2021.pdf">Osceola County, FL — ADA Transition Plan for the Public Right-of-Way (2021), p. 19: $1,408 each</a> <span class="url">(https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/oscco_ada_transitionplan_prow_oct2021.pdf)</span></li><li><span class="tier">low</span> <a href="https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/oscco_ada_transitionplan_prow_oct2021.pdf">Osceola County, FL — ADA Transition Plan for the Public Right-of-Way (2021), p. 19: $828 before multipliers</a> <span class="url">(https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/oscco_ada_transitionplan_prow_oct2021.pdf)</span></li><li><span class="tier">high</span> <a href="https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/oscco_ada_transitionplan_prow_oct2021.pdf">Osceola County, FL — ADA Transition Plan for the Public Right-of-Way (2021), p. 19: $1,408 each</a> <span class="url">(https://www.osceola.org/files/assets/county/v/1/community/transportation/documents/transportation-studies/oscco_ada_transitionplan_prow_oct2021.pdf)</span></li>
+    </ul>
+  </section>
+
+  <footer class="disclaimer">
+    <strong>Notice:</strong> Modeled planning estimate only. Repair priorities and USD costs are derived from public municipal unit-cost benchmarks and mapped barrier data; they are not official inspections, ADA compliance determinations, or safe-route guarantees.
+  </footer>
+</main>
+</body>
+</html>
