@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fremont, CA — One-Page Accessibility Repair Report</title>
+<style>
+  @page {
+    size: letter portrait;
+    margin: 0.4in;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px;
+    background: #f1f5f9;
+    color: #0f172a;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .page {
+    max-width: 7.7in;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 18px 20px;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    gap: 12px;
+  }
+  h1 { margin: 0; font-size: 18px; line-height: 1.2; }
+  .subtitle { margin: 2px 0 0; color: #334155; font-size: 10.5px; }
+  .badge {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #f59e0b;
+    border-radius: 999px;
+    padding: 1px 7px;
+    font-size: 9.5px;
+    font-weight: 600;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .actions { display: flex; gap: 8px; align-items: center; }
+  .print-btn {
+    background: #0f172a;
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .kpi {
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 6px 8px;
+    background: #f8fafc;
+  }
+  .kpi-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; }
+  .kpi-value { font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+  figure { margin: 0 0 10px; }
+  .map-svg { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 9.5px; color: #475569; margin-top: 3px; }
+  h2 { font-size: 12px; margin: 8px 0 5px; border-bottom: 1px solid #e2e8f0; padding-bottom: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 10px; }
+  th, td { border-bottom: 1px solid #e2e8f0; padding: 3.5px 5px; text-align: left; }
+  th { background: #f8fafc; font-weight: 700; color: #1e293b; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9px; color: #334155; }
+  td.strong { font-weight: 700; }
+  tfoot td { border-top: 1.5px solid #0f172a; border-bottom: none; font-weight: 700; background: #f8fafc; }
+  .sources { margin: 4px 0 0; padding-left: 16px; font-size: 9px; color: #334155; }
+  .sources li { margin-bottom: 2px; }
+  .sources a { color: #1d4ed8; text-decoration: none; }
+  .tier {
+    display: inline-block;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 8px;
+    color: #0f172a;
+    background: #e2e8f0;
+    border-radius: 3px;
+    padding: 0 4px;
+    margin-right: 3px;
+  }
+  .url { color: #64748b; word-break: break-all; }
+  .disclaimer {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid #cbd5e1;
+    font-size: 8.8px;
+    color: #475569;
+  }
+  @media print {
+    body { background: #ffffff; padding: 0; }
+    .page { border: none; border-radius: 0; padding: 0; max-width: none; }
+    .no-print { display: none !important; }
+    .page, figure, table, .sources { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="header">
+    <div>
+      <h1>Fremont, CA <span class="badge">Modeled Estimate</span></h1>
+      <p class="subtitle">AccessForge AI &middot; One-Page Accessibility Repair Report &middot; Generated 2026-12-22</p>
+    </div>
+    <div class="actions no-print">
+      <button type="button" class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+  </header>
+
+  <section class="kpis" aria-label="Modeled summary metrics">
+    <div class="kpi">
+      <div class="kpi-label">Top Repairs</div>
+      <div class="kpi-value">2</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total Modeled Cost</div>
+      <div class="kpi-value">$8,872</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Low–High Range</div>
+      <div class="kpi-value">$4,400–$50,000</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Mapped Barriers</div>
+      <div class="kpi-value">894</div>
+    </div>
+  </section>
+
+  <figure>
+    <svg class="map-svg" viewBox="0 0 680 215" role="img" aria-label="Map snapshot of Fremont, CA showing 2 top modeled repairs and surrounding street network">
+<rect x="0" y="0" width="680" height="215" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<path d="M391.4 181.5 L396.2 176.0 L399.6 172.1 M388.1 148.5 L387.0 147.5 M387.0 147.5 L381.9 143.0 M381.9 143.0 L344.5 110.3 M344.5 110.3 L343.4 109.9 M404.7 167.2 L407.0 164.7 M407.0 164.7 L415.2 155.3 M403.4 168.7 L404.7 167.2 M395.7 139.6 L388.1 148.5 M388.1 148.5 L385.9 151.1 L404.7 167.2 M404.7 167.2 L422.4 182.3 L424.6 179.7 M429.7 168.8 L395.7 139.6 M422.2 177.7 L407.0 164.7 M407.0 164.7 L388.1 148.5 M353.4 214.1 L349.0 174.8 M349.0 174.8 L348.8 173.8 M376.7 198.8 L383.1 191.3 M383.1 191.3 L384.9 189.3 L386.5 187.6 M386.5 187.6 L391.4 181.5 M399.6 172.1 L401.5 170.5 M401.5 170.5 L403.4 168.7 M349.7 162.2 L352.2 160.4 L361.3 150.8 L369.1 148.1 L376.6 149.3 M376.6 149.3 L401.5 170.5 M401.5 170.5 L421.4 187.4 M348.8 173.8 L349.2 173.0 L349.5 167.8 L349.7 162.2 M314.1 85.0 L309.5 90.1 M408.3 41.5 L407.4 40.7 M407.4 40.7 L406.1 40.6 L404.0 41.4 L378.8 71.2 L378.9 73.9 M378.9 73.9 L380.8 76.3 M413.3 120.0 L411.7 118.5 M411.2 32.3 L412.2 32.9 M391.3 21.5 L400.3 25.7 L411.2 32.3 M352.2 101.7 L361.9 90.6 M371.3 81.1 L363.9 75.1 L363.1 75.0 M344.5 110.3 L352.2 101.7 M343.4 109.9 L340.9 107.8 L337.3 105.2 L336.6 105.1 M391.1 22.4 L389.9 26.7 M371.4 81.7 L371.3 82.6 M422.7 -72.7 L420.9 -69.3 L391.3 21.5 M391.3 21.5 L391.1 22.4 M361.9 90.6 L368.4 83.6 L371.3 82.6 M371.3 82.6 L373.3 82.9 L406.0 112.3 M406.0 112.3 L415.7 113.1 L436.8 131.9 M378.9 73.9 L378.3 74.5 L371.3 81.1 M371.3 81.1 L371.4 81.7 M336.6 105.1 L322.2 92.4 L314.1 85.0 M314.1 85.0 L310.6 81.8 M412.2 32.9 L409.7 37.0 L407.7 40.1 L407.4 40.7 M361.9 78.2 L362.8 77.0 L363.1 75.0 M363.1 75.0 L362.1 73.1 L321.1 36.4 L291.6 11.6 L291.9 10.2 M411.7 118.5 L406.0 112.3 M340.9 114.4 L337.6 118.2 L335.4 120.8 M376.6 149.3 L381.9 143.0 M335.4 120.8 L326.7 131.1 M310.6 81.8 L309.6 83.1 L307.9 85.2 L304.4 86.2 L301.9 83.9 L299.6 82.0 M319.9 139.0 L327.0 155.9 L329.5 159.9 L339.3 168.3 L347.2 173.4 L349.0 174.8 M344.5 110.3 L340.9 114.4 M326.7 131.1 L323.2 135.5 L320.8 138.6 L319.9 139.0 M299.6 82.0 L295.3 78.8 L287.4 81.0" fill="none" stroke="#cbd5e1" stroke-width="1.0" stroke-linecap="round"/>
+<g aria-hidden="true"><circle cx="399.6" cy="172.1" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="391.4" cy="181.5" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="386.5" cy="187.6" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="383.1" cy="191.3" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="343.4" cy="109.9" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="337.3" cy="105.2" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="391.1" cy="22.4" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="335.4" cy="120.8" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="320.8" cy="138.6" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="340.9" cy="114.4" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="387.6" cy="148.0" r="1.7" fill="#94a3b8" fill-opacity="0.55"/><circle cx="404.1" cy="168.0" r="1.7" fill="#94a3b8" fill-opacity="0.55"/></g>
+<g aria-hidden="true"><polygon points="346.3,75.9 350.1,79.7 346.3,83.5 342.5,79.7" fill="#1d4ed8" stroke="#ffffff" stroke-width="0.9"/></g>
+<g><circle cx="343.4" cy="109.9" r="8.5" fill="#b91c1c" stroke="#ffffff" stroke-width="1.5"/><text x="343.4" y="112.9" text-anchor="middle" font-size="8.5" font-weight="700" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif">1</text></g>
+<g><circle cx="336.6" cy="105.1" r="8.5" fill="#b91c1c" stroke="#ffffff" stroke-width="1.5"/><text x="336.6" y="108.1" text-anchor="middle" font-size="8.5" font-weight="700" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif">2</text></g>
+<g><rect x="10.0" y="187.0" width="91.4" height="18" rx="3" fill="#ffffff" fill-opacity="0.9" stroke="#cbd5e1" stroke-width="0.7"/><line x1="14.0" y1="198.0" x2="61.4" y2="198.0" stroke="#0f172a" stroke-width="2"/><text x="66.4" y="201.0" font-size="8.5" fill="#0f172a" font-family="system-ui, -apple-system, sans-serif">50 m</text></g>
+<g><rect x="434" y="187" width="236" height="20" rx="3" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1" stroke-width="0.7"/><circle cx="445" cy="197" r="4.5" fill="#b91c1c"/><text x="453" y="200" font-size="8.5" fill="#0f172a">Top repair</text><rect x="506" y="193.5" width="7" height="7" fill="#0f766e"/><text x="517" y="200" font-size="8.5" fill="#0f172a">Clinic</text><polygon points="553,193 557,197 553,201 549,197" fill="#1d4ed8"/><text x="561" y="200" font-size="8.5" fill="#0f172a">Transit</text><circle cx="602" cy="197" r="2.2" fill="#94a3b8"/><text x="608" y="200" font-size="8.5" fill="#0f172a">Other barrier</text></g>
+</svg>
+    <figcaption>Focus-area street network snapshot. Numbered markers match the prioritized repair table below.</figcaption>
+  </figure>
+
+  <section aria-label="Top modeled repairs">
+    <h2>Top Modeled Repairs</h2>
+    <table>
+      <thead>
+        <tr>
+          <th class="num">#</th>
+          <th>Repair Type</th>
+          <th>Barrier</th>
+          <th class="num">Sev.</th>
+          <th>Coordinates (Lat, Lon)</th>
+          <th class="num">Typical Cost</th>
+          <th class="num">Low–High Range</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">#1</td><td>ADA Curb Ramp</td><td>Missing curb ramp</td><td class="num">4</td><td class="mono">37.55786, -121.97753</td><td class="num strong">$4,436</td><td class="num">$2,200–$25,000</td></tr><tr><td class="num">#2</td><td>ADA Curb Ramp</td><td>Missing curb ramp</td><td class="num">4</td><td class="mono">37.55790, -121.97761</td><td class="num strong">$4,436</td><td class="num">$2,200–$25,000</td></tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Total Modeled Cost (2 repairs)</td>
+          <td class="num">$8,872</td>
+          <td class="num">$4,400–$50,000</td>
+        </tr>
+      </tfoot>
+    </table>
+  </section>
+
+  <section aria-label="Public cost sources">
+    <h2>Verified Public Cost Sources</h2>
+    <ul class="sources">
+      <li><span class="tier">typical</span> <a href="https://www.sandiego.gov/sites/default/files/accessibility_advisory_board_-_downtown_curb_ramp_presentation_5-11-22.pdf">City of San Diego Engineering &amp; Capital Projects — Curb Ramp Improvement Group 1701 (2022, Type A: $4,435.84/ramp)</a> <span class="url">(https://www.sandiego.gov/sites/default/files/accessibility_advisory_board_-_downtown_curb_ramp_presentation_5-11-22.pdf)</span></li><li><span class="tier">low</span> <a href="https://dotd.la.gov/media/hnugdhwk/2023-srtppp-construction-item-average-price.pdf">Louisiana DOTD — 2023 Safe Routes to Public Places Estimated Unit Prices ($2,200.00/each)</a> <span class="url">(https://dotd.la.gov/media/hnugdhwk/2023-srtppp-construction-item-average-price.pdf)</span></li><li><span class="tier">high</span> <a href="https://www.cityofsacramento.gov/content/dam/portal/pw/mas/transportation-planning/streets-for-people/streets-for-people-public-draft-plan_appendices/Appendix%208%20-%20Project%20Costs.pdf">City of Sacramento — Streets for People Plan, Appendix 8 Project Costs ($25,000–$50,000/ramp, 2024 dollars)</a> <span class="url">(https://www.cityofsacramento.gov/content/dam/portal/pw/mas/transportation-planning/streets-for-people/streets-for-people-public-draft-plan_appendices/Appendix%208%20-%20Project%20Costs.pdf)</span></li>
+    </ul>
+  </section>
+
+  <footer class="disclaimer">
+    <strong>Notice:</strong> Modeled planning estimate only. Repair priorities and USD costs are derived from public municipal unit-cost benchmarks and mapped barrier data; they are not official inspections, ADA compliance determinations, or safe-route guarantees.
+  </footer>
+</main>
+</body>
+</html>
