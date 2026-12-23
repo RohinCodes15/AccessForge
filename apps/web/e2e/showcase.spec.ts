@@ -88,7 +88,8 @@ for (const size of SIZES) {
       const slider = page.getByRole("slider", { name: /Repair budget/ });
       await slider.press("Home");
       await expect(slider).toHaveAttribute("aria-valuetext", "$0");
-      await expect(impact(page)).toContainText(/0\s*places reconnected/);
+      // Software-drawn 3D can hold the page for seconds on a busy machine.
+      await expect(impact(page)).toContainText(/0\s*places reconnected/, { timeout: 20_000 });
 
       expect(await sideways(page)).toBe(0);
       await settled(page);
@@ -121,11 +122,11 @@ test("a finished plan celebrates once, and never when motion is reduced", async 
 });
 
 test("opening a cluster splits it into smaller groups", async ({ page }) => {
+  // Without the opening flight: its groups change on the way down.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/city/dc");
   const clusters = page.getByRole("button", { name: /barriers close together/ });
   await expect(clusters.first()).toBeVisible();
-  // The groups still change while the opening flight comes down.
-  await expect(page.getByRole("button", { name: "Skip animation" })).toBeHidden();
   const biggest = async () =>
     Math.max(0, ...(await clusters.allTextContents()).map((text) => Number(text)));
   const before = await biggest();

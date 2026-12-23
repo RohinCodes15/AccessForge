@@ -80,6 +80,8 @@ test.describe("desktop navigation", () => {
   test("the bar and its More menu reach every section and mark the current page", async ({
     page,
   }) => {
+    // One page load per section, more than the default allows.
+    test.slow();
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Main" });
     await expect(page.getByRole("button", { name: "Menu" })).toBeHidden();
