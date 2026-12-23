@@ -74,3 +74,15 @@ test("a reader who asks for less motion gets no hydration mismatch", async ({ pa
 
   expect(errors).toEqual([]);
 });
+
+test("a failed estimate keeps keyboard focus, before and after Retry", async ({ page }) => {
+  await page.route("**/api/**", (route) => route.fulfill({ status: 503, body: "down" }));
+  await page.goto("/city/estimate?city=Burlington");
+  const retry = page.getByRole("button", { name: "Retry" });
+  await expect(retry).toBeVisible();
+  await expect(page.locator(":focus")).toContainText("Retry");
+  await tabTo(page, retry);
+  await page.keyboard.press("Enter");
+
+  await expect(page.locator(":focus")).toContainText("Retry");
+});

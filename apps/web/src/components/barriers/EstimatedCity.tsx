@@ -32,9 +32,12 @@ export function EstimatedCity() {
   );
   // An answer to an earlier search is never shown under a newer one.
   const result = loaded?.key === key ? loaded.result : null;
+  // Each new state replaces what had focus, such as the Retry button, so the panel takes it.
+  const panelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => panelRef.current?.focus({ preventScroll: true }), [result, attempt]);
   if (result?.ok && result.estimate.center) return <EstimateMap estimate={result.estimate} />;
   return (
-    <div className="af-page pt-28 pb-16">
+    <div ref={panelRef} tabIndex={-1} className="af-page pt-28 pb-16 outline-none">
       {!city ? (
         <StatePanel kind="empty" headingLevel="h1" title="No city was named." action={home} />
       ) : !result ? (
