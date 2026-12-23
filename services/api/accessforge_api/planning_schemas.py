@@ -135,6 +135,17 @@ class RouteImpactView(FrozenInput):
     contributing_repair_ids: tuple[str, ...]
 
 
+class WheelchairImpactView(FrozenInput):
+    """Unique origins and facilities with newly reachable modeled wheelchair trips."""
+
+    residents: (
+        float | None
+    )  # Null when the graph uses sample origins instead of population.
+    sample_origins: int | None
+    clinics: int
+    transit_stops: int
+
+
 class MethodPlanView(FrozenInput):
     method: PlanningMethod
     selected_repair_ids: tuple[str, ...]
@@ -147,6 +158,7 @@ class MethodPlanView(FrozenInput):
     # Present only for engine solvers; proxy rankings produce no explanations.
     explanations: tuple[ExplanationView, ...]
     route_impacts: tuple[RouteImpactView, ...] = ()
+    wheelchair_impact: WheelchairImpactView | None = None
 
 
 class PlanView(FrozenInput):

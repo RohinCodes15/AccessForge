@@ -13,7 +13,7 @@ from math import fsum
 
 from accessforge_engine import EvaluationMetrics, SolveParams, evaluate, solve
 from accessforge_engine.baselines import BASELINE_METHODS, select_baseline
-from accessforge_engine.contract import ProblemInstance
+from accessforge_engine.contract import Origin, ProblemInstance
 from accessforge_engine.evaluation import evaluate_route_impacts
 from accessforge_engine.optimization import (
     COST_PERTURBATION_FRACTION,
@@ -44,6 +44,7 @@ from .planning_schemas import (
     ProfileView,
     RepairView,
     RouteImpactView,
+    WheelchairImpactView,
 )
 
 PLAN_TIME_LIMIT_S = 10.0
@@ -254,6 +255,41 @@ def _city_greedy_plan(
     ), metrics
 
 
+def _wheelchair_impact(
+    instance: ProblemInstance,
+    metrics: EvaluationMetrics,
+    clinic_ids: frozenset[str],
+    population_available: bool,
+) -> WheelchairImpactView:
+    before = metrics.before.reachable_probabilities
+    populated = {
+        origin.id: origin.weight for origin in instance.origins if origin.weight > 0
+    }
+    gained_origins: set[str] = set()
+    gained_destinations: set[str] = set()
+    for trip, probability in metrics.after.reachable_probabilities.items():
+        profile, origin, destination = trip
+        if (
+            profile == "wheelchair"
+            and origin in populated
+            and probability > 0
+            and not before.get(trip)
+        ):
+            gained_origins.add(origin)
+            gained_destinations.add(destination)
+    return WheelchairImpactView(
+        residents=fsum(populated[origin] for origin in gained_origins)
+        if population_available
+        else None,
+        sample_origins=None if population_available else len(gained_origins),
+        clinics=len(clinic_ids & gained_destinations),
+        transit_stops=sum(
+            d.category == "transit" and d.id in gained_destinations
+            for d in instance.destinations
+        ),
+    )
+
+
 def build_plan(
     network: SyntheticNetwork,
     dataset: PlanningDataset,
@@ -264,6 +300,9 @@ def build_plan(
     priority_repair_ids: frozenset[str] = frozenset(),
     cost_sources: Mapping[str, tuple[CostSource, ...]] | None = None,
     chosen: tuple[str, ...] | None = None,
+    clinic_ids: frozenset[str] = frozenset(),
+    population_available: bool = True,
+    impact_origins: tuple[Origin, ...] | None = None,
 ) -> PlanView:
     """`chosen` is a plan worked out earlier; without it the engine searches now."""
     if (
@@ -282,6 +321,31 @@ def build_plan(
                 network, budget, time_limit_s, priority_repair_ids, chosen
             ),
         )
+    plans = []
+    for plan, metrics in results:
+        if dataset.is_city:
+            impact_instance = network.instance
+            if impact_origins is not None and plan.selected_repair_ids:
+                if chosen is not None:
+                    impact_instance = if_the_map_is_right(impact_instance)
+                impact_instance = replace(impact_instance, origins=impact_origins)
+                params = SolveParams(
+                    budget,
+                    plan.method.value,
+                    DEMO_SCENARIOS,
+                    DEMO_SEED,
+                    None,
+                    time_limit_s,
+                )
+                metrics = evaluate(impact_instance, plan.selected_repair_ids, params)
+            impact = _wheelchair_impact(
+                impact_instance,
+                metrics,
+                clinic_ids,
+                population_available or impact_origins is not None,
+            )
+            plan = plan.model_copy(update={"wheelchair_impact": impact})
+        plans.append(plan)
     return PlanView(
         dataset=dataset,
         synthetic=not dataset.is_city,
@@ -293,5 +357,5 @@ def build_plan(
         engine_version=ENGINE_VERSION,
         snapshot_id=network_snapshot_id(network),
         network=_network_view(network, destination_names, cost_sources or {}),
-        plans=tuple(plan for plan, _ in results),
+        plans=tuple(plans),
     )

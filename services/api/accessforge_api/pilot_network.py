@@ -77,7 +77,7 @@ _BARRIERS = f"""
     ORDER BY b.id
 """
 _ORIGINS = "SELECT id, node_id::text, population FROM origin ORDER BY id"
-_DESTINATIONS = "SELECT id::text, node_id::text, category, weight, name FROM destination ORDER BY id"
+_DESTINATIONS = "SELECT id::text, node_id::text, category, weight, name, equity_anchor FROM destination ORDER BY id"
 
 
 def _rows(
@@ -95,6 +95,8 @@ class PilotNetwork:
     priority_repair_ids: frozenset[str] = frozenset()
     cost_sources: Mapping[str, tuple[CostSource, ...]] = field(default_factory=dict)
     bundled: bool = False
+    clinic_ids: frozenset[str] = frozenset()
+    impact_origins: tuple[Origin, ...] | None = None
 
 
 def load_pilot_network(
@@ -142,7 +144,7 @@ def load_pilot_network(
         ),
         destinations=tuple(
             Destination(id, node_id, category, weight)
-            for id, node_id, category, weight, _ in destinations
+            for id, node_id, category, weight, _, _ in destinations
         ),
         nodes=tuple(Node(id) for id, *_ in nodes),
     )  # fmt: skip
@@ -152,11 +154,16 @@ def load_pilot_network(
     positions = {id: (x - min_x, y - min_y) for id, x, y, *_ in nodes}
     return PilotNetwork(
         SyntheticNetwork(instance, positions),
-        {id: name for id, _, _, _, name in destinations},
+        {id: name for id, _, _, _, name, _ in destinations},
         {id: (lon, lat) for id, _, _, lon, lat in nodes},
         {id: shape for id, _, _, _, _, shape in edges},
         frozenset(
             f"repair:{id}" for id, _, _, _, _, priority in barrier_rows if priority
         ),
         {price.repair.id: price.sources for price in prices},
+        clinic_ids=frozenset(
+            id
+            for id, _, category, _, _, anchor in destinations
+            if category == "healthcare" and anchor
+        ),
     )
