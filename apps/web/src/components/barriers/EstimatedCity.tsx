@@ -40,7 +40,7 @@ export function EstimatedCity() {
       ) : !result ? (
         <div role="status">
           <StatePanel kind="empty" headingLevel="h1" title={`Estimating barriers in ${city}…`}>
-            Reading OpenStreetMap. This can take up to 20 seconds.
+            Reading OpenStreetMap. This can take up to 30 seconds.
           </StatePanel>
         </div>
       ) : result.ok ? (

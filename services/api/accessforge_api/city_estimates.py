@@ -9,7 +9,13 @@ from time import monotonic
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from .osm_tags import Barrier, BBox, extract_barriers, fetch_osm_elements
+from .osm_tags import (
+    OVERPASS_URLS,
+    Barrier,
+    BBox,
+    extract_barriers,
+    fetch_osm_elements,
+)
 
 CACHE_SECONDS = 3600
 CACHE_CAPACITY = 128
@@ -119,7 +125,7 @@ class CityEstimateCache:
         box = downtown_box(lat, lon)
         elements = fetch_osm_elements(
             box,
-            endpoints=("https://overpass-api.de/api/interpreter",),
+            endpoints=OVERPASS_URLS,
             timeout=OSM_TIMEOUT_S,
             query_timeout=OSM_TIMEOUT_S - 2,
         )
