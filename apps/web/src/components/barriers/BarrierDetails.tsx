@@ -11,11 +11,13 @@ import {
 import { Badge } from "@/components/ui/Badge";
 import { BellButton } from "@/components/ui/BellButton";
 import { IconTile } from "@/components/ui/Icon";
+import { Lifecycle } from "@/components/ui/Lifecycle";
 import { SeverityMeter } from "@/components/ui/SeverityMeter";
 import { SheetHandle } from "@/components/ui/SheetHandle";
 import { BARRIER_TYPE_LABELS, verificationDisplay, type Barrier } from "@/lib/barriers";
 import { BARRIER_DRAWINGS } from "@/lib/drawings";
 import { isWatched, setWatched } from "@/lib/watched-barriers";
+import { CurbCutaway } from "./CurbCutaway";
 import { EvidenceProvenanceList } from "./EvidenceProvenanceList";
 import { SourceBadge } from "./SourceBadge";
 
@@ -163,11 +165,15 @@ function BarrierFacts({ barrier }: { readonly barrier: Barrier }) {
   const state = verificationDisplay(barrier.state);
   return (
     <>
+      <CurbCutaway barrier={barrier} />
       <p className="flex flex-wrap gap-2">
         <Badge label={state.label} symbol={state.symbol} tone={state.tone} />
         <Badge label={KIND_LABELS[barrier.dataKind ?? "sample"]} />
       </p>
       <p className="mt-3 text-small text-muted">{state.explanation}</p>
+      <div className="mt-4">
+        <Lifecycle current={barrier.state} />
+      </div>
       <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 rounded-card bg-canvas/70 p-4">
         <Fact term="Severity">
           <SeverityMeter severity={barrier.severity} />
