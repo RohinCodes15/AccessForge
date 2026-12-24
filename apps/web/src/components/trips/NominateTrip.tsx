@@ -68,6 +68,8 @@ export function NominateTrip({
   const problem = endsProblem(draft, wasAttempted);
   const isPurposeMissing = wasAttempted && !purpose;
   const options = landmarkOptions(landmarks);
+  const startLabel = landmarks.find((item) => item.key === start)?.name;
+  const endLabel = !isSame ? landmarks.find((item) => item.key === end)?.name : undefined;
 
   useEffect(() => {
     if (example) headingRef.current?.focus();
@@ -96,13 +98,16 @@ export function NominateTrip({
           hasStart={start !== ""}
           hasEnd={end !== "" && !isSame}
           purpose={purpose}
-          className="h-80! rounded-t-card sm:h-96!"
+          startName={startLabel}
+          endName={endLabel}
+          onSelectPurpose={(value) => setDraft((current) => ({ ...current, purpose: value }))}
+          className="min-h-80 rounded-t-card sm:min-h-96"
         />
-        <div className="absolute inset-x-0 top-0 p-5 sm:p-8">
+        <div className="pointer-events-none absolute inset-x-0 top-0 p-5 sm:p-8">
           <h2
             ref={headingRef}
             tabIndex={-1}
-            className="af-h2 w-fit rounded-control outline-offset-8"
+            className="af-h2 pointer-events-auto w-fit rounded-control outline-offset-8"
           >
             Nominate a trip
           </h2>
