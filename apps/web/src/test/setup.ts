@@ -41,3 +41,12 @@ if (!("ResizeObserver" in globalThis)) {
     configurable: true,
   });
 }
+
+// Nor can jsdom animate an element (and tests that run in Node have none). A test that cares about the motion puts in its own.
+if (typeof Element !== "undefined" && !("animate" in Element.prototype)) {
+  Object.defineProperty(Element.prototype, "animate", {
+    value: () => ({ cancel: () => {} }),
+    writable: true,
+    configurable: true,
+  });
+}
