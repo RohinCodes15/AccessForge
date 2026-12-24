@@ -14,11 +14,9 @@ import {
   type RouteOutcome,
 } from "@/lib/routing-api";
 import { homeName, placeShortName } from "@/lib/trips";
-import { TripLanes } from "./TripLanes";
-import { tripLane } from "./trip-lane";
+import { RouteScene } from "./RouteScene";
 
 const SNAPSHOT_PREFIX_LENGTH = 12;
-const NO_BARRIERS: ReadonlySet<string> = new Set();
 const ROW_HEADING = `${TD} text-left font-semibold text-ink`;
 
 function outcomeDetail(outcome: RouteOutcome, thresholdM: number): string {
@@ -54,30 +52,18 @@ type ResultsProps = { readonly analysis: RouteAnalysis; readonly network: Networ
 
 export function RouteResults({ analysis, network }: ResultsProps) {
   const [today, afterRepairs, ...rest] = routeSummary(analysis, (id) => repairName(network, id));
-  const repaired = new Set(
-    network.repairs
-      .filter(({ id }) => analysis.recommended_repair_ids.includes(id))
-      .flatMap(({ barrier_ids }) => barrier_ids),
-  );
   return (
     <div className="space-y-6">
       <section aria-labelledby="route-summary-heading" className="af-card p-5 sm:p-8">
         <h2 id="route-summary-heading" className="af-h2">
           Route summary for {profileLabel(analysis.profile_id)}
         </h2>
-        <TripLanes
-          profileId={analysis.profile_id}
-          lanes={[
-            { lane: tripLane(analysis, analysis.current, NO_BARRIERS), text: today },
-            { lane: tripLane(analysis, analysis.after_repairs, repaired), text: afterRepairs },
-          ]}
-        >
-          {rest.map((sentence) => (
-            <li key={sentence} className="af-divider border-t pt-4 text-muted">
-              {sentence}
-            </li>
+        <ul className="mt-4 space-y-2">
+          {[today, afterRepairs, ...rest].map((sentence) => (
+            <li key={sentence}>{sentence}</li>
           ))}
-        </TripLanes>
+        </ul>
+        <RouteScene analysis={analysis} network={network} />
       </section>
       <div className="grid gap-6 xl:grid-cols-2">
         <Comparison analysis={analysis} network={network} />
