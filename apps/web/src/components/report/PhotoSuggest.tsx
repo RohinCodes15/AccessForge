@@ -66,41 +66,37 @@ export function PhotoSuggest({ photo, suggestion, isConfirmed, onSuggestion, onC
   }
   const Mark = guess ? Check : RotateCw;
   return (
-    <>
+    <div className="relative mt-4 space-y-4 overflow-hidden rounded-card border border-dashed border-modeled bg-surface p-4">
       {isWorking ? <span aria-hidden="true" className="af-scan absolute inset-0" /> : null}
-      <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 bg-linear-to-t from-abyss from-35% to-transparent p-6 pt-20 pb-17">
-        <div role="status" className="w-full max-w-md">
-          {guess ? (
-            <Guess guess={guess} isConfirmed={isConfirmed} />
-          ) : status === "done" ? null : (
-            <p className="af-pop rounded-card bg-surface/95 p-4 text-center text-small text-ink">
-              {MESSAGES[status]}
-            </p>
-          )}
-        </div>
-        {/* One button throughout, so keyboard focus stays on it while its job changes. */}
-        {guess || status === "failed" || attempt > 0 ? (
-          <button
-            type="button"
-            className={isOff ? "af-button-secondary bg-surface/90" : "af-button-primary"}
-            aria-describedby="photo-suggest-help"
-            aria-disabled={isOff}
-            onClick={act}
-          >
-            <Mark aria-hidden="true" className="size-5" />
-            {guess
-              ? isConfirmed
-                ? "Type and severity confirmed"
-                : "Confirm type and severity"
-              : "Try again"}
-          </button>
-        ) : null}
+      <div role="status">
+        {guess ? (
+          <Guess guess={guess} isConfirmed={isConfirmed} />
+        ) : status === "done" ? null : (
+          <p className="text-small text-ink">{MESSAGES[status]}</p>
+        )}
       </div>
-    </>
+      {/* One button throughout, so keyboard focus stays on it while its job changes. */}
+      {guess || status === "failed" || attempt > 0 ? (
+        <button
+          type="button"
+          className={`relative w-full ${isOff ? "af-button-secondary" : "af-button-primary"}`}
+          aria-describedby="photo-suggest-help"
+          aria-disabled={isOff}
+          onClick={act}
+        >
+          <Mark aria-hidden="true" className="size-5" />
+          {guess
+            ? isConfirmed
+              ? "Type and severity confirmed"
+              : "Confirm type and severity"
+            : "Try again"}
+        </button>
+      ) : null}
+    </div>
   );
 }
 
-/** What the model thinks it sees, revealed over the photo. */
+/** What the model thinks it sees. */
 function Guess({
   guess,
   isConfirmed,
@@ -109,7 +105,7 @@ function Guess({
   readonly isConfirmed: boolean;
 }) {
   return (
-    <div className="af-spring-in flex items-start gap-4 rounded-card border border-dashed border-modeled bg-surface/95 p-4 text-left">
+    <div className="af-spring-in flex items-start gap-4">
       <IconTile
         drawing={BARRIER_DRAWINGS[guess.type]}
         tone="text-modeled"
@@ -129,7 +125,10 @@ function Guess({
         </span>
         <p className="mt-2 text-small text-muted">
           {Math.round(guess.confidence * PERCENT)}% match, severity {guess.severity} of{" "}
-          {MAX_SEVERITY}. {isConfirmed ? "You confirmed this." : "Often wrong, so check the photo."}
+          {MAX_SEVERITY}.{" "}
+          {isConfirmed
+            ? "You confirmed this."
+            : "Often wrong, so check the photo. Confirm it, or choose the type and severity yourself."}
         </p>
       </div>
     </div>

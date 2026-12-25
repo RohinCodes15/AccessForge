@@ -4,15 +4,17 @@ import { expect, test, type Page } from "@playwright/test";
 const REPORT_ID = "9b647da6-eae7-47f5-9e14-e5331217cffa";
 const MODEL_TIMEOUT_MS = 30_000;
 const MAX_TABS = 60;
+/** Past "Remove photo": the labels come right after the photo's own buttons. */
+const TABS_TO_CONFIRM = 2;
 // A real photo, so the real model labels it. Source and licence: e2e/fixtures/README.md.
 const PHOTO = "e2e/fixtures/broken-sidewalk.jpg";
 
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
 /** Moves with Tab alone until the named control has focus, as a keyboard user would. */
-async function tabTo(page: Page, name: string) {
+async function tabTo(page: Page, name: string, maxTabs = MAX_TABS) {
   const target = page.getByRole("button", { name, exact: true });
-  for (let presses = 0; presses < MAX_TABS; presses += 1) {
+  for (let presses = 0; presses <= maxTabs; presses += 1) {
     if (await target.evaluate((element) => element === document.activeElement)) return;
     await page.keyboard.press("Tab");
   }
@@ -60,12 +62,14 @@ for (const width of [390, 1280]) {
       });
     });
     await page.goto("/report");
+    // Choosing a file leaves the focus on the file button, which setInputFiles alone does not.
+    await page.getByLabel("Photo (optional)").focus();
     await page.getByLabel("Photo (optional)").setInputFiles(PHOTO);
 
     await expect(page.getByText("Modeled guess")).toBeVisible({ timeout: MODEL_TIMEOUT_MS });
     await expect(page.locator("input[name=report-type]:checked")).toHaveCount(0);
     expect(await axeViolations(page)).toEqual([]);
-    await tabTo(page, "Confirm type and severity");
+    await tabTo(page, "Confirm type and severity", TABS_TO_CONFIRM);
     await page.keyboard.press("Enter");
     const confirmed = page.getByRole("button", { name: "Type and severity confirmed" });
     await expect(confirmed).toBeFocused();
