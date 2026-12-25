@@ -40,8 +40,17 @@ export function boxFaces({ x, y, width, depth, height }: Box, base = 0) {
 
 const PANE = { width: 7, height: 9, bay: 15, storey: 18, sill: 8 } as const;
 
+export type Pane = {
+  /** The wall it is in: "near" faces down the y axis, "right" along the x axis. */
+  readonly wall: "near" | "right";
+  /** Where it starts along that wall, and how high its sill is. */
+  readonly from: number;
+  readonly low: number;
+};
+export const PANE_SIZE = { width: PANE.width, height: PANE.height } as const;
+
 /** Every window on the two walls that face the reader, storey by storey from the street up. */
-export function windows({ x, y, width, depth, height }: Box): readonly string[] {
+export function panes({ x, y, width, depth, height }: Box): readonly Pane[] {
   const bays = (length: number) => {
     const count = Math.floor((length - 4) / PANE.bay);
     const margin = (length - count * PANE.bay) / 2 + (PANE.bay - PANE.width) / 2;
@@ -51,18 +60,19 @@ export function windows({ x, y, width, depth, height }: Box): readonly string[] 
     { length: Math.floor((height - 6) / PANE.storey) },
     (_, storey) => PANE.sill + storey * PANE.storey,
   );
-  const [right, near] = [x + width, y + depth];
-  return storeys.flatMap((low) => {
-    const high = low + PANE.height;
-    return [
-      ...bays(width).map((at) => {
-        const [from, to] = [x + at, x + at + PANE.width];
-        return shape([from, near, low], [to, near, low], [to, near, high], [from, near, high]);
-      }),
-      ...bays(depth).map((at) => {
-        const [from, to] = [y + at, y + at + PANE.width];
-        return shape([right, from, low], [right, to, low], [right, to, high], [right, from, high]);
-      }),
-    ];
-  });
+  return storeys.flatMap((low) => [
+    ...bays(width).map((at) => ({ wall: "near", from: x + at, low }) as const),
+    ...bays(depth).map((at) => ({ wall: "right", from: y + at, low }) as const),
+  ]);
 }
+
+/** A window as a path. */
+export function panePath({ x, y, width, depth }: Box, { wall, from, low }: Pane): string {
+  const [right, near, to, high] = [x + width, y + depth, from + PANE.width, low + PANE.height];
+  return wall === "near"
+    ? shape([from, near, low], [to, near, low], [to, near, high], [from, near, high])
+    : shape([right, from, low], [right, to, low], [right, to, high], [right, from, high]);
+}
+
+export const windows = (box: Box): readonly string[] =>
+  panes(box).map((pane) => panePath(box, pane));

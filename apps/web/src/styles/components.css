@@ -55,6 +55,25 @@
     );
 }
 
+/* The evening round a page's title: the last light stands behind the roofs of its street, and the
+   road in front runs into the page below. */
+@utility af-dusk-street {
+  background:
+    radial-gradient(48% 30% at var(--sunset, 60% 72%), rgb(255 184 124 / 0.5), transparent 82%),
+    linear-gradient(
+      180deg in oklab,
+      var(--color-abyss),
+      var(--color-dusk-high) 24%,
+      var(--color-dusk) 44%,
+      #17404f 56%,
+      var(--color-canvas) 84%
+    );
+  /* Behind the roofs: below the words on a phone, beside them on a wide screen. */
+  @media (width >= 64rem) {
+    --sunset: 74% 44%;
+  }
+}
+
 /* The sky of a street picture whose horizon is two fifths down (components/report/BarrierView.tsx). */
 @utility af-sky {
   background: linear-gradient(
