@@ -20,6 +20,16 @@ it.each([
   expect(screen.queryByRole("button")).not.toBeInTheDocument();
 });
 
+it("moves the same report from stage to stage, so it goes on from where it is", () => {
+  const { rerender } = render(<Lifecycle current="unverified" />);
+  const token = screen.getByTestId("verification-token");
+
+  rerender(<Lifecycle current="repair_planned" />);
+
+  expect(screen.getByTestId("verification-token")).toBe(token);
+  expect(token).toHaveAttribute("data-stage-index", "2");
+});
+
 it("shows only the stages when no record is chosen", () => {
   render(<Lifecycle />);
 

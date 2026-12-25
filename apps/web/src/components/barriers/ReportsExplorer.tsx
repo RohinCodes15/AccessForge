@@ -182,12 +182,11 @@ export function LiveReports({
             {header}
             <div className="mt-4">
               <Lifecycle
-                current={result?.barriers.find(({ id }) => id === selected)?.state}
+                current={(detail ?? result?.barriers.find(({ id }) => id === selected))?.state}
                 filter={filter.state}
                 onFilter={(state) => change({ ...filter, state })}
-                onOpen={
-                  detail ? () => document.getElementById(BARRIER_FACTS_ID)?.focus() : undefined
-                }
+                // Always a button, so the token moves on from where it is while a report loads.
+                onOpen={() => document.getElementById(BARRIER_FACTS_ID)?.focus()}
               />
             </div>
           </>

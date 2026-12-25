@@ -7,6 +7,7 @@ import { axeViolations } from "@/test/axe";
 import corridorPlan from "@/test/corridor-plan.json";
 import corridorRoute from "@/test/corridor-route.json";
 import { allowWebGl, SeenObserver } from "@/test/scenes";
+import { RouteCutaway } from "./RouteCutaway";
 import { RouteScene } from "./RouteScene";
 
 const fake = vi.hoisted(() => ({
@@ -71,4 +72,24 @@ it("shows the barrier whose marker is chosen, by keyboard too", async () => {
   expect(markers[0]).toHaveAttribute("aria-pressed", "false");
   expect(scene.getByText(/^Modeled repair: Repair/)).toBeVisible();
   expect(await axeViolations(container)).toEqual([]);
+});
+
+it.each([
+  [true, true, "Blocking barrier and proposed repair"],
+  [true, false, "Blocking barrier"],
+  [false, true, "Barrier on this trip and proposed repair"],
+  [false, false, "Barrier on this trip"],
+])("calls a barrier blocking only if it is: %s, repair: %s", (blocks, hasRepair, heading) => {
+  const barrier = { ...analysis.affecting_barriers[0]!, blocks_profile: blocks };
+  const repair = hasRepair ? network.repairs[0] : undefined;
+  render(<RouteCutaway barrier={barrier} repair={repair} network={network} />);
+
+  expect(screen.getByRole("heading", { name: heading })).toBeVisible();
+});
+
+it("says when a route depends on unverified barriers", () => {
+  const uncertain = { ...analysis.after_repairs, status: "uncertain" as const };
+  render(<RouteScene analysis={{ ...analysis, after_repairs: uncertain }} network={network} />);
+
+  expect(screen.getByRole("status")).toHaveTextContent(/only if the unverified barriers/);
 });

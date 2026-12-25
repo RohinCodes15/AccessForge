@@ -107,8 +107,14 @@ for (const width of WIDTHS) {
       await expect(items).toHaveCount(3);
       await expect(token).toHaveCount(0);
 
+      await items.nth(0).focus();
+      await page.keyboard.press("Enter");
+      await expect(token).toHaveAttribute("data-stage-index", "0");
+      await token.evaluate((element) => element.setAttribute("data-same", ""));
       await items.nth(1).focus();
       await page.keyboard.press("Enter");
+      // The same token went on from there; a new one would start again at the first stage.
+      await expect(token).toHaveAttribute("data-same", "");
       await expect(token).toHaveAttribute("data-stage-index", "2");
       // It stands by its own stage, not merely says so.
       const stage = stages.getByRole("listitem").nth(2);

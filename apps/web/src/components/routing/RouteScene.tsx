@@ -25,6 +25,10 @@ const VIEWS = [
   { value: "before", label: "Before repairs" },
   { value: "after", label: "After repairs" },
 ] as const;
+const STATUS_NOTES: Readonly<Partial<Record<RouteAnalysis["current"]["status"], string>>> = {
+  no_route: "No modeled route for this selection.",
+  uncertain: "This route works only if the unverified barriers on it are not there.",
+};
 const DETAIL_ID = "route-barrier-detail";
 /** The repairs come up for 300 ms, then the trip takes 600. */
 const SETS_OFF_MS = 300;
@@ -92,7 +96,7 @@ export function RouteScene({
             {markers.filter((_, index) => !places.has(barriers[index]!.id))}
           </div>
           <p role="status" className="font-semibold text-ink not-empty:mt-3">
-            {route.status === "no_route" ? "No modeled route for this selection." : ""}
+            {STATUS_NOTES[route.status]}
           </p>
           <p className="mt-2 max-w-[62ch] text-small text-muted">
             Modeled trip on an illustrative street: the homes and trees are made up. Check
@@ -210,7 +214,7 @@ function Marker({
       type="button"
       aria-pressed={isPicked}
       aria-controls={DETAIL_ID}
-      aria-label={`Barrier ${number}: ${barrierLabel(barrier.type)}`}
+      aria-label={`Barrier ${number}: ${barrierLabel(barrier.type)}${isRepaired ? ", repaired" : ""}`}
       onClick={onPick}
       style={place}
       className={`group grid size-8 cursor-pointer touch-manipulation place-items-center rounded-full sm:size-10 ${place ? "absolute -translate-1/2" : ""}`}

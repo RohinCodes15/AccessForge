@@ -29,7 +29,8 @@ export function RouteCutaway({
   return (
     <div className="af-cutaway">
       <h3 className="af-h3">
-        {repair ? "Blocking barrier and proposed repair" : "Barrier on this trip"}
+        {barrier.blocks_profile ? "Blocking barrier" : "Barrier on this trip"}
+        {repair ? " and proposed repair" : ""}
       </h3>
       <div className="mt-3 grid grid-cols-2 gap-3">
         {pictures.map(({ look, caption }) => (
