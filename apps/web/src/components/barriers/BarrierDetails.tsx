@@ -27,6 +27,8 @@ const KIND_LABELS = {
   sample: "Fictional sample",
 } as const;
 const HEADING_ID = "barrier-details-heading";
+/** What takes the focus when a control elsewhere opens the details. */
+export const BARRIER_FACTS_ID = "barrier-facts";
 const SLIDE_PX = 24;
 
 /**
@@ -73,6 +75,7 @@ export function BarrierDetails({
       </div>
       {/* Takes focus so keyboard users can scroll it. */}
       <div
+        id={BARRIER_FACTS_ID}
         role="group"
         aria-label="Barrier facts"
         tabIndex={barrier ? 0 : undefined}

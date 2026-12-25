@@ -1,102 +1,60 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
+import { axeViolations } from "@/test/axe";
 import { Lifecycle } from "./Lifecycle";
-import {
-  clampStageIndex,
-  LIFECYCLE_STEPS,
-  resolveStoredStageIndex,
-  TOKEN_MOVE_DURATION_MS,
-  tokenTrackPercent,
-} from "./lifecycle-token";
 
-function mockReducedMotion(matches: boolean) {
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn().mockImplementation((query: string) => ({
-      matches: query === "(prefers-reduced-motion: reduce)" ? matches : false,
-      media: query,
-      onchange: null,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    })),
-  );
-}
+const STAGES = ["Pending", "Verified", "Repair planned", "Repair completed", "Resolved"];
 
-describe("lifecycle-token helpers", () => {
-  it("resolves stored stages and never clamps beyond the stored index", () => {
-    expect(resolveStoredStageIndex("unverified")).toBe(0);
-    expect(resolveStoredStageIndex("confirmed")).toBe(1);
-    expect(resolveStoredStageIndex("repair_planned")).toBe(2);
-    expect(resolveStoredStageIndex("resolved")).toBe(4);
-    expect(resolveStoredStageIndex("rejected")).toBe(0);
-    expect(resolveStoredStageIndex(undefined)).toBe(-1);
+it.each([
+  ["unverified", "0", "Pending"],
+  ["repair_planned", "2", "Repair planned"],
+  ["resolved", "4", "Resolved"],
+] as const)("stands the report at its stored stage: %s", (state, index, label) => {
+  render(<Lifecycle current={state} />);
 
-    expect(clampStageIndex(4, 1)).toBe(1);
-    expect(clampStageIndex(-2, 2)).toBe(0);
-    expect(tokenTrackPercent(0, LIFECYCLE_STEPS.length)).toBe(10);
-    expect(tokenTrackPercent(4, LIFECYCLE_STEPS.length)).toBe(90);
-  });
+  expect(screen.getByTestId("verification-token")).toHaveAttribute("data-stage-index", index);
+  expect(screen.getByText(label).closest("li")).toHaveAttribute("aria-current", "step");
+  STAGES.forEach((stage) => expect(screen.getByText(stage)).toBeVisible());
+  // Nothing to press, so nothing that could seem to change the verification.
+  expect(screen.queryByRole("button")).not.toBeInTheDocument();
 });
 
-describe("Lifecycle 3D verification token strip", () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.restoreAllMocks();
-  });
+it("shows only the stages when no record is chosen", () => {
+  render(<Lifecycle />);
 
-  it("moves the 3D token to the stored stage in 400 ms and keeps all stage text visible", () => {
-    mockReducedMotion(false);
-    render(<Lifecycle current="repair_planned" />);
+  expect(screen.queryByTestId("verification-token")).not.toBeInTheDocument();
+  expect(screen.getAllByRole("listitem")).toHaveLength(STAGES.length);
+});
 
-    const token = screen.getByTestId("verification-token");
-    expect(token).toHaveAttribute("data-stage-index", "2");
-    expect(token).toHaveAttribute("data-stored-stage", "repair_planned");
-    expect(token).toHaveAttribute("data-duration-ms", String(TOKEN_MOVE_DURATION_MS));
+it("leaves a rejected report at the first stage and says so", () => {
+  render(<Lifecycle current="rejected" />);
 
-    for (const label of ["Pending", "Verified", "Repair planned", "Repair completed", "Resolved"]) {
-      expect(screen.getByText(label)).toBeVisible();
-    }
-  });
+  expect(screen.getByTestId("verification-token")).toHaveAttribute("data-stage-index", "0");
+  expect(screen.getByText(/Rejected by a reviewer/)).toBeVisible();
+});
 
-  it("never moves past the stored stage via keyboard or button click", async () => {
-    mockReducedMotion(false);
-    const user = userEvent.setup();
-    render(<Lifecycle current="confirmed" />);
+it("lists reports by stage without moving the report", async () => {
+  const user = userEvent.setup();
+  const [onFilter, onOpen] = [vi.fn(), vi.fn()];
+  const { container, rerender } = render(
+    <Lifecycle current="confirmed" filter="all" onFilter={onFilter} onOpen={onOpen} />,
+  );
+  const stages = screen.getByRole("group", { name: "List reports by stage" });
 
-    const group = screen.getByRole("group", { name: /Verification progress/i });
-    const token = screen.getByTestId("verification-token");
-    expect(token).toHaveAttribute("data-stage-index", "1");
+  await user.click(within(stages).getByRole("button", { name: "Resolved" }));
+  expect(onFilter).toHaveBeenLastCalledWith("resolved");
+  expect(screen.getByTestId("verification-token")).toHaveAttribute("data-stage-index", "1");
 
-    // Attempting to step forward via keyboard stays clamped at stored stage (1).
-    fireEvent.keyDown(group, { key: "ArrowRight" });
-    expect(token).toHaveAttribute("data-stage-index", "1");
-    fireEvent.keyDown(group, { key: "End" });
-    expect(token).toHaveAttribute("data-stage-index", "1");
+  rerender(<Lifecycle current="confirmed" filter="resolved" onFilter={onFilter} onOpen={onOpen} />);
+  const pressed = within(stages).getByRole("button", { pressed: true });
+  expect(pressed).toHaveAccessibleName("Resolved");
+  await user.click(pressed);
+  expect(onFilter).toHaveBeenLastCalledWith("all");
 
-    // Inspecting an earlier stage works, and locked future stages are disabled.
-    fireEvent.keyDown(group, { key: "ArrowLeft" });
-    expect(token).toHaveAttribute("data-stage-index", "0");
-
-    const futureButton = screen.getByRole("button", { name: /Resolved \(not reached\)/i });
-    expect(futureButton).toBeDisabled();
-    await user.click(futureButton);
-    expect(token).toHaveAttribute("data-stage-index", "0");
-
-    await user.click(screen.getByRole("button", { name: /Verified \(stored stage\)/i }));
-    expect(token).toHaveAttribute("data-stage-index", "1");
-  });
-
-  it("keeps rejected records at stage 0 and respects prefers-reduced-motion", () => {
-    mockReducedMotion(true);
-    render(<Lifecycle current="rejected" />);
-
-    const token = screen.getByTestId("verification-token");
-    expect(token).toHaveAttribute("data-stage-index", "0");
-    expect(token).toHaveAttribute("data-duration-ms", "0");
-    expect(screen.getByTestId("rejected-stage-note")).toBeVisible();
-  });
+  await user.click(
+    within(stages).getByRole("button", { name: "Open the selected report, stage: Verified" }),
+  );
+  expect(onOpen).toHaveBeenCalledOnce();
+  expect(await axeViolations(container)).toEqual([]);
 });

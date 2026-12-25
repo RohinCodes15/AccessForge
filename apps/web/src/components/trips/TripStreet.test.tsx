@@ -1,23 +1,10 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axeViolations } from "@/test/axe";
 import { allowWebGl, SeenObserver } from "@/test/scenes";
 import { NominateTrip } from "./NominateTrip";
-import {
-  LANDMARK_TYPES,
-  LIFT_DURATION_MS,
-  LIFT_PX,
-  ROUTE_DRAW_DURATION_MS,
-  TripStreet,
-} from "./TripStreet";
-
-let reducedMotion = false;
-vi.mock("@/components/motion/use-prefers-reduced-motion", () => ({
-  usePrefersReducedMotion: () => reducedMotion,
-}));
+import { LANDMARK_TYPES, TripStreet } from "./TripStreet";
 
 const fake = vi.hoisted(() => ({
   scene: {
@@ -38,7 +25,6 @@ const landmarks = [
 ];
 
 afterEach(() => {
-  reducedMotion = false;
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -88,17 +74,17 @@ describe("TripStreet nomination banner", () => {
     expect(await axeViolations(container)).toEqual([]);
   });
 
-  it("renders all landmark types with visible names in text and no axe violations", async () => {
+  it("shows a model of every landmark type with its name in text and no axe violations", async () => {
     const { container } = render(
       <TripStreet hasStart={false} hasEnd={false} purpose="" onSelectPurpose={vi.fn()} />,
     );
 
     const group = screen.getByRole("group", { name: "Landmark types" });
-    for (const { name } of LANDMARK_TYPES) {
+    for (const { name, purpose } of LANDMARK_TYPES) {
       const button = within(group).getByRole("button", { name });
       expect(button).toBeVisible();
+      expect(button.querySelector("img")).toHaveAttribute("src", `/pictures/place-${purpose}.webp`);
       expect(button).toHaveAttribute("aria-pressed", "false");
-      expect(button).toHaveAttribute("data-lifted", "false");
     }
 
     expect(await axeViolations(container)).toEqual([]);
@@ -111,9 +97,9 @@ describe("TripStreet nomination banner", () => {
 
     const education = screen.getByRole("button", { name: "School or library" });
     const transit = screen.getByRole("button", { name: "Public transit" });
-    expect(education).toHaveAttribute("data-lifted", "true");
     expect(education).toHaveAttribute("aria-pressed", "true");
-    expect(transit).toHaveAttribute("data-lifted", "false");
+    expect(education).toHaveAttribute("aria-pressed", "true");
+    expect(transit).toHaveAttribute("aria-pressed", "false");
 
     rerender(
       <TripStreet
@@ -124,10 +110,9 @@ describe("TripStreet nomination banner", () => {
       />,
     );
 
-    expect(transit).toHaveAttribute("data-lifted", "true");
     expect(transit).toHaveAttribute("aria-pressed", "true");
-    expect(education).toHaveAttribute("data-lifted", "false");
-    expect(education).toHaveAttribute("data-reversed", "true");
+    expect(transit).toHaveAttribute("aria-pressed", "true");
+    expect(education).toHaveAttribute("aria-pressed", "false");
   });
 
   it("draws a dashed A–B line labeled illustrative only when both endpoints are set", async () => {
@@ -170,7 +155,7 @@ describe("TripStreet nomination banner", () => {
     const transitBtn = within(group).getByRole("button", { name: "Public transit" });
     await user.click(transitBtn);
     expect(screen.getByRole("radio", { name: "Connect to public transit" })).toBeChecked();
-    expect(transitBtn).toHaveAttribute("data-lifted", "true");
+    expect(transitBtn).toHaveAttribute("aria-pressed", "true");
 
     // Touch tap updates the form and reverses the old landmark.
     const parkBtn = within(group).getByRole("button", { name: "Park or rec center" });
@@ -178,9 +163,8 @@ describe("TripStreet nomination banner", () => {
     fireEvent.touchEnd(parkBtn);
     fireEvent.click(parkBtn);
     expect(screen.getByRole("radio", { name: "Visit a park or recreation center" })).toBeChecked();
-    expect(parkBtn).toHaveAttribute("data-lifted", "true");
-    expect(transitBtn).toHaveAttribute("data-lifted", "false");
-    expect(transitBtn).toHaveAttribute("data-reversed", "true");
+    expect(parkBtn).toHaveAttribute("aria-pressed", "true");
+    expect(transitBtn).toHaveAttribute("aria-pressed", "false");
 
     // Keyboard activation (Enter / ArrowRight) updates the form.
     parkBtn.focus();
@@ -188,55 +172,20 @@ describe("TripStreet nomination banner", () => {
     const communityBtn = within(group).getByRole("button", { name: "Community" });
     expect(communityBtn).toHaveFocus();
     expect(screen.getByRole("radio", { name: "Take part in community activities" })).toBeChecked();
-    expect(communityBtn).toHaveAttribute("data-lifted", "true");
-    expect(parkBtn).toHaveAttribute("data-reversed", "true");
+    expect(communityBtn).toHaveAttribute("aria-pressed", "true");
 
     const servicesBtn = within(group).getByRole("button", { name: "Essential services" });
     servicesBtn.focus();
     await user.keyboard("{Enter}");
     expect(screen.getByRole("radio", { name: "Reach essential services" })).toBeChecked();
-    expect(servicesBtn).toHaveAttribute("data-lifted", "true");
+    expect(servicesBtn).toHaveAttribute("aria-pressed", "true");
 
     // Selecting a radio in the form lifts the corresponding banner landmark.
     await user.click(screen.getByRole("radio", { name: "Reach a school or library" }));
     expect(within(group).getByRole("button", { name: "School or library" })).toHaveAttribute(
-      "data-lifted",
+      "aria-pressed",
       "true",
     );
-    expect(servicesBtn).toHaveAttribute("data-lifted", "false");
-    expect(servicesBtn).toHaveAttribute("data-reversed", "true");
-  });
-
-  it("respects prefers-reduced-motion on both the landmark lift and illustrative route draw", () => {
-    reducedMotion = true;
-    render(
-      <TripStreet
-        hasStart
-        hasEnd
-        startName="Station"
-        endName="Library"
-        purpose="education"
-        onSelectPurpose={vi.fn()}
-      />,
-    );
-
-    const education = screen.getByRole("button", { name: "School or library" });
-    expect(education).toHaveAttribute("data-lifted", "true");
-    expect(education).toHaveAttribute("data-reduced-motion", "true");
-    expect(screen.getByTestId("illustrative-route-reveal")).toHaveAttribute(
-      "data-reduced-motion",
-      "true",
-    );
-  });
-
-  it("defines exact 12 px / 250 ms lift, 400 ms draw, and reduced-motion rules in CSS", () => {
-    const css = readFileSync(resolve(__dirname, "trip-street.module.css"), "utf8");
-    expect(LIFT_PX).toBe(12);
-    expect(LIFT_DURATION_MS).toBe(250);
-    expect(ROUTE_DRAW_DURATION_MS).toBe(400);
-    expect(css).toContain("translateY(-12px)");
-    expect(css).toContain("250ms");
-    expect(css).toContain("400ms");
-    expect(css).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(servicesBtn).toHaveAttribute("aria-pressed", "false");
   });
 });

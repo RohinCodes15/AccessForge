@@ -1,5 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { expectAccessible, openBarrier, openTrips, tabOnTo, watchThree, WIDTHS } from "./scenes";
+import {
+  expectAccessible,
+  openBarrier,
+  openRoute,
+  openTrips,
+  tabOnTo,
+  watchThree,
+  WIDTHS,
+} from "./scenes";
 
 // The 3D scenes themselves. They are drawn only on a graphics chip, which the other tests go
 // without, so these start a browser that uses the one of this computer.
@@ -12,6 +20,8 @@ test.skip(process.platform !== "darwin", "Needs a Mac's graphics chip");
 const SCENE_MS = 20_000;
 /** Longer than it takes to put away a scene that is out of view. */
 const PUT_AWAY_MS = 600;
+/** Longer than the repairs and the trip take together. */
+const TRIP_MS = 1600;
 
 for (const width of WIDTHS) {
   test.describe(`in 3D at ${width}px`, () => {
@@ -62,9 +72,9 @@ for (const width of WIDTHS) {
       await expect(reset).toBeFocused();
 
       // Going on scrolls the block out of the panel; going back must still find it.
-      const stages = page.getByRole("group", { name: /^Verification progress/ });
-      await tabOnTo(page, stages);
-      await stages.evaluate((element) => element.scrollIntoView({ block: "start" }));
+      const next = page.getByRole("button", { name: /^Watch/ });
+      await tabOnTo(page, next);
+      await next.evaluate((element) => element.scrollIntoView({ block: "start" }));
       await page.waitForTimeout(PUT_AWAY_MS);
       await page.keyboard.press("Shift+Tab");
       await expect(reset).toBeFocused();
@@ -80,6 +90,35 @@ for (const width of WIDTHS) {
       await page.mouse.up();
       expect(await yaw()).toBeGreaterThan(start);
       await expectAccessible(page);
+    });
+
+    test("the route's street swaps in, changes with the view and has barriers to choose", async ({
+      page,
+    }) => {
+      const scene = await openRoute(page);
+      const canvas = scene.locator("canvas");
+      await canvas.scrollIntoViewIfNeeded();
+      await expect(canvas).toHaveAttribute("data-street", "moving", { timeout: SCENE_MS });
+      await expect(scene.locator(".af-route-line")).toHaveCount(0);
+      const settled = async () => {
+        await page.waitForTimeout(TRIP_MS);
+        const picture = await canvas.screenshot();
+        await page.waitForTimeout(TRIP_MS / 4);
+        // It has come to a stop: the trip is played once.
+        expect(picture.equals(await canvas.screenshot())).toBe(true);
+        return picture;
+      };
+      const after = await settled();
+      await scene.getByRole("radio", { name: "After repairs" }).focus();
+      await page.keyboard.press("ArrowLeft");
+      const before = await settled();
+      expect(before.equals(after)).toBe(false);
+      await expectAccessible(page);
+
+      const second = scene.getByRole("button", { name: /^Barrier 2/ });
+      await tabOnTo(page, second);
+      await page.keyboard.press("Space");
+      await expect(second).toHaveAttribute("aria-pressed", "true");
     });
 
     test("the scenes stand still for people who ask for less motion", async ({ page }) => {

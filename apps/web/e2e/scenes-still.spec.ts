@@ -4,6 +4,7 @@ import {
   openBarrier,
   openRoute,
   openTrips,
+  openVerify,
   tabOnTo,
   watchThree,
   WIDTHS,
@@ -56,9 +57,9 @@ for (const width of WIDTHS) {
       expect(await hasThree()).toBe(false);
     });
 
-    test("the route works by keyboard and needs no 3D at all", async ({ page }) => {
+    test("the route keeps its flat street and works by keyboard", async ({ page }) => {
+      const hasThree = watchThree(page);
       const scene = await openRoute(page);
-      const before = scene.getByRole("button", { name: "Before repairs" });
       const pictures = scene.locator("img");
       await expect(pictures).toHaveCount(2);
       for (const picture of await pictures.all()) {
@@ -67,20 +68,68 @@ for (const width of WIDTHS) {
           .poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth))
           .toBeGreaterThan(0);
       }
+      await expect(scene.locator(".af-route-line")).toBeVisible();
       await expectAccessible(page);
 
-      await before.focus();
-      await page.keyboard.press("Space");
-      await expect(before).toHaveAttribute("aria-pressed", "true");
+      const after = scene.getByRole("radio", { name: "After repairs" });
+      await after.focus();
+      await page.keyboard.press("ArrowLeft");
+      await expect(scene.getByRole("radio", { name: "Before repairs" })).toBeChecked();
       await expect(scene.getByText("No modeled route for this selection.")).toBeVisible();
+      await expect(scene.locator(".af-route-line")).toHaveCount(0);
       await expectAccessible(page);
+      await page.keyboard.press("ArrowRight");
+      await expect(after).toBeChecked();
 
-      await tabOnTo(page, scene.getByRole("button", { name: "After repairs" }));
+      const second = scene.getByRole("button", { name: /^Barrier 2/ });
+      await tabOnTo(page, second);
       await page.keyboard.press("Enter");
+      await expect(second).toHaveAttribute("aria-pressed", "true");
+      await tabOnTo(page, scene.getByRole("button", { name: "Play the trip again" }));
       await tabOnTo(page, scene.locator("summary", { hasText: "Text directions" }));
       await page.keyboard.press("Enter");
       await expect(scene.getByText("Arrive at B.")).toBeVisible();
-      await tabOnTo(page, scene.getByRole("button", { name: "Play the trip again" }));
+      expect(await hasThree()).toBe(false);
+    });
+
+    test("the report stands at its stored stage and the stages filter the list", async ({
+      page,
+    }) => {
+      const stages = await openVerify(page);
+      const token = page.getByTestId("verification-token").first();
+      const items = page.getByRole("button", { name: /^View details for/ });
+      // The page opens on pending reports; pressing that stage again lists them all.
+      const pending = stages.getByRole("button", { name: "Pending" });
+      await expect(pending).toHaveAttribute("aria-pressed", "true");
+      await expect(items).toHaveCount(1);
+      await pending.focus();
+      await page.keyboard.press("Enter");
+      await expect(items).toHaveCount(3);
+      await expect(token).toHaveCount(0);
+
+      await items.nth(1).focus();
+      await page.keyboard.press("Enter");
+      await expect(token).toHaveAttribute("data-stage-index", "2");
+      // It stands by its own stage, not merely says so.
+      const stage = stages.getByRole("listitem").nth(2);
+      await expect
+        .poll(async () => {
+          const [at, by] = [(await token.boundingBox())!, (await stage.boundingBox())!];
+          return width < 400
+            ? Math.abs(at.y + at.height / 2 - by.y - by.height / 2)
+            : Math.abs(at.x + at.width / 2 - by.x - by.width / 2);
+        })
+        .toBeLessThan(6);
+      await expectAccessible(page);
+
+      await token.focus();
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("group", { name: "Barrier facts" })).toBeFocused();
+      await expect(token).toHaveAttribute("data-stage-index", "2");
+
+      await stages.getByRole("button", { name: "Repair planned", exact: true }).click();
+      await expect(items).toHaveCount(1);
+      await expectAccessible(page);
     });
   });
 }

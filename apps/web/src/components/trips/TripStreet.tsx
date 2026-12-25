@@ -1,22 +1,12 @@
 "use client";
 
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
-import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
+import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { SceneCanvas } from "@/components/scene/SceneCanvas";
 import type { SideScene } from "@/components/scene/side-scene";
 import { useScene } from "@/components/scene/use-scene";
 import { Icon } from "@/components/ui/Icon";
 import { Traveler } from "@/components/ui/Traveler";
 import { PURPOSES, type Purpose } from "@/lib/trips-api";
-import styles from "./trip-street.module.css";
 
 const LAMP_COUNT = 5;
 const CHOICES = 3;
@@ -28,10 +18,6 @@ const FAR_ROOFS =
 const START_WINDOWS = "M22 34h16v16H22zM52 34h16v16H52zM22 62h16v16H22zM52 62h16v16H52z";
 const END_WINDOWS =
   "M16 78h14v16H16zM40 78h14v16H40zM98 78h14v16H98zM122 78h14v16h-14zM16 108h14v16H16zM40 108h14v16H40zM98 108h14v16H98zM122 108h14v16h-14z";
-
-export const LIFT_PX = 12;
-export const LIFT_DURATION_MS = 250;
-export const ROUTE_DRAW_DURATION_MS = 400;
 
 export const LANDMARK_TYPES: readonly {
   readonly purpose: Purpose;
@@ -86,19 +72,8 @@ export function TripStreet({
   className = "",
   children,
 }: TripStreetProps) {
-  const prefersReducedMotion = usePrefersReducedMotion();
-  const clipId = useId();
-  const [tracked, setTracked] = useState<{
-    readonly current: Purpose | "";
-    readonly previous: Purpose | "";
-  }>({ current: purpose, previous: "" });
   const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  if (tracked.current !== purpose) {
-    setTracked({ current: purpose, previous: tracked.current });
-  }
-
-  const previousPurpose = tracked.previous;
   const isInteractive = Boolean(onSelectPurpose);
   const hasBothEnds = hasStart && hasEnd;
   const choices = Number(hasStart) + Number(hasEnd) + Number(Boolean(purpose));
@@ -203,14 +178,7 @@ export function TripStreet({
       </div>
       {children}
 
-      {hasBothEnds ? (
-        <IllustrativeRoute
-          clipId={clipId}
-          startName={startName}
-          endName={endName}
-          prefersReducedMotion={prefersReducedMotion}
-        />
-      ) : null}
+      {hasBothEnds ? <IllustrativeRoute startName={startName} endName={endName} /> : null}
 
       {isInteractive ? (
         <div // The street shows below the buttons.
@@ -219,46 +187,46 @@ export function TripStreet({
           <div
             role="group"
             aria-label="Landmark types"
-            className="grid grid-cols-2 gap-2.5 sm:grid-cols-5 sm:gap-3"
+            className="grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-5 sm:gap-3"
           >
             {LANDMARK_TYPES.map(({ purpose: key, name }, index) => {
               const isSelected = purpose === key;
-              const isReversed = !isSelected && previousPurpose === key;
-              const { drawing, tone } = PURPOSES[key];
               return (
-                <div key={key} className="relative flex flex-col items-center">
-                  <button
-                    ref={(node) => {
-                      buttonRefs.current[index] = node;
-                    }}
-                    type="button"
-                    aria-pressed={isSelected}
-                    data-purpose={key}
-                    data-lifted={isSelected ? "true" : "false"}
-                    data-reversed={isReversed ? "true" : undefined}
-                    data-reduced-motion={prefersReducedMotion ? "true" : undefined}
-                    onClick={() => onSelectPurpose?.(key)}
-                    onKeyDown={(event) => handleLandmarkKeyDown(event, index)}
-                    className={`${styles.landmark} group relative flex min-h-14 w-full cursor-pointer touch-manipulation flex-col items-center justify-center gap-1.5 rounded-control border px-2.5 py-2.5 text-center shadow-[0_6px_0_rgb(3_18_26/0.75)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lamp ${
-                      isSelected
-                        ? "border-lamp bg-surface/95 text-ink shadow-[0_14px_24px_rgb(3_18_26/0.65),0_0_0_1px_var(--color-lamp)]"
-                        : "border-line/80 bg-raised/90 text-ink/90 hover:border-lamp/70 hover:bg-surface/90"
-                    }`}
-                  >
-                    <Icon
-                      drawing={drawing}
-                      aria-hidden="true"
-                      className={`size-5 shrink-0 ${isSelected ? "text-lamp" : tone}`}
-                    />
-                    <span className="text-xs leading-tight font-semibold">{name}</span>
-                  </button>
+                <button
+                  key={key}
+                  ref={(node) => {
+                    buttonRefs.current[index] = node;
+                  }}
+                  type="button"
+                  aria-pressed={isSelected}
+                  data-purpose={key}
+                  onClick={() => onSelectPurpose?.(key)}
+                  onKeyDown={(event) => handleLandmarkKeyDown(event, index)}
+                  className="group relative flex min-w-0 cursor-pointer touch-manipulation flex-col items-center rounded-control pt-3"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element -- small and already sized */}
+                  <img
+                    src={`/pictures/place-${key}.webp`}
+                    alt=""
+                    width={320}
+                    height={240}
+                    draggable={false}
+                    className="af-lift relative z-10 h-16 w-auto sm:h-24"
+                  />
                   <span
                     aria-hidden="true"
-                    data-lifted={isSelected ? "true" : "false"}
-                    data-reduced-motion={prefersReducedMotion ? "true" : undefined}
-                    className={`${styles.shadow} mt-1.5 h-1.5 w-4/5 rounded-full bg-abyss/80 blur-[1px]`}
+                    className="af-lift-shadow -mt-2.5 h-3 w-16 rounded-full bg-abyss blur-[3px] sm:w-24"
                   />
-                </div>
+                  <span
+                    className={`mt-1 rounded-full border px-2.5 py-1 text-center text-caption leading-tight font-semibold transition-colors ${
+                      isSelected
+                        ? "border-lamp bg-lamp text-on-lamp"
+                        : "border-line bg-abyss/85 text-ink group-hover:border-lamp"
+                    }`}
+                  >
+                    {name}
+                  </span>
+                </button>
               );
             })}
           </div>
@@ -269,15 +237,11 @@ export function TripStreet({
 }
 
 function IllustrativeRoute({
-  clipId,
   startName,
   endName,
-  prefersReducedMotion,
 }: {
-  readonly clipId: string;
   readonly startName?: string;
   readonly endName?: string;
-  readonly prefersReducedMotion: boolean;
 }) {
   const fromText = startName ? `A: ${startName}` : "A";
   const toText = endName ? `B: ${endName}` : "B";
@@ -311,32 +275,17 @@ function IllustrativeRoute({
         aria-label={`Illustrative dashed A to B line from ${fromText} to ${toText}`}
         viewBox="0 0 400 28"
         preserveAspectRatio="none"
-        className="h-7 w-full overflow-visible"
+        className="af-draw-across h-7 w-full overflow-visible"
       >
-        <defs>
-          <clipPath id={clipId}>
-            <rect
-              x={0}
-              y={0}
-              width={400}
-              height={28}
-              data-testid="illustrative-route-reveal"
-              data-reduced-motion={prefersReducedMotion ? "true" : undefined}
-              className={styles.routeReveal}
-            />
-          </clipPath>
-        </defs>
-        <g clipPath={`url(#${clipId})`}>
-          <path
-            data-testid="illustrative-route-line"
-            d="M 14 20 Q 200 2 386 20"
-            fill="none"
-            stroke="var(--color-lamp)"
-            strokeWidth={3}
-            strokeLinecap="round"
-            strokeDasharray="8 6"
-          />
-        </g>
+        <path
+          data-testid="illustrative-route-line"
+          d="M 14 20 Q 200 2 386 20"
+          fill="none"
+          stroke="var(--color-lamp)"
+          strokeWidth={3}
+          strokeLinecap="round"
+          strokeDasharray="8 6"
+        />
         <circle cx={14} cy={20} r={5} className="fill-lamp stroke-abyss" strokeWidth={2} />
         <circle cx={386} cy={20} r={5} className="fill-lamp stroke-abyss" strokeWidth={2} />
       </svg>

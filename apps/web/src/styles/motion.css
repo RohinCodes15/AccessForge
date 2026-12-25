@@ -618,3 +618,92 @@
     opacity: 0;
   }
 }
+
+/* ---- The 3D scenes and what stands in for them ---- */
+/* Here and not in CSS modules: the Tailwind loader in next.config.ts leaves those without names. */
+@utility af-lift {
+  transition: transform 250ms ease-out;
+  [aria-pressed="true"] & {
+    transform: translateY(-12px);
+  }
+}
+@utility af-lift-shadow {
+  opacity: 0.6;
+  transition:
+    transform 250ms ease-out,
+    opacity 250ms ease-out;
+  [aria-pressed="true"] & {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+}
+@keyframes af-draw-across {
+  from {
+    clip-path: inset(-1rem 100% -1rem -1rem);
+  }
+}
+@utility af-draw-across {
+  clip-path: inset(-1rem);
+  animation: af-draw-across 400ms ease-out both;
+}
+@keyframes af-cutaway {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@utility af-cutaway {
+  animation: af-cutaway 300ms ease-out both;
+}
+/* The repairs come up first, then someone sets off: as in scene/route-scene.ts. */
+@keyframes af-route-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@utility af-route-line {
+  stroke-dasharray: 1;
+  animation: af-route-line 600ms ease-in-out 300ms both;
+}
+@keyframes af-route-token {
+  from {
+    offset-distance: 0%;
+  }
+}
+@utility af-route-token {
+  offset-distance: 100%;
+  animation: af-route-token 600ms ease-in-out 300ms both;
+}
+/* Where the report stands, `--to` stages along: beside a list of stages, or above a row of them. */
+@utility af-token {
+  --at: var(--to);
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-radius: var(--radius-control);
+  transform: translateY(calc(var(--at) * 4rem));
+  transition:
+    left 400ms ease-out,
+    transform 400ms ease-out;
+  @container (width >= 20rem) {
+    right: auto;
+    left: calc((var(--at) + 0.5) * 20%);
+    transform: translateX(-50%);
+  }
+  @starting-style {
+    --at: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .af-lift,
+  .af-lift-shadow,
+  .af-token {
+    transition: none;
+  }
+  .af-draw-across,
+  .af-cutaway,
+  .af-route-line,
+  .af-route-token {
+    animation: none;
+  }
+}

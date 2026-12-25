@@ -281,7 +281,7 @@ it("moves focus to the results and announces the outcome", async () => {
 
   const results = screen.getByRole("heading", { name: SUMMARY }).closest("[tabindex='-1']");
   expect(results).toHaveFocus();
-  const status = screen.getByRole("status");
+  const [status] = screen.getAllByRole("status");
   expect(status).toHaveTextContent(/Route check complete\. Current network: No modeled route/);
 });
 
@@ -409,7 +409,7 @@ it("switches between an open route and a neutral blocked state by keyboard", asy
   await screen.findByRole("combobox", { name: "Start" });
   await checkRoute(user);
   const scene = screen.getByRole("region", { name: "Route visualization" });
-  expect(within(scene).getByText("Blocking barrier and recommended repair")).toBeVisible();
+  expect(within(scene).getByText("Blocking barrier and proposed repair")).toBeVisible();
   expect([...scene.querySelectorAll("img")].map((image) => image.getAttribute("src"))).toEqual([
     "/pictures/curb-missing_curb_ramp.webp",
     "/pictures/curb-fixed_ramp.webp",
@@ -418,12 +418,11 @@ it("switches between an open route and a neutral blocked state by keyboard", asy
   await user.click(directions);
   expect(within(scene).getByText("Follow segment 1 for 25 m.")).toBeVisible();
 
-  const before = within(scene).getByRole("button", { name: "Before repairs" });
-  before.focus();
-  await user.keyboard(" ");
-  expect(before).toHaveAttribute("aria-pressed", "true");
+  const before = within(scene).getByRole("radio", { name: "Before repairs" });
+  await user.click(before);
+  expect(before).toBeChecked();
   expect(within(scene).getByText("No modeled route for this selection.")).toBeVisible();
-  expect(scene.querySelector("circle")).toBeNull();
+  expect(scene.querySelector(".af-route-line")).toBeNull();
 });
 
 it("omits the cutaway when the model provides no matching repair", async () => {
@@ -439,10 +438,9 @@ it("omits the cutaway when the model provides no matching repair", async () => {
   await screen.findByRole("combobox", { name: "Start" });
   await checkRoute(user);
   const scene = screen.getByRole("region", { name: "Route visualization" });
-  expect(
-    within(scene).queryByText("Blocking barrier and recommended repair"),
-  ).not.toBeInTheDocument();
-  expect(scene.querySelectorAll("circle")).toHaveLength(1);
+  expect(within(scene).queryByText("Blocking barrier and proposed repair")).not.toBeInTheDocument();
+  expect(scene.querySelectorAll("img")).toHaveLength(1);
+  expect(within(scene).getByText("The plan for this budget does not repair it.")).toBeVisible();
 });
 
 it("offers to load the network again when it does not answer", async () => {

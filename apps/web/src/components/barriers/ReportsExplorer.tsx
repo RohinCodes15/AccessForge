@@ -5,10 +5,12 @@ import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import { KineticTitle } from "@/components/ui/KineticTitle";
 import { Notice } from "@/components/ui/Notice";
 import { InlineChoiceChips } from "@/components/ui/Chips";
+import { Lifecycle } from "@/components/ui/Lifecycle";
 import { ALL, NO_FILTER, type Barrier, type BarrierFilter } from "@/lib/barriers";
 import { findNavItem } from "@/lib/navigation";
 import { fetchReport, fetchReports, PAGE_SIZE, reportBarrier } from "@/lib/reports-api";
 import { SAMPLE_BARRIERS, SAMPLE_DATA_NOTICE } from "@/lib/sample-barriers";
+import { BARRIER_FACTS_ID } from "./BarrierDetails";
 import { BarrierExplorer } from "./BarrierExplorer";
 import { NoReportsYet, RefreshReports, ReportsNotes, ReportsPlaceholder } from "./ReportsStatus";
 
@@ -63,6 +65,7 @@ export function LiveReports({
   review,
   header,
   isInPage,
+  hasStages,
 }: {
   readonly initialFilter?: BarrierFilter;
   /** Reviewer-only controls for the selected report; `reload` refreshes the queue. */
@@ -71,6 +74,8 @@ export function LiveReports({
   readonly header: ReactNode;
   /** Comes after other parts of its page, which then scrolls past the map. */
   readonly isInPage?: boolean;
+  /** Shows the stage of the selected report over the list, and lists reports by stage. */
+  readonly hasStages?: boolean;
 }) {
   const [filter, setFilter] = useState<BarrierFilter>(initialFilter);
   const [page, setPage] = useState(1);
@@ -171,7 +176,25 @@ export function LiveReports({
         selectedId: selected,
         detailActions: detail && review ? review(detail, reload) : undefined,
       }}
-      header={header}
+      header={
+        hasStages ? (
+          <>
+            {header}
+            <div className="mt-4">
+              <Lifecycle
+                current={result?.barriers.find(({ id }) => id === selected)?.state}
+                filter={filter.state}
+                onFilter={(state) => change({ ...filter, state })}
+                onOpen={
+                  detail ? () => document.getElementById(BARRIER_FACTS_ID)?.focus() : undefined
+                }
+              />
+            </div>
+          </>
+        ) : (
+          header
+        )
+      }
       isInPage={isInPage}
       status={
         hasNoReports ? (

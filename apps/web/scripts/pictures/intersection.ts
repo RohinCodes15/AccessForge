@@ -1,5 +1,4 @@
-import { AdditiveBlending, Group, Mesh, OrthographicCamera, type Object3D } from "three";
-import { project } from "@/components/home/iso";
+import { AdditiveBlending, Group, Mesh, type Object3D, type OrthographicCamera } from "three";
 import type { Ramp } from "@/components/home/story-path";
 import {
   BLOCKS,
@@ -12,6 +11,7 @@ import {
   type Look,
   type Spot,
 } from "@/components/planner/intersection";
+import { planCamera } from "@/components/scene/plan-camera";
 import { createStage, softSpot } from "@/components/scene/stage";
 import { buildCorner } from "@/components/scene/street-ground";
 import { buildLamp, buildTree } from "@/components/scene/street-greenery";
@@ -254,22 +254,6 @@ function build(set: Set, spot: Spot, look: Look): Object3D {
   );
 }
 
-/** Looks at the street just as `project` draws it, so the planner's markers stand where they should. */
-function planCamera(): OrthographicCamera {
-  const [across, down] = project(1000, 0);
-  const elevation = Math.asin(down / across);
-  const unit = (K * Math.SQRT1_2 * 1000) / across;
-  const [halfWidth, halfHeight] = [(FRAME.width / 2) * unit, (FRAME.height / 2) * unit];
-  const camera = new OrthographicCamera(-halfWidth, halfWidth, halfHeight, -halfHeight, 1, 3000);
-  const middle = ((FRAME.top + FRAME.height / 2) * 1000) / down / 2;
-  const [x, z] = [atX(middle), atZ(middle)];
-  const away = 900;
-  const flat = away * Math.cos(elevation) * Math.SQRT1_2;
-  camera.position.set(x + flat, away * Math.sin(elevation), z + flat);
-  camera.lookAt(x, 0, z);
-  return camera;
-}
-
 function openStudio() {
   const canvas = document.createElement("canvas");
   const [width, height] = [FRAME.width * SCALE, FRAME.height * SCALE];
@@ -285,7 +269,7 @@ function openStudio() {
   stage.renderer.setSize(width, height, false);
   const patches = SPOTS.map((spot) => sidewalkPatch(set, spot, 0));
   stage.scene.add(street(set), ...patches);
-  const camera = planCamera();
+  const camera = planCamera(FRAME, K, (at) => [atX(at), atZ(at)]);
   const film = document.createElement("canvas");
   Object.assign(film, { width, height });
   const pen = film.getContext("2d", { willReadFrequently: true })!;

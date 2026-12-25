@@ -4,7 +4,6 @@ import { ClipboardPlus, KeyRound, LogOut } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { LiveReports } from "@/components/barriers/ReportsExplorer";
 import { IconTile } from "@/components/ui/Icon";
-import { Lifecycle } from "@/components/ui/Lifecycle";
 import type { Barrier } from "@/lib/barriers";
 import { PAGE_DRAWINGS } from "@/lib/drawings";
 import { fetchSession, signIn, signOut } from "@/lib/review-api";
@@ -57,12 +56,13 @@ export function ReviewDashboard() {
       <div className={reviewer ? "print:hidden" : undefined}>
         <LiveReports
           isInPage
+          hasStages
           initialFilter={{ type: "all", state: "unverified" }}
           header={
             <>
               <h2 className="af-stage-title">Reports to check</h2>
               <p className="mt-2 text-small text-muted">
-                Pick a report to see its evidence and where it is.
+                Pick a report to see its stage, its evidence and where it is.
               </p>
             </>
           }
@@ -193,9 +193,8 @@ function ReviewAccess({
           ) : null}
         </div>
       </div>
-      <div className="af-divider mt-8 border-t pt-7">
-        <Lifecycle />
-        <p className="mt-6 max-w-[80ch] text-small text-muted">
+      <div className="af-divider mt-8 border-t pt-6">
+        <p className="max-w-[80ch] text-small text-muted">
           A reviewer checks a pending report on site before it counts as verified, and a repair is
           only resolved after a follow-up visit. Reports a reviewer did not accept are rejected.
           These records are not official inspections or City repair records.

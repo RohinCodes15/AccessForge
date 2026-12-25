@@ -79,6 +79,37 @@ export async function tabOnTo(page: Page, target: Locator, most = 12): Promise<v
   );
 }
 
+const REPORT_STATES = ["unverified", "repair_planned", "rejected"];
+
+/** The review page with one report at each of three stages, none of them real. */
+export async function openVerify(page: Page): Promise<Locator> {
+  const reports = REPORT_STATES.map((state, index) => ({
+    id: `9b647da6-eae7-47f5-9e14-e5331217cff${index}`,
+    type: "obstruction",
+    description: `Test report ${index}`,
+    severity: 3,
+    state,
+    location: { longitude: -121.9886 + index * 0.002, latitude: 37.5485 },
+    created_at: "2026-11-16T12:00:00Z",
+    evidence: [],
+  }));
+  await page.route("**/api/reviewer/session", (route) =>
+    route.fulfill({ status: 401, json: { data: null, error: null, meta: null } }),
+  );
+  await page.route(/\/api\/reports(\/|\?|$)/, (route) => {
+    const url = new URL(route.request().url());
+    const one = reports.find(({ id }) => url.pathname.endsWith(id));
+    const state = url.searchParams.get("state");
+    const data = one ?? reports.filter((report) => !state || report.state === state);
+    const meta = { page: 1, limit: 20, total: one ? 1 : (data as unknown[]).length };
+    return route.fulfill({ json: { data, error: null, meta } });
+  });
+  await page.goto("/verify");
+  const stages = page.getByRole("group", { name: "List reports by stage" });
+  await expect(stages).toBeVisible({ timeout: LOAD_MS });
+  return stages;
+}
+
 /** Notes whether the 3D library was downloaded. */
 export function watchThree(page: Page): () => Promise<boolean> {
   const scripts: Promise<boolean>[] = [];
