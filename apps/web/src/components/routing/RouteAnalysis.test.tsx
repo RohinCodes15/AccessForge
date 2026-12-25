@@ -387,16 +387,58 @@ it("says distance is unavailable rather than zero when a route has no distance",
 
 it("plays the trip again on request", async () => {
   const user = userEvent.setup();
-  const { container } = render(<RouteAnalysis defaultDataset="corridor" />);
+  render(<RouteAnalysis defaultDataset="corridor" />);
   await screen.findByRole("combobox", { name: "Start" });
   await checkRoute(user);
-  const [traveler] = container.querySelectorAll(".af-travel");
+  const [traveler] = screen
+    .getByRole("region", { name: "Route visualization" })
+    .querySelectorAll("circle");
 
   await user.click(screen.getByRole("button", { name: "Play the trip again" }));
 
-  expect(container.querySelectorAll(".af-travel")).toHaveLength(2);
+  expect(
+    screen.getByRole("region", { name: "Route visualization" }).querySelectorAll("circle"),
+  ).toHaveLength(1);
   // A new element starts its animation from the beginning.
   expect(traveler).not.toBeInTheDocument();
+});
+
+it("switches between an open route and a neutral blocked state by keyboard", async () => {
+  const user = userEvent.setup();
+  render(<RouteAnalysis defaultDataset="corridor" />);
+  await screen.findByRole("combobox", { name: "Start" });
+  await checkRoute(user);
+  const scene = screen.getByRole("region", { name: "Route visualization" });
+  expect(within(scene).getByText("Blocking barrier and recommended repair")).toBeVisible();
+  const directions = within(scene).getByText("Text directions");
+  await user.click(directions);
+  expect(within(scene).getByText("Follow segment 1 for 25 m.")).toBeVisible();
+
+  const before = within(scene).getByRole("button", { name: "Before repairs" });
+  before.focus();
+  await user.keyboard(" ");
+  expect(before).toHaveAttribute("aria-pressed", "true");
+  expect(within(scene).getByText("No modeled route for this selection.")).toBeVisible();
+  expect(scene.querySelector("circle")).toBeNull();
+});
+
+it("omits the cutaway when the model provides no matching repair", async () => {
+  const user = userEvent.setup();
+  fetchMock.mockImplementation((url: string) =>
+    Promise.resolve(
+      url.startsWith("/api/routing")
+        ? Response.json({ data: { ...corridorRoute, recommended_repair_ids: [] } })
+        : respond(url),
+    ),
+  );
+  render(<RouteAnalysis defaultDataset="corridor" />);
+  await screen.findByRole("combobox", { name: "Start" });
+  await checkRoute(user);
+  const scene = screen.getByRole("region", { name: "Route visualization" });
+  expect(
+    within(scene).queryByText("Blocking barrier and recommended repair"),
+  ).not.toBeInTheDocument();
+  expect(scene.querySelectorAll("circle")).toHaveLength(1);
 });
 
 it("offers to load the network again when it does not answer", async () => {

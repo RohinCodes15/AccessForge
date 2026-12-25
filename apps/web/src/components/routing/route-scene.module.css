@@ -1,0 +1,48 @@
+.cutaway {
+  animation: reveal 300ms ease-out both;
+}
+.line {
+  stroke-dasharray: 1;
+  animation: draw 600ms linear both;
+}
+.token {
+  offset-distance: 100%;
+  animation: travel 600ms linear both;
+}
+.delayed {
+  animation-delay: 300ms;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes travel {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cutaway,
+  .line,
+  .token {
+    animation: none;
+  }
+}
