@@ -1,0 +1,61 @@
+/* 3D landmark lift (12 px over 250 ms, reversible) and 400 ms illustrative A–B line draw. */
+
+.landmark {
+  transform: translateY(0);
+  transition: transform 250ms ease-out;
+  will-change: transform;
+}
+
+.landmark[data-lifted="true"] {
+  transform: translateY(-12px);
+}
+
+.landmark[data-reduced-motion="true"] {
+  transition: none;
+}
+
+.shadow {
+  opacity: 0.45;
+  transform: scale(1);
+  transition:
+    transform 250ms ease-out,
+    opacity 250ms ease-out;
+}
+
+.shadow[data-lifted="true"] {
+  opacity: 0.22;
+  transform: scale(0.84);
+}
+
+.shadow[data-reduced-motion="true"] {
+  transition: none;
+}
+
+.routeReveal {
+  transform-origin: left center;
+  animation: draw-route 400ms ease-out both;
+}
+
+.routeReveal[data-reduced-motion="true"] {
+  animation: none;
+}
+
+@keyframes draw-route {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landmark,
+  .shadow {
+    transition: none;
+  }
+
+  .routeReveal {
+    animation: none;
+  }
+}
