@@ -131,6 +131,28 @@ describe("RepairIntersection", () => {
     expect(screen.queryByText(/^Obstruction/)).not.toBeInTheDocument();
   });
 
+  it("shows a ramp for a missing ramp, and a clear sidewalk for something in the way", () => {
+    const looks = (container: HTMLElement) => [
+      ...new Set(
+        [...container.querySelectorAll("[data-repair]")].map((repair) =>
+          [
+            repair.getAttribute("data-repair"),
+            ...[...repair.querySelectorAll("[data-look]")].map((look) =>
+              look.getAttribute("data-look"),
+            ),
+          ].join(" "),
+        ),
+      ),
+    ];
+
+    const { container } = render(<RepairIntersection plan={savedPlan(seattle, 50_000)} />);
+
+    expect(looks(container).toSorted()).toEqual([
+      "missing_curb_ramp curb ramp",
+      "obstruction obstacle slab",
+    ]);
+  });
+
   it("does not make up a price source", async () => {
     render(<RepairIntersection plan={planFor(5000)} />);
 

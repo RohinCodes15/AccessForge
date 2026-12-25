@@ -71,7 +71,7 @@ const TONES = {
 } as const;
 
 /** A box as its roof and its two near walls. */
-export function Solid({
+function Solid({
   box,
   base,
   tone,
@@ -196,7 +196,7 @@ function House() {
   );
 }
 
-export function Tree({ at: [x, y] }: { readonly at: readonly [number, number] }) {
+function Tree({ at: [x, y] }: { readonly at: readonly [number, number] }) {
   return (
     <g transform={`translate(${x} ${y})`}>
       <ellipse rx={15} ry={7} className="fill-abyss/50" />

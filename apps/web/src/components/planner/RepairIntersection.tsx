@@ -91,19 +91,22 @@ export function RepairIntersection({
         ) : null}
       </div>
       <figure>
-        <div className="@container relative">
-          <IntersectionDrawing ref={drawingRef} repairs={repairs} view={view} />
-          {repairs.map((repair) => (
-            <Hotspot
-              key={repair.id}
-              repair={repair}
-              network={plan.network}
-              isRoomy={repairs.length <= ROOMY_COUNT}
-              isRepaired={view === "after"}
-              isPicked={repair === picked}
-              onPick={() => setPickedId(repair === picked ? null : repair.id)}
-            />
-          ))}
+        {/* A phone sees the middle, where the repairs are, so their markers stay apart. */}
+        <div className="@container overflow-hidden">
+          <div className="@container relative @max-sm:-mx-[25%]">
+            <IntersectionDrawing ref={drawingRef} repairs={repairs} view={view} />
+            {repairs.map((repair) => (
+              <Hotspot
+                key={repair.id}
+                repair={repair}
+                network={plan.network}
+                isRoomy={repairs.length <= ROOMY_COUNT}
+                isRepaired={view === "after"}
+                isPicked={repair === picked}
+                onPick={() => setPickedId(repair === picked ? null : repair.id)}
+              />
+            ))}
+          </div>
         </div>
         <figcaption className="mt-2 text-caption text-muted">
           Modeled illustration, not a real place: one intersection stands in for repairs across the

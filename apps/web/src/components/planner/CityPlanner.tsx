@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { preload } from "react-dom";
 import { CITIES } from "@/lib/cities";
 import { MAX_DOLLARS } from "@/lib/city-planning";
 import { DATASET_LABELS, fetchPlan, type CityDataset } from "@/lib/planning-api";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
 import { CityPlan } from "./CityPlan";
+import { PICTURES } from "./intersection";
 import { PlanError } from "./PlanError";
 import { useLoaded } from "./use-loaded";
 
@@ -17,6 +19,10 @@ const CHOICES = CITIES.filter(({ slug }) => `city:${slug}` in DATASET_LABELS).to
 );
 
 export function CityPlanner() {
+  // Loaded while the plan is worked out, so the first repairs do not rise unseen.
+  Object.values(PICTURES).forEach((picture) =>
+    preload(picture, { as: "image", fetchPriority: "low" }),
+  );
   const [slug, setSlug] = useState(DEFAULT_SLUG);
   const [equityWeighting, setEquityWeighting] = useState(true);
   const [attempt, setAttempt] = useState(0);
