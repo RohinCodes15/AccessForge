@@ -2,16 +2,13 @@
 
 import { RotateCcw, RotateCw, Undo2 } from "lucide-react";
 import { m } from "motion/react";
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { MOTION_EASE_ENTER } from "@/components/motion/motion-tokens";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
+import type { CurbScene } from "@/components/scene/curb-scene";
+import { useScene } from "@/components/scene/use-scene";
 import { Badge } from "@/components/ui/Badge";
-import {
-  BARRIER_TYPE_LABELS,
-  verificationDisplay,
-  type Barrier,
-  type BarrierType,
-} from "@/lib/barriers";
+import { BARRIER_TYPE_LABELS, verificationDisplay, type Barrier } from "@/lib/barriers";
 import { SourceBadge } from "./SourceBadge";
 import {
   applyDragDelta,
@@ -19,7 +16,6 @@ import {
   CURB_CUTAWAY_ENTRANCE_S,
   CUTAWAY_CAPTIONS,
   DEFAULT_CUTAWAY_ANGLES,
-  formatCutawayTransform,
   isDefaultAngles,
   PITCH_STEP_DEG,
   ROTATE_STEP_DEG,
@@ -35,26 +31,49 @@ type DragOrigin = {
 };
 
 /**
- * Interactive illustrative 3D curb cutaway shown when a barrier is selected.
- * Opens with a 300 ms rise and fade (instant under reduced motion), with type,
- * source, and verification status beside it plus rotate, drag, touch, keyboard, and reset.
+ * An illustrative block of street with the selected barrier on it, beside its type, source and
+ * verification status. It opens with a 300 ms rise and fade (at once under reduced motion). Where
+ * the browser can draw it in 3D, it turns by button, drag, touch and keyboard; elsewhere it is a
+ * still picture, without controls that would do nothing.
  */
 export function CurbCutaway({ barrier }: { readonly barrier: Barrier }) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const [angles, setAngles] = useState<CutawayAngles>(DEFAULT_CUTAWAY_ANGLES);
-  const [isDragging, setIsDragging] = useState(false);
   const dragRef = useRef<DragOrigin | null>(null);
+  const {
+    boxRef,
+    canvasRef,
+    canvasKey,
+    sceneRef,
+    state: drawing,
+  } = useScene<CurbScene>({
+    build: async (canvas, { isStill }) => {
+      const { createCurbScene } = await import("@/components/scene/curb-scene");
+      return createCurbScene(canvas, { look: barrier.type, isStill });
+    },
+    onReady: (scene) => scene.turn(angles.yaw, angles.pitch, true),
+  });
+  const isLive = drawing !== "drawing";
+  // The controls stay while a scene that was scrolled away is built again, so Tab still finds them.
+  const [canTurn, setCanTurn] = useState(false);
+  if (isLive && !canTurn) setCanTurn(true);
 
   const state = verificationDisplay(barrier.state);
   const statusLabel = barrier.state === "unverified" ? "Unverified" : state.label;
+  const typeLabel = BARRIER_TYPE_LABELS[barrier.type];
   const entranceMs = prefersReducedMotion ? 0 : CURB_CUTAWAY_ENTRANCE_MS;
 
+  function show(next: CutawayAngles, atOnce = false) {
+    setAngles(next);
+    sceneRef.current?.turn(next.yaw, next.pitch, atOnce);
+  }
+
   function rotateBy(deltaYaw: number, deltaPitch = 0) {
-    setAngles((prev) => rotateCutaway(prev, deltaYaw, deltaPitch));
+    show(rotateCutaway(angles, deltaYaw, deltaPitch));
   }
 
   function resetView() {
-    setAngles(DEFAULT_CUTAWAY_ANGLES);
+    show(DEFAULT_CUTAWAY_ANGLES);
   }
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
@@ -64,7 +83,6 @@ export function CurbCutaway({ barrier }: { readonly barrier: Barrier }) {
       clientY: event.clientY,
       angles,
     };
-    setIsDragging(true);
     if (typeof event.currentTarget.setPointerCapture === "function") {
       try {
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -77,8 +95,9 @@ export function CurbCutaway({ barrier }: { readonly barrier: Barrier }) {
   function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
     const origin = dragRef.current;
     if (!origin || origin.pointerId !== event.pointerId) return;
-    setAngles(
+    show(
       applyDragDelta(origin.angles, event.clientX - origin.clientX, event.clientY - origin.clientY),
+      true,
     );
   }
 
@@ -86,7 +105,6 @@ export function CurbCutaway({ barrier }: { readonly barrier: Barrier }) {
     const origin = dragRef.current;
     if (!origin || origin.pointerId !== event.pointerId) return;
     dragRef.current = null;
-    setIsDragging(false);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -102,7 +120,12 @@ export function CurbCutaway({ barrier }: { readonly barrier: Barrier }) {
     } else if (event.key === "ArrowDown") {
       event.preventDefault();
       rotateBy(0, -PITCH_STEP_DEG);
-    } else if (event.key === "r" || event.key === "R" || event.key === "Home" || event.key === "0") {
+    } else if (
+      event.key === "r" ||
+      event.key === "R" ||
+      event.key === "Home" ||
+      event.key === "0"
+    ) {
       event.preventDefault();
       resetView();
     }
@@ -119,101 +142,95 @@ export function CurbCutaway({ barrier }: { readonly barrier: Barrier }) {
         duration: prefersReducedMotion ? 0 : CURB_CUTAWAY_ENTRANCE_S,
         ease: MOTION_EASE_ENTER,
       }}
-      className="mb-5 rounded-card border border-line bg-canvas/80 p-3.5"
+      className="@container mb-5 rounded-card border border-line bg-canvas/80 p-3.5"
     >
-      <div className="grid grid-cols-1 items-center gap-3.5 sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <div className="flex flex-col gap-2">
+      <div className="grid items-center gap-3.5 @md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className="relative h-56 overflow-hidden rounded-control border border-line/80 bg-linear-to-b from-raised to-canvas">
           <div
-            role="group"
-            tabIndex={0}
-            aria-roledescription="3D rotatable cutaway"
-            aria-label={`Illustrative 3D curb cutaway for ${BARRIER_TYPE_LABELS[barrier.type]}. Drag or use arrow keys to rotate, R to reset.`}
+            ref={boxRef}
             data-testid="curb-cutaway-stage"
-            data-yaw={String(angles.yaw)}
-            data-pitch={String(angles.pitch)}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={endDrag}
-            onPointerCancel={endDrag}
-            onKeyDown={handleKeyDown}
-            style={{ perspective: "460px" }}
-            className="relative flex h-40 w-full touch-none items-center justify-center overflow-hidden rounded-lg border border-line/80 bg-gradient-to-b from-raised to-canvas select-none cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lamp"
+            {...(canTurn
+              ? {
+                  role: "group",
+                  tabIndex: 0,
+                  "aria-roledescription": "3D rotatable cutaway",
+                  "aria-label": `Illustrative 3D curb cutaway for ${typeLabel}. Drag or use arrow keys to rotate, R to reset.`,
+                  "data-yaw": angles.yaw,
+                  "data-pitch": angles.pitch,
+                  onPointerDown: handlePointerDown,
+                  onPointerMove: handlePointerMove,
+                  onPointerUp: endDrag,
+                  onPointerCancel: endDrag,
+                  onKeyDown: handleKeyDown,
+                }
+              : {})}
+            className={`absolute inset-0 rounded-control -outline-offset-4 ${
+              // Sideways turns the block; up and down still scrolls the panel under a finger.
+              canTurn ? "cursor-grab touch-pan-y select-none active:cursor-grabbing" : ""
+            }`}
           >
+            {/* Stands in until the live block is there, and for good where 3D is not available. */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- small and already sized */}
+            <img
+              src={`/pictures/curb-${barrier.type}.webp`}
+              alt={canTurn ? "" : `Illustrative curb cutaway for ${typeLabel}`}
+              width={640}
+              height={480}
+              draggable={false}
+              className={`absolute inset-0 size-full object-contain ${isLive ? "invisible" : ""}`}
+            />
+            <canvas
+              key={canvasKey}
+              ref={canvasRef}
+              aria-hidden="true"
+              data-street={drawing}
+              className={`absolute inset-0 size-full ${isLive ? "" : "invisible"}`}
+            />
+          </div>
+          <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-canvas/90 px-2 py-0.5 text-caption font-semibold text-muted ring-1 ring-line/80">
+            Illustrative
+          </span>
+          {canTurn ? (
             <div
-              data-testid="curb-cutaway-scene"
-              style={{
-                transformStyle: "preserve-3d",
-                transform: formatCutawayTransform(angles),
-                transition:
-                  prefersReducedMotion || isDragging ? "none" : "transform 180ms ease-out",
-              }}
-              className="relative size-28"
+              className="absolute right-2 bottom-2 flex gap-1.5"
+              role="group"
+              aria-label="Cutaway controls"
             >
-              <CutawayGeometry type={barrier.type} />
+              <TurnButton label="Rotate cutaway left" onClick={() => rotateBy(-ROTATE_STEP_DEG)}>
+                <RotateCcw aria-hidden="true" className="size-4" />
+              </TurnButton>
+              <TurnButton label="Rotate cutaway right" onClick={() => rotateBy(ROTATE_STEP_DEG)}>
+                <RotateCw aria-hidden="true" className="size-4" />
+              </TurnButton>
+              <TurnButton
+                label="Reset cutaway view"
+                onClick={resetView}
+                isDisabled={isDefaultAngles(angles)}
+              >
+                <Undo2 aria-hidden="true" className="size-4" />
+              </TurnButton>
             </div>
-            <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-canvas/90 px-2 py-0.5 text-[0.6875rem] font-semibold text-muted ring-1 ring-line/80">
-              Illustrative
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5" role="toolbar" aria-label="Cutaway controls">
-            <button
-              type="button"
-              onClick={() => rotateBy(-ROTATE_STEP_DEG)}
-              className="af-chip min-h-9 px-2.5 text-caption"
-              aria-label="Rotate cutaway left"
-            >
-              <RotateCcw aria-hidden="true" className="size-3.5" />
-              Left
-            </button>
-            <button
-              type="button"
-              onClick={() => rotateBy(ROTATE_STEP_DEG)}
-              className="af-chip min-h-9 px-2.5 text-caption"
-              aria-label="Rotate cutaway right"
-            >
-              <RotateCw aria-hidden="true" className="size-3.5" />
-              Right
-            </button>
-            <button
-              type="button"
-              onClick={resetView}
-              disabled={isDefaultAngles(angles)}
-              className="af-chip min-h-9 px-2.5 text-caption disabled:opacity-50"
-              aria-label="Reset cutaway view"
-            >
-              <Undo2 aria-hidden="true" className="size-3.5" />
-              Reset
-            </button>
-          </div>
+          ) : null}
         </div>
 
         <div className="min-w-0 space-y-2.5" data-testid="curb-cutaway-meta">
           <div>
-            <p className="text-[0.6875rem] font-semibold tracking-wide text-muted uppercase">
-              Barrier type
-            </p>
-            <p className="mt-0.5 text-small font-bold text-ink">
-              {BARRIER_TYPE_LABELS[barrier.type]}
-            </p>
+            <p className="text-caption text-muted">Barrier type</p>
+            <p className="mt-0.5 text-small font-bold text-ink">{typeLabel}</p>
           </div>
           <div>
-            <p className="text-[0.6875rem] font-semibold tracking-wide text-muted uppercase">
-              Source
-            </p>
+            <p className="text-caption text-muted">Source</p>
             <div className="mt-0.5">
               <SourceBadge source={barrier.source} className="text-caption" />
             </div>
           </div>
           <div>
-            <p className="text-[0.6875rem] font-semibold tracking-wide text-muted uppercase">
-              Status
-            </p>
+            <p className="text-caption text-muted">Status</p>
             <div className="mt-1">
               <Badge label={statusLabel} symbol={state.symbol} tone={state.tone} />
             </div>
           </div>
-          <p className="text-[0.75rem] leading-snug text-muted">
+          <p className="text-caption text-muted">
             {CUTAWAY_CAPTIONS[barrier.type]} Not a site photo or inspection.
           </p>
         </div>
@@ -222,66 +239,27 @@ export function CurbCutaway({ barrier }: { readonly barrier: Barrier }) {
   );
 }
 
-/** Pure CSS 3D block faces for the curb, street bed, cutaway cross-section, and barrier feature. */
-function CutawayGeometry({ type }: { readonly type: BarrierType }) {
+function TurnButton({
+  label,
+  onClick,
+  isDisabled = false,
+  children,
+}: {
+  readonly label: string;
+  readonly onClick: () => void;
+  readonly isDisabled?: boolean;
+  readonly children: ReactNode;
+}) {
   return (
-    <div aria-hidden="true" className="relative size-full" style={{ transformStyle: "preserve-3d" }}>
-      {/* Asphalt street bed */}
-      <div
-        className="absolute inset-x-0 bottom-2 h-14 rounded-sm border border-slate-600/60 bg-slate-700/85"
-        style={{ transform: "rotateX(90deg) translateZ(-26px)" }}
-      />
-      {/* Sidewalk concrete slab (top surface) */}
-      <div
-        className="absolute inset-x-1 top-3 h-14 rounded-sm border border-slate-300/80 bg-slate-200/95"
-        style={{
-          transform:
-            type === "steep_slope"
-              ? "rotateX(74deg) translateZ(16px)"
-              : "rotateX(90deg) translateZ(18px)",
-        }}
-      />
-      {/* Front curb face */}
-      <div
-        className="absolute inset-x-1 top-11 h-7 border border-slate-400/80 bg-slate-300"
-        style={{ transform: "translateZ(26px)" }}
-      />
-      {/* Cutaway cross-section side (concrete + gravel sub-base) */}
-      <div
-        className="absolute top-11 right-1 h-7 w-14 border border-amber-900/40 bg-gradient-to-b from-slate-300 via-stone-400 to-amber-900/70"
-        style={{ transform: "rotateY(90deg) translateZ(48px)" }}
-      />
-      {/* Barrier-specific 3D highlight */}
-      {type === "missing_curb_ramp" ? (
-        <div
-          className="absolute inset-x-2 top-10 h-2 rounded-xs bg-red-600/90 shadow-sm"
-          style={{ transform: "translateZ(28px)" }}
-        />
-      ) : null}
-      {type === "surface_problem" ? (
-        <div
-          className="absolute top-8 left-6 h-3 w-14 rounded-xs border border-amber-800/70 bg-amber-500/90"
-          style={{ transform: "rotateZ(-8deg) translateZ(14px)" }}
-        />
-      ) : null}
-      {type === "obstruction" ? (
-        <div
-          className="absolute top-3 left-11 h-12 w-5 rounded-xs border border-red-900/60 bg-red-600/90"
-          style={{ transform: "translateZ(10px)" }}
-        />
-      ) : null}
-      {type === "no_sidewalk" ? (
-        <div
-          className="absolute top-9 right-2 h-5 w-10 rounded-xs border border-amber-900/50 bg-amber-700/75"
-          style={{ transform: "rotateX(90deg) translateZ(17px)" }}
-        />
-      ) : null}
-      {type === "steep_slope" ? (
-        <div
-          className="absolute top-6 left-4 h-2 w-20 rounded-xs bg-amber-500/90"
-          style={{ transform: "rotateZ(-16deg) translateZ(20px)" }}
-        />
-      ) : null}
-    </div>
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      // Not `disabled`: pressing Reset with the keyboard must not throw the focus away.
+      aria-disabled={isDisabled}
+      className="af-icon-button size-10 bg-surface/90 aria-disabled:opacity-50"
+    >
+      {children}
+    </button>
   );
 }

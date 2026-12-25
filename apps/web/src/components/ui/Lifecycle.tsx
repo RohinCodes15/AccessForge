@@ -1,7 +1,7 @@
 "use client";
 
 import { m } from "motion/react";
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { MOTION_EASE_ENTER } from "@/components/motion/motion-tokens";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { STATE_DISPLAY, type VerificationState } from "@/lib/barriers";
@@ -22,12 +22,9 @@ import {
 export function Lifecycle({ current }: { readonly current?: VerificationState | "unknown" }) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const storedIndex = resolveStoredStageIndex(current);
-  const [inspectedIndex, setInspectedIndex] = useState<number>(storedIndex);
-
-  useEffect(() => {
-    setInspectedIndex(storedIndex);
-  }, [storedIndex]);
-
+  const [inspected, setInspected] = useState({ stored: storedIndex, index: storedIndex });
+  // A new stored stage starts over from there.
+  const inspectedIndex = inspected.stored === storedIndex ? inspected.index : storedIndex;
   const activeIndex = clampStageIndex(inspectedIndex, storedIndex);
   const reached = storedIndex >= 0 ? storedIndex : LIFECYCLE_STEPS.length - 1;
   const activeStep = activeIndex >= 0 ? LIFECYCLE_STEPS[activeIndex] : null;
@@ -36,7 +33,7 @@ export function Lifecycle({ current }: { readonly current?: VerificationState | 
 
   function moveToStage(candidate: number) {
     if (storedIndex < 0) return;
-    setInspectedIndex(clampStageIndex(candidate, storedIndex));
+    setInspected({ stored: storedIndex, index: clampStageIndex(candidate, storedIndex) });
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -70,10 +67,7 @@ export function Lifecycle({ current }: { readonly current?: VerificationState | 
       style={{ perspective: "520px" }}
     >
       {activeStep ? (
-        <div
-          aria-hidden="true"
-          className="relative mb-3 hidden h-10 w-full touch-pan-y sm:block"
-        >
+        <div aria-hidden="true" className="relative mb-3 hidden h-10 w-full touch-pan-y sm:block">
           <div className="absolute inset-x-[10%] top-1/2 h-1 -translate-y-1/2 rounded-full bg-line" />
           <m.div
             data-testid="verification-token"

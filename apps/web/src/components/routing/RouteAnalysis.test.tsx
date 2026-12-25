@@ -410,6 +410,10 @@ it("switches between an open route and a neutral blocked state by keyboard", asy
   await checkRoute(user);
   const scene = screen.getByRole("region", { name: "Route visualization" });
   expect(within(scene).getByText("Blocking barrier and recommended repair")).toBeVisible();
+  expect([...scene.querySelectorAll("img")].map((image) => image.getAttribute("src"))).toEqual([
+    "/pictures/curb-missing_curb_ramp.webp",
+    "/pictures/curb-fixed_ramp.webp",
+  ]);
   const directions = within(scene).getByText("Text directions");
   await user.click(directions);
   expect(within(scene).getByText("Follow segment 1 for 25 m.")).toBeVisible();

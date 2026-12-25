@@ -36,7 +36,7 @@ export function clampPitch(pitch: number): number {
 }
 
 export function normalizeYaw(yaw: number): number {
-  const wrapped = ((Math.round(yaw) + 180) % 360 + 360) % 360 - 180;
+  const wrapped = ((((Math.round(yaw) + 180) % 360) + 360) % 360) - 180;
   return wrapped === -180 ? 180 : wrapped;
 }
 
@@ -61,8 +61,4 @@ export function applyDragDelta(
 
 export function isDefaultAngles(angles: CutawayAngles): boolean {
   return angles.yaw === DEFAULT_YAW_DEG && angles.pitch === DEFAULT_PITCH_DEG;
-}
-
-export function formatCutawayTransform(angles: CutawayAngles): string {
-  return `rotateX(${angles.pitch}deg) rotateY(${angles.yaw}deg)`;
 }

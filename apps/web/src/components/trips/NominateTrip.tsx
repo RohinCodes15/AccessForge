@@ -93,21 +93,20 @@ export function NominateTrip({
   return (
     // Above the list that follows, so the landmark menus can hang over it.
     <form className="af-card z-10" onSubmit={submit} noValidate>
-      <div className="relative">
-        <TripStreet
-          hasStart={start !== ""}
-          hasEnd={end !== "" && !isSame}
-          purpose={purpose}
-          startName={startLabel}
-          endName={endLabel}
-          onSelectPurpose={(value) => setDraft((current) => ({ ...current, purpose: value }))}
-          className="min-h-80 rounded-t-card sm:min-h-96"
-        />
-        <div className="pointer-events-none absolute inset-x-0 top-0 p-5 sm:p-8">
+      <TripStreet
+        hasStart={start !== ""}
+        hasEnd={end !== "" && !isSame}
+        purpose={purpose}
+        startName={startLabel}
+        endName={endLabel}
+        onSelectPurpose={(value) => setDraft((current) => ({ ...current, purpose: value }))}
+        className="rounded-t-card"
+      >
+        <div className="p-5 sm:p-8 sm:pb-6">
           <h2
             ref={headingRef}
             tabIndex={-1}
-            className="af-h2 pointer-events-auto w-fit rounded-control outline-offset-8"
+            className="af-h2 w-fit rounded-control outline-offset-8"
           >
             Nominate a trip
           </h2>
@@ -115,7 +114,7 @@ export function NominateTrip({
             Your landmarks and trip purpose will be public. No name or home address is needed.
           </p>
         </div>
-      </div>
+      </TripStreet>
       {landmarks.length < 2 ? (
         <p className="p-5 sm:p-8">
           Two mapped public landmarks are needed before nominations can open.

@@ -1,16 +1,36 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axeViolations } from "@/test/axe";
+import { allowWebGl, SeenObserver } from "@/test/scenes";
 import { NominateTrip } from "./NominateTrip";
-import { LANDMARK_TYPES, LIFT_DURATION_MS, LIFT_PX, ROUTE_DRAW_DURATION_MS, TripStreet } from "./TripStreet";
+import {
+  LANDMARK_TYPES,
+  LIFT_DURATION_MS,
+  LIFT_PX,
+  ROUTE_DRAW_DURATION_MS,
+  TripStreet,
+} from "./TripStreet";
 
 let reducedMotion = false;
 vi.mock("@/components/motion/use-prefers-reduced-motion", () => ({
   usePrefersReducedMotion: () => reducedMotion,
 }));
+
+const fake = vi.hoisted(() => ({
+  scene: {
+    resize: vi.fn(),
+    setSeen: vi.fn(),
+    dispose: vi.fn(),
+    setTrip: vi.fn(),
+    lean: vi.fn(),
+    leave: vi.fn(),
+  },
+  create: vi.fn(),
+}));
+vi.mock("@/components/scene/side-scene", () => ({ createSideScene: fake.create }));
 
 const landmarks = [
   { key: "osm:node/11", name: "Station" },
@@ -19,6 +39,8 @@ const landmarks = [
 
 afterEach(() => {
   reducedMotion = false;
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 async function pick(user: ReturnType<typeof userEvent.setup>, label: string, name: string) {
@@ -31,6 +53,41 @@ async function pick(user: ReturnType<typeof userEvent.setup>, label: string, nam
 }
 
 describe("TripStreet nomination banner", () => {
+  it("keeps the flat street and loads no scene where 3D is not available", () => {
+    vi.stubGlobal("IntersectionObserver", SeenObserver);
+    allowWebGl(false);
+
+    const { container } = render(<TripStreet hasStart hasEnd purpose="education" />);
+
+    expect(container.querySelector("canvas")).toHaveAttribute("data-street", "drawing");
+    expect(container.querySelector("svg")!.closest(".hidden")).toBeNull();
+    expect(fake.create).not.toHaveBeenCalled();
+  });
+
+  it("swaps in the 3D street, tells it every choice and keeps the buttons usable", async () => {
+    vi.stubGlobal("IntersectionObserver", SeenObserver);
+    allowWebGl(true);
+    fake.create.mockResolvedValue(fake.scene);
+    const banner = (purpose: "" | "education") => (
+      <TripStreet hasStart hasEnd={false} purpose={purpose} onSelectPurpose={vi.fn()} />
+    );
+
+    const { container, rerender } = render(banner(""));
+    await waitFor(() =>
+      expect(container.querySelector("canvas")).toHaveAttribute("data-street", "moving"),
+    );
+    expect(fake.scene.setTrip).toHaveBeenLastCalledWith(0, { start: true, end: false, lamps: 1 });
+
+    rerender(banner("education"));
+    expect(fake.scene.setTrip).toHaveBeenLastCalledWith(0.5, {
+      start: true,
+      end: false,
+      lamps: 3,
+    });
+    expect(screen.getByRole("button", { name: "School or library" })).toBeVisible();
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
   it("renders all landmark types with visible names in text and no axe violations", async () => {
     const { container } = render(
       <TripStreet hasStart={false} hasEnd={false} purpose="" onSelectPurpose={vi.fn()} />,
@@ -49,12 +106,7 @@ describe("TripStreet nomination banner", () => {
 
   it("lifts the chosen landmark type and reverses the previously lifted one", () => {
     const { rerender } = render(
-      <TripStreet
-        hasStart={false}
-        hasEnd={false}
-        purpose="education"
-        onSelectPurpose={vi.fn()}
-      />,
+      <TripStreet hasStart={false} hasEnd={false} purpose="education" onSelectPurpose={vi.fn()} />,
     );
 
     const education = screen.getByRole("button", { name: "School or library" });

@@ -6,7 +6,22 @@ import { formatNumber, repairName, type Network } from "@/lib/planning-api";
 import type { RouteAnalysis } from "@/lib/routing-api";
 import styles from "./route-scene.module.css";
 
-function scenePath(ids: readonly string[], network: Network): string | null {
+const STATE_BUTTON =
+  "af-button-secondary min-h-11 aria-pressed:border-lamp aria-pressed:bg-lamp aria-pressed:text-on-lamp";
+
+/** Networks also call one step or several a barrier; the block shows it as a curb without a ramp. */
+const STEPS = ["step", "steps"];
+const isStep = (type: string) => STEPS.includes(type);
+
+/** The block of street, before and after, that shows a barrier. Null for a type nobody has drawn. */
+function looksOf(type: string): readonly [before: string, after: string] | null {
+  if (isStep(type) || type === "missing_curb_ramp") return ["missing_curb_ramp", "fixed_ramp"];
+  return type in BARRIER_TYPE_LABELS ? [type, "fixed_walk"] : null;
+}
+
+type Point = readonly [x: number, y: number];
+
+function scenePoints(ids: readonly string[], network: Network): readonly Point[] | null {
   const nodes = new Map(network.nodes.map((node) => [node.id, node]));
   const points = ids.map((id) => nodes.get(id));
   if (points.length < 2 || points.some((node) => !node)) return null;
@@ -21,12 +36,7 @@ function scenePath(ids: readonly string[], network: Network): string | null {
     260 / Math.max(1, Math.max(...xs) - left),
     90 / Math.max(1, Math.max(...ys) - top),
   );
-  return projected
-    .map(
-      ([x, y], index) =>
-        `${index === 0 ? "M" : "L"} ${24 + (x - left) * scale} ${25 + (y - top) * scale}`,
-    )
-    .join(" ");
+  return projected.map(([x, y]) => [24 + (x - left) * scale, 28 + (y - top) * scale]);
 }
 
 export function RouteScene({
@@ -50,7 +60,8 @@ export function RouteScene({
     const repair = repairs.find(({ barrier_ids }) => barrier_ids.includes(barrier.id));
     return repair ? [{ barrier, repair }] : [];
   });
-  const path = route.status === "no_route" ? null : scenePath(route.node_ids, network);
+  const points = route.status === "no_route" ? null : scenePoints(route.node_ids, network);
+  const path = points?.map(([x, y], index) => `${index === 0 ? "M" : "L"} ${x} ${y}`).join(" ");
   const edges = new Map(network.edges.map((edge) => [edge.id, edge]));
   const hotspots = new Map(
     [...route.barriers_on_route, ...(after ? pairs.map(({ barrier }) => barrier) : blockers)].map(
@@ -58,14 +69,15 @@ export function RouteScene({
     ),
   );
   const label = (type: string) =>
-    BARRIER_TYPE_LABELS[type as BarrierType] ?? (type === "steps" ? "Steps" : type);
+    BARRIER_TYPE_LABELS[type as BarrierType] ?? (isStep(type) ? "Step" : type);
+  const looks = pairs.length > 0 ? looksOf(pairs[0].barrier.type) : null;
 
   return (
     <section aria-label="Route visualization" className="mt-6 space-y-4">
       <div role="group" aria-label="Route state" className="flex flex-wrap gap-2">
         <button
           type="button"
-          className="af-button-secondary min-h-11"
+          className={STATE_BUTTON}
           aria-pressed={!after}
           onClick={() => setAfter(false)}
         >
@@ -73,7 +85,7 @@ export function RouteScene({
         </button>
         <button
           type="button"
-          className="af-button-secondary min-h-11"
+          className={STATE_BUTTON}
           aria-pressed={after}
           onClick={() => setAfter(true)}
         >
@@ -83,25 +95,31 @@ export function RouteScene({
       <div key={`${after}-${replay}`}>
         {after && pairs.length > 0 && (
           <div
-            className={`${styles.cutaway} flex items-center gap-4 rounded-card border border-line p-3`}
+            className={`${styles.cutaway} flex max-w-xl flex-wrap items-center gap-x-4 gap-y-2 rounded-card border border-line p-3`}
           >
-            <svg aria-hidden="true" width="85" height="48" viewBox="0 0 85 48" fill="none">
-              <path
-                d="M3 28 28 14 48 25 22 40Z M48 25 65 14 82 22 63 36Z"
-                fill="currentColor"
-                opacity=".25"
+            {looks?.map((look) => (
+              // eslint-disable-next-line @next/next/no-img-element -- small and already sized
+              <img
+                key={look}
+                src={`/pictures/curb-${look}.webp`}
+                alt=""
+                width={640}
+                height={480}
+                loading="lazy"
+                className="h-24 w-32 object-contain sm:h-30 sm:w-40"
               />
-              <path
-                d="m8 25 15-9 15 7v9l-15 9-15-8Z"
-                className="text-blocked"
-                fill="currentColor"
-              />
-              <path d="m50 26 15-9 14 6-15 9Z" className="text-success" fill="currentColor" />
-            </svg>
-            <p>Blocking barrier and recommended repair</p>
+            ))}
+            <p className="min-w-40 flex-1">
+              Blocking barrier and recommended repair
+              {looks ? (
+                <span className="block text-small text-muted">
+                  Illustrative pictures, not this place.
+                </span>
+              ) : null}
+            </p>
           </div>
         )}
-        {path && (
+        {points && path && (
           <svg
             aria-hidden="true"
             className="mt-2 w-full max-w-xl rounded-card bg-abyss/60"
@@ -122,6 +140,17 @@ export function RouteScene({
               className={`${styles.token} ${after && pairs.length ? styles.delayed : ""} fill-ink`}
               style={{ offsetPath: `path("${path}")` }}
             />
+            {[points[0], points.at(-1)!].map(([x, y], index) => (
+              <text
+                key={index}
+                x={x}
+                y={y - 11}
+                textAnchor="middle"
+                className="fill-ink text-[0.8125rem] font-bold"
+              >
+                {index === 0 ? "A" : "B"}
+              </text>
+            ))}
           </svg>
         )}
       </div>

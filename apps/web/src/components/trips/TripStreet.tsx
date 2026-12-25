@@ -1,7 +1,18 @@
 "use client";
 
-import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
+import { SceneCanvas } from "@/components/scene/SceneCanvas";
+import type { SideScene } from "@/components/scene/side-scene";
+import { useScene } from "@/components/scene/use-scene";
 import { Icon } from "@/components/ui/Icon";
 import { Traveler } from "@/components/ui/Traveler";
 import { PURPOSES, type Purpose } from "@/lib/trips-api";
@@ -33,6 +44,19 @@ export const LANDMARK_TYPES: readonly {
   { purpose: "community_access", name: "Community" },
 ];
 
+const buildTrip = async (
+  canvas: HTMLCanvasElement,
+  {
+    box,
+    isStill,
+    onSettled,
+  }: { readonly box: HTMLElement; readonly isStill: boolean; readonly onSettled: () => void },
+): Promise<SideScene> => {
+  const { createSideScene } = await import("@/components/scene/side-scene");
+  const badge = box.querySelector<HTMLElement>("[data-badge]");
+  return createSideScene(canvas, { kind: "trip", isStill, onSettled, badge });
+};
+
 type TripStreetProps = {
   readonly hasStart: boolean;
   readonly hasEnd: boolean;
@@ -41,12 +65,16 @@ type TripStreetProps = {
   readonly endName?: string;
   readonly onSelectPurpose?: (purpose: Purpose) => void;
   readonly className?: string;
+  /** The words at the top of the banner. */
+  readonly children?: ReactNode;
 };
 
 /**
  * The street between the two ends of a trip. On the nomination banner (`onSelectPurpose` set),
  * landmark types lift 12 px over 250 ms when chosen and reverse when replaced; once both
- * endpoints are set, a dashed A–B line draws over 400 ms labeled illustrative.
+ * endpoints are set, a dashed A–B line draws over 400 ms labeled illustrative. The street is drawn
+ * in 3D where the browser can, over the flat street that stands in until then. It is decorative:
+ * the form says the same.
  */
 export function TripStreet({
   hasStart,
@@ -56,6 +84,7 @@ export function TripStreet({
   endName,
   onSelectPurpose,
   className = "",
+  children,
 }: TripStreetProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const clipId = useId();
@@ -75,6 +104,19 @@ export function TripStreet({
   const choices = Number(hasStart) + Number(hasEnd) + Number(Boolean(purpose));
   const lit = Math.floor((choices / CHOICES) * LAMP_COUNT);
   const reach = (choices - 1) / (CHOICES - 1);
+
+  const show = (scene: SideScene | null) =>
+    scene?.setTrip(hasStart ? Math.max(0, reach) : null, {
+      start: hasStart,
+      end: hasEnd,
+      lamps: lit,
+    });
+  const { boxRef, canvasRef, canvasKey, sceneRef, state } = useScene({
+    build: buildTrip,
+    onReady: show,
+  });
+  const isReady = state !== "drawing";
+  useEffect(() => show(sceneRef.current));
 
   function handleLandmarkKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     if (!onSelectPurpose) return;
@@ -97,59 +139,69 @@ export function TripStreet({
 
   return (
     <div
+      ref={boxRef}
       aria-hidden={isInteractive ? undefined : true}
-      className={`af-dusk relative isolate min-h-56 overflow-hidden sm:min-h-64 ${className}`}
+      className={`${isReady ? "af-dusk-street" : "af-dusk"} relative isolate flex min-h-56 flex-col overflow-hidden sm:min-h-64 ${className}`}
     >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 100 20"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-x-0 bottom-10 -z-10 h-20 w-full fill-canvas/55"
-      >
-        <path d={FAR_ROOFS} />
-      </svg>
-      {/* The sidewalk and the road in front of it. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-10 border-t-4 border-control bg-abyss"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-3.5 h-1 bg-[repeating-linear-gradient(90deg,var(--color-line)_0_34px,transparent_34px_62px)]"
-      />
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-4 bottom-10 flex items-end sm:inset-x-10"
-      >
-        <StartBuilding isLit={hasStart} />
-        <div className="flex min-w-0 flex-1 items-end justify-around">
-          {Array.from({ length: LAMP_COUNT }, (_, index) => (
-            <Lamp key={index} index={index} isLit={index < lit} />
-          ))}
-        </div>
-        <EndBuilding isLit={hasEnd} purpose={purpose} />
-      </div>
-
-      {hasStart ? (
-        <div
-          aria-hidden="true"
-          className="af-travel pointer-events-none absolute right-34 bottom-10 left-20 h-18 transition-transform duration-[1500ms] ease-in-out sm:right-52 sm:left-40 sm:h-20"
-          style={
-            {
-              "--travel": "1.7s",
-              transform: `translateX(${(reach - 1) * HUNDRED}%)`,
-              animationFillMode: "backwards",
-            } as CSSProperties
-          }
+      {/* As low as the street itself, so that words over the picture stay over the sky. */}
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-56 sm:h-64">
+        <SceneCanvas
+          key={canvasKey}
+          ref={canvasRef}
+          sceneRef={sceneRef}
+          state={state}
+          onLean={(x, y) => sceneRef.current?.lean(x, y)}
+          className="absolute inset-0 size-full mask-t-from-72%"
+        />
+        <span
+          data-badge=""
+          className={`pointer-events-none absolute top-0 left-0 grid size-9 place-items-center rounded-full sm:size-11 ${isReady ? "" : "invisible"} ${purpose ? "" : "border-2 border-dashed border-control"}`}
         >
-          <Traveler
-            key={choices}
-            profileId="wheelchair"
-            className="absolute right-0 bottom-0 h-full w-auto translate-x-1/2"
-          />
+          {purpose ? <PurposeBadge key={purpose} purpose={purpose} /> : null}
+        </span>
+        <div className={isReady ? "hidden" : "contents"}>
+          <svg
+            viewBox="0 0 100 20"
+            preserveAspectRatio="none"
+            className="absolute inset-x-0 bottom-10 -z-10 h-20 w-full fill-canvas/55"
+          >
+            <path d={FAR_ROOFS} />
+          </svg>
+          {/* The sidewalk and the road in front of it. */}
+          <div className="absolute inset-x-0 bottom-0 h-10 border-t-4 border-control bg-abyss" />
+          <div className="absolute inset-x-0 bottom-3.5 h-1 bg-[repeating-linear-gradient(90deg,var(--color-line)_0_34px,transparent_34px_62px)]" />
+
+          <div className="absolute inset-x-4 bottom-10 flex items-end sm:inset-x-10">
+            <StartBuilding isLit={hasStart} />
+            <div className="flex min-w-0 flex-1 items-end justify-around">
+              {Array.from({ length: LAMP_COUNT }, (_, index) => (
+                <Lamp key={index} index={index} isLit={index < lit} />
+              ))}
+            </div>
+            <EndBuilding isLit={hasEnd} purpose={purpose} />
+          </div>
+
+          {hasStart ? (
+            <div
+              className="af-travel absolute right-34 bottom-10 left-20 h-18 transition-transform duration-[1500ms] ease-in-out sm:right-52 sm:left-40 sm:h-20"
+              style={
+                {
+                  "--travel": "1.7s",
+                  transform: `translateX(${(reach - 1) * HUNDRED}%)`,
+                  animationFillMode: "backwards",
+                } as CSSProperties
+              }
+            >
+              <Traveler
+                key={choices}
+                profileId="wheelchair"
+                className="absolute right-0 bottom-0 h-full w-auto translate-x-1/2"
+              />
+            </div>
+          ) : null}
         </div>
-      ) : null}
+      </div>
+      {children}
 
       {hasBothEnds ? (
         <IllustrativeRoute
@@ -161,7 +213,9 @@ export function TripStreet({
       ) : null}
 
       {isInteractive ? (
-        <div className="relative z-20 flex flex-col justify-end px-4 pt-32 pb-14 sm:px-8 sm:pt-36 sm:pb-16">
+        <div // The street shows below the buttons.
+          className="mt-auto px-4 pt-5 pb-48 sm:px-8 sm:pb-62"
+        >
           <div
             role="group"
             aria-label="Landmark types"
@@ -230,7 +284,7 @@ function IllustrativeRoute({
   return (
     <div
       data-testid="illustrative-route"
-      className="pointer-events-none relative z-10 mx-4 mt-24 mb-2 flex flex-col gap-1.5 sm:mx-10 sm:mt-28"
+      className="pointer-events-none mx-4 flex flex-col gap-1.5 sm:mx-8"
     >
       <div className="flex items-center justify-between gap-2 text-xs font-semibold text-ink">
         <span className="inline-flex max-w-[38%] items-center gap-1.5 truncate rounded-full border border-lamp/60 bg-abyss/85 px-2.5 py-0.5">
@@ -241,7 +295,7 @@ function IllustrativeRoute({
         </span>
         <span
           data-testid="illustrative-route-label"
-          className="shrink-0 rounded-full border border-line bg-abyss/90 px-2.5 py-0.5 text-[0.7rem] tracking-wide text-muted uppercase"
+          className="shrink-0 rounded-full border border-line bg-abyss/90 px-2.5 py-0.5 text-muted"
         >
           Illustrative
         </span>
@@ -287,6 +341,14 @@ function IllustrativeRoute({
         <circle cx={386} cy={20} r={5} className="fill-lamp stroke-abyss" strokeWidth={2} />
       </svg>
     </div>
+  );
+}
+
+function PurposeBadge({ purpose }: { readonly purpose: Purpose }) {
+  return (
+    <span className="af-spring-in grid size-full place-items-center rounded-full bg-ink text-abyss shadow-[0_0_34px_rgb(241_246_243/0.35)]">
+      <Icon drawing={PURPOSES[purpose].drawing} className="size-3/5" />
+    </span>
   );
 }
 
@@ -355,14 +417,7 @@ function EndBuilding({
       <span
         className={`absolute top-[13%] left-1/2 grid size-10 -translate-x-1/2 place-items-center rounded-full sm:size-12 ${purpose ? "" : "border-2 border-dashed border-control"}`}
       >
-        {purpose ? (
-          <span
-            key={purpose}
-            className="af-spring-in grid size-full place-items-center rounded-full bg-ink text-abyss shadow-[0_0_34px_rgb(241_246_243/0.35)]"
-          >
-            <Icon drawing={PURPOSES[purpose].drawing} className="size-3/5" />
-          </span>
-        ) : null}
+        {purpose ? <PurposeBadge key={purpose} purpose={purpose} /> : null}
       </span>
     </div>
   );
