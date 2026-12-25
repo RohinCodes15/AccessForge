@@ -156,7 +156,7 @@ function ReviewAccess({
             </h2>
             <p className="mt-2 max-w-[62ch] wrap-anywhere text-muted">
               {reviewer
-                ? `Reviewer ID ${reviewer}. Select a pending report to verify or reject it, or change the status filter to record the next repair step for a verified report. Each decision is recorded with your ID, your reason, and the time.`
+                ? `Reviewer ID ${reviewer}. Select an unverified report to verify or reject it, or change the status filter to record the next repair step for a verified report. Each decision is recorded with your ID, your reason, and the time.`
                 : "Anyone can inspect reports here. Only signed-in reviewers can verify or reject them, so approve and reject controls are hidden until you sign in."}
             </p>
           </div>
@@ -196,8 +196,8 @@ function ReviewAccess({
       <div className="af-divider mt-8 border-t pt-7">
         <Lifecycle />
         <p className="mt-6 max-w-[80ch] text-small text-muted">
-          A reviewer checks a pending report on site before it counts as verified, and a repair is
-          only resolved after a follow-up visit. Reports a reviewer did not accept are rejected.
+          A reviewer checks an unverified report on site before it counts as verified, and a repair
+          is only resolved after a follow-up visit. Reports a reviewer did not accept are rejected.
           These records are not official inspections or City repair records.
         </p>
       </div>

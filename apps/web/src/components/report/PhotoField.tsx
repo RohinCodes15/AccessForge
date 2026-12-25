@@ -176,14 +176,15 @@ export function PhotoField({ error, aim, onError, onPhotoChange, onPreparing, ch
       {preview ? <p className="mt-3 text-small break-all text-muted">{preview.name}</p> : null}
       {preview ? (
         <p id="photo-suggest-help" className="mt-3 max-w-[60ch] text-small text-muted">
-          Suggesting a type and severity is optional. It runs on this device after a one-time
-          download of about 13 MB. It knows only missing curb ramps, broken surfaces and
-          obstructions, and is often wrong, most of all on severity.
+          The image model knows only missing curb ramps, broken surfaces and obstructions, and is
+          often wrong, most of all on severity. Nothing is filled in until you confirm it.
         </p>
       ) : null}
       <p id="photo-help" className="mt-3 max-w-[60ch] text-small text-muted">
-        Up to 25 MiB. Your device shrinks the photo and removes its location data before sending.
-        Only reviewers can open it. Avoid faces, number plates and other personal information.
+        Up to 25 MiB. An image model on your device suggests the barrier type and severity; the
+        first photo downloads it, about 13 MB. Your device shrinks the photo and removes its
+        location data before sending. Only reviewers can open it. Avoid faces, number plates and
+        other personal information.
       </p>
     </div>
   );
@@ -204,7 +205,7 @@ function Photo({ url }: { readonly url: string }) {
       <img
         src={url}
         alt="Preview of selected photo"
-        className="absolute inset-0 size-full object-contain"
+        className="absolute inset-0 size-full object-contain object-top"
       />
       <span aria-hidden="true" className="af-flash absolute inset-0 bg-ink" />
     </div>

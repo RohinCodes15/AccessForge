@@ -6,6 +6,7 @@ import { fakeMapControl, resetFakeMaplibre } from "@/test/fake-maplibre";
 import { ReviewDashboard } from "./ReviewDashboard";
 
 vi.mock("maplibre-gl", () => import("@/test/fake-maplibre"));
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams() }));
 
 const REVIEWER = "3f0c7a1e-5c1d-4a57-9b1a-0d7f6d0f8a11";
 const report = {

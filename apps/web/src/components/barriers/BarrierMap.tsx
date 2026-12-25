@@ -132,7 +132,8 @@ export function BarrierMap({
   useEffect(() => {
     if (loaded && pilotStreets && hasLanded)
       loaded.map.setMaxBounds(lockBounds(pilotStreets, markerBounds()));
-  }, [loaded, pilotStreets, hasLanded]);
+    // Again when the barriers change: ones that arrive after the landing must be reachable too.
+  }, [loaded, pilotStreets, hasLanded, barriers]);
 
   // Markers are real buttons in DOM order: reachable with Tab, operable with Enter or Space.
   useEffect(() => {

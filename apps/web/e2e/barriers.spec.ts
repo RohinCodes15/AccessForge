@@ -39,7 +39,7 @@ test.describe("barrier map", () => {
   test("filters update the map markers and the list together", async ({ page }) => {
     await openLoadedMap(page);
 
-    await page.getByLabel("Verification status").selectOption({ label: "Pending" });
+    await page.getByLabel("Verification status").selectOption({ label: "Unverified" });
 
     await expect(page.getByRole("status")).toHaveText("Showing 3 of 10 sample barriers.");
     await expect(page.getByRole("button", { name: MARKER })).toHaveCount(3);

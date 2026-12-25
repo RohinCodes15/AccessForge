@@ -61,7 +61,7 @@ export function FieldChecklist({
           </ol>
         </>
       ) : (
-        <p className="mt-2 text-muted">Select a pending report and add it to your checklist.</p>
+        <p className="mt-2 text-muted">Select an unverified report and add it to your checklist.</p>
       )}
     </section>
   );

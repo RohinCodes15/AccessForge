@@ -271,17 +271,9 @@ function SingleReport({
     setSeverity(value);
     setErrors((previous) => ({ ...previous, severity: undefined }));
   }
-  function applySuggestion(next: PhotoSuggestion) {
+  function confirmSuggestion(next: PhotoSuggestion) {
     edit("type", next.type);
     chooseSeverity(String(next.severity));
-  }
-  function receiveSuggestion(next: PhotoSuggestion | null) {
-    setSuggestion(next);
-    if (!next) return;
-    // Only empty fields are filled; the reporter's own choices stay, even ones made meanwhile.
-    setDraft((previous) => (previous.type ? previous : { ...previous, type: next.type }));
-    setSeverity((previous) => previous || String(next.severity));
-    setErrors((previous) => ({ ...previous, type: undefined, severity: undefined }));
   }
   async function check(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -371,7 +363,7 @@ function SingleReport({
         disabled={sending || confirmed}
         className="grid min-w-0 gap-x-14 gap-y-12 disabled:opacity-60 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
       >
-        {/* First, so a suggestion fills in the fields that follow. Stays beside them on wide screens. */}
+        {/* First, so confirming the suggestion fills in the fields that follow. Stays beside them on wide screens. */}
         <div className="min-w-0 lg:sticky lg:top-40 lg:self-start">
           <PhotoField
             error={photoProblem}
@@ -387,12 +379,11 @@ function SingleReport({
               <PhotoSuggest
                 photo={photo}
                 suggestion={suggestion}
-                isDifferent={
-                  suggestion !== null &&
-                  (draft.type !== suggestion.type || severity !== String(suggestion.severity))
+                isConfirmed={
+                  draft.type === suggestion?.type && severity === String(suggestion.severity)
                 }
-                onSuggestion={receiveSuggestion}
-                onUse={applySuggestion}
+                onSuggestion={setSuggestion}
+                onConfirm={confirmSuggestion}
               />
             ) : null}
           </PhotoField>

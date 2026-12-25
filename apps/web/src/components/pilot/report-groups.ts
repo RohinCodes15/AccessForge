@@ -14,7 +14,7 @@ export const REPORT_GROUPS = [
   },
   {
     id: "pending",
-    label: "Pending",
+    label: "Unverified",
     note: "Not yet checked. Treat as unconfirmed.",
     windowClass: "fill-lamp/20 stroke-lamp/70 [stroke-dasharray:3_3]",
   },

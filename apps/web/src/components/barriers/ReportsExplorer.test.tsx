@@ -6,6 +6,11 @@ import { axeViolations } from "@/test/axe";
 import { ReportsExplorer } from "./ReportsExplorer";
 
 vi.mock("maplibre-gl", () => import("@/test/fake-maplibre"));
+const link = vi.hoisted(() => ({ query: "" }));
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  useSearchParams: () => new URLSearchParams(link.query),
+}));
 const report = {
   id: "9b647da6-eae7-47f5-9e14-e5331217cffa",
   type: "obstruction",
@@ -19,6 +24,7 @@ function response(data: unknown, total = 21) {
   return new Response(JSON.stringify({ data, error: null, meta: { page: 1, limit: 20, total } }));
 }
 beforeEach(() => {
+  link.query = "";
   resetFakeMaplibre();
   vi.stubGlobal(
     "fetch",
@@ -191,4 +197,32 @@ it("renders missing and unknown statuses safely and excludes them from verified 
   await userEvent.setup().selectOptions(screen.getByLabelText("Verification status"), "confirmed");
   await screen.findByText("Page 1. 0 reports match.");
   expect(list.queryByText("Verified")).not.toBeInTheDocument();
+});
+
+it("opens the report a link names, moves the map to it, and returns focus to its row", async () => {
+  link.query = `report=${report.id}`;
+  const user = userEvent.setup();
+  render(<ReportsExplorer />);
+  const details = await screen.findByRole("region", { name: `Report ${report.id}` });
+  expect(within(details).getByText("Unverified")).toBeInTheDocument();
+  await waitFor(() => expect(fakeMapControl.instances).toHaveLength(1));
+  const [map] = fakeMapControl.instances;
+  act(() => map.emit("load"));
+  await waitFor(() =>
+    expect(map.easeTo).toHaveBeenCalledWith(
+      expect.objectContaining({ center: [-121.9886, 37.5485] }),
+    ),
+  );
+  await user.click(within(details).getByRole("button", { name: "Close barrier details" }));
+  expect(
+    screen.getByRole("button", { name: `View details for Report ${report.id}` }),
+  ).toHaveFocus();
+});
+
+it("ignores a link that does not name a report", async () => {
+  link.query = "report=../../secret";
+  render(<ReportsExplorer />);
+  await screen.findByText(`Report ${report.id}`);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole("region", { name: "Barrier details" })).toBeInTheDocument();
 });

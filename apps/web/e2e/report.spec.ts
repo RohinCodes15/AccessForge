@@ -34,7 +34,7 @@ test("report form validates, selects a map location, and submits an unverified r
   await page.getByRole("button", { name: "Submit report" }).click();
   const confirmation = page.getByRole("status", { name: "Report submitted" });
   await expect(page.getByRole("heading", { name: "Report submitted" })).toBeFocused();
-  await expect(confirmation).toContainText("saved with status Pending");
+  await expect(confirmation).toContainText("saved with status Unverified");
 });
 
 test("coordinates remain usable when the map is unavailable", async ({ page }) => {
@@ -60,7 +60,7 @@ test("coordinates remain usable when the map is unavailable", async ({ page }) =
     .check();
   await page.getByRole("button", { name: "Submit report" }).click();
   await expect(page.getByRole("status", { name: "Report submitted" })).toContainText(
-    "saved with status Pending",
+    "saved with status Unverified",
   );
   const tracking = page.getByRole("link", { name: "Track this report" });
   await expect(tracking).toHaveAttribute("href", `/report/track?id=${REPORT_ID}`);

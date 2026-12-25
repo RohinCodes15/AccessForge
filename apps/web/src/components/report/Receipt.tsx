@@ -46,7 +46,10 @@ export function Receipt({
         <Lifecycle current="unverified" />
       </div>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link className="af-button-primary" href={`/report/track?id=${receipt.id}`}>
+        <Link className="af-button-primary" href={`/barriers?report=${receipt.id}`}>
+          See it on the map
+        </Link>
+        <Link className="af-button-secondary" href={`/report/track?id=${receipt.id}`}>
           Track this report
         </Link>
         <button type="button" className="af-button-secondary" onClick={onAgain}>

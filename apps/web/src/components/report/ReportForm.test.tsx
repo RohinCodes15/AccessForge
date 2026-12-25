@@ -105,7 +105,7 @@ describe("ReportForm", () => {
     const user = await fillRequired();
     await user.dblClick(screen.getByRole("button", { name: "Submit report" }));
     expect(await screen.findByRole("status", { name: "Report submitted" })).toHaveTextContent(
-      "saved with status Pending",
+      "saved with status Unverified",
     );
     expect(screen.getByRole("link", { name: "Track this report" })).toHaveAttribute(
       "href",
@@ -264,20 +264,43 @@ describe("ReportForm", () => {
 
     expect(await screen.findByAltText("Preview of selected photo")).toBeInTheDocument();
   });
+  it("labels a new photo by itself but fills nothing in until the reporter confirms", async () => {
+    await loadedForm();
+    const user = await addPhoto();
+
+    await screen.findByText("Modeled guess");
+    expect(suggestFromPhoto).toHaveBeenCalledWith(CLEANED);
+    expect(screen.getByText(/72% match/)).toHaveTextContent("72% match, severity 4 of 5.");
+    expect(screen.getByRole("radio", { name: "Broken or uneven surface" })).not.toBeChecked();
+    expect(screen.getByRole("radio", { name: "4" })).not.toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Submit report" }));
+    expect(fetch).not.toHaveBeenCalled();
+    expect(screen.getByRole("group", { name: "Please correct your report" })).toHaveTextContent(
+      "Choose a barrier type.",
+    );
+  });
+  it("confirms the labels from the keyboard, keeps focus there and says so", async () => {
+    await loadedForm();
+    const user = await addPhoto();
+    const confirm = await screen.findByRole("button", { name: "Confirm type and severity" });
+    act(() => confirm.focus());
+    await user.keyboard("{Enter}");
+
+    expect(screen.getByRole("radio", { name: "Broken or uneven surface" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "4" })).toBeChecked();
+    expect(confirm).toHaveFocus();
+    expect(confirm).toHaveAccessibleName("Type and severity confirmed");
+    expect(confirm).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByText("Modeled guess").closest("[role=status]")).toHaveTextContent(
+      "You confirmed this.",
+    );
+  });
   it("sends the cleaned photo, the reporter's changes and the model's own guess", async () => {
     await loadedForm();
     const user = await addPhoto();
-    expect(suggestFromPhoto).not.toHaveBeenCalled();
-    await user.click(screen.getByRole("button", { name: "Suggest type and severity" }));
-
-    await screen.findByText("Modeled guess");
-    expect(screen.getByText(/72% match/)).toHaveTextContent(
-      "72% match, severity 4 of 5. Filled in for you. Change anything that is wrong.",
-    );
-    expect(suggestFromPhoto).toHaveBeenCalledWith(CLEANED);
-    expect(screen.getByRole("radio", { name: "Broken or uneven surface" })).toBeChecked();
-    expect(screen.getByRole("radio", { name: "4" })).toBeChecked();
+    await user.click(await screen.findByRole("button", { name: "Confirm type and severity" }));
     await fillRequired(); // Changes the type to Obstruction and the severity to 3.
+    expect(screen.getByRole("button", { name: "Confirm type and severity" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Submit report" }));
 
     expect(await screen.findByRole("status", { name: "Report submitted" })).toHaveTextContent(
@@ -297,17 +320,47 @@ describe("ReportForm", () => {
       suggested_confidence: "0.72",
     });
   });
-  it("keeps choices already made until the reporter asks for the guess", async () => {
+  it("keeps choices already made until the reporter confirms the labels", async () => {
     await loadedForm();
     const user = await fillRequired();
     await addPhoto(user);
-    await user.click(screen.getByRole("button", { name: "Suggest type and severity" }));
+    const confirm = await screen.findByRole("button", { name: "Confirm type and severity" });
 
-    expect(await screen.findByText(/Your own choices were kept/)).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Obstruction" })).toBeChecked();
-    await user.click(screen.getByRole("button", { name: "Use this guess instead" }));
+    await user.click(confirm);
     expect(screen.getByRole("radio", { name: "Broken or uneven surface" })).toBeChecked();
     expect(screen.getByRole("radio", { name: "4" })).toBeChecked();
+  });
+  it("asks for the labels by hand when the model is unsure", async () => {
+    vi.mocked(suggestFromPhoto).mockResolvedValue(null);
+    await loadedForm();
+    await addPhoto();
+    expect(await screen.findByText(/No clear suggestion/)).toHaveTextContent(
+      "Choose the type and severity yourself.",
+    );
+    expect(screen.queryByRole("button", { name: /Confirm|Try again/ })).not.toBeInTheDocument();
+  });
+  it("offers another try when the model fails, and keeps focus through it", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(suggestFromPhoto).mockRejectedValueOnce(new Error("offline"));
+    await loadedForm();
+    const user = await addPhoto();
+    expect(await screen.findByText(/could not run on this device/)).toBeInTheDocument();
+    const again = screen.getByRole("button", { name: "Try again" });
+    await user.click(again);
+
+    await screen.findByText("Modeled guess");
+    expect(screen.getByRole("button", { name: "Confirm type and severity" })).toHaveFocus();
+  });
+  it("ignores labels for a photo that was removed meanwhile", async () => {
+    let finish!: (guess: typeof GUESS) => void;
+    vi.mocked(suggestFromPhoto).mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    await loadedForm();
+    const user = await addPhoto();
+    expect(screen.getByText(/Looking at the photo/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Remove photo" }));
+    await act(async () => finish(GUESS));
+    expect(screen.queryByText("Guess")).not.toBeInTheDocument();
   });
   it("marks a photo sent without a guess as confidence 0", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
@@ -315,7 +368,6 @@ describe("ReportForm", () => {
     await loadedForm();
     const user = await fillRequired();
     await addPhoto(user);
-    await user.click(screen.getByRole("button", { name: "Suggest type and severity" }));
     expect(await screen.findByText(/could not run on this device/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Submit report" }));
 
@@ -325,6 +377,15 @@ describe("ReportForm", () => {
       suggested_severity: "3",
       suggested_confidence: "0",
     });
+  });
+  it("links the receipt to the new report on the map", async () => {
+    await loadedForm();
+    const user = await fillRequired();
+    await user.click(screen.getByRole("button", { name: "Submit report" }));
+    expect(await screen.findByRole("link", { name: "See it on the map" })).toHaveAttribute(
+      "href",
+      `/barriers?report=${REPORT_ID}`,
+    );
   });
   it("lets the report go without the photo when the service refuses it", async () => {
     vi.mocked(fetch).mockResolvedValueOnce(new Response("", { status: 413 }));
@@ -358,9 +419,8 @@ describe("ReportForm", () => {
   });
   it("has no detectable axe violations with a photo and a guess", async () => {
     const { container } = await loadedForm();
-    const user = await addPhoto();
-    await user.click(screen.getByRole("button", { name: "Suggest type and severity" }));
-    await screen.findByText(/Modeled guess/);
+    await addPhoto();
+    await screen.findByText("Modeled guess");
     expect(await axeViolations(container)).toEqual([]);
   });
   it("has no detectable axe violations before or after validation", async () => {

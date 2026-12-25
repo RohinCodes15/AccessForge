@@ -23,7 +23,7 @@ it("shows verified and pending counts, provenance, and an honest pilot label", a
 
   const byStatus = await screen.findByRole("table", { name: "By verification status" });
   expect(within(byStatus).getByRole("row", { name: "Verified 1" })).toBeInTheDocument();
-  expect(within(byStatus).getByRole("row", { name: "Pending 2" })).toBeInTheDocument();
+  expect(within(byStatus).getByRole("row", { name: "Unverified 2" })).toBeInTheDocument();
   expect(within(byStatus).getByRole("row", { name: "Rejected 0" })).toBeInTheDocument();
   const byType = screen.getByRole("table", { name: "By barrier type" });
   expect(within(byType).getByRole("row", { name: "Obstruction 2" })).toBeInTheDocument();
