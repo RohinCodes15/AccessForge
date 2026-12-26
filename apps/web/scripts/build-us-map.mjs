@@ -9,9 +9,9 @@ import { US_MAP, usPoint } from "../src/lib/us-projection.ts";
 const TOLERANCE = 0.7;
 const [WEST, SOUTH] = [-125, 24];
 const EAST = -66;
-const LAND = "#0b2836";
-const BORDER = "#21495a";
-const COAST = "#7199a6";
+const LAND = "#1d3b39";
+const BORDER = "#3a5f5b";
+const COAST = "#8aa7a1";
 
 const { arcs, objects, transform } = JSON.parse(readFileSync(process.argv[2], "utf8"));
 

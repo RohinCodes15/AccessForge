@@ -100,7 +100,7 @@ function PlaceSwitch({ id, label, count, isShown, onToggle, onShowOnly }: PlaceS
         type="button"
         aria-label={`Show only ${label}`}
         onClick={onShowOnly}
-        className="min-h-11 rounded-control px-3 text-small font-semibold text-accent hover:underline"
+        className="min-h-11 rounded-control px-3 text-small font-semibold text-primary hover:underline"
       >
         Only
       </button>

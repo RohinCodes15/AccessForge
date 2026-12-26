@@ -76,8 +76,8 @@ export function Slider({
         aria-hidden="true"
         className="group @container pointer-events-none absolute inset-x-6 top-4 h-6 peer-focus-visible:[&_[data-slab]]:outline-3 forced-colors:hidden"
       >
-        <div className="absolute inset-0 -mx-6 overflow-hidden rounded-full bg-abyss shadow-[inset_0_2px_7px_rgb(0_0_0/0.7),0_0_0_1px_var(--color-line)]">
-          <span className="absolute inset-x-4 top-1/2 h-0.5 -translate-y-1/2 bg-[repeating-linear-gradient(90deg,rgb(241_246_243/0.32)_0_10px,transparent_10px_24px)]" />
+        <div className="absolute inset-0 -mx-6 overflow-hidden rounded-full af-night ring-1 ring-on-lamp">
+          <span className="absolute inset-x-4 top-1/2 h-0.5 -translate-y-1/2 bg-[repeating-linear-gradient(90deg,color-mix(in_srgb,var(--color-ink)_45%,transparent)_0_10px,transparent_10px_24px)]" />
           {/* The slab hides the seam between these two. */}
           <span className="absolute inset-y-0 left-0 w-6 bg-lamp" />
           <m.span
@@ -93,12 +93,12 @@ export function Slider({
             data-slab=""
             style={{ rotate: isInstant ? 0 : lean }}
             animate={{ scale: isHeld ? HELD_SCALE : 1 }}
-            className="absolute -top-3 -left-6 grid size-12 origin-bottom grid-cols-3 place-items-center rounded-xl bg-linear-to-b from-lamp-hot to-lamp p-1.5 shadow-[0_0_34px_-2px_rgb(255_185_59/0.6),0_12px_20px_-8px_rgb(0_8_14/0.95),inset_0_1px_0_rgb(255_255_255/0.6)] outline-offset-4 outline-ink"
+            className="absolute -top-3 -left-6 grid size-12 origin-bottom grid-cols-3 place-items-center rounded-xl border-2 border-on-lamp bg-linear-to-b from-lamp-hot to-lamp p-1 shadow-[0_10px_18px_-8px_rgb(21_45_44/0.7)] outline-offset-4 outline-focus"
           >
             {DOMES.map((dome) => (
               <span
                 key={dome}
-                className="size-2.5 rounded-full bg-[radial-gradient(circle_at_40%_30%,#fff1cc,#e2971a_70%)] shadow-[0_1px_1px_rgb(90_50_0/0.6)]"
+                className="size-2.5 rounded-full bg-[radial-gradient(circle_at_40%_30%,#fff3d6,#b98a2c_70%)] shadow-[0_1px_1px_rgb(21_45_44/0.5)]"
               />
             ))}
           </m.div>
@@ -116,10 +116,10 @@ function StreetLamp({ share, isLit }: { readonly share: number; readonly isLit: 
       className="group/lamp absolute bottom-full left-[calc(var(--at)*100%)] w-0"
     >
       <span className="absolute bottom-0 -left-px h-7 w-0.5 bg-control" />
-      <span className="absolute bottom-6 -left-1.75 size-3.5 rounded-full border-2 border-control bg-abyss" />
+      <span className="absolute bottom-6 -left-1.75 size-3.5 rounded-full border-2 border-control bg-well" />
       {/* The glow and the light on the road: drawn once, then only faded and scaled. */}
-      <span className="absolute bottom-6 -left-1.75 size-3.5 scale-50 rounded-full bg-lamp-hot opacity-0 shadow-[0_0_18px_7px_rgb(255_185_59/0.6)] transition duration-300 ease-spring group-data-lit/lamp:scale-125 group-data-lit/lamp:opacity-100" />
-      <span className="absolute -bottom-2 -left-6 h-4 w-12 scale-50 rounded-full bg-[radial-gradient(closest-side,rgb(255_225_160/0.95),transparent)] opacity-0 transition duration-300 group-data-lit/lamp:scale-100 group-data-lit/lamp:opacity-100" />
+      <span className="absolute bottom-6 -left-1.75 size-3.5 scale-50 rounded-full border-2 border-control bg-lamp opacity-0 transition duration-300 ease-spring group-data-lit/lamp:scale-125 group-data-lit/lamp:opacity-100" />
+      <span className="absolute -bottom-2 -left-6 h-4 w-12 scale-50 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-lamp-hot)_95%,transparent),transparent)] opacity-0 transition duration-300 group-data-lit/lamp:scale-100 group-data-lit/lamp:opacity-100" />
     </span>
   );
 }

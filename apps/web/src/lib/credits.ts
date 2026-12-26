@@ -112,7 +112,7 @@ export const DATA_SOURCES: readonly DataSource[] = [
     href: "https://www.sandiego.gov/sites/default/files/accessibility_advisory_board_-_downtown_curb_ramp_presentation_5-11-22.pdf",
     by: "City of San Diego, Louisiana DOTD, City of Sacramento, Osceola County, City of Hapeville and others",
     drawing: PRICE_TAG,
-    tone: "text-accent",
+    tone: "text-primary",
     license: { name: "Public record", asks: "Cited, not copied" },
     uses: [
       "What a curb ramp, sidewalk panel or ground joint usually costs, with a low and a high end",

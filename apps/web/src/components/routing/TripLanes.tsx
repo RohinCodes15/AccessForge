@@ -81,7 +81,7 @@ export function LanePicture({
     <div
       aria-hidden="true"
       style={{ "--travel": seconds(travel), "--wait": seconds(wait) } as CSSProperties}
-      className="relative h-36 overflow-hidden rounded-card bg-abyss/60 px-9 sm:h-40 sm:px-11"
+      className="af-night relative h-36 overflow-hidden rounded-card px-9 sm:h-40 sm:px-11"
     >
       <div className="relative h-full" style={{ width: `${lane.length * 100}%` }}>
         {/* The street, and the part of it that was travelled. */}
@@ -90,7 +90,7 @@ export function LanePicture({
           style={{ width: `${lane.reach * 100}%` }}
           className={`af-trail absolute bottom-12 left-0 h-1.5 rounded-full ${
             isOpen
-              ? "bg-success shadow-[0_0_18px_2px_rgb(92_230_161/0.55)]"
+              ? "bg-route shadow-[0_0_18px_2px_color-mix(in_srgb,var(--color-route)_55%,transparent)]"
               : "bg-[repeating-linear-gradient(90deg,var(--color-ink)_0_10px,transparent_10px_17px)]"
           }`}
         />
@@ -99,7 +99,7 @@ export function LanePicture({
           {isOpen ? (
             <span
               style={arrival}
-              className="af-ring absolute -inset-2 rounded-full border-3 border-success"
+              className="af-ring absolute -inset-2 rounded-full border-3 border-route"
             />
           ) : null}
         </End>
@@ -109,7 +109,7 @@ export function LanePicture({
         {lane.end === "out of range" ? (
           <span
             style={{ left: `${lane.reach * 100}%`, ...arrival }}
-            className="af-fade absolute bottom-7 -translate-x-1/2 text-caption font-semibold whitespace-nowrap text-blocked"
+            className="af-fade absolute bottom-7 -translate-x-1/2 text-caption font-semibold whitespace-nowrap text-error"
           >
             Out of range
           </span>
@@ -142,7 +142,7 @@ function End({
   return (
     <span
       style={{ left: `${at * 100}%` }}
-      className="absolute bottom-3 grid size-7 -translate-x-1/2 place-items-center rounded-full bg-ink text-small font-extrabold text-abyss"
+      className="absolute bottom-3 grid size-7 -translate-x-1/2 place-items-center rounded-full bg-ink text-small font-extrabold text-well"
     >
       {letter}
       {children}
@@ -167,7 +167,7 @@ function Mark({
     return (
       <span
         style={place}
-        className="absolute bottom-[2.9rem] size-3 -translate-x-1/2 rounded-full border-2 border-control bg-abyss"
+        className="absolute bottom-[2.9rem] size-3 -translate-x-1/2 rounded-full border-2 border-control bg-well"
       />
     );
   const isRepaired = mark.kind === "repaired";
@@ -184,8 +184,8 @@ function Mark({
         <span
           className={`grid size-8 place-items-center rounded-full ${
             isRepaired
-              ? "bg-lamp text-on-lamp shadow-[0_0_26px_6px_rgb(255_185_59/0.5)]"
-              : "border-3 border-blocked bg-abyss text-blocked"
+              ? "bg-lamp text-on-lamp shadow-[0_0_26px_6px_color-mix(in_srgb,var(--color-lamp)_50%,transparent)]"
+              : "border-3 border-error bg-well text-error"
           }`}
         >
           {isRepaired ? (
@@ -194,7 +194,7 @@ function Mark({
             <X className="size-4.5" strokeWidth={3.5} />
           )}
         </span>
-        <span className={`h-7 w-1 ${isRepaired ? "bg-lamp" : "bg-blocked"}`} />
+        <span className={`h-7 w-1 ${isRepaired ? "bg-lamp" : "bg-error"}`} />
       </span>
     </span>
   );

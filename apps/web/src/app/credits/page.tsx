@@ -21,7 +21,7 @@ export default function CreditsPage() {
             {/* Its own data, drawn: the streets around Fremont's station. */}
             <div
               aria-hidden="true"
-              className="absolute inset-y-0 right-0 hidden w-1/2 overflow-hidden rounded-r-card mask-l-from-50% mask-l-to-100% md:block"
+              className="af-night absolute inset-y-3 right-3 hidden w-[46%] overflow-hidden rounded-[1rem] md:block"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- a small vector file, nothing to optimise */}
               <img

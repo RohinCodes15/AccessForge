@@ -92,7 +92,7 @@ export function RepairIntersection({
       </div>
       <figure>
         {/* A phone sees the middle, where the repairs are, so their markers stay apart. */}
-        <div className="@container overflow-hidden">
+        <div className="af-night @container overflow-hidden rounded-card">
           <div className="@container relative @max-sm:-mx-[25%]">
             <IntersectionDrawing ref={drawingRef} repairs={repairs} view={view} />
             {repairs.map((repair) => (
@@ -132,7 +132,7 @@ export function RepairIntersection({
           )}
         </div>
       ) : (
-        <p className="rounded-card bg-warning-soft p-4 text-ink">
+        <p className="rounded-card bg-info-soft p-4 text-ink">
           Nothing changes at this intersection. {noRepairReason(plan)}
         </p>
       )}
@@ -162,7 +162,7 @@ function Hotspot({
   const name = repairName(network, id);
   const looks = isRepaired
     ? "bg-lamp text-on-lamp"
-    : "bg-abyss text-blocked shadow-[inset_0_0_0_2px_var(--color-blocked)]";
+    : "bg-well text-error shadow-[inset_0_0_0_2px_var(--color-error)]";
   return (
     <button
       type="button"

@@ -36,7 +36,7 @@ export type SceneCity = {
 export type CityScene = {
   readonly resize: () => void;
   readonly setPlaying: (isPlaying: boolean) => void;
-  /** Pointer position over the window, each from -1 to 1. */
+  /** Pointer position over the picture: -1 to 1 inside it, and beyond that beside it. */
   readonly lean: (x: number, y: number) => void;
   /** How far the page has scrolled past the city, 0 to 1. The camera flies down into the streets. */
   readonly approach: (share: number) => void;
@@ -66,8 +66,8 @@ const BARRIER_GAP_M = 42;
 const RING_M = 90;
 const BEAM_M = 135;
 const MAX_PIXEL_RATIO = 1.5;
-/** Below this the words stand above the city instead of beside it. */
-const STACKED_WIDTH = 1024;
+/** Where the middle of the city stands in the picture. */
+const FOCUS = { x: 0.5, y: 0.62 } as const;
 const LONGEST_STEP_MS = 60;
 
 const easeOut = (t: number) => 1 - (1 - t) ** 4;
@@ -307,13 +307,11 @@ export function createCityScene(
       const ratio = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
       renderer.setDrawingBufferSize(width, height, ratio);
       camera.aspect = width / height;
-      // The city stands to the right of the headline, or under the search box.
-      const focus = width < STACKED_WIDTH ? { x: 0.5, y: 0.74 } : { x: 0.72, y: 0.7 };
       camera.setViewOffset(
         width,
         height,
-        (0.5 - focus.x) * width,
-        (0.5 - focus.y) * height,
+        (0.5 - FOCUS.x) * width,
+        (0.5 - FOCUS.y) * height,
         width,
         height,
       );
@@ -329,8 +327,8 @@ export function createCityScene(
       if (willPlay) frame = requestAnimationFrame(tick);
     },
     lean(x, y) {
-      pointer.x = x;
-      pointer.y = y;
+      pointer.x = MathUtils.clamp(x, -1.5, 1.5);
+      pointer.y = MathUtils.clamp(y, -1.5, 1.5);
       pointer.isThere = true;
     },
     approach(share) {

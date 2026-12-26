@@ -28,7 +28,7 @@
   font-weight: 800;
 }
 @utility af-link {
-  @apply font-semibold text-accent underline decoration-accent/50 decoration-2 underline-offset-4;
+  @apply font-semibold text-primary underline decoration-primary/50 decoration-2 underline-offset-4;
   transition: text-decoration-color 150ms;
   &:hover {
     text-decoration-color: currentColor;
@@ -46,7 +46,7 @@
     radial-gradient(70% 34% at 74% 100%, rgb(255 190 128 / 0.75), transparent 78%),
     linear-gradient(
       180deg in oklab,
-      var(--color-abyss),
+      var(--color-well),
       var(--color-dusk-high) 46%,
       var(--color-dusk) 66%,
       var(--color-dusk-haze) 82%,
@@ -59,7 +59,7 @@
 @utility af-sky {
   background: linear-gradient(
     180deg in oklab,
-    var(--color-abyss),
+    var(--color-well),
     var(--color-dusk) calc(var(--horizon, 41%) - 14%),
     var(--color-dusk-low) calc(var(--horizon, 41%) - 2%),
     var(--color-dusk-glow) calc(var(--horizon, 41%) + 2%)
@@ -67,73 +67,46 @@
 }
 
 /* The same evening behind the home page's 3D city: the last light stands along its far edge, and
-   the ground in front runs into the page below. */
+   the ground in front runs into the foot of the stage. */
 @utility af-dusk-horizon {
   background:
-    radial-gradient(46% 17% at 68% 50%, rgb(255 184 124 / 0.62), transparent 80%),
-    radial-gradient(80% 26% at 66% 50%, rgb(207 133 116 / 0.42), transparent 85%),
+    radial-gradient(75% 17% at 56% 40%, rgb(255 184 124 / 0.5), transparent 85%),
     linear-gradient(
       180deg in oklab,
-      var(--color-abyss),
-      var(--color-dusk-high) 26%,
-      var(--color-dusk) 44%,
-      #17404f 54%,
-      var(--color-canvas) 74%
+      var(--color-well),
+      var(--color-dusk-high) 18%,
+      var(--color-dusk) 36%,
+      #264c4d 46%,
+      var(--color-canvas) 68%
     );
-  @media (width < 64rem) {
-    background:
-      radial-gradient(75% 10% at 50% 49%, rgb(255 184 124 / 0.5), transparent 85%),
-      linear-gradient(
-        180deg in oklab,
-        var(--color-abyss) 34%,
-        var(--color-dusk) 48%,
-        #17404f 54%,
-        var(--color-canvas) 72%
-      );
-  }
 }
 
-/* The evening round a page's title: the last light stands behind the roofs of its street, and the
-   road in front runs into the page below. */
+/* The evening on the stage beside a page's title: the last light stands behind the roofs of its
+   street, and the road in front runs into the foot of the stage. */
 @utility af-dusk-street {
   background:
-    radial-gradient(48% 30% at var(--sunset, 60% 72%), rgb(255 184 124 / 0.5), transparent 82%),
+    radial-gradient(70% 34% at 60% 48%, rgb(255 184 124 / 0.42), transparent 82%),
     linear-gradient(
       180deg in oklab,
-      var(--color-abyss),
-      var(--color-dusk-high) 24%,
+      var(--color-well),
+      var(--color-dusk-high) 22%,
       var(--color-dusk) 44%,
-      #17404f 56%,
-      var(--color-canvas) 84%
+      #264c4d 58%,
+      var(--color-canvas) 88%
     );
-  /* Behind the roofs: below the words on a phone, beside them on a wide screen. */
-  @media (width >= 64rem) {
-    --sunset: 74% 44%;
-  }
 }
-/* That street fades into the evening, most of all toward the words. */
+/* That street fades into its own evening above and into the stage below, never into the page. */
 @utility af-page-street {
-  mask-image:
-    linear-gradient(to bottom, transparent, black 22%, black 80%, transparent),
-    linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-  mask-repeat: no-repeat;
-  mask-composite: intersect;
-  @media (width >= 64rem) {
-    mask-image:
-      linear-gradient(to bottom, transparent 4%, black 34%, black 80%, transparent),
-      linear-gradient(to right, transparent 13%, black 46%);
-  }
+  mask-image: linear-gradient(to bottom, transparent 2%, black 26%, black 88%, transparent);
 }
 
 /* ---- Surfaces ---- */
-/* A solid card lit softly from above. */
+/* A sheet of paper: white, with a decorative hairline. */
 @utility af-card {
   position: relative;
   border-radius: var(--radius-card);
-  border: 1px solid color-mix(in oklab, var(--color-ink) 9%, transparent);
-  background:
-    linear-gradient(165deg, color-mix(in oklab, var(--color-ink) 6%, transparent), transparent 45%),
-    var(--color-surface);
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
   box-shadow: var(--shadow-card);
 }
 /* The name older pages use for the same card. */
@@ -144,10 +117,8 @@
 @utility af-glass {
   position: relative;
   border-radius: var(--radius-panel);
-  border: 1px solid color-mix(in oklab, var(--color-ink) 12%, transparent);
-  background:
-    linear-gradient(170deg, color-mix(in oklab, var(--color-ink) 7%, transparent), transparent 40%),
-    color-mix(in srgb, var(--color-surface) 90%, transparent);
+  border: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--color-surface) 95%, transparent);
   box-shadow: var(--shadow-lift);
   backdrop-filter: blur(16px) saturate(1.3);
 }
@@ -214,8 +185,8 @@
   &::after {
     z-index: -1;
     box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--color-lamp) 60%, transparent),
-      0 26px 60px -22px color-mix(in srgb, var(--color-lamp) 45%, transparent);
+      0 0 0 2px var(--color-primary),
+      0 26px 52px -24px color-mix(in srgb, var(--color-ink) 45%, transparent);
   }
   @media (hover: hover) {
     &:hover {
@@ -263,10 +234,10 @@
         color-mix(in srgb, var(--color-lamp) 20%, transparent),
         transparent 75%
       ),
-      color-mix(in oklab, var(--color-ink) 7%, transparent);
+      color-mix(in oklab, var(--color-primary) 8%, transparent);
   }
   &::after {
-    box-shadow: inset 0 0 0 2px var(--color-lamp);
+    box-shadow: inset 0 0 0 2px var(--color-primary);
   }
   &:hover::before,
   &:has(:focus-visible)::before,
@@ -293,58 +264,54 @@
   &:disabled {
     cursor: not-allowed;
   }
-}
-/* The lamp: the one glowing thing on a screen. Its light pools under it and grows on hover. */
-@utility af-button-primary {
-  @apply af-button text-on-lamp;
-  background: linear-gradient(180deg, var(--color-lamp-hot), var(--color-lamp) 60%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55);
+  /* The inner tone of the focus ring: the gap between the button and its outline. */
   &::before {
     content: "";
     position: absolute;
-    z-index: -1;
-    inset: 40% 6% -45%;
-    border-radius: 9999px;
-    background: radial-gradient(closest-side, var(--color-lamp), transparent);
-    opacity: 0.45;
-    transition:
-      opacity 260ms ease-out,
-      transform 420ms var(--ease-spring);
+    z-index: -2;
+    inset: -4px;
+    border-radius: inherit;
+    background: var(--color-canvas);
+    opacity: 0;
   }
+  &:focus-visible::before {
+    opacity: 1;
+  }
+}
+/* The page's main action: civic green, darker under the pointer. */
+@utility af-button-primary {
+  @apply af-button text-on-primary;
+  /* The fill is a layer of its own, above the gap of the focus ring. */
   &::after {
     content: "";
     position: absolute;
     inset: 0;
+    z-index: -1;
     border-radius: inherit;
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.35), transparent 70%);
-    opacity: 0;
-    transition: opacity 200ms ease-out;
+    background: var(--color-primary);
+    transition:
+      background-color 180ms ease-out,
+      box-shadow 260ms ease-out;
   }
-  &:hover:not(:disabled)::before,
-  &:focus-visible::before {
-    opacity: 0.85;
-    transform: scale(1.12, 1.35);
+  &:hover:not(:disabled)::after,
+  &:active:not(:disabled)::after {
+    background: var(--color-primary-hover);
   }
-  &:hover:not(:disabled)::after {
-    opacity: 1;
-  }
-  /* The light swells once everything needed for this action is there. */
-  &[data-lit]:not(:disabled)::before {
-    opacity: 0.85;
-    transform: scale(1.12, 1.35);
+  /* A ring of lamplight once everything needed for this action is there. */
+  &[data-lit]:not(:disabled)::after {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-lamp) 70%, transparent);
   }
   &:disabled {
-    background: var(--color-raised);
     color: var(--color-muted);
-    box-shadow: inset 0 0 0 1px var(--color-line);
   }
-  &:disabled::before {
-    opacity: 0;
+  &:disabled::after {
+    background: var(--color-raised);
+    box-shadow: inset 0 0 0 1px var(--color-line);
   }
 }
 @utility af-button-secondary {
   @apply af-button text-ink;
-  background: color-mix(in oklab, var(--color-ink) 8%, transparent);
+  background: var(--color-surface);
   box-shadow: inset 0 0 0 1px var(--color-control);
   &::after {
     content: "";
@@ -374,27 +341,27 @@
   @apply flex flex-col gap-2 text-small font-semibold text-ink;
 }
 @utility af-input {
-  @apply min-h-12 w-full border border-control bg-canvas/60 px-4 py-2.5 text-body font-normal text-ink placeholder:text-muted;
+  @apply min-h-12 w-full border border-control bg-surface px-4 py-2.5 text-body font-normal text-ink placeholder:text-muted;
   border-radius: var(--radius-control);
   transition: background-color 150ms;
   &:hover:not(:disabled) {
     @apply border-ink;
   }
   &:focus-visible {
-    @apply border-accent bg-canvas;
+    @apply border-focus;
     outline-offset: 0;
   }
   &:disabled {
-    @apply border-line text-muted;
+    @apply border-line bg-well text-muted;
   }
   &[aria-invalid="true"] {
-    @apply border-blocked;
+    @apply border-error;
   }
 }
 /* A native select with a drawn chevron; keeps the platform's accessible picker. */
 @utility af-select {
   @apply af-input appearance-none pr-11 text-ellipsis;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23a9c3cb' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%234f635f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
   background-position: right 0.9rem center;
   background-repeat: no-repeat;
   background-size: 1.1rem;
@@ -425,7 +392,7 @@
   @apply invisible absolute z-50 w-max max-w-60 rounded-xl bg-ink px-3 py-2 text-left text-caption font-semibold text-canvas;
   opacity: 0;
   scale: 0.85;
-  box-shadow: 0 12px 28px -10px rgb(0 8 14 / 0.8);
+  box-shadow: 0 12px 28px -10px rgb(21 45 44 / 0.5);
   transition:
     opacity 140ms ease-out,
     scale 320ms var(--ease-spring),
@@ -439,13 +406,13 @@
 }
 
 /* ---- Chips, segments, switches ---- */
-/* A choice as a pill. The lamp fill pops in behind the label when it is chosen. Usually wraps a
+/* A choice as a pill. The green fill pops in behind the label when it is chosen. Usually wraps a
    visually hidden radio or checkbox, so the keyboard and screen readers get the platform's own
    control; a pressed button and the link to the current page look the same. */
 @utility af-chip {
   @apply relative isolate inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-small font-semibold text-ink select-none;
   box-shadow: inset 0 0 0 1px var(--color-control);
-  background: color-mix(in oklab, var(--color-ink) 5%, transparent);
+  background: var(--color-surface);
   transition: transform 220ms var(--ease-spring);
   &::before {
     content: "";
@@ -453,7 +420,7 @@
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    background: linear-gradient(180deg, var(--color-lamp-hot), var(--color-lamp) 60%);
+    background: var(--color-primary);
     opacity: 0;
     transform: scale(0.7, 0.4);
     transition:
@@ -461,7 +428,7 @@
       transform 360ms var(--ease-spring);
   }
   &:hover {
-    background: color-mix(in oklab, var(--color-ink) 12%, transparent);
+    background: var(--color-raised);
   }
   &:active {
     transform: scale(0.95);
@@ -469,7 +436,7 @@
   &:has(input:checked),
   &[aria-pressed="true"],
   &[aria-current="page"] {
-    color: var(--color-on-lamp);
+    color: var(--color-on-primary);
     box-shadow: none;
   }
   &:has(input:checked)::before,
@@ -478,7 +445,7 @@
     transform: none;
   }
   &:has(:focus-visible) {
-    outline: 3px solid var(--color-accent);
+    outline: 3px solid var(--color-focus);
     outline-offset: 3px;
   }
   &:has(:disabled) {
@@ -490,20 +457,20 @@
 @utility af-chip-select {
   appearance: none;
   padding-right: 2rem;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23f1f6f3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E")
-    right 0.7rem center / 1rem no-repeat color-mix(in oklab, var(--color-ink) 5%, transparent);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23152d2c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E")
+    right 0.7rem center / 1rem no-repeat var(--color-surface);
   &[data-chosen] {
-    box-shadow: inset 0 0 0 2px var(--color-lamp);
+    box-shadow: inset 0 0 0 2px var(--color-primary);
   }
   & option {
     background: var(--color-surface);
     color: var(--color-ink);
   }
 }
-/* Equal segments in a track, with one lit thumb that slides under the chosen one. */
+/* Equal segments in a track, with one green thumb that slides under the chosen one. */
 @utility af-segments {
   @apply relative isolate grid auto-cols-fr grid-flow-col rounded-full p-1;
-  background: color-mix(in oklab, var(--color-abyss) 70%, var(--color-surface));
+  background: var(--color-well);
   box-shadow: inset 0 0 0 1px var(--color-control);
 }
 @utility af-segment {
@@ -511,25 +478,25 @@
   &:has(:checked),
   &[aria-pressed="true"],
   &[aria-selected="true"] {
-    color: var(--color-on-lamp);
+    color: var(--color-on-primary);
   }
   &:has(:focus-visible) {
-    outline: 3px solid var(--color-accent);
+    outline: 3px solid var(--color-focus);
     outline-offset: 3px;
   }
 }
 @utility af-segment-thumb {
   @apply absolute inset-y-1 left-1 -z-10 rounded-full;
   width: calc((100% - 0.5rem) / var(--segments));
-  background: linear-gradient(180deg, var(--color-lamp-hot), var(--color-lamp) 60%);
+  background: var(--color-primary);
   transform: translateX(calc(var(--selected) * 100%));
   transition: transform 460ms var(--ease-spring);
 }
-/* A light switch: the knob slides and lights up. */
+/* A light switch: the knob slides over and the track fills. */
 @utility af-switch {
   @apply inline-flex min-h-11 cursor-pointer items-center gap-3 text-small font-semibold text-ink select-none;
   & [data-track] {
-    @apply relative inline-block h-7 w-12 shrink-0 rounded-full bg-canvas;
+    @apply relative inline-block h-7 w-12 shrink-0 rounded-full bg-surface;
     box-shadow: inset 0 0 0 2px var(--color-control);
   }
   & [data-track]::before {
@@ -537,7 +504,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: var(--color-lamp);
+    background: var(--color-primary);
     opacity: 0;
     transition: opacity 180ms ease-out;
   }
@@ -549,7 +516,7 @@
     width: 18px;
     height: 18px;
     border-radius: 9999px;
-    background: var(--color-ink);
+    background: var(--color-control);
     transition: transform 360ms var(--ease-spring);
   }
   &:has(:checked) [data-track]::before,
@@ -558,11 +525,11 @@
   }
   &:has(:checked) [data-track]::after,
   &[aria-pressed="true"] [data-track]::after {
-    background: var(--color-on-lamp);
+    background: var(--color-on-primary);
     transform: translateX(20px);
   }
   &:has(:focus-visible) [data-track] {
-    outline: 3px solid var(--color-accent);
+    outline: 3px solid var(--color-focus);
     outline-offset: 3px;
   }
 }
@@ -601,8 +568,9 @@
 }
 
 /* ---- Site bar ---- */
-/* Clear over the top of a page; glass, and a little smaller, once the page scrolls under it. The
-   glass is a layer of its own, so it only fades, and its blur never traps fixed children. */
+/* White from the start, because it lies half over the page and half over its dark picture, and a
+   little smaller once the page scrolls under it. The fill is a layer of its own, so its blur never
+   traps fixed children. */
 /* Named only while a page transition runs: a named element cuts its children off from the page
    behind it, and the glass would have nothing to blur. */
 :root:active-view-transition .af-bar {
@@ -632,20 +600,13 @@
   inset: 0;
   z-index: -1;
   border-radius: 9999px;
-  border: 1px solid color-mix(in oklab, var(--color-ink) 14%, transparent);
-  background: color-mix(in srgb, var(--color-surface) 90%, transparent);
-  box-shadow: var(--shadow-lift);
+  border: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--color-surface) 96%, transparent);
+  box-shadow: var(--shadow-card);
   backdrop-filter: blur(18px) saturate(1.4);
-  opacity: 0;
-  transition: opacity 260ms ease-out;
 }
 .af-bar[data-scrolled] .af-bar-body {
   transform: translateY(-5px) scale(0.955);
-}
-/* Over a map there is never a clear sky to sit on. */
-.af-bar[data-scrolled] .af-bar-body::before,
-:root[data-has-map] .af-bar-body::before {
-  opacity: 1;
 }
 @utility af-bar-link {
   @apply inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-small font-semibold whitespace-nowrap text-ink xl:px-4;
@@ -653,10 +614,10 @@
     background: color-mix(in oklab, var(--color-ink) 11%, transparent);
   }
   &[data-current] {
-    color: var(--color-accent);
+    color: var(--color-primary);
   }
 }
-/* The lamp under the current page's link; it slides to the next one. */
+/* The line under the current page's link; it slides to the next one. */
 .af-bar-lamp {
   position: absolute;
   bottom: 2px;
@@ -664,8 +625,7 @@
   width: 28px;
   height: 4px;
   border-radius: 9999px;
-  background: var(--color-lamp);
-  box-shadow: 0 0 16px 3px color-mix(in srgb, var(--color-lamp) 70%, transparent);
+  background: var(--color-primary);
   pointer-events: none;
   transition:
     transform 520ms var(--ease-spring),
@@ -673,7 +633,7 @@
 }
 @utility af-menu {
   @apply invisible rounded-panel bg-surface text-ink;
-  border: 1px solid color-mix(in oklab, var(--color-ink) 14%, transparent);
+  border: 1px solid var(--color-line);
   box-shadow: var(--shadow-lift);
   opacity: 0;
   scale: 0.94;

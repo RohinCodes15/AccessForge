@@ -275,7 +275,7 @@ export function BarrierMap({
     : Infinity;
 
   return (
-    <div className={`relative isolate overflow-hidden bg-abyss ${className}`}>
+    <div className={`af-night relative isolate overflow-hidden ${className}`}>
       {/* Sized by height, not inset: MapLibre forces position: relative on this element. It also adds
           a class of its own here, so the class list must never change. */}
       <div

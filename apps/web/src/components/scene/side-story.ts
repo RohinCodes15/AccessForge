@@ -1,6 +1,7 @@
 import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, RingGeometry } from "three";
 import { clamp, snap } from "@/components/home/block-story";
 import { CURB } from "@/components/home/story-path";
+import { STAGE_COLORS } from "@/lib/stage-colors";
 import { CROSSINGS } from "./side-models";
 import { buildTree } from "./street-greenery";
 import { assemble, box, drawnTexture, post, type Finishes } from "./street-kit";
@@ -32,7 +33,7 @@ function rankPin(finishes: Finishes, rank: number): Group {
   const isFirst = rank === 1;
   const radius = isFirst ? 10 : 7.8;
   const middle = radius * 2.1;
-  const color = isFirst ? "#ffb93b" : "#dbe8ea";
+  const color = isFirst ? STAGE_COLORS.lamp : "#dbe8ea";
   const facing = { turn: [Math.PI / 2, 0, 0], sides: 40 } as const;
   const pin = assemble(
     [

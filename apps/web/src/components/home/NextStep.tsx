@@ -28,7 +28,7 @@ export function NextStep({
         <span aria-hidden="true" className="af-beckon" />
         <span
           aria-hidden="true"
-          className="relative z-10 hidden h-9 w-20 overflow-hidden rounded-full bg-abyss lg:block"
+          className="relative z-10 hidden h-9 w-20 overflow-hidden rounded-full af-night lg:block"
         >
           <span className="absolute inset-x-0 bottom-1.5 h-0.5 bg-[repeating-linear-gradient(90deg,var(--color-lamp)_0_8px,transparent_8px_14px)]" />
           <span className="af-roll-up absolute inset-0 grid place-items-center">

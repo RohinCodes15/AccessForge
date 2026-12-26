@@ -104,10 +104,10 @@ function PhoneLinks({
                       aria-current={isCurrent ? "page" : undefined}
                       onClick={onNavigate}
                       className={`af-display flex min-h-13 items-center gap-4 rounded-control text-[1.5rem] ${
-                        isCurrent ? "text-accent" : ""
+                        isCurrent ? "text-primary" : ""
                       }`}
                     >
-                      <PageIcon href={item.href} className="size-6 text-accent" />
+                      <PageIcon href={item.href} className="size-6 text-primary" />
                       {item.label}
                     </Link>
                   </li>

@@ -106,12 +106,12 @@ function Description({
       <div aria-hidden="true" className="mt-2.5 flex items-center gap-3">
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/12">
           <div
-            className={`h-full origin-left rounded-full transition-transform duration-200 ease-out ${isNearLimit ? "bg-blocked" : "bg-lamp"}`}
+            className={`h-full origin-left rounded-full transition-transform duration-200 ease-out ${isNearLimit ? "bg-error" : "bg-primary"}`}
             style={{ transform: `scaleX(${share})` }}
           />
         </div>
         <span
-          className={`text-caption tabular-nums ${isNearLimit ? "font-bold text-blocked" : "text-muted"}`}
+          className={`text-caption tabular-nums ${isNearLimit ? "font-bold text-error" : "text-muted"}`}
         >
           {value.length} of {MAX_DESCRIPTION_LENGTH}
         </span>
@@ -141,7 +141,7 @@ function Audience() {
       {AUDIENCES.map(({ who, what, Mark }) => (
         <div key={who} className="relative pl-9">
           <dt className="font-bold text-ink">
-            <Mark aria-hidden="true" className="absolute top-0.5 left-0 size-6 text-accent" />
+            <Mark aria-hidden="true" className="absolute top-0.5 left-0 size-6 text-primary" />
             {who}
           </dt>
           <dd className="mt-1 text-small text-muted">{what}</dd>
@@ -359,7 +359,7 @@ function SingleReport({
           ref={summaryRef}
           tabIndex={-1}
           role="alert"
-          className="af-shake scroll-mt-48 rounded-card bg-blocked-soft p-6 text-ink ring-1 ring-blocked/60 ring-inset"
+          className="af-shake scroll-mt-48 rounded-card bg-error-soft p-6 text-ink ring-1 ring-error/60 ring-inset"
         >
           {failure}{" "}
           <Link href="/barriers" className="af-link">

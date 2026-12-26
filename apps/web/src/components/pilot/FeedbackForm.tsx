@@ -142,7 +142,7 @@ export function FeedbackForm({ label = "Pilot feedback", initialTopic }: Props) 
           ref={resultRef}
           tabIndex={-1}
           role={failure ? "alert" : "status"}
-          className={`font-bold ${failure ? "text-blocked" : "text-success"}`}
+          className={`font-bold ${failure ? "text-error" : "text-success"}`}
         >
           {failure || "Thank you. Your feedback was received."}
         </p>

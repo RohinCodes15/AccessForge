@@ -2,6 +2,7 @@ import type { MultiLineString } from "geojson";
 import type { GeoJSONSource, LineLayerSpecification, Map as MapLibreMap } from "maplibre-gl";
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { prefersReducedMotion } from "@/components/barriers/use-map-instance";
+import { STAGE_COLORS } from "@/lib/stage-colors";
 import type { ChosenPin, PlanView } from "./plan-pins";
 import { drawnTo, leftOf } from "./route-drawing";
 
@@ -14,35 +15,46 @@ export type PlanRoutes = {
 const NO_LINE: MultiLineString = { type: "MultiLineString", coordinates: [] };
 const DRAW_MS = 1100;
 const SWEEP_MS = 1000;
-// The map paints with plain values: --color-success and --color-ink.
-const OPEN = "#5ce6a1";
-const INK = "#f1f6f3";
-const AFTER_PAINT = { "line-color": OPEN, "line-width": 7 } as const;
+const AFTER_PAINT = { "line-color": STAGE_COLORS.route, "line-width": 7 } as const;
 const GLOW_PAINT = {
-  "line-color": OPEN,
+  "line-color": STAGE_COLORS.route,
   "line-width": 26,
   "line-blur": 18,
   "line-opacity": 0.55,
 } as const;
+// A dark edge under each line, because it also crosses pale footpaths and tall buildings.
+const AFTER_CASING = { "line-color": STAGE_COLORS.well, "line-width": 11 } as const;
 // The routes differ by width and dash as well as colour, and both show where they overlap.
 // `moving` stands in for the after route while it is being drawn or uncovered.
 const LAYERS = {
-  after: { id: "af-route-after", paint: AFTER_PAINT, isLit: true },
-  moving: { id: "af-route-moving", paint: AFTER_PAINT, isLit: true },
+  after: { id: "af-route-after", paint: AFTER_PAINT, casing: AFTER_CASING, isLit: true },
+  moving: { id: "af-route-moving", paint: AFTER_PAINT, casing: AFTER_CASING, isLit: true },
   before: {
     id: "af-route-before",
-    paint: { "line-color": INK, "line-width": 3, "line-dasharray": [2, 1.6] },
+    paint: { "line-color": STAGE_COLORS.ink, "line-width": 3, "line-dasharray": [2, 1.6] },
+    // Dashes are measured in line widths: these are as long as the ones above, so the after route
+    // still shows between them.
+    casing: { "line-color": STAGE_COLORS.well, "line-width": 5, "line-dasharray": [1.2, 0.96] },
     isLit: false,
   },
-} satisfies Record<string, { id: string; paint: LineLayerSpecification["paint"]; isLit: boolean }>;
+} satisfies Record<
+  string,
+  {
+    id: string;
+    paint: LineLayerSpecification["paint"];
+    casing: LineLayerSpecification["paint"];
+    isLit: boolean;
+  }
+>;
 type LayerName = keyof typeof LAYERS;
 const glowId = (id: string) => `${id}-glow`;
+const casingId = (id: string) => `${id}-casing`;
 
 // Gentle, so the map's own drawing (a frame behind) keeps up with the curtain.
 const easeInOut = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
 
 function setLine(map: MapLibreMap, name: LayerName, geometry: MultiLineString): void {
-  const { id, paint, isLit } = LAYERS[name];
+  const { id, paint, casing, isLit } = LAYERS[name];
   const data = { type: "Feature", properties: {}, geometry } as const;
   const existing = map.getSource<GeoJSONSource>(id);
   if (existing) {
@@ -56,6 +68,7 @@ function setLine(map: MapLibreMap, name: LayerName, geometry: MultiLineString): 
     layout: { "line-cap": isLit ? "round" : "butt", "line-join": "round" },
   } as const;
   if (isLit) map.addLayer({ ...line, id: glowId(id), paint: GLOW_PAINT });
+  map.addLayer({ ...line, id: casingId(id), paint: casing });
   map.addLayer({ ...line, id, paint });
 }
 
@@ -63,6 +76,7 @@ function setShown(map: MapLibreMap, name: LayerName, isShown: boolean): void {
   const { id, isLit } = LAYERS[name];
   const visibility = isShown ? "visible" : "none";
   if (isLit) map.setLayoutProperty(glowId(id), "visibility", visibility);
+  map.setLayoutProperty(casingId(id), "visibility", visibility);
   map.setLayoutProperty(id, "visibility", visibility);
 }
 

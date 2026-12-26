@@ -149,7 +149,7 @@ function ReviewAccess({
     <aside aria-labelledby="review-access-heading" className="af-card p-6 sm:p-8 print:hidden">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-14">
         <div className="flex gap-4">
-          <IconTile drawing={PAGE_DRAWINGS["/verify"]!} tone="text-accent" className="size-12" />
+          <IconTile drawing={PAGE_DRAWINGS["/verify"]!} tone="text-primary" className="size-12" />
           <div className="min-w-0">
             <h2 id="review-access-heading" className="af-h3">
               {reviewer ? "Signed in as a reviewer" : "Read-only verification dashboard"}
@@ -187,7 +187,7 @@ function ReviewAccess({
             </form>
           )}
           {error ? (
-            <p role="alert" className="mt-3 font-semibold text-blocked">
+            <p role="alert" className="mt-3 font-semibold text-error">
               {error}
             </p>
           ) : null}

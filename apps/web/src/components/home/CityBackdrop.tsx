@@ -87,9 +87,11 @@ export function CityBackdrop({ city }: { readonly city: Shown }) {
     const lean = (event: PointerEvent) => {
       // A finger is on its way to scroll or tap, not looking around.
       if (event.pointerType !== "mouse") return;
+      const box = canvasRef.current?.getBoundingClientRect();
+      if (!box) return;
       sceneRef.current?.lean(
-        (event.clientX / window.innerWidth) * 2 - 1,
-        (event.clientY / window.innerHeight) * 2 - 1,
+        ((event.clientX - box.left) / box.width) * 2 - 1,
+        ((event.clientY - box.top) / box.height) * 2 - 1,
       );
     };
     const approach = () => {

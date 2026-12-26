@@ -30,7 +30,7 @@ export function SourceCard({
       <ul className="mt-5 space-y-2">
         {uses.map((use) => (
           <li key={use} className="flex gap-3 text-ink">
-            <span aria-hidden="true" className="mt-2.5 size-2 shrink-0 rounded-full bg-lamp" />
+            <span aria-hidden="true" className="mt-2.5 size-2 shrink-0 rounded-full bg-primary" />
             {use}
           </li>
         ))}

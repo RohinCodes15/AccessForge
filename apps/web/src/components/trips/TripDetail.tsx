@@ -106,7 +106,7 @@ function UnlockOptions({ analysis }: { readonly analysis: TripAnalysis }) {
                 {crossing.alone_reachable ? (
                   <CircleCheck aria-hidden="true" className="size-6 shrink-0 text-success" />
                 ) : (
-                  <CircleX aria-hidden="true" className="size-6 shrink-0 text-blocked" />
+                  <CircleX aria-hidden="true" className="size-6 shrink-0 text-error" />
                 )}
                 <div className="min-w-0">
                   <p className="font-bold break-words">{crossing.location || crossing.node_id}</p>
@@ -226,7 +226,7 @@ function Entry({
     <li className="relative pl-7">
       <span
         aria-hidden="true"
-        className="absolute top-1 -left-[0.5625rem] size-4 rounded-full bg-lamp shadow-[0_0_16px_rgb(255_185_59/0.5)]"
+        className="absolute top-1 -left-[0.5625rem] size-4 rounded-full bg-primary"
       />
       <time dateTime={dateTime} className="text-small text-muted">
         {date}

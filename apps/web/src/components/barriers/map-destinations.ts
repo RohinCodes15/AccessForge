@@ -5,6 +5,7 @@ import type {
   MapMouseEvent,
   Map as MapLibreMap,
 } from "maplibre-gl";
+import { STAGE_COLORS } from "@/lib/stage-colors";
 import { whenIdle } from "@/lib/webgl";
 import {
   buildingKey,
@@ -69,8 +70,8 @@ const SNAP_METERS = 25;
 // Two stops of one type closer than this (both sides of a road) are shown as one disc.
 const MERGE_METERS = 40;
 const DISC = { radius: 9, ringRadius: 12, height: 1.6, ringHeight: 0.8, sides: 24 } as const;
-/** Dark, so a pale stop stands out from pale paths (--color-canvas). */
-const DISC_RING_COLOR = "#061a24";
+/** Dark, so a pale stop stands out from pale paths. */
+const DISC_RING_COLOR = STAGE_COLORS.well;
 const DISC_GAP_METERS = 2;
 const CLEAR_ATTEMPTS = 3;
 const TRANSIT_TYPE_ID: DestinationTypeId = "transit";

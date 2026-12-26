@@ -76,7 +76,7 @@ export function StreetRide({
     <figure>
       <div
         ref={boxRef}
-        className="relative h-[clamp(13rem,100svh-25rem,21rem)] overflow-hidden rounded-panel border border-line bg-linear-to-b from-abyss via-canvas via-45% to-raised sm:h-[clamp(13rem,100svh-23rem,32rem)]"
+        className="af-night relative h-[clamp(13rem,100svh-25rem,21rem)] overflow-hidden rounded-panel border border-line bg-linear-to-b from-well via-canvas via-45% to-raised sm:h-[clamp(13rem,100svh-23rem,32rem)]"
       >
         <m.div
           aria-hidden="true"
@@ -221,7 +221,7 @@ function RideTrack({
         <div className="absolute inset-0 overflow-hidden rounded-full">
           <m.div
             style={{ scaleX: drawn }}
-            className={`h-full origin-left rounded-full ${isOpen ? "bg-success" : "bg-blocked"}`}
+            className={`h-full origin-left rounded-full ${isOpen ? "bg-route" : "bg-error"}`}
           />
         </div>
         {STREETS.map(({ from }, index) => (
@@ -229,7 +229,7 @@ function RideTrack({
             key={from}
             style={{ left: `${share(from) * 100}%` }}
             className={`absolute top-1/2 grid size-6 -translate-1/2 place-items-center rounded-full border-2 bg-canvas ${
-              index < fixed ? "border-success text-success" : "border-blocked text-blocked"
+              index < fixed ? "border-route text-route" : "border-error text-error"
             } ${ride === "blocked" && index === fixed ? "af-shake" : ""}`}
           >
             <svg viewBox="0 0 12 12" className="size-3 fill-none stroke-current" strokeWidth={2.4}>

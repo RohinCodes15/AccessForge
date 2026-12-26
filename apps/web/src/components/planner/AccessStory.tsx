@@ -54,7 +54,7 @@ export function AccessStory() {
     <div className="af-card grid overflow-hidden rounded-panel lg:grid-cols-[minmax(0,1fr)_25rem]">
       <figure
         ref={boxRef}
-        className="af-dusk-street relative isolate aspect-[3/2] overflow-hidden lg:aspect-auto"
+        className="af-night af-dusk-street relative isolate aspect-[3/2] overflow-hidden lg:aspect-auto"
       >
         {/* The same street as a picture, wherever 3D is not available. */}
         <svg
@@ -76,7 +76,7 @@ export function AccessStory() {
           onLean={(x, y) => sceneRef.current?.lean(x, y)}
           className="absolute inset-0 size-full"
         />
-        <figcaption className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-abyss/80 px-3 py-1 text-caption text-muted">
+        <figcaption className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-well/90 px-3 py-1 text-caption text-muted">
           An illustrative story, not a real report.
         </figcaption>
       </figure>
@@ -89,9 +89,9 @@ export function AccessStory() {
                 key={title}
                 aria-current={isCurrent ? "step" : undefined}
                 data-selected={isCurrent || undefined}
-                className="af-row px-4 py-3 -outline-offset-2 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-accent"
+                className="af-row px-4 py-3 -outline-offset-2 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-focus"
               >
-                <h3 className={`af-h3 ${isCurrent ? "text-accent" : ""}`}>
+                <h3 className={`af-h3 ${isCurrent ? "text-primary" : ""}`}>
                   <button
                     type="button"
                     onClick={() => setStep(index)}

@@ -31,7 +31,7 @@ export function Lifecycle({ current }: { readonly current?: VerificationState })
               <span
                 aria-hidden="true"
                 className={`absolute -z-10 bottom-[calc(100%-0.375rem)] left-[1.1875rem] h-6 w-0.5 sm:top-[1.1875rem] sm:right-1/2 sm:bottom-auto sm:left-[-50%] sm:h-0.5 sm:w-full ${
-                  isLit ? "bg-lamp" : "bg-line"
+                  isLit ? "bg-primary" : "bg-control"
                 }`}
               />
             ) : null}
@@ -39,7 +39,7 @@ export function Lifecycle({ current }: { readonly current?: VerificationState })
               aria-hidden="true"
               className={`relative flex size-10 shrink-0 items-center justify-center rounded-full font-display text-small font-extrabold ${
                 isLit
-                  ? "bg-lamp text-on-lamp shadow-[0_0_22px_rgb(255_185_59/0.45)]"
+                  ? "bg-primary text-on-primary"
                   : "bg-raised text-muted ring-1 ring-control ring-inset"
               } ${step === current ? "af-pulse" : ""}`}
             >

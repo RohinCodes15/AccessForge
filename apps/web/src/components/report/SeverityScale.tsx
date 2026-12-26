@@ -36,7 +36,7 @@ export function SeverityScale({ value, error, onChange }: SeverityScaleProps) {
             <label
               key={level}
               style={{ height: `${LOWEST_SHARE + index * RISE_SHARE}%` }}
-              className={`relative flex cursor-pointer items-end justify-center overflow-hidden rounded-control bg-surface pb-2.5 ring-1 ring-control transition-transform duration-300 ease-spring ring-inset hover:-translate-y-1 active:scale-[0.96] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-accent ${
+              className={`relative flex cursor-pointer items-end justify-center overflow-hidden rounded-control bg-surface pb-2.5 ring-1 ring-control transition-transform duration-300 ease-spring ring-inset hover:-translate-y-1 active:scale-[0.96] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus ${
                 isFilled ? "text-on-severity" : "text-ink"
               }`}
             >

@@ -11,6 +11,7 @@ import {
   WORLD,
 } from "@/components/home/street-ride";
 import { CURB } from "@/components/home/story-path";
+import { STAGE_COLORS } from "@/lib/stage-colors";
 import { createActors, wobble } from "./actors";
 import {
   buildClinic,
@@ -134,7 +135,7 @@ export async function createSideScene(
   const isRide = kind !== "trip";
   const stage = createStage(canvas, { x: isStory ? 220 : 170, z: 0 });
   const { renderer, scene } = stage;
-  const fog = new Fog("#1b3d4c", 330, 860);
+  const fog = new Fog("#264c4d", 330, 860);
   scene.fog = fog;
   const camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 20, 3000);
   const finishes = createFinishes();
@@ -187,7 +188,7 @@ export async function createSideScene(
   const setsOffAt = isStory ? STORY.from : HOME_X;
   const ribbons = isRide
     ? RIDE_ENDS.map((end, fixed) =>
-        buildRibbon(fixed === STREETS.length ? "#5ce6a1" : "#ff8b78", (share) => {
+        buildRibbon(fixed === STREETS.length ? STAGE_COLORS.route : STAGE_COLORS.error, (share) => {
           const x = setsOffAt + (end - setsOffAt) * share;
           return { x: x * SCALE, y: 0, height: heightOf(x, fixed), heading: Math.PI / 2 };
         }),

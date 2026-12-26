@@ -122,7 +122,7 @@ export function LandmarkSearch({
             onClick={() => setIsOpen(true)}
             onBlur={() => setIsOpen(false)}
             onKeyDown={handleKeyDown}
-            className={`af-input pr-12 pl-12 ${selected && !isInvalid ? "border-accent" : ""}`}
+            className={`af-input pr-12 pl-12 ${selected && !isInvalid ? "border-primary" : ""}`}
           />
           {query ? (
             <button
@@ -178,7 +178,7 @@ export function LandmarkSearch({
                             layoutId={`${id}-active`}
                             transition={MOTION_SPRING}
                             aria-hidden="true"
-                            className="absolute inset-0 rounded-control bg-ink/10 ring-2 ring-lamp ring-inset"
+                            className="absolute inset-0 rounded-control bg-primary/8 ring-2 ring-primary ring-inset"
                           />
                         ) : null}
                         <span className="relative min-w-0 flex-1 break-words">
@@ -187,7 +187,7 @@ export function LandmarkSearch({
                         {isSelected ? (
                           <Check
                             aria-hidden="true"
-                            className="relative size-5 shrink-0 text-accent"
+                            className="relative size-5 shrink-0 text-primary"
                             strokeWidth={3}
                           />
                         ) : null}
@@ -221,7 +221,7 @@ function Highlighted({ text, needle }: { readonly text: string; readonly needle:
   return (
     <>
       {text.slice(0, start)}
-      <strong className="font-bold text-accent">{text.slice(start, end)}</strong>
+      <strong className="font-bold text-primary">{text.slice(start, end)}</strong>
       {text.slice(end)}
     </>
   );

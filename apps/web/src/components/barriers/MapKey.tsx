@@ -25,7 +25,10 @@ export function MapKey({
 }) {
   return (
     <div className="text-small text-muted">
-      <ul aria-label="Map key" className="flex flex-wrap gap-x-6 gap-y-3 text-ink">
+      <ul
+        aria-label="Map key"
+        className="af-night flex flex-wrap gap-x-6 gap-y-3 rounded-control p-4"
+      >
         <KeyItem label="Footpath">
           <line x1="2" x2="30" y1="8" y2="8" strokeWidth="3" stroke={WALKWAY_COLOR} />
         </KeyItem>
@@ -91,8 +94,8 @@ export function MarkerKey() {
         <ul className="mt-3 space-y-2">
           {BARRIER_TYPES.map((type) => (
             <li key={type} className="flex items-center gap-3 text-ink">
-              <span className="af-beacon size-9" data-state="unverified">
-                <span className="af-beacon-pin [&::after]:hidden [&::before]:hidden">
+              <span className="af-night af-beacon size-9" data-state="unverified">
+                <span className="af-beacon-pin shadow-none [&::after]:hidden [&::before]:hidden">
                   <BarrierIcon type={type} className="size-5" />
                 </span>
               </span>
@@ -110,7 +113,7 @@ export function MarkerKey() {
             <li key={state} className="flex gap-3">
               <span
                 aria-hidden="true"
-                className="flex size-6 shrink-0 items-center justify-center rounded-full bg-ink text-caption font-extrabold text-abyss"
+                className="af-night flex size-7 shrink-0 items-center justify-center rounded-full border-3 border-canvas bg-ink text-caption font-extrabold text-well"
               >
                 {STATE_DISPLAY[state].symbol}
               </span>

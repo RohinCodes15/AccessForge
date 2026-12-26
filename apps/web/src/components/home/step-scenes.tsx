@@ -133,7 +133,7 @@ export function ReportPicture({ story: { photos, isPinned } }: PictureProps) {
             <g key={`${photos} ${isPinned}`} className={isWaiting ? "af-spring-in" : "af-drop"}>
               <path
                 d="M0 0C-9 -17 -27 -27 -27 -47a27 27 0 0 1 54 0C27 -27 9 -17 0 0z"
-                className="fill-blocked"
+                className="fill-error"
               />
               <circle cy={-47} r={11} className="fill-ink" />
             </g>
@@ -165,7 +165,7 @@ export function VerifyPicture({ story: { log } }: PictureProps) {
       </g>
       {log.length ? (
         <g key={log.length} transform="translate(296 240) rotate(-12)">
-          <g className={`af-stamp ${isVerified ? "stroke-success" : "stroke-blocked"}`}>
+          <g className={`af-stamp ${isVerified ? "stroke-success" : "stroke-error"}`}>
             <circle r={43} className="fill-canvas" strokeWidth={6} />
             <circle r={33} className="fill-none" strokeWidth={2} />
             <path
@@ -212,7 +212,7 @@ export function PlanPicture({ story: { budget } }: PictureProps) {
             width={244}
             height={240}
             rx={16}
-            className="fill-abyss stroke-control"
+            className="fill-well stroke-control"
             strokeWidth={4}
           />
         </g>
@@ -237,7 +237,7 @@ export function PlanPicture({ story: { budget } }: PictureProps) {
         {opened ? (
           <path d="M96 216V170H134" className="af-spring-in stroke-success" />
         ) : (
-          <path d="M96 216V204" className="stroke-blocked" />
+          <path d="M96 216V204" className="stroke-error" />
         )}
         {opened === 2 ? <path d="M96 170V40" className="af-spring-in stroke-success" /> : null}
         <Repair x={96} y={190} isPaid={opened > 0} />
@@ -281,7 +281,7 @@ function Repair({
       width={24}
       height={24}
       rx={3}
-      className={`af-spring-in ${isPaid ? "fill-lamp" : "fill-abyss stroke-blocked"}`}
+      className={`af-spring-in ${isPaid ? "fill-lamp" : "fill-well stroke-error"}`}
       strokeWidth={isPaid ? 0 : 5}
     />
   );

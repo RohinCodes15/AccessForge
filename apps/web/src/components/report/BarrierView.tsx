@@ -36,7 +36,7 @@ export const BarrierView = memo(function BarrierView({
       aria-hidden="true"
       viewBox={`0 0 ${FRAME} ${FRAME}`}
       preserveAspectRatio="xMidYMid slice"
-      className={`af-sky block [--horizon:34%] ${className}`}
+      className={`af-night af-sky block [--horizon:34%] ${className}`}
     >
       <image href={`/pictures/barrier-${type}.webp`} width={FRAME} height={FRAME} />
       {isFocused ? (

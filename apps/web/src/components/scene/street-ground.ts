@@ -20,6 +20,7 @@ import {
   type StoryRamp,
 } from "@/components/home/story-path";
 import { REACH } from "@/components/home/street-traffic";
+import { STAGE_COLORS } from "@/lib/stage-colors";
 import { assemble, box, type Finishes, type Part } from "./street-kit";
 
 // The ground itself: asphalt, paint, sidewalks, the corners whose curbs sink into ramps, and the
@@ -316,4 +317,4 @@ export function buildRibbon(
   };
 }
 export const buildLine = (color: string) => buildRibbon(color, poseAt);
-export const buildBlockedLine = () => buildRibbon("#ff8b78", poseAt, BLOCKED_AT);
+export const buildBlockedLine = () => buildRibbon(STAGE_COLORS.error, poseAt, BLOCKED_AT);

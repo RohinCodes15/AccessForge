@@ -69,7 +69,7 @@ export function ReportWindows({
                     { "--i": Math.min(ARRIVALS.indexOf(index), LONGEST_WAIT) } as CSSProperties
                   }
                 />
-                <path d="M10 0v25M0 12.5h20" className="stroke-abyss/50" strokeWidth={1.5} />
+                <path d="M10 0v25M0 12.5h20" className="stroke-well/50" strokeWidth={1.5} />
               </g>
             ) : null}
           </g>

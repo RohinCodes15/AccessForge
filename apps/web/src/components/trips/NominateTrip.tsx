@@ -91,7 +91,7 @@ export function NominateTrip({
   return (
     // Above the list that follows, so the landmark menus can hang over it.
     <form className="af-card z-10" onSubmit={submit} noValidate>
-      <div className="relative">
+      <div className="af-night relative rounded-t-card">
         <TripStreet
           hasStart={start !== ""}
           hasEnd={end !== "" && !isSame}
@@ -168,7 +168,7 @@ export function NominateTrip({
               Nominate trip
             </ActionButton>
             {write.error ? (
-              <p role="alert" className="font-semibold text-blocked">
+              <p role="alert" className="font-semibold text-error">
                 {write.error}
               </p>
             ) : null}

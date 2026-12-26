@@ -90,10 +90,12 @@ export function BarrierExplorer({
   const isDocked = useMediaQuery(STAGE_QUERY);
   // How much of the map the details sheet covers, so the camera centres the barrier above it.
   const [sheetPx, setSheetPx] = useState(0);
-  const inset = useMemo(
-    () => ({ ...(isDocked ? STAGE_INSET.docked : STAGE_INSET.stacked), bottom: sheetPx }),
-    [isDocked, sheetPx],
-  );
+  const inset = useMemo(() => {
+    if (isDocked) return { ...STAGE_INSET.docked, bottom: sheetPx };
+    // With a sheet open the map stands at the top of the window, under the site bar.
+    const top = sheetPx > 0 ? STAGE_INSET.docked.top : STAGE_INSET.stacked.top;
+    return { ...STAGE_INSET.stacked, top, bottom: sheetPx };
+  }, [isDocked, sheetPx]);
   // Stable identity while the filter is unchanged, so the map keeps its markers (and focus).
   const visible = useMemo(() => filterBarriers(barriers, filter), [barriers, filter]);
   const selected =

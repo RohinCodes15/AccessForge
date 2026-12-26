@@ -15,6 +15,7 @@ import {
 } from "three";
 import { clamp, snap } from "@/components/home/block-story";
 import type { Act, Story } from "@/components/home/how-it-works";
+import { STAGE_COLORS } from "@/lib/stage-colors";
 import { buildLamp } from "./street-greenery";
 import { assemble, box, drawnTexture, type Finishes } from "./street-kit";
 
@@ -50,7 +51,7 @@ export type Supplies = {
 
 export const INK = "#eef3ee";
 export const DARK = "#142229";
-export const GOLD = "#ffb93b";
+export const GOLD = STAGE_COLORS.lamp;
 export const CORAL = "#ff7d68";
 export const GREEN = "#3fbf87";
 export const FONT = "'Hubot Sans', 'Helvetica Neue', sans-serif";

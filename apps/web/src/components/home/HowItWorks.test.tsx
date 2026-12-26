@@ -67,7 +67,7 @@ describe("HowItWorks", () => {
       "Broken or uneven surface: rejected. Reason: already reported.",
       "Missing curb ramp: verified. Reason: clear in the photo.",
     ]);
-    expect(container.querySelector(".af-stamp")).toHaveClass("stroke-blocked");
+    expect(container.querySelector(".af-stamp")).toHaveClass("stroke-error");
     expect(button("Next: Plan")).toBeInTheDocument();
   });
 

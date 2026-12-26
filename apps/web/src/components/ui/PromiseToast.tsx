@@ -119,7 +119,7 @@ export function Toaster({ toaster }: { readonly toaster: PromiseToaster }) {
 const MARKS: Record<Status, { readonly Mark: LucideIcon; readonly className: string }> = {
   loading: { Mark: LoaderCircle, className: "bg-ink/10 text-ink" },
   success: { Mark: Check, className: "bg-success text-canvas" },
-  error: { Mark: CircleAlert, className: "bg-blocked text-canvas" },
+  error: { Mark: CircleAlert, className: "bg-error text-canvas" },
 };
 
 /** What is going on, as a mark that springs in whenever it changes. The title says the same. */

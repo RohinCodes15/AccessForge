@@ -2,6 +2,7 @@ import { Group, InstancedMesh, MathUtils, Matrix4, Mesh, Plane, Vector3 } from "
 import { clamp, dollars, UNIT_COSTS } from "@/components/home/block-story";
 import { planFor, type Story } from "@/components/home/how-it-works";
 import { DOLLAR_STEP, MAX_DOLLARS } from "@/lib/city-planning";
+import { STAGE_COLORS } from "@/lib/stage-colors";
 import {
   buildTag,
   drawTag,
@@ -248,10 +249,12 @@ export function buildPlan(supplies: Supplies): Station {
   library.group.position.set(38, WALK, 30);
   const repairs = REPAIRS.map((repair) => buildRepair(finishes, repair));
   const lines = {
-    park: buildRibbon("#5ce6a1", (share) => TRIPS.park.place(share * TRIPS.park.length)),
-    library: buildRibbon("#5ce6a1", (share) => TRIPS.library.place(share * TRIPS.library.length)),
-    toSlab: buildRibbon("#ff8b78", (share) => TRIPS.park.place(share * STOPS_AT)),
-    toRamp: buildRibbon("#ff8b78", (share) =>
+    park: buildRibbon(STAGE_COLORS.route, (share) => TRIPS.park.place(share * TRIPS.park.length)),
+    library: buildRibbon(STAGE_COLORS.route, (share) =>
+      TRIPS.library.place(share * TRIPS.library.length),
+    ),
+    toSlab: buildRibbon(STAGE_COLORS.error, (share) => TRIPS.park.place(share * STOPS_AT)),
+    toRamp: buildRibbon(STAGE_COLORS.error, (share) =>
       TRIPS.library.place(PARTS_AT + share * (CROSSING - 146)),
     ),
   };

@@ -196,10 +196,10 @@ function DirectPath({ analysis, network }: ResultsProps) {
                 <td className={TD}>
                   <SeverityMeter severity={barrier.severity as Severity} />
                 </td>
-                <td className={`${TD} ${barrier.blocks_profile ? "text-blocked" : ""}`}>
+                <td className={`${TD} ${barrier.blocks_profile ? "text-error" : ""}`}>
                   {barrier.blocks_profile ? "Blocks the way" : "Does not block"}
                 </td>
-                <td className={`${TD} ${isChosen ? "font-bold text-accent" : ""}`}>
+                <td className={`${TD} ${isChosen ? "font-bold text-primary" : ""}`}>
                   {repair
                     ? `${repairName(network, repair.id)}${isChosen ? ", recommended" : ""}`
                     : "None listed"}

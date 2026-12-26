@@ -116,7 +116,7 @@ export function PhotoField({ error, aim, onError, onPhotoChange, onPreparing, ch
         ) : (
           <p
             role="status"
-            className="absolute inset-x-0 bottom-0 bg-linear-to-t from-abyss from-30% to-transparent px-10 pt-24 pb-12 text-center text-small font-semibold text-ink"
+            className="absolute inset-x-0 bottom-0 bg-linear-to-t from-well from-30% to-transparent px-10 pt-24 pb-12 text-center text-small font-semibold text-ink"
           >
             {isPreparing
               ? "Preparing the photo…"
@@ -146,7 +146,7 @@ export function PhotoField({ error, aim, onError, onPhotoChange, onPreparing, ch
           data-testid="camera-input"
           onChange={chooseFrom}
         />
-        <span className="af-button-secondary has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-accent">
+        <span className="af-button-secondary has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus">
           <ImagePlus aria-hidden="true" className="size-5" />
           <span id="photo-action">{preview ? "Choose another" : "Choose a photo"}</span>
           {/* Unseen over the button drawn for it, so the click lands on the input itself. */}
@@ -192,7 +192,7 @@ export function PhotoField({ error, aim, onError, onPhotoChange, onPreparing, ch
 /** The photo in the frame, in full, over a blurred copy of itself. The flash goes off once. */
 function Photo({ url }: { readonly url: string }) {
   return (
-    <div className="absolute inset-0 bg-abyss">
+    <div className="absolute inset-0 bg-well">
       {/* A local object URL is not compatible with Next's image optimization. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

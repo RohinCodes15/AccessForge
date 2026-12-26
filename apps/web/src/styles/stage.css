@@ -16,8 +16,6 @@
   grid-row: 2;
   grid-column: 1;
   min-width: 0;
-  /* Reaches up under the header's fade. */
-  margin-top: -5rem;
   /* Choosing a barrier scrolls the map to the very top of the window, under the site bar. */
   scroll-margin-top: -6.5rem;
 }
@@ -26,18 +24,9 @@
   grid-row: 1;
   grid-column: 1;
   min-width: 0;
-  padding: 6.25rem 1.25rem 4rem;
-  /* Solid behind the words, then clear: the city comes out of the dark below them. */
-  background: linear-gradient(
-    to bottom,
-    var(--color-canvas) calc(100% - 5rem),
-    color-mix(in srgb, var(--color-canvas) 65%, transparent) calc(100% - 2.5rem),
-    transparent
-  );
-  pointer-events: none;
-}
-.af-stage-header > * {
-  pointer-events: auto;
+  padding: 6.25rem 1.25rem 1.25rem;
+  /* Paper behind the words. The map starts at a clear edge below them. */
+  background: var(--color-canvas);
 }
 .af-stage-title {
   @apply af-display;
@@ -54,7 +43,7 @@
   padding: 1.25rem 1.25rem 2.5rem;
   border-radius: var(--radius-panel) var(--radius-panel) 0 0;
   background: var(--color-surface);
-  box-shadow: 0 -24px 48px -20px rgb(0 8 14 / 0.8);
+  box-shadow: 0 -24px 48px -20px rgb(21 45 44 / 0.45);
 }
 .af-stage-glass {
   display: none;
@@ -81,17 +70,6 @@
   .af-stage-map {
     grid-row: 1 / -1;
     grid-column: 1 / 3;
-    margin-top: 0;
-  }
-  /* The map's far edge goes dark, whatever stands above it. */
-  .af-stage-map::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: 1;
-    height: 6rem;
-    background: linear-gradient(var(--color-canvas), transparent);
-    pointer-events: none;
   }
   .af-stage-glass {
     display: block;
@@ -139,8 +117,8 @@
     z-index: 30;
     max-height: 50svh;
     border-radius: var(--radius-panel) var(--radius-panel) 0 0;
-    border-top: 1px solid color-mix(in oklab, var(--color-ink) 16%, transparent);
-    box-shadow: 0 -30px 60px -20px rgb(0 8 14 / 0.9);
+    border-top: 1px solid var(--color-line);
+    box-shadow: 0 -30px 60px -20px rgb(21 45 44 / 0.5);
   }
   @media (width >= 80rem) {
     grid-row: 1 / -1;
@@ -149,7 +127,7 @@
     /* Its height comes from the stage, never the other way round. */
     min-height: 0;
     padding-top: 6.25rem;
-    border-left: 1px solid color-mix(in oklab, var(--color-ink) 12%, transparent);
+    border-left: 1px solid var(--color-line);
   }
 }
 /* Below 80rem the sheet comes up from the bottom, whatever the shared utility does. */

@@ -67,7 +67,7 @@ export function PlanResults({ plan }: { readonly plan: Plan }) {
           />
         </dl>
         {best.selected_repair_ids.length === 0 ? (
-          <p className="rounded-card bg-warning-soft p-4 text-ink lg:col-span-2">
+          <p className="rounded-card bg-info-soft p-4 text-ink lg:col-span-2">
             No combination of repairs within this budget improves modeled access. The cheapest
             single repair costs {money(cheapest)}
             {plan.currency === "USD" ? "" : " cost units"}, and some repairs only help when funded
@@ -206,7 +206,7 @@ function Candidates({
                   </span>
                 ) : null}
               </td>
-              <td className={`${TD} whitespace-nowrap ${isChosen ? "font-bold text-accent" : ""}`}>
+              <td className={`${TD} whitespace-nowrap ${isChosen ? "font-bold text-primary" : ""}`}>
                 {isChosen ? "✓ Yes" : "No"}
               </td>
             </tr>

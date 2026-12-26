@@ -60,7 +60,7 @@ export function ReportProgress({ items }: { readonly items: readonly ProgressIte
                   className="relative mx-0.5 h-1 min-w-1.5 flex-1 sm:mx-1 overflow-hidden rounded-full bg-ink/15"
                 >
                   <span
-                    className={`absolute inset-0 origin-left bg-lamp transition-transform duration-500 ease-out-long ${item.isDone ? "" : "scale-x-0"}`}
+                    className={`absolute inset-0 origin-left bg-primary transition-transform duration-500 ease-out-long ${item.isDone ? "" : "scale-x-0"}`}
                   />
                 </span>
               ) : null}
@@ -84,7 +84,7 @@ function Lamp({ item: { Mark, isDone } }: { readonly item: ProgressItem }) {
     >
       <Mark className="size-5" />
       {isDone ? (
-        <span className="af-strike absolute inset-0 flex items-center justify-center rounded-full bg-lamp text-on-lamp shadow-[0_0_24px_rgb(255_185_59/0.6)]">
+        <span className="af-strike absolute inset-0 flex items-center justify-center rounded-full bg-primary text-on-primary">
           <Check className="af-spring-in size-5" strokeWidth={3.5} />
         </span>
       ) : null}

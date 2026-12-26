@@ -124,7 +124,7 @@ export function TripForm({
         />
       </label>
       {budgetError ? (
-        <p id={BUDGET_ERROR_ID} role="alert" className="-mt-2 font-semibold text-blocked">
+        <p id={BUDGET_ERROR_ID} role="alert" className="-mt-2 font-semibold text-error">
           {budgetError}
         </p>
       ) : null}
@@ -170,13 +170,13 @@ function EndSelect({
       <span className="flex min-h-7 items-center gap-2.5">
         <span
           aria-hidden="true"
-          className="grid size-7 place-items-center rounded-full bg-ink text-small font-extrabold text-abyss"
+          className="grid size-7 place-items-center rounded-full bg-ink text-small font-extrabold text-well"
         >
           {letter}
         </span>
         <label htmlFor={id}>{label}</label>
         {isNextOnMap ? (
-          <span className="ml-auto flex items-center gap-1.5 text-caption font-semibold text-accent">
+          <span className="ml-auto flex items-center gap-1.5 text-caption font-semibold text-primary">
             <MapPin aria-hidden="true" className="size-4" />
             Or pick on the map
           </span>

@@ -9,15 +9,14 @@ import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced
 import type { CityOption } from "@/lib/city-search";
 import { basemap } from "@/lib/basemap";
 import { loadMapLibre } from "@/lib/load-maplibre";
+import { STAGE_COLORS } from "@/lib/stage-colors";
 
 const BASEMAP = basemap(process.env.NEXT_PUBLIC_MAPTILER_KEY);
 const FAR_ZOOM = 11;
 const NEAR_ZOOM = 15;
 /** Pixels kept clear of marks: the credit runs along the top. */
-const MARGIN = { top: 48, right: 24, bottom: 20 } as const;
+const MARGIN = { top: 56, right: 20, bottom: 20, left: 20 } as const;
 const DIVE_MS = 1600;
-/** --color-blocked, --color-place-transit and --color-abyss; map paint cannot read CSS variables. */
-const MARK_COLORS = { barrier: "#ff8b78", place: "#d3e4e9", edge: "#03121a" } as const;
 
 /** The real map of a city, diving in from above. A picture only: the card itself is the link. */
 export function MiniMap({ city }: { readonly city: CityOption }) {
@@ -55,15 +54,14 @@ export function MiniMap({ city }: { readonly city: CityOption }) {
             source: "af-points",
             paint: {
               "circle-radius": 5,
-              "circle-color": barrierCount ? MARK_COLORS.barrier : MARK_COLORS.place,
-              "circle-stroke-color": MARK_COLORS.edge,
+              "circle-color": barrierCount ? STAGE_COLORS.error : STAGE_COLORS["place-transit"],
+              "circle-stroke-color": STAGE_COLORS.well,
               "circle-stroke-width": 1.5,
             },
           });
           setIsReady(true);
-          // The card's words stand on the left, so the marks gather in the right half.
           opened.fitBounds(pointBounds(points.map(([lng, lat]) => ({ lng, lat }))), {
-            padding: { ...MARGIN, left: opened.getContainer().clientWidth / 2 },
+            padding: MARGIN,
             maxZoom: NEAR_ZOOM,
             linear: true,
             duration: DIVE_MS,

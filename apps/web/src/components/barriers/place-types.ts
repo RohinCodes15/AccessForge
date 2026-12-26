@@ -8,29 +8,29 @@ export const DESTINATION_TYPES = [
   {
     id: "health",
     label: "Healthcare",
-    color: "#8f4d61",
-    hover: "#ff93a8",
+    color: "#b8667d",
+    hover: "#ffa0b2",
     classes: ["hospital", "pharmacy", "dentist", "doctors"],
   },
   {
     id: "education",
     label: "Schools",
-    color: "#426da3",
-    hover: "#8abaff",
+    color: "#5585bf",
+    hover: "#97c1ff",
     classes: ["school", "college", "kindergarten"],
   },
   {
     id: "community",
     label: "Libraries and civic",
-    color: "#745c9e",
-    hover: "#cfaeff",
+    color: "#9077bf",
+    hover: "#cfb4ff",
     classes: ["library", "town_hall", "post"],
   },
-  { id: "food", label: "Groceries", color: "#6b833c", hover: "#c0e36e", classes: ["grocery"] },
+  { id: "food", label: "Groceries", color: "#7f9a49", hover: "#c0e36e", classes: ["grocery"] },
   {
     id: "transit",
     label: "Transit stops",
-    color: "#9db6bf",
+    color: "#a5bcb7",
     hover: "#ffffff",
     classes: ["bus", "railway"],
   },
@@ -65,7 +65,7 @@ export function placeType(
 
 /** Feature-state key set on the place under the pointer. */
 export const HOVER_STATE = "hover";
-const FALLBACK_COLOR = "#5b7782";
+const FALLBACK_COLOR = "#6b8f89";
 
 // The spec's tuple types cannot express a spread of label/value pairs, hence the cast.
 function matchType(pick: (type: DestinationType) => string): ExpressionSpecification {

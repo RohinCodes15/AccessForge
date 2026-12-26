@@ -42,7 +42,7 @@ export function RidePicture({
   }, [shown, replays, sceneRef]);
   const isDrawn = state !== "drawing";
   return (
-    <div ref={boxRef} className={`relative isolate overflow-hidden bg-abyss/60 ${className}`}>
+    <div ref={boxRef} className={`af-night relative isolate overflow-hidden ${className}`}>
       <div
         data-stand-in=""
         className={`absolute inset-0 transition-opacity duration-500 ${isFlat ? "" : "opacity-0"}`}

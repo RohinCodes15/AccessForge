@@ -43,7 +43,10 @@ export default function OverviewPage() {
       <GlideScroll />
       <section aria-labelledby="home-heading">
         <CityChooser cities={CITY_OPTIONS}>
-          <h1 id="home-heading" className="af-display max-w-[15ch] text-hero">
+          <h1
+            id="home-heading"
+            className="af-display relative z-10 max-w-[15ch] text-hero lg:max-w-[min(45vw,36rem)] lg:text-[clamp(2.75rem,0.8rem+3.4vw,4rem)]"
+          >
             <KineticTitle text={item.heading ?? item.label} />
           </h1>
         </CityChooser>
@@ -52,7 +55,7 @@ export default function OverviewPage() {
       <CityCoverage cities={CITIES} />
       <BlockStory />
 
-      <section aria-labelledby="story-heading" className="bg-surface/60 pb-20 lg:pb-28">
+      <section aria-labelledby="story-heading" className="bg-well pb-20 lg:pb-28">
         <div className="af-page">
           <RepairStory
             heading={
@@ -111,12 +114,12 @@ function EvidenceKey() {
 
 function ClosingCall() {
   return (
-    <section
-      aria-labelledby="pitch-heading"
-      className="af-dusk-street relative isolate overflow-hidden"
-    >
+    <section aria-labelledby="pitch-heading" className="relative isolate overflow-hidden">
       <div className="af-page pointer-events-none relative z-10 pt-24 pb-10 lg:flex lg:min-h-[52rem] lg:flex-col lg:justify-center lg:pt-28">
-        <h2 id="pitch-heading" className="af-display max-w-[11ch] text-hero">
+        <h2
+          id="pitch-heading"
+          className="af-display max-w-[11ch] text-hero lg:text-[clamp(2.75rem,0.8rem+3.4vw,4.25rem)]"
+        >
           Fix the barriers that reconnect the most routes
         </h2>
         <div className="pointer-events-auto mt-10 flex w-fit flex-wrap items-center gap-4">
@@ -129,7 +132,7 @@ function ClosingCall() {
         </div>
       </div>
       <PageStreet view="closing">
-        <div className="absolute inset-x-0 bottom-0 lg:left-[48%]">
+        <div className="absolute inset-x-0 bottom-0">
           <CityLights>
             {/* Wider than a phone, so the towers keep their proportions. */}
             <Skyline

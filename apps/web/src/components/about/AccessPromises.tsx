@@ -37,7 +37,7 @@ export function AccessPromises() {
       text: "Form errors are written out and announced to screen readers.",
       example: (
         <div aria-hidden="true" className="w-full max-w-64">
-          <div className="h-12 rounded-control border border-blocked bg-canvas/60" />
+          <div className="h-12 rounded-control border border-error bg-surface" />
           <FieldError id="example-error" error="Describe the barrier." />
         </div>
       ),
@@ -48,7 +48,7 @@ export function AccessPromises() {
       {promises.map(({ text, example }) => (
         <li key={text}>
           <Reveal className="group grid items-center gap-x-12 gap-y-5 md:grid-cols-[22rem_1fr]">
-            <div className="grid min-h-40 place-items-center rounded-card bg-abyss/60 p-6">
+            <div className="grid min-h-40 place-items-center rounded-card border border-line bg-surface p-6">
               {example}
             </div>
             <p className="af-h3 max-w-[28ch] text-[1.5rem] leading-snug">{text}</p>
@@ -72,12 +72,12 @@ function MapAndList() {
       <path d="M0 46h118M46 0v100M84 0v100M0 82h118" className="stroke-canvas" strokeWidth={6} />
       {PINS.map(({ x, y }, index) => (
         <g key={x} className="font-display text-[11px] font-extrabold">
-          <circle cx={x} cy={y} r={10} className="fill-lamp" />
-          <text x={x} y={y + 4} textAnchor="middle" className="fill-on-lamp">
+          <circle cx={x} cy={y} r={10} className="fill-primary" />
+          <text x={x} y={y + 4} textAnchor="middle" className="fill-on-primary">
             {index + 1}
           </text>
-          <circle cx={152} cy={18 + index * 32} r={10} className="fill-lamp" />
-          <text x={152} y={22 + index * 32} textAnchor="middle" className="fill-on-lamp">
+          <circle cx={152} cy={18 + index * 32} r={10} className="fill-primary" />
+          <text x={152} y={22 + index * 32} textAnchor="middle" className="fill-on-primary">
             {index + 1}
           </text>
           <rect
@@ -101,7 +101,7 @@ function FocusRing() {
       {[0, 1, 2].map((key) => (
         <span key={key} className="h-12 w-20 rounded-full border border-control bg-raised" />
       ))}
-      <span className="absolute -inset-y-1 -left-1 w-22 rounded-full ring-3 ring-accent group-data-shown:[animation:af-tab_2.4s_steps(1)_0.5s_2]" />
+      <span className="absolute -inset-y-1.5 -left-1.5 w-23 rounded-full ring-3 ring-focus group-data-shown:[animation:af-tab_2.4s_steps(1)_0.5s_2]" />
     </div>
   );
 }

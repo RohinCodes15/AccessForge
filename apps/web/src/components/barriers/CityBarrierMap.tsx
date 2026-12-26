@@ -89,7 +89,10 @@ function EquityToggle({
       </Switch>
       {isOn ? (
         <>
-          <ul aria-label="Equity score colors" className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+          <ul
+            aria-label="Equity score colors"
+            className="af-night mt-2 flex w-fit flex-wrap gap-x-3 gap-y-1 rounded-control px-3 py-2"
+          >
             {EQUITY_LEVELS.map((range, index) => (
               <li key={range} className="flex items-center gap-1.5">
                 <span aria-hidden="true" className={`size-3 rounded-full ${EQUITY_FILLS[index]}`} />
@@ -122,7 +125,7 @@ function CitySwitch({ current }: { readonly current: string }) {
                 <ViewTransition name="city-pill" share="af-morph" default="none">
                   <span
                     aria-hidden="true"
-                    className="absolute inset-0 -z-10 rounded-full bg-lamp"
+                    className="absolute inset-0 -z-10 rounded-full bg-primary"
                   />
                 </ViewTransition>
               ) : null}

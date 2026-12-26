@@ -49,14 +49,14 @@ export function PlacesReconnected({
         {/* The light the number gives off, once there is something to celebrate. */}
         <span
           aria-hidden="true"
-          className={`absolute -inset-x-6 -inset-y-10 bg-[radial-gradient(closest-side,rgb(255_185_59/0.26),transparent)] transition-opacity duration-500 ${isGain ? "" : "opacity-0"}`}
+          className={`absolute -inset-x-6 -inset-y-10 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-lamp)_26%,transparent),transparent)] transition-opacity duration-500 ${isGain ? "" : "opacity-0"}`}
         />
         <m.span
           key={planKey}
           initial={isInstant ? false : { scale: 0.3, y: 18 }}
           animate={{ scale: 1, y: 0 }}
           transition={JUMP}
-          className={`relative inline-block origin-bottom-left af-figure ${count ? "text-[5.25rem]" : "text-[4rem]"} ${isGain ? "text-accent" : "text-muted"}`}
+          className={`relative inline-block origin-bottom-left af-figure ${count ? "text-[5.25rem]" : "text-[4rem]"} ${isGain ? "text-primary" : "text-muted"}`}
         >
           <Odometer text={figure} />
         </m.span>{" "}

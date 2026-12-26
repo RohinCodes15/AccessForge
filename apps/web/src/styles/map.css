@@ -1,9 +1,9 @@
-/* MapLibre's own controls, restyled as night glass with 44px targets (WCAG 2.5.8). Nested in body
+/* MapLibre's own controls, restyled for the dark stage with 44px targets (WCAG 2.5.8). Nested in body
    because the library's stylesheet arrives later with the map, at the same specificity. */
 body {
   .maplibregl-map {
     font-family: var(--font-sans);
-    background: var(--color-abyss);
+    background: var(--color-canvas);
   }
   .maplibregl-ctrl-group:not(:empty) {
     overflow: hidden;
@@ -19,6 +19,13 @@ body {
   .maplibregl-ctrl-group button + button {
     border-top: 1px solid color-mix(in oklab, var(--color-ink) 14%, transparent);
   }
+  /* Our own ring, drawn inside the button because the group cuts off what is outside it. */
+  .maplibregl-ctrl-group button:focus-visible {
+    box-shadow: none;
+    outline: 3px solid var(--color-focus);
+    outline-offset: -4px;
+    border-radius: 0.875rem;
+  }
   .maplibregl-ctrl-group button:hover {
     background: var(--color-raised);
   }
@@ -29,20 +36,21 @@ body {
   .maplibregl-ctrl.maplibregl-ctrl-attrib {
     border-radius: 0.75rem 0 0 0;
     padding: 0.125rem 0.625rem;
-    background: color-mix(in srgb, var(--color-abyss) 88%, transparent);
+    background: color-mix(in srgb, var(--color-well) 88%, transparent);
     color: var(--color-muted);
     font-size: 0.75rem;
     line-height: 1.6;
   }
-  /* On a city card: one quiet line in step with the card's words, fading into the map below it. */
+  /* On a city card: a quiet strip along the top of the small map. */
   .maplibregl-ctrl-top-left:has(.maplibregl-ctrl-attrib) {
     right: 0;
   }
   .maplibregl-ctrl-top-left .maplibregl-ctrl-attrib {
     float: none;
     border-radius: 0;
-    padding: 0.625rem 1.25rem 1.125rem;
-    background: linear-gradient(var(--color-surface) 65%, transparent);
+    padding: 0.375rem 0.625rem;
+    font-size: 0.6875rem;
+    background: color-mix(in srgb, var(--color-well) 88%, transparent);
   }
   .maplibregl-ctrl-attrib a {
     color: var(--color-ink);
@@ -60,7 +68,7 @@ body {
   }
   .maplibregl-cooperative-gesture-screen > div {
     border-radius: 9999px;
-    background: color-mix(in srgb, var(--color-abyss) 90%, transparent);
+    background: color-mix(in srgb, var(--color-well) 90%, transparent);
     box-shadow: var(--shadow-card);
     padding: 0.625rem 1.125rem;
     color: var(--color-ink);
@@ -92,14 +100,19 @@ body {
 /* ---- Barriers on the map ---- */
 /* A beacon stands on its spot on a short stem. MapLibre moves the button with its transform, so
    everything that moves here is a child. `--beacon` is the state: coral where people are stopped,
-   lamp while a repair is planned, green once it is done, grey when a report was turned down. */
+   lamp while a repair is planned, blue when it is
+   reported complete but not checked, green once a follow-up check resolved it, grey when a report was turned down. */
 .af-beacon,
 .af-cluster {
-  --beacon: var(--color-blocked);
+  --beacon: var(--color-error);
   --beacon-ink: var(--color-on-severity);
   cursor: pointer;
   border-radius: 9999px;
   outline-offset: 5px;
+}
+/* The ring's second tone: the map under it is dark, whatever is drawn there. */
+:is(.af-beacon, .af-cluster):focus-visible {
+  box-shadow: 0 0 0 11px var(--color-well);
 }
 .af-beacon {
   width: 2.625rem;
@@ -113,13 +126,16 @@ body {
   --beacon: var(--color-lamp);
   --beacon-ink: var(--color-on-lamp);
 }
-.af-beacon:is([data-state="repair_completed"], [data-state="resolved"]) {
+.af-beacon[data-state="repair_completed"] {
+  --beacon: var(--color-info);
+}
+.af-beacon[data-state="resolved"] {
   --beacon: var(--color-success);
-  --beacon-ink: #04271a;
+  --beacon-ink: var(--color-canvas);
 }
 .af-beacon:is([data-state="rejected"], [data-state="unknown"]) {
   --beacon: var(--color-muted);
-  --beacon-ink: var(--color-abyss);
+  --beacon-ink: var(--color-well);
 }
 /* Coloured by equity score instead of status. The score is in each marker's name and list row. */
 [data-color-by="equity"] :is(.af-beacon, .af-cluster)[data-equity="1"] {
@@ -140,7 +156,7 @@ body {
 /* A group carries no checked-or-not meaning, so it can be filled and seen from far off. */
 [data-color-by="equity"] .af-cluster[data-equity] .af-cluster-face {
   background: var(--beacon);
-  color: var(--color-abyss);
+  color: var(--color-well);
 }
 .af-equity-score {
   display: none;
@@ -160,7 +176,7 @@ body {
   left: -14px;
   padding: 2px 4px;
   border-radius: 9999px;
-  background: var(--color-abyss);
+  background: var(--color-well);
   color: var(--color-ink);
 }
 .af-beacon-pin {
@@ -172,10 +188,10 @@ body {
   height: 100%;
   border-radius: 9999px;
   border: 2.5px solid var(--beacon);
-  background: color-mix(in srgb, var(--color-abyss) 92%, var(--beacon));
+  background: color-mix(in srgb, var(--color-well) 92%, var(--beacon));
   color: var(--beacon);
   box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--color-abyss) 80%, transparent),
+    0 0 0 2px color-mix(in srgb, var(--color-well) 80%, transparent),
     0 0 22px 2px color-mix(in srgb, var(--beacon) 42%, transparent);
   transition: scale 420ms var(--ease-spring);
 }
@@ -235,7 +251,7 @@ body {
   top: -7px;
   right: -7px;
   background: var(--color-ink);
-  color: var(--color-abyss);
+  color: var(--color-well);
 }
 .af-beacon-source {
   position: absolute;
@@ -259,7 +275,7 @@ body {
   content: attr(data-code);
   padding: 0 0.25rem;
   border: 1px solid currentColor;
-  background: var(--color-abyss);
+  background: var(--color-well);
 }
 
 /* Close up, a model on the map takes the place of the flat picture (barriers/map-models.ts). The
@@ -304,7 +320,7 @@ body {
 }
 .af-beacon[data-model] .af-beacon-status {
   background: var(--beacon);
-  color: var(--color-abyss);
+  color: var(--color-well);
 }
 
 /* Barriers too close together to tell apart: one bigger light with their number. */
@@ -321,7 +337,7 @@ body {
   height: 100%;
   border-radius: 9999px;
   border: 2.5px solid var(--beacon);
-  background: color-mix(in srgb, var(--color-abyss) 90%, var(--beacon));
+  background: color-mix(in srgb, var(--color-well) 90%, var(--beacon));
   color: var(--color-ink);
   font-family: var(--font-display);
   font-size: 1.25rem;
@@ -357,8 +373,8 @@ body {
   line-height: 1;
   white-space: nowrap;
   box-shadow:
-    0 0 0 2px var(--color-abyss),
-    0 0 26px 8px rgb(255 185 59 / 0.5);
+    0 0 0 2px var(--color-well),
+    0 0 26px 8px color-mix(in srgb, var(--color-lamp) 50%, transparent);
 }
 .af-repair::after {
   content: "";
@@ -372,12 +388,12 @@ body {
   background: var(--color-lamp);
 }
 .af-repair:is([data-view="before"], .af-pop-off) {
-  background: var(--color-blocked);
+  background: var(--color-error);
   color: var(--color-on-severity);
-  box-shadow: 0 0 0 2px var(--color-abyss);
+  box-shadow: 0 0 0 2px var(--color-well);
 }
 .af-repair:is([data-view="before"], .af-pop-off)::after {
-  background: var(--color-blocked);
+  background: var(--color-error);
 }
 /* A barrier the budget does not reach: a street lamp that is still off. */
 .af-repair-unlit {
@@ -386,8 +402,8 @@ body {
   height: 0.9375rem;
   border-radius: 9999px;
   border: 3px solid var(--color-control);
-  background: var(--color-abyss);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-abyss) 80%, transparent);
+  background: var(--color-well);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-well) 80%, transparent);
 }
 /* A place that a home can reach again. */
 .af-reached {
@@ -396,11 +412,11 @@ body {
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 9999px;
-  background: var(--color-success);
-  color: #04271a;
+  background: var(--color-route);
+  color: var(--color-canvas);
   box-shadow:
-    0 0 0 2px var(--color-abyss),
-    0 0 16px 3px color-mix(in srgb, var(--color-success) 45%, transparent);
+    0 0 0 2px var(--color-well),
+    0 0 16px 3px color-mix(in srgb, var(--color-route) 45%, transparent);
 }
 /* The two ends of a trip. */
 .af-stop {
@@ -414,14 +430,14 @@ body {
   height: 2.125rem;
   border-radius: 9999px;
   background: var(--color-ink);
-  color: var(--color-abyss);
+  color: var(--color-well);
   font-family: var(--font-display);
   font-size: 1.0625rem;
   font-weight: 800;
   line-height: 1;
   box-shadow:
-    0 0 0 3px var(--color-abyss),
-    0 6px 14px rgb(0 8 14 / 0.7);
+    0 0 0 3px var(--color-well),
+    0 6px 14px rgb(5 14 13 / 0.7);
 }
 .af-stop::before {
   content: "";
@@ -448,7 +464,7 @@ body {
   margin-left: -2px;
   pointer-events: none;
   background: var(--color-lamp);
-  box-shadow: 0 0 34px 6px rgb(255 185 59 / 0.75);
+  box-shadow: 0 0 34px 6px color-mix(in srgb, var(--color-lamp) 75%, transparent);
   opacity: 0;
   transform: translateX(calc(var(--share, 1) * 100cqw));
   transition: opacity 200ms ease-out;

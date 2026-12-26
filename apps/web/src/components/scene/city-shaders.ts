@@ -7,7 +7,7 @@
 const COMMON = /* glsl */ `
   precision highp float;
   const vec3 LAMP = vec3(1.0, 0.70, 0.30);
-  const vec3 HAZE = vec3(0.24, 0.33, 0.40);
+  const vec3 HAZE = vec3(0.22, 0.35, 0.36);
 
   uniform float uClock;   // seconds since this city began to rise
   uniform float uRadius;  // metres from the middle to the edge

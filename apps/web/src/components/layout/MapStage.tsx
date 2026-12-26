@@ -4,10 +4,11 @@ import { usePageFlag } from "@/lib/page-flag";
 /** From here the panel sits on the map as glass; below it the map comes first and the panel under it. */
 export const STAGE_QUERY = "(min-width: 64rem)";
 /** What the site bar and the docked panel cover, so the camera centres on the map left between them
-    (`--map-inset` in styles/stage.css). Below the docked width only the header's fade covers it. */
+    (`--map-inset` in styles/stage.css). Below the docked width the map has its own place on the page
+    and nothing covers it. */
 export const STAGE_INSET = {
   docked: { top: 88, left: 416, bottom: 0 },
-  stacked: { top: 64, left: 0, bottom: 0 },
+  stacked: { top: 0, left: 0, bottom: 0 },
 } as const;
 
 /**

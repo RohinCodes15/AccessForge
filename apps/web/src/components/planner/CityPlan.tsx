@@ -179,7 +179,7 @@ export function CityPlan({
               aria-hidden="true"
               className="af-glass absolute top-3 left-3 z-20 flex h-13 items-center gap-2 rounded-full px-4 text-small font-semibold text-ink"
             >
-              <span className="af-h3 text-[1.625rem] text-accent">
+              <span className="af-h3 text-[1.625rem] text-primary">
                 <Odometer text={impact.figure} />
               </span>
               {impact.unit}

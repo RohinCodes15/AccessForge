@@ -51,7 +51,7 @@ export function RepairStory({
               </div>
               <div>
                 <dt className="text-small text-muted">{isOpen ? "trip opened" : "trips opened"}</dt>
-                <dd className={`af-display text-h2 ${isOpen ? "text-success" : "text-blocked"}`}>
+                <dd className={`af-display text-h2 ${isOpen ? "text-primary" : "text-error"}`}>
                   <Odometer text={isOpen ? "1" : "0"} />
                 </dd>
               </div>
@@ -67,9 +67,11 @@ export function RepairStory({
           return (
             <li key={id} aria-current={isActive ? "step" : undefined}>
               <span className="block h-1 overflow-hidden rounded-full bg-raised">
-                {isActive ? <span className="af-fill block h-full rounded-full bg-lamp" /> : null}
+                {isActive ? (
+                  <span className="af-fill block h-full rounded-full bg-primary" />
+                ) : null}
               </span>
-              <h3 className={`af-h3 mt-5 ${isActive ? "text-lamp-hot" : ""}`}>{label}</h3>
+              <h3 className={`af-h3 mt-5 ${isActive ? "text-primary" : ""}`}>{label}</h3>
               <p className={`mt-2 ${isActive ? "text-ink" : "text-muted"}`}>{detail}</p>
             </li>
           );

@@ -85,7 +85,7 @@ export function CityPlanner() {
 function PlanSkeleton({ label }: { readonly label: string }) {
   return (
     <div className="af-card grid gap-px overflow-hidden rounded-panel lg:grid-cols-[minmax(0,1fr)_24rem]">
-      <Skeleton label={label} className="h-[46svh] min-h-80 lg:col-span-2 lg:h-[33rem]" />
+      <Skeleton label={label} className="af-night h-[46svh] min-h-80 lg:col-span-2 lg:h-[33rem]" />
       <div aria-hidden="true" className="af-skeleton h-48 lg:col-span-2" />
       <div aria-hidden="true" className="af-skeleton h-72 lg:h-[44rem]" />
       <div aria-hidden="true" className="af-skeleton h-72 lg:h-auto" />

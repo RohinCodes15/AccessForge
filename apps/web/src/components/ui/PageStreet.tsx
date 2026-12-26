@@ -13,6 +13,7 @@ const LEAN = { across: 0.34, down: 0.12 } as const;
  * The 3D street corner beside a page's title, looking at what the page is about. It leans with
  * the pointer and answers a click. Decorative: `children`, the city's skyline, stand in for it
  * wherever 3D is not available. Until it has loaded there is only the evening sky.
+ * It stands on a stage of its own with a clear edge: a night scene faded into paper turns grey.
  */
 export function PageStreet({
   view,
@@ -38,7 +39,7 @@ export function PageStreet({
   return (
     <div
       ref={boxRef}
-      className="relative h-64 sm:h-80 lg:absolute lg:inset-0 lg:h-auto print:hidden"
+      className="af-night af-dusk-street relative mt-8 h-64 overflow-hidden sm:h-80 lg:absolute lg:inset-y-0 lg:right-0 lg:left-[46%] lg:mt-0 lg:h-auto lg:rounded-bl-[4.5rem] print:hidden"
     >
       <div
         aria-hidden="true"
@@ -53,7 +54,7 @@ export function PageStreet({
         sceneRef={sceneRef}
         state={state}
         onLean={leanTo}
-        className="af-page-street absolute inset-y-0 right-0 h-full w-full lg:w-[66%]"
+        className="af-page-street absolute inset-0 size-full"
       />
       {state === "moving" ? (
         <div className="absolute right-4 bottom-4 flex gap-2 sm:right-8 sm:bottom-6">

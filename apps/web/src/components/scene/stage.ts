@@ -25,13 +25,14 @@ import {
   type Object3D,
 } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { STAGE_COLORS } from "@/lib/stage-colors";
 import { whenStill } from "@/lib/webgl";
 import { drawnTexture } from "./street-kit";
 
 // What every 3D street shares: the renderer, the evening light, and putting it all away again.
 
 const MAX_PIXEL_RATIO = 1.5;
-const NIGHT = "#061a24";
+const NIGHT = STAGE_COLORS.canvas;
 const MOONLIGHT = new Color("#a9cfff");
 
 // A lamp that is off or out of reach adds nothing to a pixel, but three.js works out its light for

@@ -1,5 +1,6 @@
 import type { Feature, FeatureCollection, Geometry, Polygon, Position } from "geojson";
 import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
+import { STAGE_COLORS } from "@/lib/stage-colors";
 import {
   BUILDINGS_LAYER,
   TRANSPORT_SOURCE_LAYER,
@@ -18,9 +19,9 @@ const REACH_AREA_LAYER = "af-reach-area";
 const REACH_RING_LAYER = "af-reach-ring";
 const REACH_WALKWAY_LAYER = "af-reach-walkways";
 const REACH_WALKWAY_SOURCE = "af-reach-walkways";
-// Lamp light (--color-lamp, --color-lamp-hot) ties the ring and paths to the selected marker.
-export const REACH_COLOR = "#ffb93b";
-export const REACH_EDGE_COLOR = "#ffd27d";
+// Lamp light ties the ring and paths to the selected marker.
+export const REACH_COLOR = STAGE_COLORS.lamp;
+export const REACH_EDGE_COLOR = STAGE_COLORS["lamp-hot"];
 const PULSE_MS = 1400;
 const PULSES = 2;
 const RING_VERTICES = 72;

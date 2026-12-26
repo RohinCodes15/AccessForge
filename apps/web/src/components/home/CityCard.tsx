@@ -16,13 +16,10 @@ const MiniMap = dynamic(() => import("./MiniMap").then((module) => module.MiniMa
 const DOT_SHARE = 0.026;
 /** Below this width a card has no room for a live map and the map's credit beside its words. */
 const SMALL_CARD_QUERY = "(width < 80rem)";
-/** Clears the streets behind the words, like the halo of a label on a map. */
-const CLEAR_GROUND =
-  "relative w-fit before:absolute before:inset-0 before:-z-10 before:bg-surface before:shadow-[0_0_0.5rem_0.5rem_var(--color-surface)]";
 
 /**
- * A featured city: its streets at night with every mapped barrier lit. It leans toward the pointer
- * and shows the city's live map while pointed at.
+ * A featured city, with a small map of its streets at night and every mapped barrier lit. It leans
+ * toward the pointer and shows the city's live map while pointed at.
  */
 export function CityCard({
   city,
@@ -51,7 +48,7 @@ export function CityCard({
       <div
         aria-hidden="true"
         inert
-        className="absolute inset-0 isolate overflow-hidden rounded-[inherit]"
+        className="af-night absolute inset-y-2 right-2 isolate hidden w-[36%] overflow-hidden rounded-[1rem] @2xs:block"
       >
         <StreetPicture city={city} />
         {hasOpenedMap && !isSmall ? (
@@ -61,7 +58,6 @@ export function CityCard({
             <MiniMap city={city} />
           </div>
         ) : null}
-        <div className="absolute inset-0 bg-linear-to-r from-surface from-50% to-surface/0 to-85%" />
       </div>
       <Link
         href={`/city/${city.slug}`}
@@ -81,19 +77,17 @@ export function CityCard({
       >
         <ViewTransition name={cityTitleTransition(city.slug)} share="af-morph" default="none">
           {/* Sized by the card, so no name breaks where three stand side by side. */}
-          <span
-            className={`af-display block text-[min(1.375rem,8.8cqi)] leading-none lg:text-[1.75rem] ${CLEAR_GROUND}`}
-          >
+          <span className="af-display block text-[min(1.375rem,8.8cqi)] leading-none @2xs:max-w-[62%] @2xs:text-[min(1.5rem,5.6cqi)]">
             {city.name}
           </span>
         </ViewTransition>
-        <span className={`mt-1.5 block text-small leading-snug text-muted ${CLEAR_GROUND}`}>
+        <span className="mt-1.5 block text-small leading-snug text-muted @2xs:max-w-[58%]">
           {city.barrierCount === undefined ? null : (
             <>
               <Odometer
                 text={String(city.barrierCount)}
                 isRollingIn={isInView}
-                className="translate-y-[0.1em] font-display text-lg font-bold text-blocked"
+                className="translate-y-[0.1em] font-display text-lg font-bold text-error"
               />{" "}
             </>
           )}
@@ -113,8 +107,7 @@ function StreetPicture({
   if (!plan) return null;
   const { radius, zoom, dots } = plan;
   return (
-    // The picture stands in the right half, clear of the name.
-    <div className="absolute inset-y-0 right-0 w-1/2">
+    <div className="absolute inset-0">
       <div
         className="absolute top-1/2 left-1/2 aspect-square -translate-1/2"
         style={{ width: `${Math.round(zoom * 100)}%` }}
@@ -123,7 +116,7 @@ function StreetPicture({
         <img src={`/city-models/${slug}.svg`} alt="" className="absolute inset-0 size-full" />
         <svg
           viewBox={`${-radius} ${-radius} ${radius * 2} ${radius * 2}`}
-          className={`absolute inset-0 size-full ${barrierCount ? "text-blocked" : "text-place-transit"}`}
+          className={`absolute inset-0 size-full ${barrierCount ? "text-error" : "text-place-transit"}`}
         >
           {dots.map(([x, y]) => (
             <g key={`${x},${y}`} fill="currentColor">

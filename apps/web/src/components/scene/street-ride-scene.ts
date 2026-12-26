@@ -31,7 +31,7 @@ type Options = {
 };
 
 const NIGHT = 0.4;
-const FOG = { color: "#27485a", near: 330, far: 900 } as const;
+const FOG = { color: "#2c5557", near: 330, far: 900 } as const;
 const LENS = { fieldOfView: 44, widest: 66, aspect: 1.6, near: 4, far: 1500 } as const;
 const LONGEST_STEP_S = 0.05;
 /** A long street is taken faster, so that no ride lasts much longer than another. */

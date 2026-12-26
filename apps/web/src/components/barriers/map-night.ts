@@ -1,27 +1,28 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
+import { STAGE_COLORS } from "@/lib/stage-colors";
 
-// The basemap arrives in daytime greys. These are the same streets at blue hour. MapLibre paint
-// cannot read CSS variables, so the values sit beside the tokens they belong to
-// (styles/tokens.css): land is a little lighter than --color-canvas, so panels stand apart.
+// The basemap arrives in daytime greys. These are the same streets at blue hour, on the dark stage
+// every map stands on (styles/tokens.css). Water is blue, so it never passes for a park.
 const NIGHT = {
-  land: "#0a2430",
-  block: "#0c2a37",
-  park: "#0d3534",
-  water: "#06405a",
-  building: "#0f3140",
-  minorRoad: "#1d4a5a",
-  path: "#2a5a6a",
-  rail: "#1a4252",
-  boundary: "#3a6676",
-  label: "#c9dade",
-  waterLabel: "#8fd2ff",
-  halo: "#061a24",
+  land: STAGE_COLORS.canvas,
+  block: "#193331",
+  park: "#1d4437",
+  water: "#1d4d66",
+  building: "#23423f",
+  minorRoad: "#44706a",
+  path: "#50807a",
+  rail: "#355854",
+  boundary: "#6b8f89",
+  label: "#d5e2de",
+  waterLabel: STAGE_COLORS.info,
+  halo: STAGE_COLORS.well,
 } as const;
 
-// Main roads are lit by sodium lamps, as cities are when seen from the air.
-const LIT_ROAD = "#7d6340";
-const LIT_ROAD_EDGE = "#38393a";
-const ROAD_GLOW = "#ffab4a";
+// Main roads are lit by sodium lamps, as cities are when seen from the air. Dark enough for routes,
+// stairs and the lit paths to stand out on them (map-night.test.ts).
+const LIT_ROAD = "#75602f";
+const LIT_ROAD_EDGE = "#3d4231";
+const ROAD_GLOW = STAGE_COLORS.lamp;
 const ROAD_GLOW_LAYER = "af-road-glow";
 const MAIN_ROAD_CLASSES = ["motorway", "trunk", "primary", "secondary"];
 const LABEL_HALO_PX = 1.4;
@@ -88,7 +89,7 @@ function addRoadGlow(map: MapLibreMap, layers: readonly StyleLayer[]): void {
         "line-color": ROAD_GLOW,
         "line-width": ["interpolate", ["exponential", 1.4], ["zoom"], 10, 5, 14, 20, 18, 90],
         "line-blur": ["interpolate", ["exponential", 1.4], ["zoom"], 10, 4, 14, 16, 18, 70],
-        "line-opacity": 0.2,
+        "line-opacity": 0.16,
       },
     },
     firstRoad.id,

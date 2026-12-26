@@ -123,7 +123,7 @@ export function RouteComparison({
               : "Checking the route…"}
       </p>
       {error ? (
-        <div role="alert" className="af-shake rounded-card bg-warning-soft p-4 text-ink">
+        <div role="alert" className="af-shake rounded-card bg-error-soft p-4 text-ink">
           <p className="font-semibold">{error}</p>
           <button type="button" className="af-link mt-1 min-h-11 cursor-pointer" onClick={onReload}>
             Reload the plan and routes
@@ -161,7 +161,7 @@ function RouteBars({ analysis }: { readonly analysis: StreetRouteAnalysis }) {
             style={{ width: `${(length / longest) * 100}%`, animationDelay: `${index * 180}ms` }}
             className={
               index
-                ? "af-fill h-2 rounded-full bg-success"
+                ? "af-fill h-2 rounded-full bg-route"
                 : "af-fill h-0.75 bg-[repeating-linear-gradient(90deg,var(--color-ink)_0_9px,transparent_9px_16px)]"
             }
           />

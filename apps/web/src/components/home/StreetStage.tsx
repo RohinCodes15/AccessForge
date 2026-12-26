@@ -67,7 +67,7 @@ export function StreetStage({ progress }: { readonly progress: MotionValue<numbe
   const isReady = state !== "drawing";
 
   return (
-    <div ref={boxRef} className="relative size-full">
+    <div ref={boxRef} className="af-night relative size-full overflow-hidden lg:rounded-panel">
       <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
         {isReady ? null : (
           <div data-stand-in="" className={`size-full ${isFlat ? "" : "opacity-0"}`}>
@@ -102,7 +102,7 @@ export function StreetStage({ progress }: { readonly progress: MotionValue<numbe
         </div>
       </div>
       {isReady ? (
-        <div className="absolute right-3 bottom-0 flex gap-2 lg:right-8">
+        <div className="absolute right-3 bottom-3 flex gap-2 lg:right-5 lg:bottom-5">
           <SceneButton
             label="Turn the street left"
             onClick={() => sceneRef.current?.swing(-TURN_STEP, 0)}

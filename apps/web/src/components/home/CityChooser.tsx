@@ -44,26 +44,10 @@ export function CityChooser({
   }
 
   return (
-    <div className="af-dusk-horizon relative isolate flex min-h-[max(100svh,42rem)] flex-col overflow-hidden">
-      {/* The words keep a dark sky of their own where the city stands behind them. Above the city it
-          is as long as the words, whatever the height of the screen. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-abyss from-[22rem] to-transparent to-[29rem] sm:from-[24rem] sm:to-[31rem] lg:bg-linear-to-r lg:from-22% lg:to-62%"
-      />
-      {/* Beside the city the sky is darker behind the headline, where towers and pins pass by. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 hidden bg-radial-[62%_13rem_at_30%_14rem] from-abyss/80 from-50% to-transparent lg:block"
-      />
-      {/* The city runs into the dark street of the story below it. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-linear-to-t from-canvas to-transparent"
-      />
+    <div className="relative isolate flex min-h-[max(100svh,42rem)] flex-col overflow-hidden">
       <div className="af-page flex flex-1 flex-col pt-24 pb-5 sm:pt-28 lg:pt-32 lg:pb-8">
         {children}
-        <div className="mt-5 lg:mt-8">
+        <div className="relative z-20 mt-5 lg:mt-8">
           <CitySearch
             query={query}
             onQueryChange={setQuery}
@@ -74,10 +58,12 @@ export function CityChooser({
             onPreview={setPreviewed}
           />
         </div>
-        <div className="mt-auto flex min-h-16 items-end justify-end pt-4 pb-3 lg:pb-4">
+        {/* The city's own dark stage: under the search on a phone, beside the words from 64rem, where
+            the cards stand over its foot. */}
+        <div className="af-night af-dusk-horizon relative isolate -mx-5 mt-3 mb-4 flex min-h-32 flex-1 items-end justify-end overflow-hidden p-4 sm:-mx-8 lg:absolute lg:inset-y-0 lg:right-0 lg:left-1/2 lg:z-0 lg:m-0 lg:rounded-bl-[4.5rem] lg:px-8 lg:pb-52">
           {city ? <CityBackdrop city={city} /> : null}
         </div>
-        <nav aria-label="Featured cities">
+        <nav aria-label="Featured cities" className="relative z-10 lg:mt-auto">
           <ul className="grid gap-2.5 sm:grid-cols-3 sm:gap-4 lg:gap-5">
             {featured.map((item) => (
               // Hidden cards keep their place, so the others never move while someone is typing.

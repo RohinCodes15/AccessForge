@@ -5,7 +5,7 @@ import { PageStreet } from "./PageStreet";
 import { Skyline, type SkylineCity } from "./Skyline";
 
 /**
- * A page's opening: its name in the evening sky, beside the part of the street the page is about.
+ * A page's opening: its name on paper, beside a dark stage with the part of the street it is about.
  * The title morphs from one page to the next. Server only, because of the skyline.
  */
 export function PageHeader({
@@ -27,9 +27,9 @@ export function PageHeader({
   readonly children?: ReactNode;
 }) {
   return (
-    <header className="af-dusk-street relative isolate overflow-hidden print:bg-none">
-      <div className="af-page pointer-events-none relative z-10 flex flex-wrap items-end justify-between gap-x-12 gap-y-8 pt-32 sm:pt-36 lg:min-h-[34rem] lg:content-center lg:items-center lg:pt-28 lg:pb-16 print:min-h-0 print:py-4">
-        <div className="max-w-3xl min-w-0 lg:max-w-[41%]">
+    <header className="relative isolate overflow-hidden">
+      <div className="af-page pointer-events-none relative z-10 flex flex-wrap items-end justify-between gap-x-12 gap-y-8 pt-28 sm:pt-32 lg:min-h-[34rem] lg:content-center lg:items-center lg:pt-28 lg:pb-16 print:min-h-0 print:py-4">
+        <div className="max-w-3xl min-w-0 lg:max-w-[40%]">
           <ViewTransition name={transitionName} share="af-morph" default="none">
             <h1 className="af-display text-title">
               <KineticTitle text={title} />
@@ -44,7 +44,7 @@ export function PageHeader({
       <PageStreet view={view}>
         <Skyline
           city={city}
-          className="absolute right-0 bottom-0 h-28 w-full sm:h-36 lg:bottom-[22%] lg:w-[56%]"
+          className="absolute right-0 bottom-0 h-28 w-full sm:h-36 lg:bottom-[22%]"
         />
       </PageStreet>
     </header>

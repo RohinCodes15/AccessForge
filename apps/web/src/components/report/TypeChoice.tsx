@@ -34,7 +34,7 @@ export function TypeChoice({ value, suggested, error, onChange, onPoint }: TypeC
               onPointerEnter={(event) => {
                 if (event.pointerType === "mouse") onPoint(type);
               }}
-              className="group relative flex cursor-pointer items-center gap-3.5 rounded-card bg-surface p-1.5 pr-4 text-small leading-snug font-semibold text-ink ring-1 ring-control transition-transform duration-300 ease-spring ring-inset active:scale-[0.96] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-accent @lg:flex-col @lg:items-stretch @lg:gap-2 @lg:pr-1.5 @lg:pb-3"
+              className="group relative flex cursor-pointer items-center gap-3.5 rounded-card bg-surface p-1.5 pr-4 text-small leading-snug font-semibold text-ink ring-1 ring-control transition-transform duration-300 ease-spring ring-inset active:scale-[0.96] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus @lg:flex-col @lg:items-stretch @lg:gap-2 @lg:pr-1.5 @lg:pb-3"
             >
               <input
                 type="radio"
@@ -52,7 +52,7 @@ export function TypeChoice({ value, suggested, error, onChange, onPoint }: TypeC
                   layoutId="report-type-selected"
                   transition={MOTION_SPRING}
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 rounded-card shadow-[0_0_34px_-6px_var(--color-lamp)] ring-3 ring-lamp ring-inset"
+                  className="pointer-events-none absolute inset-0 rounded-card ring-3 ring-primary ring-inset"
                 />
               ) : null}
               <span className="relative block w-24 shrink-0 overflow-hidden rounded-[1.1rem] @lg:w-full">
@@ -77,7 +77,7 @@ export function TypeChoice({ value, suggested, error, onChange, onPoint }: TypeC
                 {isChecked ? (
                   <span
                     aria-hidden="true"
-                    className="af-spring-in flex size-6 shrink-0 items-center justify-center rounded-full bg-lamp text-on-lamp @lg:absolute @lg:top-3 @lg:right-3"
+                    className="af-spring-in flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary ring-2 ring-surface @lg:absolute @lg:top-3 @lg:right-3"
                   >
                     <Check className="size-4" strokeWidth={3.5} />
                   </span>

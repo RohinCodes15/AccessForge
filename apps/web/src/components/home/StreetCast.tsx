@@ -31,7 +31,7 @@ export function Corner({
         />
         <path
           d={`M-5 ${sidewalk - road}H0V0H-5z`}
-          className={`fill-blocked transition-transform duration-300 ${isFixed ? "scale-y-0" : ""}`}
+          className={`fill-error transition-transform duration-300 ${isFixed ? "scale-y-0" : ""}`}
         />
       </g>
       {isFixed ? (
@@ -48,10 +48,10 @@ export function Corner({
       <g transform={`translate(${at + 8} ${sidewalk})`}>
         <g key={String(isFixed)} className={isFixed ? "af-pop-off" : "af-drop"}>
           <g className={isHit ? "af-shake" : undefined}>
-            <path d="M0 12v-140" className="stroke-blocked" strokeWidth={5} />
-            <circle cy={-160} r={42} className="fill-blocked/20" />
-            <circle cy={-160} r={32} className="fill-abyss stroke-blocked" strokeWidth={4.5} />
-            <g transform="translate(-19 -179) scale(1.6)" className="af-icon text-blocked">
+            <path d="M0 12v-140" className="stroke-error" strokeWidth={5} />
+            <circle cy={-160} r={42} className="fill-error/20" />
+            <circle cy={-160} r={32} className="fill-well stroke-error" strokeWidth={4.5} />
+            <g transform="translate(-19 -179) scale(1.6)" className="af-icon text-error">
               {BARRIER_DRAWINGS.missing_curb_ramp.lines.map((d) => (
                 <path key={d} d={d} />
               ))}
@@ -115,13 +115,13 @@ export function Truck({ corner }: { readonly corner: number }) {
       transition={{ duration: 3, times: [0, 0.2, 0.4, 1], ease: ["easeOut", "linear", "easeIn"] }}
     >
       <g transform={`translate(0 ${LEVEL.road + 40})`}>
-        <ellipse cx={62} cy={0} rx={78} ry={6} className="fill-abyss" />
+        <ellipse cx={62} cy={0} rx={78} ry={6} className="fill-well" />
         <path d="M44 -16v-34q0 -8 -8 -8H18q-6 0 -9 5L-4 -34q-3 4 -3 8v10z" className="fill-lamp" />
         <path d="M34 -50H20q-3 0 -5 3L6 -34h28z" className="fill-canvas" />
         <path d="M48 -16v-24h88v24z" className="fill-lamp-hot" />
         <path d="M56 -40l66 0 0 -17z" className="fill-ink" />
         <path d="M-7 -18h143v7H-7z" className="fill-on-lamp" />
-        <rect x={20} y={-65} width={13} height={7} rx={3} className="af-strike fill-blocked" />
+        <rect x={20} y={-65} width={13} height={7} rx={3} className="af-strike fill-error" />
         {[14, 112].map((wheel) => (
           <g key={wheel} transform={`translate(${wheel} -10)`}>
             <circle r={12} className="fill-canvas stroke-ink" strokeWidth={3} />

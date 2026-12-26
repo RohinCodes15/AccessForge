@@ -8,7 +8,7 @@
       scroll-padding-top: 10rem;
     }
     background: var(--color-canvas);
-    color-scheme: dark;
+    color-scheme: light;
   }
   body {
     background: var(--color-canvas);
@@ -22,10 +22,11 @@
     color: var(--color-on-lamp);
   }
 
-  /* Visible focus for every interactive element (WCAG 2.4.7, 2.4.13): a lamp ring that eases in.
-     On lamp-coloured fills the ring sits outside a gap of the page colour, so it still shows. */
+  /* Visible focus for every interactive element (WCAG 2.4.7, 2.4.13): a blue ring outside a gap of
+     the surface's own colour. Buttons and map markers fill that gap, so the ring has two tones and
+     shows over any picture. */
   :focus-visible {
-    outline: 3px solid var(--color-accent);
+    outline: 3px solid var(--color-focus);
     outline-offset: 3px;
   }
 
@@ -52,14 +53,26 @@
 
 /* Printed pages are ink on paper, and never hide content that waits for a scroll. */
 @media print {
-  :root {
+  :root,
+  .af-night {
     --color-canvas: #ffffff;
     --color-surface: #ffffff;
     --color-raised: #ffffff;
     --color-ink: #000000;
     --color-muted: #333333;
     --color-line: #bbbbbb;
-    --color-accent: #000000;
+    --color-primary: #000000;
+    --color-well: #ffffff;
+  }
+  /* What stood on a dark stage is on paper now, so its pale signs turn dark. */
+  .af-night {
+    --color-on-primary: #ffffff;
+    --color-success: #196348;
+    --color-warning: #805500;
+    --color-error: #a93232;
+    --color-info: #1b5880;
+    --color-modeled: #5b4796;
+    --color-route: #14594e;
   }
   * {
     opacity: 1 !important;

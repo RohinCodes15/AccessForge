@@ -67,7 +67,7 @@ export function BlockStory() {
         >
           Three small barriers can end a trip
         </h2>
-        <div className="sticky top-0 z-10 -mx-5 bg-canvas pt-20 pb-3 after:absolute after:inset-x-0 after:top-full after:h-10 after:bg-linear-to-b after:from-canvas after:to-transparent sm:-mx-8 lg:after:hidden lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:-mr-8 lg:ml-0 min-[90rem]:-mr-24 lg:flex lg:h-dvh lg:flex-col lg:justify-center lg:pt-16 lg:pb-6">
+        <div className="sticky top-0 z-10 -mx-5 bg-canvas pt-20 pb-3 after:absolute after:inset-x-0 after:top-full after:h-10 after:bg-linear-to-b after:from-canvas after:to-transparent sm:-mx-8 lg:after:hidden lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:flex lg:h-dvh lg:flex-col lg:justify-center lg:pt-16 lg:pb-6">
           <div className="h-[34svh] lg:h-[66svh]">
             <StreetStage progress={progress} />
           </div>
@@ -109,7 +109,7 @@ function Readouts({ progress }: { readonly progress: MotionValue<number> }) {
     Math.max(0, snap(stageProgress(value, 5) * 2.4)),
   );
   return (
-    <div className="mt-2 flex items-end justify-between gap-6 px-5 sm:px-8 lg:pr-8 lg:pl-0 min-[90rem]:pr-24">
+    <div className="mt-2 flex items-end justify-between gap-6 px-5 sm:px-8 lg:px-0">
       <div className="min-w-0 flex-1">
         <p className="af-display text-[clamp(1.75rem,1rem+3vw,3.25rem)] leading-none">
           <m.span>{amount}</m.span>
@@ -128,9 +128,9 @@ function Readouts({ progress }: { readonly progress: MotionValue<number> }) {
       </div>
       <m.p
         style={{ scale: spring, originX: 1, originY: 1 }}
-        className="flex shrink-0 flex-col items-end text-small font-semibold text-lamp-hot"
+        className="flex shrink-0 flex-col items-end text-small font-semibold text-primary"
       >
-        <m.span className="af-display text-[clamp(2.5rem,1.4rem+4vw,4.75rem)] leading-[0.9] text-lamp-hot">
+        <m.span className="af-display text-[clamp(2.5rem,1.4rem+4vw,4.75rem)] leading-[0.9] text-primary">
           {people}
         </m.span>
         people reconnected
@@ -151,5 +151,5 @@ function CostShare({
   const scaleX = useTransform(progress, (value) =>
     Math.min(1, Math.max(0, (stageProgress(value, 2) * STORY_COST - before) / cost)),
   );
-  return <m.div style={{ scaleX }} className="h-full origin-left rounded-full bg-lamp" />;
+  return <m.div style={{ scaleX }} className="h-full origin-left rounded-full bg-primary" />;
 }

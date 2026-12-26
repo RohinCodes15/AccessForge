@@ -34,7 +34,7 @@ export function Viewfinder({
   return (
     <div
       data-closing={isClosing || undefined}
-      className={`relative isolate overflow-hidden rounded-panel bg-abyss shadow-lift ring-1 ring-ink/12 ${className}`}
+      className={`af-night relative isolate overflow-hidden rounded-panel shadow-lift ring-1 ring-ink/12 ${className}`}
       {...props}
     >
       <div

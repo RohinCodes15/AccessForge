@@ -92,13 +92,13 @@ export function HowItWorks() {
         data-paced={isPinned ? PLAYS_S : undefined}
         // On a window a little too short for a whole step, the heading makes room for the rest. On a
         // wide one the picture starts beside the words.
-        className="[--bar:clamp(5.25rem,12svh,6rem)] [--picture:max(26.5rem,36%,50%-14rem)] [--short:min(0px,100svh-37.5rem)] pinned:h-[340svh] pinned:lg:grid"
+        className="[--bar:clamp(5.25rem,12svh,6rem)] [--picture:max(30.5rem,36%,50%-9.5rem)] [--short:min(0px,100svh-37.5rem)] pinned:h-[340svh] pinned:lg:grid"
       >
         <div className="af-page pointer-events-none relative z-20 pinned:lg:sticky pinned:lg:top-(--short) pinned:lg:self-start pinned:lg:pt-(--bar) pinned:lg:[grid-area:1/1]">
           <h2 id="steps-heading" className="af-display text-h2">
             From a reported barrier to a funded repair
           </h2>
-          <p className="mt-2 text-small text-muted pinned:lg:absolute pinned:lg:top-[calc(var(--bar)+7rem)] pinned:lg:right-8 pinned:lg:mt-0 pinned:lg:text-right">
+          <p className="mt-2 text-small text-muted pinned:lg:absolute pinned:lg:top-(--bar) pinned:lg:right-8 pinned:lg:mt-0 pinned:lg:text-right">
             A made-up example with typical prices.{" "}
             <span className="pinned:lg:block">Nothing you do here is sent.</span>
           </p>
@@ -120,7 +120,7 @@ export function HowItWorks() {
                   className="group block min-h-11 w-full text-left"
                 >
                   <StepBar index={index} progress={progress} />
-                  <span className="mt-2 block font-display text-body font-bold text-muted transition-colors group-hover:text-ink group-aria-[current]:text-lamp-hot">
+                  <span className="mt-2 block font-display text-body font-bold text-muted transition-colors group-hover:text-ink group-aria-[current]:text-primary">
                     {index + 1} {title}
                   </span>
                 </button>
@@ -165,7 +165,7 @@ function StepBar({
   const scaleX = useTransform(progress, (value) => clamp(value * STEPS.length - index));
   return (
     <span className="block h-1.5 overflow-hidden rounded-full bg-raised">
-      <m.span style={{ scaleX }} className="block h-full origin-left rounded-full bg-lamp" />
+      <m.span style={{ scaleX }} className="block h-full origin-left rounded-full bg-primary" />
     </span>
   );
 }
@@ -201,19 +201,19 @@ function Step({
     >
       <div
         aria-hidden="true"
-        className={`h-72 pinned:h-auto pinned:min-h-0 pinned:flex-1 pinned:pb-6 pinned:lg:absolute pinned:lg:inset-y-8 pinned:lg:right-0 pinned:lg:left-(--picture) pinned:group-has-[canvas:not([data-flat])]/stage:invisible ${isOnStage ? "" : "pinned:af-wait"}`}
+        className={`af-night mx-5 h-72 overflow-hidden rounded-panel sm:mx-8 pinned:m-0 pinned:rounded-none pinned:h-auto pinned:min-h-0 pinned:flex-1 pinned:pb-6 pinned:lg:absolute pinned:lg:inset-y-0 pinned:lg:right-0 pinned:lg:rounded-l-panel pinned:lg:left-(--picture) pinned:group-has-[canvas:not([data-flat])]/stage:invisible ${isOnStage ? "" : "pinned:af-wait"}`}
       >
         <Lamp number={number}>
           <Picture story={story} />
         </Lamp>
       </div>
-      {/* On a phone the words lie over the foot of the 3D picture, which fades out behind them. */}
+      {/* On a phone the words lie over the foot of the 3D picture, whose stage ends at their edge. */}
       <div
         data-panel=""
-        className="af-page relative pt-3 pb-3 pinned:bg-canvas pinned:before:absolute pinned:before:inset-x-0 pinned:before:bottom-full pinned:before:h-8 pinned:before:bg-linear-to-t pinned:before:from-canvas pinned:lg:mt-[clamp(0rem,30svh-14rem,8rem)] pinned:lg:bg-transparent pinned:lg:before:hidden"
+        className="af-page relative pt-3 pb-3 pinned:bg-canvas pinned:lg:mt-[clamp(0rem,30svh-14rem,8rem)] pinned:lg:bg-transparent"
       >
         <div
-          className={`flex flex-col gap-3 lg:gap-4 pinned:lg:w-[max(36%,26rem)] ${isOnStage ? "pointer-events-auto" : ""}`}
+          className={`flex flex-col gap-3 lg:gap-4 pinned:lg:w-[26rem] ${isOnStage ? "pointer-events-auto" : ""}`}
         >
           <h3
             tabIndex={-1}
@@ -276,7 +276,7 @@ function StepStage({
     <div
       ref={boxRef}
       aria-hidden="true"
-      className="absolute inset-0 hidden overflow-hidden lg:-top-3 lg:left-(--picture) pinned:block"
+      className="af-night absolute inset-0 hidden overflow-hidden lg:left-(--picture) lg:bottom-6 lg:rounded-l-panel pinned:block"
     >
       <canvas
         key={canvasKey}

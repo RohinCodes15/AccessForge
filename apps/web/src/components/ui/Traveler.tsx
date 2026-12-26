@@ -7,7 +7,7 @@ const WHEEL_RADIUS = 22;
 export function RiderBody() {
   return (
     <>
-      <ellipse cx={14} cy={1} rx={34} ry={4} className="fill-abyss/60" />
+      <ellipse cx={14} cy={1} rx={34} ry={4} className="fill-well/60" />
       {/* The person, seated. */}
       <path
         d="M-8 -42L-5 -80Q-4 -90 6 -88Q15 -86 14 -74L12 -52H32L42 -18"
@@ -55,7 +55,7 @@ const picture = (name: string) => `/pictures/${name}.webp`;
 function Rider() {
   return (
     <>
-      <ellipse cx={14} cy={1} rx={34} ry={4} className="fill-abyss/60" />
+      <ellipse cx={14} cy={1} rx={34} ry={4} className="fill-well/60" />
       <image href={picture("rider-body")} {...FRAME} />
       <g transform={`translate(${WHEEL.x} ${WHEEL.y})`}>
         <image
@@ -74,7 +74,7 @@ function Rider() {
 function Walker({ hasCane }: { readonly hasCane: boolean }) {
   return (
     <>
-      <ellipse cx={6} cy={1} rx={24} ry={4} className="fill-abyss/60" />
+      <ellipse cx={6} cy={1} rx={24} ry={4} className="fill-well/60" />
       <image href={picture("walker-leg-back")} {...FRAME} className="af-stride" />
       <image href={picture("walker-leg-front")} {...FRAME} className="af-stride-back" />
       <image href={picture(hasCane ? "walker-cane" : "walker-body")} {...FRAME} />

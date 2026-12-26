@@ -224,7 +224,7 @@ export function PlanMap({
   return (
     <div
       ref={stageRef}
-      className="@container relative h-[46svh] min-h-80 overflow-hidden bg-abyss lg:h-auto lg:min-h-[33rem]"
+      className="af-night @container relative h-[46svh] min-h-80 overflow-hidden lg:h-auto lg:min-h-[33rem]"
     >
       <div ref={containerRef} className="absolute! inset-0 [&_canvas]:cursor-crosshair" />
       {status === "ready" ? null : (
@@ -299,13 +299,13 @@ export function PlanMapKey({ className = "" }: { readonly className?: string }) 
   return (
     <ul
       aria-label="Map key"
-      className={`flex flex-wrap items-center gap-x-6 gap-y-2.5 text-small text-muted ${className}`}
+      className={`af-night flex w-fit flex-wrap items-center gap-x-6 gap-y-2.5 rounded-control px-4 py-2.5 text-small ${className}`}
     >
       <li className="flex items-center gap-2.5">
         {/* The number and stem belong to the map; the key shows only the lamp. */}
         <span
           aria-hidden="true"
-          className="grid size-5 place-items-center rounded-full bg-lamp text-caption font-extrabold text-on-lamp shadow-[0_0_14px_3px_rgb(255_185_59/0.45)]"
+          className="grid size-5 place-items-center rounded-full bg-lamp text-caption font-extrabold text-on-lamp"
         >
           ✓
         </span>
@@ -331,7 +331,7 @@ export function PlanMapKey({ className = "" }: { readonly className?: string }) 
         <svg aria-hidden="true" viewBox="0 0 36 12" className="h-3 w-9">
           <path
             d="M4 6H32"
-            className="stroke-success"
+            className="stroke-route"
             strokeWidth="7"
             strokeLinecap="round"
             fill="none"

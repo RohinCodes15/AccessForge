@@ -127,7 +127,7 @@ function Failure({
   readonly onRetry: () => void;
 }) {
   return (
-    <div role="alert" className="rounded-control bg-blocked-soft px-4 py-3 text-blocked">
+    <div role="alert" className="rounded-control bg-error-soft px-4 py-3 text-error">
       <p className="font-semibold">{message}</p>
       <button
         type="button"

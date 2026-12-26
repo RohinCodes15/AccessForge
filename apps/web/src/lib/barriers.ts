@@ -126,7 +126,8 @@ export const STATE_DISPLAY: Record<VerificationState | "unknown", StateDisplay> 
   repair_completed: {
     label: "Repair completed",
     symbol: "R",
-    tone: "success",
+    // Not success: nobody has checked it yet.
+    tone: "info",
     explanation: "A repair is reported complete, awaiting follow-up verification.",
   },
   resolved: {

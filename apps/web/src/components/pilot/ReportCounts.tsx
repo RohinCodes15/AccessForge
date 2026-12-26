@@ -30,7 +30,7 @@ export function ReportCounts({ summary }: { readonly summary: ReportSummary }) {
           <dl>
             <div className="mb-6">
               <dt className="text-lead font-semibold">Total reports</dt>
-              <dd className="af-figure mt-1 text-figure text-accent">
+              <dd className="af-figure mt-1 text-figure text-primary">
                 <CountUp value={summary.total} />
               </dd>
               <dd className="mt-2 text-muted">Everything submitted through this site.</dd>
@@ -45,9 +45,9 @@ export function ReportCounts({ summary }: { readonly summary: ReportSummary }) {
                 <svg
                   aria-hidden="true"
                   viewBox="-2 -2 24 29"
-                  className="absolute top-1/2 left-3 h-8 w-auto -translate-y-1/2"
+                  className="af-night absolute top-1/2 left-3 h-8 w-auto -translate-y-1/2 rounded-md"
                 >
-                  <rect width={20} height={25} rx={2} className="fill-abyss/70" />
+                  <rect width={20} height={25} rx={2} className="fill-well/70" />
                   <rect width={20} height={25} rx={2} className={windowClass} />
                 </svg>
                 <dt className="font-display text-lead font-bold">{label}</dt>
@@ -60,7 +60,9 @@ export function ReportCounts({ summary }: { readonly summary: ReportSummary }) {
           </dl>
         </div>
         <figure>
-          <ReportWindows counts={counts} total={summary.total} active={active} />
+          <div className="af-night rounded-panel p-5">
+            <ReportWindows counts={counts} total={summary.total} active={active} />
+          </div>
           <figcaption className="mt-4 text-center text-small text-muted">
             {summary.total === 0
               ? "Every window is waiting for a report."
@@ -150,9 +152,9 @@ function CountTable({
             <td className="w-1/2 py-3">
               <span className="flex items-center gap-3">
                 <span className="w-9 shrink-0 text-right font-bold tabular-nums">{count}</span>
-                <span aria-hidden="true" className="h-2.5 flex-1 rounded-full bg-abyss/70">
+                <span aria-hidden="true" className="h-2.5 flex-1 rounded-full bg-raised">
                   <span
-                    className="af-fill block h-full origin-left rounded-full bg-lamp"
+                    className="af-fill block h-full origin-left rounded-full bg-primary"
                     style={
                       {
                         width: `${total ? (count / total) * PERCENT : 0}%`,

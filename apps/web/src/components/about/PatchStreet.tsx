@@ -52,7 +52,7 @@ export function PatchStreet({ sections }: { readonly sections: readonly PatchNot
 }
 
 const ROAD =
-  "absolute inset-y-0 left-0 w-10 overflow-hidden rounded-full bg-abyss sm:w-14 lg:left-[18.75rem]";
+  "absolute inset-y-0 left-0 w-10 overflow-hidden rounded-full af-night sm:w-14 lg:left-[18.75rem]";
 const DASHES = "absolute inset-y-0 left-1/2 w-1 -translate-x-1/2 rounded-full";
 
 function Road({ streetRef }: { readonly streetRef: React.RefObject<HTMLDivElement | null> }) {
@@ -73,7 +73,7 @@ function Road({ streetRef }: { readonly streetRef: React.RefObject<HTMLDivElemen
       >
         <m.div className="absolute inset-0" style={isStill ? undefined : { y: dashesY }}>
           <div
-            className={`${DASHES} bg-[repeating-linear-gradient(180deg,var(--color-lamp)_0_26px,transparent_26px_48px)] shadow-[0_0_22px_3px_rgb(255_185_59/0.35)]`}
+            className={`${DASHES} bg-[repeating-linear-gradient(180deg,var(--color-lamp)_0_26px,transparent_26px_48px)]`}
           />
         </m.div>
       </m.div>
@@ -86,7 +86,7 @@ function Crossing() {
   return (
     <span
       aria-hidden="true"
-      className="absolute top-1 left-0 z-1 flex h-9 w-10 justify-evenly bg-abyss sm:w-14 lg:left-[18.75rem]"
+      className="absolute top-1 left-0 z-1 flex h-9 w-10 af-night justify-evenly sm:w-14 lg:left-[18.75rem]"
     >
       {Array.from({ length: CROSSING_BARS }, (_, index) => (
         <span key={index} className="w-1 bg-ink/75 sm:w-1.5" />
@@ -123,8 +123,8 @@ function Lamp({ isLit }: { readonly isLit: boolean }) {
       <span className="absolute top-0 right-3 size-3.5 -translate-y-1/2 rounded-full bg-control sm:right-5.25" />
       {isLit ? (
         <>
-          <span className="af-strike absolute top-0 -right-11 size-32 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(255_185_59/0.42),transparent)] sm:-right-9" />
-          <span className="af-strike absolute top-0 right-3 size-3.5 -translate-y-1/2 rounded-full bg-lamp-hot sm:right-5.25" />
+          <span className="af-strike absolute top-0 -right-11 size-32 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-lamp)_42%,transparent),transparent)] sm:-right-9" />
+          <span className="af-strike absolute top-0 right-3 size-3.5 -translate-y-1/2 rounded-full border-2 border-on-lamp bg-lamp sm:right-5.25" />
         </>
       ) : null}
     </span>

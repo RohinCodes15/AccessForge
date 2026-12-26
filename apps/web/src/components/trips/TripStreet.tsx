@@ -64,7 +64,7 @@ export function TripStreet({ hasStart, hasEnd, purpose, className = "" }: TripSt
     <div
       ref={boxRef}
       aria-hidden="true"
-      className={`${isFlat ? "af-dusk" : "af-dusk-street"} relative isolate h-56 overflow-hidden sm:h-64 ${className}`}
+      className={`${isFlat ? "af-dusk" : "af-dusk-street"} af-night relative isolate h-56 overflow-hidden sm:h-64 ${className}`}
     >
       {/* As low as the street itself, so that words over the picture stay over the sky. */}
       <div className="absolute inset-x-0 bottom-0 h-56 sm:h-64">
@@ -92,7 +92,7 @@ export function TripStreet({ hasStart, hasEnd, purpose, className = "" }: TripSt
           <path d={FAR_ROOFS} />
         </svg>
         {/* The sidewalk and the road in front of it. */}
-        <div className="absolute inset-x-0 bottom-0 h-10 border-t-4 border-control bg-abyss" />
+        <div className="absolute inset-x-0 bottom-0 h-10 border-t-4 border-control bg-well" />
         <div className="absolute inset-x-0 bottom-3.5 h-1 bg-[repeating-linear-gradient(90deg,var(--color-line)_0_34px,transparent_34px_62px)]" />
 
         <div className="absolute inset-x-4 bottom-10 flex items-end sm:inset-x-10">
@@ -131,7 +131,7 @@ export function TripStreet({ hasStart, hasEnd, purpose, className = "" }: TripSt
 
 function PurposeBadge({ purpose }: { readonly purpose: Purpose }) {
   return (
-    <span className="af-spring-in grid size-full place-items-center rounded-full bg-ink text-abyss shadow-[0_0_34px_rgb(241_246_243/0.35)]">
+    <span className="af-spring-in grid size-full place-items-center rounded-full bg-ink text-well shadow-[0_0_34px_color-mix(in_srgb,var(--color-ink)_35%,transparent)]">
       <Icon drawing={PURPOSES[purpose].drawing} className="size-3/5" />
     </span>
   );
@@ -176,7 +176,7 @@ function StartBuilding({ isLit }: { readonly isLit: boolean }) {
     <svg viewBox="0 0 90 130" className="h-26 w-auto shrink-0 sm:h-36">
       <path d="M8 130V20h74v110z" className="fill-raised" />
       <path d="M2 24V14h86v10z" className="fill-line" />
-      <path d={openings} className="fill-abyss/75" />
+      <path d={openings} className="fill-well/75" />
       {isLit ? <path d={openings} className="af-strike fill-lamp-hot" /> : null}
     </svg>
   );
@@ -196,7 +196,7 @@ function EndBuilding({
         <path d="M4 170V62h144v108z" className="fill-raised" />
         <path d="M44 62V12h64v50z" className="fill-raised" />
         <path d="M-2 66V56h156v10zM38 16V7h76v9z" className="fill-line" />
-        <path d={openings} className="fill-abyss/75" />
+        <path d={openings} className="fill-well/75" />
         {isLit ? <path d={openings} className="af-strike fill-lamp-hot" /> : null}
       </svg>
       <span

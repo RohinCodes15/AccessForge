@@ -19,6 +19,7 @@ import {
   type Car,
   type Signals,
 } from "@/components/home/street-traffic";
+import { STAGE_COLORS } from "@/lib/stage-colors";
 import { createActors, wobble } from "./actors";
 import { breathe, createStage, softSpot } from "./stage";
 import { createTrial } from "./trial";
@@ -131,7 +132,7 @@ export async function createStreetScene(
   const domes = (["ramp-near", "ramp-far"] as const).map((id) => buildDomes(finishes, rampOf(id)));
   const curbs = (["ramp-near", "ramp-far"] as const).map((id) => buildCurbGlow(id, finishes));
   const blockedLine = buildBlockedLine();
-  const openLine = buildLine("#5ce6a1");
+  const openLine = buildLine(STAGE_COLORS.route);
   await breathe();
   const rider = buildRider(finishes);
   const signal = buildSignal(finishes);

@@ -52,7 +52,7 @@ export function StreetScenery({ x }: { readonly x: MotionValue<number> }) {
 function Ground() {
   return (
     <>
-      <rect x={-40} y={road} width={STREET_END + 40} height={100} className="fill-abyss" />
+      <rect x={-40} y={road} width={STREET_END + 40} height={100} className="fill-well" />
       {BLOCKS.map(({ from, to }, index) => {
         const start = index === 0 ? from : from + RAMP_LENGTH;
         const end = index === BLOCKS.length - 1 ? to : to - RAMP_LENGTH;
@@ -119,7 +119,7 @@ function Shop({
     <g>
       <path d={`M${x} ${sidewalk}v${-height}h${width}v${height}z`} className="fill-surface" />
       <path d={`M${x - 3} ${top}h${width + 6}v7h${-width - 6}z`} className="fill-line" />
-      <path d={front + windows} className="fill-abyss/70" />
+      <path d={front + windows} className="fill-well/70" />
       <m.path d={front + windows} className="fill-lamp-hot/85" style={{ opacity }} />
       <path d={`M${x + width / 2 - 1.5} ${sidewalk}v-44h3v44z`} className="fill-surface" />
       <path d={`M${x + 4} ${sidewalk - 58}h${width - 8}l7 20h${-width - 6}z`} className={awning} />
@@ -140,7 +140,7 @@ function Clinic({ rider }: { readonly rider: MotionValue<number> }) {
     <g>
       <path d={`M${x} ${sidewalk}v${-height}h${width}v${height}z`} className="fill-raised" />
       <path d={`M${x - 5} ${top - 8}h${width + 10}v12h${-width - 10}z`} className="fill-line" />
-      <path d={windows + doors} className="fill-abyss/75" />
+      <path d={windows + doors} className="fill-well/75" />
       <m.path d={windows + doors} className="fill-lamp-hot" style={{ opacity }} />
       <path d={`M${x + 106} ${sidewalk}v-52h4v52z`} className="fill-raised" />
       <path d={`M${x + 64} ${sidewalk - 60}h88v9h-88z`} className="fill-ink" />

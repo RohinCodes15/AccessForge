@@ -82,7 +82,7 @@ export function PilotDashboard({ feedbackEmail }: { readonly feedbackEmail: stri
           <ul className="mt-6">
             {LIMITS.map((limit) => (
               <li key={limit} className="flex gap-3.5 border-t border-line/60 py-4">
-                <Info aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-accent" />
+                <Info aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
                 {limit}
               </li>
             ))}

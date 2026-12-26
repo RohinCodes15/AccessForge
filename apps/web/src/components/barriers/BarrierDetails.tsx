@@ -55,7 +55,7 @@ export function BarrierDetails({
         <SheetHandle sheetSelector=".af-details" onDismiss={onClose} className="xl:hidden" />
       ) : null}
       <div className="flex items-start gap-3.5 px-5 pb-4">
-        {barrier ? <IconTile drawing={BARRIER_DRAWINGS[barrier.type]} tone="text-blocked" /> : null}
+        {barrier ? <IconTile drawing={BARRIER_DRAWINGS[barrier.type]} tone="text-error" /> : null}
         <div className="min-w-0 flex-1">
           <p className="af-h3">
             <span className="sr-only">{barrier ? "Selected barrier: " : "Details"}</span>
@@ -138,7 +138,7 @@ function WatchToggle({ barrierId }: { readonly barrierId: string }) {
       <p id={WATCH_NOTE_ID} className="min-w-40 flex-1 text-caption text-muted">
         Saved in this browser only. No alerts are sent.
       </p>
-      <p role="status" className="basis-full text-small text-warning">
+      <p role="status" className="basis-full text-small font-semibold text-warning">
         {saveFailed ? "This browser blocked saving. Allow site storage to watch barriers." : ""}
       </p>
     </div>

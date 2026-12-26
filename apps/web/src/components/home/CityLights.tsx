@@ -19,8 +19,8 @@ export function CityLights({ children }: { readonly children: ReactNode }) {
     <div ref={ref} aria-hidden="true" style={CROSSING} className={isShown ? "" : "af-wait"}>
       {children}
       {/* One pixel up, so no sky shows through where the skyline ends on a fraction of a pixel. */}
-      <div className="relative -mt-px h-14 bg-abyss lg:h-20">
-        <div className="af-trail absolute bottom-6 left-0 h-1.5 w-[88%] rounded-full bg-success shadow-[0_0_18px_2px_rgb(92_230_161/0.55)] lg:bottom-9" />
+      <div className="relative -mt-px h-14 bg-well lg:h-20">
+        <div className="af-trail absolute bottom-6 left-0 h-1.5 w-[88%] rounded-full bg-route shadow-[0_0_18px_2px_color-mix(in_srgb,var(--color-route)_55%,transparent)] lg:bottom-9" />
         <div className="af-travel absolute bottom-7 left-0 h-20 w-[88%] lg:bottom-10 lg:h-28">
           <Traveler
             profileId={WHEELCHAIR_PROFILE}

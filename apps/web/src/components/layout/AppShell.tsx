@@ -16,7 +16,7 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
       <div className="flex min-h-dvh flex-col">
         <a
           href={`#${MAIN_CONTENT_ID}`}
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-lamp focus:px-6 focus:py-3 focus:font-bold focus:text-on-lamp"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-primary focus:px-6 focus:py-3 focus:font-bold focus:text-on-primary"
         >
           Skip to main content
         </a>
