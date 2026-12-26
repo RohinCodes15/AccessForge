@@ -14,10 +14,27 @@ describe("tripLane", () => {
       reach: 1 / 3,
       end: "blocked",
       marks: [
-        { id: "b0", at: 1 / 3, kind: "blocking" },
-        { id: "b1", at: 2 / 3, kind: "blocking" },
+        { id: "b0", type: "step", at: 1 / 3, kind: "blocking" },
+        { id: "b1", type: "step", at: 2 / 3, kind: "blocking" },
       ],
+      isOrdered: true,
     });
+  });
+
+  it("meets the barriers in the order of the way, not of the service's list", () => {
+    const shuffled = { ...route, affecting_barriers: route.affecting_barriers.toReversed() };
+
+    const lane = tripLane(shuffled, shuffled.current, NONE);
+
+    expect(lane.marks.map(({ id }) => id)).toEqual(["b0", "b1"]);
+    expect(lane.isOrdered).toBe(true);
+  });
+
+  it("claims no order when the repaired route goes another way", () => {
+    const elsewhere = { ...route.after_repairs, edge_ids: ["e9"], node_ids: ["a", "z", "c"] };
+    const around = { ...route, after_repairs: elsewhere };
+
+    expect(tripLane(around, around.current, NONE).isOrdered).toBe(false);
   });
 
   it("arrives past two repaired barriers, in the order they are passed", () => {
@@ -66,6 +83,6 @@ describe("tripLane", () => {
     const lane = tripLane(route, unsure, NONE);
 
     expect(lane.end).toBe("unsure");
-    expect(lane.marks).toEqual([{ id: "b0", at: 0.5, kind: "blocking" }]);
+    expect(lane.marks).toEqual([{ id: "b0", type: "step", at: 0.5, kind: "blocking" }]);
   });
 });

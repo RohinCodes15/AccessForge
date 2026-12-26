@@ -46,26 +46,27 @@ function Head() {
   );
 }
 
+/** The whole frame, for pictures rendered to fit it by scripts/render-pictures.mjs. */
+const FRAME = { x: -30, y: -124, width: 96, height: 130 } as const;
+/** The near wheel is a picture of its own, so that it can turn. */
+const WHEEL = { x: -6, y: -23.5, size: 52 } as const;
+const picture = (name: string) => `/pictures/${name}.webp`;
+
 function Rider() {
   return (
     <>
-      <RiderBody />
-      <g transform={`translate(0 ${-WHEEL_RADIUS})`}>
-        <circle r={WHEEL_RADIUS} className="fill-canvas/60 stroke-ink" strokeWidth={4} />
-        <path
-          d="M-20 0h40M0 -20v40M-14 -14l28 28M14 -14l-28 28"
-          strokeWidth={1.6}
-          className="af-wheel stroke-muted"
+      <ellipse cx={14} cy={1} rx={34} ry={4} className="fill-abyss/60" />
+      <image href={picture("rider-body")} {...FRAME} />
+      <g transform={`translate(${WHEEL.x} ${WHEEL.y})`}>
+        <image
+          href={picture("rider-wheel")}
+          x={-WHEEL.size / 2}
+          y={-WHEEL.size / 2}
+          width={WHEEL.size}
+          height={WHEEL.size}
+          className="af-wheel"
         />
-        <circle r={3.5} className="fill-ink" />
       </g>
-      <path
-        d="M4 -78L2 -54L14 -36"
-        className="fill-none stroke-muted"
-        strokeWidth={9}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
     </>
   );
 }
@@ -74,19 +75,9 @@ function Walker({ hasCane }: { readonly hasCane: boolean }) {
   return (
     <>
       <ellipse cx={6} cy={1} rx={24} ry={4} className="fill-abyss/60" />
-      <g className="fill-none" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M5 -50L-7 -27L-15 -4" className="af-stride stroke-muted" strokeWidth={11} />
-        <path d="M5 -50L15 -28L13 -4" className="af-stride-back stroke-ink" strokeWidth={11} />
-        <path d="M5 -82V-52" className="stroke-lamp" strokeWidth={18} />
-        <path d="M5 -82L15 -64L28 -58" className="stroke-ink" strokeWidth={8} />
-        {hasCane ? (
-          <>
-            <path d="M28 -58L56 -4" className="stroke-ink" strokeWidth={3.5} />
-            <path d="M50 -15L56 -4" className="stroke-blocked" strokeWidth={4.5} />
-          </>
-        ) : null}
-      </g>
-      <Head />
+      <image href={picture("walker-leg-back")} {...FRAME} className="af-stride" />
+      <image href={picture("walker-leg-front")} {...FRAME} className="af-stride-back" />
+      <image href={picture(hasCane ? "walker-cane" : "walker-body")} {...FRAME} />
     </>
   );
 }

@@ -1,7 +1,8 @@
 // How the night city is lit, worked out on the graphics card. Colours are written as they appear on
 // screen, already multiplied by their alpha; an alpha of 0 adds light to whatever is behind, page
 // included. Toward the edge of the model roofs come down and the ground fades out, so the page's own
-// evening sky shows through behind it and the city never ends in a hard line.
+// evening sky shows through behind it and the city never ends in a hard line. Brick, trim, awnings
+// and trees have the colours of the street models (street-homes.ts), seen from much farther away.
 
 const COMMON = /* glsl */ `
   precision highp float;
@@ -34,6 +35,15 @@ const COMMON = /* glsl */ `
   float lightsOn(float distance, float roll) {
     return smoothstep(0.0, 0.25, uClock - 1.1 - distance * 1.5 - roll * 1.1);
   }
+  const vec3 MOON = normalize(vec3(0.36, 0.62, 0.70));
+  const vec3 AFTERGLOW = normalize(vec3(-0.75, 0.2, -0.62));
+  /** Paint under the evening sky, the moon and the last of the sunset. */
+  vec3 inEvening(vec3 paint, vec3 facing) {
+    vec3 sky = mix(vec3(0.25, 0.27, 0.31), vec3(0.40, 0.46, 0.52), facing.y * 0.5 + 0.5);
+    vec3 moon = vec3(0.60, 0.58, 0.56) * max(dot(facing, MOON), 0.0);
+    vec3 dusk = vec3(0.95, 0.50, 0.30) * max(dot(facing, AFTERGLOW), 0.0);
+    return paint * (sky + moon + dusk);
+  }
 `;
 
 const RISE = /* glsl */ `
@@ -46,18 +56,24 @@ const RISE = /* glsl */ `
   }
 `;
 
-/** `detail` is metres along the wall, a number of the building's own, its base and its distance. */
+/**
+ * `detail` is windows along the wall, a number of the building's own, its base and its distance;
+ * `top` is where its walls end.
+ */
 export const BUILDINGS = {
   vertex: /* glsl */ `
     ${COMMON}
     ${RISE}
     attribute vec4 detail;
+    attribute float top;
     varying vec3 vAt;
     varying vec3 vFacing;
     varying vec4 vDetail;
     varying float vHeight;
+    varying float vTop;
     void main() {
       vHeight = position.y;
+      vTop = top;
       float outskirts = 1.0 - smoothstep(0.56, 0.84, length(position.xz) / uRadius);
       vAt = vec3(position.x, position.y * risen(detail.w, detail.y) * outskirts, position.z);
       vFacing = normal;
@@ -71,36 +87,134 @@ export const BUILDINGS = {
     varying vec3 vFacing;
     varying vec4 vDetail;
     varying float vHeight;
-    const vec3 AFTERGLOW = normalize(vec3(-0.75, 0.2, -0.62));
+    varying float vTop;
+    const vec3 GLASS = vec3(0.055, 0.155, 0.205);
+    const float STOREY = 4.6;
+    const float CORNICE = 2.4;
+    /** Taller than this, a building is a tower of stone and slate, without shops. */
+    const float TOWER = 62.0;
 
-    /** One pane per storey and bay. Far away, where panes are smaller than a pixel, their average. */
-    float windows(float share, float roll) {
-      vec2 grid = vec2(vDetail.x / 4.2, (vHeight - vDetail.z) / 3.7);
-      vec2 soft = max(fwidth(grid), vec2(0.001));
-      vec2 at = fract(grid);
-      vec2 edge = smoothstep(vec2(0.2) - soft, vec2(0.2) + soft, at)
-        * (1.0 - smoothstep(vec2(0.8) - soft, vec2(0.8) + soft, at));
-      float lit = step(hash(floor(grid) + roll * 97.0), share);
-      float isSmall = smoothstep(0.3, 0.85, max(soft.x, soft.y));
-      return mix(edge.x * edge.y * lit, 0.36 * share, isSmall);
+    vec3 brick(float roll, bool isTower) {
+      float pick = fract(roll * 11.0);
+      if (isTower) {
+        return pick < 0.30 ? vec3(0.36, 0.49, 0.55)
+          : pick < 0.52 ? vec3(0.80, 0.68, 0.50)
+          : pick < 0.68 ? vec3(0.55, 0.33, 0.38)
+          : pick < 0.88 ? vec3(0.74, 0.32, 0.22) : vec3(0.79, 0.52, 0.26);
+      }
+      return pick < 0.24 ? vec3(0.72, 0.33, 0.24)
+        : pick < 0.42 ? vec3(0.79, 0.56, 0.31)
+        : pick < 0.58 ? vec3(0.42, 0.53, 0.58)
+        : pick < 0.72 ? vec3(0.55, 0.39, 0.47)
+        : pick < 0.88 ? vec3(0.78, 0.60, 0.42) : vec3(0.93, 0.88, 0.77);
+    }
+    vec3 roofing(float roll, bool isHipped) {
+      float pick = fract(roll * 17.0);
+      if (isHipped) {
+        return pick < 0.45 ? vec3(0.30, 0.43, 0.49)
+          : pick < 0.70 ? vec3(0.55, 0.30, 0.25) : vec3(0.25, 0.56, 0.52);
+      }
+      return pick < 0.16 ? vec3(0.22, 0.50, 0.38) : vec3(0.22, 0.31, 0.35);
+    }
+    /** 1 between the two edges, blurred by what one pixel covers. */
+    float between(float at, float from, float to, float soft) {
+      return smoothstep(from - soft, from + soft, at) * (1.0 - smoothstep(to - soft, to + soft, at));
     }
 
     void main() {
       float roll = vDetail.y;
-      bool isRoof = vFacing.y > 0.5;
-      float tall = smoothstep(4.0, 90.0, vAt.y);
-      vec3 color = isRoof
-        ? mix(vec3(0.075, 0.195, 0.245), vec3(0.115, 0.265, 0.325), roll)
-        : mix(vec3(0.030, 0.100, 0.138), vec3(0.070, 0.190, 0.245), tall);
-      // The last light of the day catches one side of the tall buildings.
-      color += vec3(0.60, 0.31, 0.23) * max(dot(vFacing, AFTERGLOW), 0.0) * mix(0.10, 0.52, tall);
-      if (!isRoof) {
-        float on = lightsOn(vDetail.w, roll);
-        float share = mix(0.24, 0.42, fract(roll * 7.0)) * on + torch(vAt) * 0.55;
-        vec3 warm = mix(vec3(1.0, 0.66, 0.30), vec3(1.0, 0.87, 0.64), fract(roll * 13.0));
-        color += warm * windows(share, roll);
-        color += LAMP * exp(-vAt.y / 9.0) * 0.30 * on;
+      float tall = vTop - vDetail.z;
+      bool isTower = tall > TOWER;
+      const vec3 trim = vec3(0.95, 0.84, 0.66);
+      vec3 color;
+      if (vFacing.y > 0.2) {
+        color = inEvening(roofing(roll, vFacing.y < 0.98), vFacing);
+      } else {
+        float crown = tall > 8.0 ? CORNICE : 0.0;
+        float up = vHeight - vDetail.z;
+        float storeys = max(1.0, floor((tall - crown) / STOREY + 0.5));
+        vec2 grid = vec2(vDetail.x, up / (tall - crown) * storeys);
+        vec2 soft = clamp(fwidth(grid), vec2(0.001), vec2(0.5));
+        vec2 at = fract(grid);
+        float isSmall = smoothstep(0.34, 0.8, max(soft.x, soft.y));
+
+        // Cream frames, and dark glass in them until somebody comes home.
+        float frame = between(at.x, 0.19, 0.81, soft.x) * between(at.y, 0.14, 0.86, soft.y);
+        float pane = between(at.x, 0.28, 0.72, soft.x) * between(at.y, 0.26, 0.77, soft.y);
+        float person = hash(floor(grid) + roll * 97.0);
+        float share = mix(0.34, 0.58, fract(roll * 7.0));
+        // One window after another, and everything near the pointer.
+        float home = step(person, share) * lightsOn(vDetail.w, roll * 0.5 + person / share * 1.5);
+        home = max(home, step(person, 0.85) * torch(vAt));
+        float average = share * lightsOn(vDetail.w, roll * 0.5 + 0.7);
+        vec3 warm = mix(vec3(1.0, 0.72, 0.34), vec3(1.0, 0.88, 0.62), fract(person * 13.0));
+
+        vec3 wall = inEvening(brick(roll, isTower), vFacing) * mix(0.72, 1.0, smoothstep(0.0, 16.0, up));
+        vec3 edge = inEvening(trim, vFacing);
+        vec3 near = mix(mix(wall, edge, frame * 0.85), mix(GLASS, warm, home), pane);
+        vec3 far = mix(mix(wall, edge, 0.17), mix(GLASS, warm, average), 0.24);
+        color = mix(near, far, isSmall);
+
+        // Shops with striped awnings on the ground floor, as on the street below.
+        bool isShop = !isTower && tall > 9.0 && up < STOREY && fract(roll * 23.0) > 0.3;
+        if (isShop) {
+          float isOn = lightsOn(vDetail.w, roll * 0.4);
+          vec3 cloth = fract(roll * 29.0) < 0.5 ? vec3(0.76, 0.33, 0.25)
+            : fract(roll * 29.0) < 0.75 ? vec3(0.25, 0.61, 0.58) : vec3(1.0, 0.73, 0.23);
+          float stripe = step(0.5, fract(vDetail.x * 2.0));
+          vec3 window = mix(GLASS, vec3(1.0, 0.80, 0.47), isOn * between(at.x, 0.1, 0.9, soft.x));
+          color = up > 2.7 ? inEvening(mix(cloth, vec3(0.96, 0.92, 0.84), stripe), vFacing) * 1.25 : window;
+        }
+        // The cornice, and the shadow under it.
+        float cornice = crown * smoothstep(-0.3, 0.3, vHeight - (vTop - crown));
+        color = mix(color, edge, clamp(cornice, 0.0, 1.0));
+        color += LAMP * exp(-vAt.y / 7.0) * 0.26 * lightsOn(vDetail.w, roll);
       }
+      float shown = inCity(vAt);
+      gl_FragColor = vec4(mix(color, HAZE, air(vAt)) * shown, shown);
+    }
+  `,
+};
+
+/**
+ * Trees, water towers and vents: one model, many times. `spot` is x, z, the roof it stands on and
+ * its size; `timing` makes it rise with its building.
+ */
+export const PROPS = {
+  vertex: /* glsl */ `
+    ${COMMON}
+    ${RISE}
+    attribute vec3 tint;
+    attribute vec4 spot;
+    attribute vec2 timing;
+    varying vec3 vAt;
+    varying vec3 vFacing;
+    varying vec3 vTint;
+    varying float vLamp;
+    void main() {
+      float outskirts = 1.0 - smoothstep(0.56, 0.84, length(spot.xy) / uRadius);
+      float height = (spot.z + position.y * spot.w) * risen(timing.y, timing.x) * outskirts;
+      // Turned a little differently each, so that they do not look like copies.
+      float turn = timing.x * 6.28;
+      mat2 around = mat2(cos(turn), -sin(turn), sin(turn), cos(turn));
+      vec2 beside = around * position.xz * spot.w;
+      vAt = vec3(spot.x + beside.x, height, spot.y + beside.y);
+      vec2 facing = around * normal.xz;
+      vFacing = vec3(facing.x, normal.y, facing.y);
+      vTint = pow(tint, vec3(1.0 / 2.2));
+      vLamp = spot.z > 0.0 ? 0.0 : lightsOn(timing.y, timing.x) * exp(-position.y / 6.0);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(vAt, 1.0);
+    }
+  `,
+  fragment: /* glsl */ `
+    ${COMMON}
+    varying vec3 vAt;
+    varying vec3 vFacing;
+    varying vec3 vTint;
+    varying float vLamp;
+    void main() {
+      vec3 color = inEvening(vTint, normalize(vFacing));
+      color += vTint * LAMP * (vLamp * 0.9 + torch(vAt) * 0.6);
       float shown = inCity(vAt);
       gl_FragColor = vec4(mix(color, HAZE, air(vAt)) * shown, shown);
     }
@@ -131,7 +245,9 @@ export const STREETS = {
       float kind = floor(vDetail.z + 0.5);
       float halfWidth = kind < 1.5 ? 7.0 : kind < 2.5 ? 11.0 : 17.0;
       float across = vDetail.y * halfWidth;
-      float road = 1.0 - smoothstep(0.35, 1.0, abs(vDetail.y));
+      float soft = max(fwidth(vDetail.y), 0.01);
+      float road = 1.0 - smoothstep(0.66 - soft, 0.66 + soft, abs(vDetail.y));
+      float glow = 1.0 - smoothstep(0.5, 1.0, abs(vDetail.y));
 
       // Lamps stand on alternate sides, each with its pool of light on the road.
       float place = floor(vDetail.x / LAMP_SPACING);
@@ -143,7 +259,14 @@ export const STREETS = {
       float on = lightsOn(vDetail.w, 0.0);
       float light = (exp(-away * away / (halfWidth * 7.0)) * 0.62 + exp(-away * away / 2.6)) * on;
       light *= 1.0 + torch(vAt) * 1.5;
-      vec3 color = vec3(0.035, 0.08, 0.095) * road + LAMP * light * (0.42 + kind * 0.2) * road;
+      vec3 color = LAMP * light * (0.34 + kind * 0.14) * glow;
+
+      // White dashes down the middle of the bigger streets, and a pale curb on every one.
+      float dash = step(0.45, fract(vDetail.x / 9.0)) * step(1.5, kind);
+      vec3 paint = vec3(0.075, 0.115, 0.140)
+        + vec3(0.42, 0.46, 0.45) * dash * (1.0 - smoothstep(0.25, 0.55, abs(across)));
+      float curb = smoothstep(0.60 - soft, 0.62, abs(vDetail.y));
+      paint = mix(paint, vec3(0.34, 0.42, 0.44), curb);
 
       // Traffic on the bigger streets: white lamps come toward you, red ones leave.
       if (kind > 1.5) {
@@ -157,7 +280,9 @@ export const STREETS = {
         vec3 lamps = lane > 0.0 ? vec3(0.62, 0.52, 0.38) : vec3(0.72, 0.16, 0.10);
         color += lamps * body * isThere * on;
       }
-      gl_FragColor = vec4(color * (1.0 - air(vAt)) * inCity(vAt), 0.0);
+      float shown = inCity(vAt);
+      vec3 ground = mix(paint, HAZE, air(vAt)) * road;
+      gl_FragColor = vec4((ground + color * (1.0 - air(vAt))) * shown, road * shown);
     }
   `,
 };
@@ -174,8 +299,21 @@ export const GROUND = {
   fragment: /* glsl */ `
     ${COMMON}
     varying vec3 vAt;
+    /** Hash of the corners, blended across each square. */
+    float patches(vec2 at) {
+      vec2 square = floor(at);
+      vec2 share = smoothstep(0.0, 1.0, fract(at));
+      return mix(
+        mix(hash(square), hash(square + vec2(1.0, 0.0)), share.x),
+        mix(hash(square + vec2(0.0, 1.0)), hash(square + vec2(1.0)), share.x),
+        share.y
+      );
+    }
     void main() {
-      vec3 color = vec3(0.027, 0.094, 0.129) + LAMP * torch(vAt) * 0.10;
+      // Paving, with lawns between the buildings.
+      float lawn = smoothstep(0.46, 0.54, patches(vAt.xz / 46.0));
+      vec3 color = mix(vec3(0.165, 0.225, 0.255), vec3(0.075, 0.215, 0.165), lawn);
+      color += LAMP * torch(vAt) * 0.14;
       float shown = inCity(vAt);
       gl_FragColor = vec4(mix(color, HAZE, air(vAt)) * shown, shown);
     }

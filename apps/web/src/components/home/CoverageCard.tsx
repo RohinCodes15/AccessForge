@@ -44,6 +44,16 @@ export function CoverageCard({
           ))}
         </span>
         <span className="absolute inset-0 bg-linear-to-r from-surface from-60% to-surface/10" />
+        {/* A landmark of the city, standing on its streets (scripts/pictures/cities.ts). */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- already a small WebP */}
+        <img
+          src={`/pictures/city-${slug}.webp`}
+          alt=""
+          width={420}
+          height={420}
+          loading="lazy"
+          className="absolute top-[3%] right-[2%] h-[66%] w-auto max-w-none max-[360px]:h-[42%] transition-transform duration-700 ease-out group-hover:-translate-y-1.5 group-focus-visible:-translate-y-1.5"
+        />
       </span>
       <span className="af-h3">{name}</span>
       {citywide ? (
@@ -68,7 +78,7 @@ export function CoverageCard({
           </span>
         </>
       ) : (
-        <span className="mt-4 mb-auto block max-w-[24ch] text-small text-muted">
+        <span className="mt-4 mb-auto block max-w-[20ch] text-small text-muted">
           No citywide count yet. Its barriers are read from OpenStreetMap.
         </span>
       )}

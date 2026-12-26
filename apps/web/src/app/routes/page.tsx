@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: item.label };
 export default function Page() {
   return (
     <>
-      <PageHeader title={item.label}>
+      <PageHeader title={item.label} view="routes">
         Send someone from A to B. See how far they get today, what stops them, and what the
         recommended repairs would change.
       </PageHeader>

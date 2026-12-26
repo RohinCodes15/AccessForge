@@ -15,6 +15,7 @@ import { NetworkDiagram } from "./NetworkDiagram";
 import { PlacesReconnected } from "./PlacesReconnected";
 import { PERCENT, TD } from "./result-styles";
 import { GainBar, RepairHeader, ScrollTable } from "./ScrollTable";
+import { TwoStreets } from "./TwoStreets";
 
 const CARD = "af-card p-5 sm:p-7";
 
@@ -75,6 +76,7 @@ export function PlanResults({ plan }: { readonly plan: Plan }) {
         ) : null}
       </section>
 
+      <TwoStreets key={`${plan.dataset}-${plan.budget}-${plan.snapshot_id}`} plan={plan} />
       {best.explanations.length ? <WhyTheseRepairs plan={plan} /> : null}
       <div className="grid gap-6 lg:grid-cols-2">
         <NetworkDiagram

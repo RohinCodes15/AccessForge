@@ -5,6 +5,7 @@ import type {
   MapMouseEvent,
   Map as MapLibreMap,
 } from "maplibre-gl";
+import { whenIdle } from "@/lib/webgl";
 import {
   buildingKey,
   nearestWall,
@@ -91,9 +92,16 @@ const TYPE_RANK = new Map<DestinationTypeId, number>(
   DESTINATION_TYPES.map((type, index) => [type.id, index]),
 );
 
-// Last data sent to each map's place source. Re-sending unchanged data would trigger another
-// render, another "idle", and so another refresh, forever.
-const lastData = new WeakMap<MapLibreMap, string>();
+type Memory = {
+  /** The tiles that the places on the map came from. Sending the same places again would trigger
+      another render, another "idle", and so another refresh, forever. */
+  readonly tiles: string;
+  readonly counts: DestinationCounts;
+  /** The building pieces of each of those tiles. Reading them is most of the work. */
+  readonly read: ReadonlyMap<string, TileRead>;
+};
+type TileRead = { readonly featureCount: number; readonly pieces: readonly Footprint[] };
+const memories = new WeakMap<MapLibreMap, Memory>();
 
 export function emptyCounts(): DestinationCounts {
   return Object.fromEntries(DESTINATION_TYPES.map((type) => [type.id, 0])) as DestinationCounts;
@@ -196,6 +204,50 @@ export function withPlace(places: readonly Place[], place: Place): readonly Plac
   );
 }
 
+type Loaded = {
+  /** Changes when a tile comes, goes or gets more in it. */
+  readonly tiles: string;
+  readonly buildings: ReadonlyMap<string, readonly TileFeature[]>;
+  readonly livePois: readonly TileFeature[];
+  readonly added: readonly LandingTile[];
+};
+
+const tileOf = ({ _z, _x, _y }: TileFeature) => `${_z}/${_x}/${_y}`;
+
+function byTile(features: readonly TileFeature[]): ReadonlyMap<string, readonly TileFeature[]> {
+  const tiles = new Map<string, TileFeature[]>();
+  for (const feature of features) {
+    const tile = tiles.get(tileOf(feature));
+    if (tile) tile.push(feature);
+    else tiles.set(tileOf(feature), [feature]);
+  }
+  return tiles;
+}
+
+/** Every loaded building piece and place, on screen or not. */
+function loadedFeatures(map: MapLibreMap, source: string, landing: readonly LandingTile[]): Loaded {
+  const live = map.querySourceFeatures(source, { sourceLayer: BUILDING_SOURCE_LAYER });
+  const livePois = map.querySourceFeatures(source, {
+    sourceLayer: POI_SOURCE_LAYER,
+    filter: ["in", ["get", "class"], ["literal", PLACE_CLASSES]],
+  });
+  const [liveBuildings, places] = [byTile(live), byTile(livePois)];
+  const oneOfEach = [...liveBuildings.values(), ...places.values()].flatMap(([one]) => one ?? []);
+  const added = missingTiles(map, landing, oneOfEach);
+  const buildings = byTile([...live, ...added.flatMap((tile) => tile.buildings)]);
+  const sizes = (tiles: ReadonlyMap<string, readonly unknown[]>) =>
+    [...tiles].map(([tile, { length }]) => `${tile}:${length}`).sort();
+  return {
+    tiles: JSON.stringify([sizes(buildings), sizes(places), added.map(({ x, y }) => [x, y])]),
+    buildings,
+    livePois,
+    added,
+  };
+}
+
+/** Work that can be left between any two steps, so that the page can draw a frame. */
+type Work<Result> = Generator<undefined, Result, undefined>;
+
 type Collected = {
   readonly counts: DestinationCounts;
   readonly buildings: ReadonlyMap<string, Building>;
@@ -204,22 +256,7 @@ type Collected = {
 
 type Dot = { readonly point: readonly [number, number]; readonly places: readonly Place[] };
 
-function collectPlaces(
-  map: MapLibreMap,
-  source: string,
-  landing: readonly LandingTile[],
-): Collected {
-  const liveBuildings = map.querySourceFeatures(source, { sourceLayer: BUILDING_SOURCE_LAYER });
-  const livePois = map.querySourceFeatures(source, {
-    sourceLayer: POI_SOURCE_LAYER,
-    filter: ["in", ["get", "class"], ["literal", PLACE_CLASSES]],
-  });
-  const added = missingTiles(map, landing, [...liveBuildings, ...livePois]);
-  // Every loaded building piece, on screen or not. Rendered-only pieces left a building cut by a
-  // tile or screen edge half coloured until a later refresh. The grid keeps lookups local.
-  const footprints = indexFootprints(
-    footprintsOf([...liveBuildings, ...added.flatMap((tile) => tile.buildings)]),
-  );
+function* collectPlaces({ livePois, added }: Loaded, footprints: FootprintIndex): Work<Collected> {
   const seen = new Set<string>();
   const counts: Record<DestinationTypeId, number> = { ...emptyCounts() };
   const buildings = new Map<string, Building>();
@@ -238,6 +275,7 @@ function collectPlaces(
     ...added.flatMap((tile) => tile.pois).filter(isInAdded),
   ];
   for (const feature of pois) {
+    yield;
     const { geometry } = feature.toJSON();
     const type = placeType(feature.properties);
     if (!type || geometry.type !== "Point") continue;
@@ -392,29 +430,77 @@ function buildingFeatures(key: string, { pieces, places }: Building): Feature[] 
   });
 }
 
+function* readTile(features: readonly TileFeature[]): Work<TileRead> {
+  const pieces: Footprint[] = [];
+  for (const feature of features) {
+    pieces.push(...footprintsOf([feature]));
+    yield;
+  }
+  return { featureCount: features.length, pieces };
+}
+
+function* colourPlaces(map: MapLibreMap, landing: readonly LandingTile[]): Work<DestinationCounts> {
+  const source = buildingSource(map);
+  const places = map.getSource<GeoJSONSource>(PLACES_SOURCE);
+  if (!source || !places) return emptyCounts();
+  const loaded = loadedFeatures(map, source, landing);
+  const before = memories.get(map);
+  if (before?.tiles === loaded.tiles) return before.counts;
+  yield;
+  const read = new Map<string, TileRead>();
+  for (const [tile, features] of loaded.buildings) {
+    const known = before?.read.get(tile);
+    read.set(tile, known?.featureCount === features.length ? known : yield* readTile(features));
+  }
+  // Pieces off the screen count too: without them a building cut by a tile or screen edge stayed
+  // half coloured until a later refresh. The grid keeps lookups local.
+  const index = indexFootprints([...read.values()].flatMap(({ pieces }) => pieces));
+  yield;
+  const { counts, buildings, dots } = yield* collectPlaces(loaded, index);
+  const features = [
+    ...[...buildings].flatMap(([key, building]) => buildingFeatures(key, building)),
+    ...dots.flatMap(dotFeatures),
+  ];
+  yield;
+  places.setData({ type: "FeatureCollection", features: structuredClone(features) });
+  memories.set(map, { tiles: loaded.tiles, counts, read });
+  return counts;
+}
+
 /**
  * Colours the destination buildings in the loaded tiles and returns how many of each type are
- * on the map. Cheap enough to run whenever the map settles. `landing` fills in places that the
- * camera is too far out to have loaded.
+ * on the map. `landing` fills in places that the camera is too far out to have loaded.
  */
 export function refreshDestinations(
   map: MapLibreMap,
   landing: readonly LandingTile[] = [],
 ): DestinationCounts {
-  const source = buildingSource(map);
-  const places = map.getSource<GeoJSONSource>(PLACES_SOURCE);
-  if (!source || !places) return emptyCounts();
-  const { counts, buildings, dots } = collectPlaces(map, source, landing);
-  const features = [
-    ...[...buildings].flatMap(([key, building]) => buildingFeatures(key, building)),
-    ...dots.flatMap(dotFeatures),
-  ];
-  const json = JSON.stringify(features);
-  if (json !== lastData.get(map)) {
-    lastData.set(map, json);
-    places.setData({ type: "FeatureCollection", features: structuredClone(features) });
-  }
-  return counts;
+  const work = colourPlaces(map, landing);
+  let step = work.next();
+  while (!step.done) step = work.next();
+  return step.value;
+}
+
+/** How long the work may go on in one go. A frame has 16 ms for everything. */
+const STEP_MS = 6;
+/** One frame: a busy computer never has time to spare, and the places must not wait for it. */
+const LONGEST_WAIT_MS = 16;
+
+/** The same in small steps while the browser has time to spare. Returns a way to call it off. */
+export function refreshInSteps(
+  map: MapLibreMap,
+  landing: readonly LandingTile[],
+  onCounted: (counts: DestinationCounts) => void,
+): () => void {
+  const work = colourPlaces(map, landing);
+  let callOff = whenIdle(function go() {
+    const until = performance.now() + STEP_MS;
+    let step = work.next();
+    while (!step.done && performance.now() < until) step = work.next();
+    if (step.done) onCounted(step.value);
+    else callOff = whenIdle(go, LONGEST_WAIT_MS);
+  }, LONGEST_WAIT_MS);
+  return () => callOff();
 }
 
 /** Lights up the destination under the pointer and reports what it is. Returns a cleanup. */

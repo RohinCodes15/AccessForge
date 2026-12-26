@@ -1,4 +1,5 @@
 import { Check, type LucideIcon } from "lucide-react";
+import { usePageFlag } from "@/lib/page-flag";
 
 export type ProgressItem = {
   readonly label: string;
@@ -31,9 +32,9 @@ export function readyText(items: readonly ProgressItem[]): string {
  * checks everything. Not a live region either, so typing stays quiet.
  */
 export function ReportProgress({ items }: { readonly items: readonly ProgressItem[] }) {
+  usePageFlag("steps");
   return (
     <div
-      data-step-bar=""
       // The dark behind it hides what scrolls through the gap below the site bar.
       className="sticky top-[4.75rem] z-20 before:absolute before:inset-x-0 before:-top-6 before:bottom-1/3 before:bg-canvas sm:top-[5.25rem]"
     >

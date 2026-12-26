@@ -19,11 +19,14 @@ import {
 } from "three";
 import { modelPoint, type CityModel } from "@/lib/city-model";
 import { buildingMesh, streetMesh, type MeshData } from "./city-mesh";
-import { BARRIERS, BUILDINGS, GROUND, STREETS } from "./city-shaders";
+import { propGeometries } from "./city-props";
+import { BARRIERS, BUILDINGS, GROUND, PROPS, STREETS } from "./city-shaders";
 import { spreadOut } from "./spread-out";
+import { createTrial } from "./trial";
 
-// A demo city's real buildings and streets at blue hour. The buildings rise, the lamps come on, the
-// barriers land, and the camera circles slowly. Loaded on demand by CityBackdrop.
+// A demo city's real buildings and streets at blue hour, as a model in brick and trim. The buildings
+// rise, their windows come on one by one, the barriers land, and the camera circles slowly. Loaded
+// on demand by CityBackdrop.
 
 export type SceneCity = {
   readonly model: CityModel;
@@ -50,35 +53,43 @@ const ORBIT_RAD_PER_S = 0.03;
 const START_ANGLE = 0.5;
 const LEAN_RAD = { x: 0.14, y: 0.05 } as const;
 /** The camera comes down from above the roofs until the towers stand against the sky. */
-const ELEVATION = { start: 0.98, end: 0.27 } as const;
+const ELEVATION = { start: 0.98, end: 0.36 } as const;
 const FIELD_OF_VIEW = 26;
-const DISTANCE_M = 1650;
+const DISTANCE_M = 1150;
+/** A town of houses is looked at from closer by than a downtown of towers. */
+const CLOSEST = { share: 0.62, roofs: 8, towers: 90 } as const;
 /** At the end of the flight down: this much closer, and seen from this much higher. */
 const DIVE = { closer: 0.55, higher: 0.5 } as const;
 const LOOK_AT_M = 60;
 const MAX_BARRIERS = 14;
 const BARRIER_GAP_M = 42;
-const RING_M = 120;
-const BEAM_M = 190;
+const RING_M = 90;
+const BEAM_M = 135;
 const MAX_PIXEL_RATIO = 1.5;
 /** Below this the words stand above the city instead of beside it. */
 const STACKED_WIDTH = 1024;
-/** Slower than this on average and the scene settles into a still picture. */
-const SLOW_FRAME_MS = 45;
-const FRAMES_TO_JUDGE = 40;
 const LONGEST_STEP_MS = 60;
 
 const easeOut = (t: number) => 1 - (1 - t) ** 4;
 const share = (time: number, start: number, length: number) =>
   MathUtils.clamp((time - start) / length, 0, 1);
 
-function toGeometry({ position, normal, detail, index }: MeshData): BufferGeometry {
+function toGeometry({ position, normal, detail, top, index }: MeshData): BufferGeometry {
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(position, 3));
   if (normal) geometry.setAttribute("normal", new BufferAttribute(normal, 3));
   geometry.setAttribute("detail", new BufferAttribute(detail, 4));
+  if (top?.length) geometry.setAttribute("top", new BufferAttribute(top, 1));
   geometry.setIndex(new BufferAttribute(index, 1));
   return geometry;
+}
+
+/** How far back to stand, as a share of `DISTANCE_M`, from how high the higher roofs are. */
+function standBack({ buildings }: CityModel): number {
+  const heights = buildings.map(([height]) => height!).sort((a, b) => a - b);
+  const high = heights[Math.floor(heights.length * 0.9)] ?? 0;
+  const { share, roofs, towers } = CLOSEST;
+  return MathUtils.lerp(share, 1, MathUtils.smoothstep(high, roofs, towers));
 }
 
 function barrierGeometry({ model, barriers }: SceneCity): InstancedBufferGeometry {
@@ -155,7 +166,13 @@ export function createCityScene(
     shaded(GROUND),
   );
   const buildings = new Mesh(new BufferGeometry(), shaded(BUILDINGS));
-  const streets = new Mesh(new BufferGeometry(), shaded(STREETS, glow));
+  // The asphalt covers the ground, and the light of its lamps is added on top.
+  const streets = new Mesh(
+    new BufferGeometry(),
+    shaded(STREETS, { transparent: true, premultipliedAlpha: true, depthWrite: false }),
+  );
+  /** Trees, water towers and vents. */
+  const props = [0, 1, 2].map(() => new Mesh(new InstancedBufferGeometry(), shaded(PROPS)));
   const rings = new Mesh(
     new InstancedBufferGeometry(),
     shaded(BARRIERS, { ...glow, uniforms: { uSize: { value: RING_M }, uIsBeam: { value: 0 } } }),
@@ -168,7 +185,7 @@ export function createCityScene(
       uniforms: { uSize: { value: BEAM_M }, uIsBeam: { value: 1 } },
     }),
   );
-  const parts = [ground, buildings, streets, rings, beams];
+  const parts = [ground, buildings, ...props, streets, rings, beams];
   parts.forEach((part, order) => {
     // Everything stands inside the camera's view, and moves in the shader where three cannot see.
     part.frustumCulled = false;
@@ -177,14 +194,20 @@ export function createCityScene(
   scene.add(...parts);
 
   function build(city: SceneCity): void {
-    [buildings, streets, rings].forEach(({ geometry }) => geometry.dispose());
+    [buildings, ...props, streets, rings].forEach(({ geometry }) => geometry.dispose());
     buildings.geometry = toGeometry(buildingMesh(city.model));
     streets.geometry = toGeometry(streetMesh(city.model));
+    propGeometries(city.model).forEach((geometry, index) => {
+      props[index]!.geometry = geometry;
+    });
     rings.geometry = barrierGeometry(city);
     beams.geometry = rings.geometry;
     uniforms.uRadius.value = city.model.radius;
+    back.to = standBack(city.model);
   }
+  const back = { to: 1, at: 1 };
   build(first);
+  back.at = back.to;
 
   let width = 1;
   let height = 1;
@@ -194,8 +217,7 @@ export function createCityScene(
   let last: number | null = null;
   let frame = 0;
   let isPlaying = false;
-  let slowness = 0;
-  let judged = 0;
+  const trial = createTrial();
   const pointer = { x: 0, y: 0, atX: 0, atY: 0, strength: 0, isThere: false };
   const dive = { to: 0, at: 0 };
   const raycaster = new Raycaster();
@@ -217,19 +239,26 @@ export function createCityScene(
     const angle = START_ANGLE - (1 - arrived) * 0.5 + orbit * ORBIT_RAD_PER_S;
     const turn = angle + pointer.atX * LEAN_RAD.x;
     dive.at += (dive.to - dive.at) * 0.14;
+    back.at += (back.to - back.at) * (isPlaying ? 0.04 : 1);
+    // Seen from closer by, the pins are smaller, so they are the same size in every picture.
+    rings.material.uniforms.uSize!.value = RING_M * back.at;
+    beams.material.uniforms.uSize!.value = BEAM_M * back.at;
     const elevation =
       MathUtils.lerp(ELEVATION.start, ELEVATION.end, arrived) +
       pointer.atY * LEAN_RAD.y +
       dive.at * DIVE.higher;
     // Far enough back that the city still fills a narrow phone without spilling off it.
     const distance =
-      DISTANCE_M * Math.max(1, 0.8 / Math.sqrt(width / height)) * (1 - dive.at * DIVE.closer);
+      DISTANCE_M *
+      back.at *
+      Math.max(1, 0.8 / Math.sqrt(width / height)) *
+      (1 - dive.at * DIVE.closer);
     camera.position.set(
       Math.sin(turn) * Math.cos(elevation) * distance,
       Math.sin(elevation) * distance,
       Math.cos(turn) * Math.cos(elevation) * distance,
     );
-    camera.lookAt(0, LOOK_AT_M, 0);
+    camera.lookAt(0, LOOK_AT_M * back.at, 0);
     camera.updateMatrixWorld();
     uniforms.uEye.value.copy(camera.position);
     if (!isStill) aimTorch();
@@ -255,15 +284,9 @@ export function createCityScene(
     // A long gap (a background tab, a stalled frame) must not jump the city forward.
     step(Math.min(elapsed, LONGEST_STEP_MS) / 1000);
     draw();
-    judged += 1;
-    slowness += elapsed;
-    if (judged === FRAMES_TO_JUDGE) {
-      if (slowness / judged > SLOW_FRAME_MS) {
-        settle();
-        return;
-      }
-      judged = 0;
-      slowness = 0;
+    if (trial.isTooSlow(elapsed)) {
+      settle();
+      return;
     }
     frame = requestAnimationFrame(tick);
   }
@@ -281,11 +304,11 @@ export function createCityScene(
     resize() {
       width = canvas.clientWidth || 1;
       height = canvas.clientHeight || 1;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
-      renderer.setSize(width, height, false);
+      const ratio = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
+      renderer.setDrawingBufferSize(width, height, ratio);
       camera.aspect = width / height;
       // The city stands to the right of the headline, or under the search box.
-      const focus = width < STACKED_WIDTH ? { x: 0.5, y: 0.65 } : { x: 0.66, y: 0.6 };
+      const focus = width < STACKED_WIDTH ? { x: 0.5, y: 0.74 } : { x: 0.72, y: 0.7 };
       camera.setViewOffset(
         width,
         height,
@@ -301,8 +324,7 @@ export function createCityScene(
       if (isStill || willPlay === isPlaying) return;
       isPlaying = willPlay;
       last = null;
-      judged = 0;
-      slowness = 0;
+      trial.reset();
       cancelAnimationFrame(frame);
       if (willPlay) frame = requestAnimationFrame(tick);
     },
@@ -330,6 +352,7 @@ export function createCityScene(
         material.dispose();
       });
       renderer.dispose();
+      renderer.forceContextLoss();
     },
   };
 }

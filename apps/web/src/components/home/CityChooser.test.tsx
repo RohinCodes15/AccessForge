@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import OverviewPage from "@/app/page";
@@ -134,14 +134,14 @@ describe("Choosing a city on the home page", () => {
     expect(box()).toHaveValue("sea");
   });
 
-  it("raises the city of the card someone points at", () => {
+  it("raises the city of the card someone points at", async () => {
     expect(lit()).toEqual(["/city/seattle"]);
 
     fireEvent.pointerEnter(cards().getByRole("link", { name: /Washington, DC/ }), {
       pointerType: "mouse",
     });
 
-    expect(lit()).toEqual(["/city/dc"]);
+    await waitFor(() => expect(lit()).toEqual(["/city/dc"]));
   });
 
   it("raises the only city that matches what is typed", async () => {

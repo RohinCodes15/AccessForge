@@ -5,18 +5,21 @@ import {
   m,
   useInView,
   useMotionValue,
+  useMotionValueEvent,
   useTransform,
   type MotionValue,
 } from "motion/react";
-import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useState, type ReactNode, type RefObject } from "react";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
+import { SceneCanvas } from "@/components/scene/SceneCanvas";
+import { useScene } from "@/components/scene/use-scene";
 import { ConfettiBurst } from "@/components/ui/ConfettiBurst";
 import { PageIcon, PlaceIcon } from "@/components/ui/Icon";
 import { Corner, Rider, Truck } from "./StreetCast";
 import { StreetScenery } from "./StreetScenery";
 import { CLINIC_X, HOME_X, pan, RIDE_ENDS, STREETS, WORLD } from "./street-ride";
 
-const SPEED_PER_S = 170;
+const SPEED_PER_S = 200;
 /** The first stretch is short, so it takes this long to be noticed. */
 const MIN_RIDE_S = 2.4;
 /** Shows the sidewalk, not only the sky above the rider. */
@@ -29,8 +32,17 @@ const SKYLINE_SHARE = 0.22;
 
 type Ride = "rolling" | "blocked" | "arrived";
 
+const buildRide = async (
+  canvas: HTMLCanvasElement,
+  { isStill, onSettled }: { readonly isStill: boolean; readonly onSettled: () => void },
+) => {
+  const { createSideScene } = await import("@/components/scene/side-scene");
+  return createSideScene(canvas, { kind: "ride", isStill, onSettled });
+};
+
 /**
- * One trip along a street, from the side. The rider rolls from home, bumps to a stop at the first
+ * One trip along a street, from the side, in 3D where the browser can draw it. The flat drawing
+ * underneath stands in elsewhere, and always carries the text alternative. The rider rolls from home, bumps to a stop at the first
  * corner without a ramp, and reaches the clinic only when both are repaired.
  */
 export function StreetRide({
@@ -46,24 +58,40 @@ export function StreetRide({
   readonly skyline?: ReactNode;
 }) {
   const summaryId = useId();
-  const viewRef = useRef<HTMLDivElement>(null);
-  const { x, bump, ride } = useRide(viewRef, fixed);
-  const slide = useCamera(viewRef, x);
+  const { boxRef, canvasRef, canvasKey, sceneRef, state, isFlat } = useScene({
+    build: buildRide,
+    onReady: (scene) => {
+      scene.setFixed(fixed);
+      scene.setRide(x.get(), bump.get());
+    },
+  });
+  const { x, bump, ride } = useRide(boxRef, fixed);
+  const place = () => sceneRef.current?.setRide(x.get(), bump.get());
+  useMotionValueEvent(x, "change", place);
+  useMotionValueEvent(bump, "change", place);
+  useEffect(() => sceneRef.current?.setFixed(fixed), [sceneRef, fixed]);
+  const slide = useCamera(boxRef, x);
   const far = useTransform(slide, (value) => value * SKYLINE_SHARE);
   return (
     <figure>
       <div
-        ref={viewRef}
+        ref={boxRef}
         className="relative h-[clamp(13rem,100svh-25rem,21rem)] overflow-hidden rounded-panel border border-line bg-linear-to-b from-abyss via-canvas via-45% to-raised sm:h-[clamp(13rem,100svh-23rem,32rem)]"
       >
-        <m.div aria-hidden="true" style={{ x: far }} className="absolute inset-0">
+        <m.div
+          aria-hidden="true"
+          data-stand-in=""
+          style={{ x: far }}
+          className={`absolute inset-0 transition-opacity duration-700 ${isFlat ? "" : "opacity-0"}`}
+        >
           {skyline}
         </m.div>
         <m.svg
           role="img"
+          data-stand-in=""
           aria-labelledby={summaryId}
           viewBox={`0 0 ${WORLD.width} ${WORLD.height}`}
-          className="absolute inset-y-0 left-0 h-full max-w-none overflow-visible"
+          className={`absolute inset-y-0 left-0 h-full max-w-none overflow-visible transition-opacity duration-700 ${isFlat ? "" : "opacity-0"}`}
           style={{ x: slide }}
         >
           <StreetScenery x={x} />
@@ -78,6 +106,14 @@ export function StreetRide({
           {fixed > 0 ? <Truck key={fixed} corner={STREETS[fixed - 1]!.from} /> : null}
           <Rider x={x} bump={bump} fixed={fixed} />
         </m.svg>
+        <SceneCanvas
+          key={canvasKey}
+          ref={canvasRef}
+          sceneRef={sceneRef}
+          state={state}
+          onLean={(toX, toY) => sceneRef.current?.lean(toX, toY)}
+          className="absolute inset-0 size-full"
+        />
         {ride === "arrived" ? (
           <div className="absolute top-1/2 right-[28%] sm:right-[14%]">
             <ConfettiBurst className="size-[26rem]" />

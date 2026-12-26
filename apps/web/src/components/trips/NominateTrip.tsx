@@ -96,7 +96,7 @@ export function NominateTrip({
           hasStart={start !== ""}
           hasEnd={end !== "" && !isSame}
           purpose={purpose}
-          className="h-80! rounded-t-card sm:h-96!"
+          className="h-96! rounded-t-card"
         />
         <div className="absolute inset-x-0 top-0 p-5 sm:p-8">
           <h2

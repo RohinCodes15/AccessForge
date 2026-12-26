@@ -32,6 +32,9 @@ const figureFont = localFont({
 export const metadata: Metadata = {
   title: { default: "AccessForge AI", template: "%s | AccessForge AI" },
   description: "Decide which pedestrian repairs to fund first, and verify that they worked.",
+  openGraph: { siteName: "AccessForge", type: "website" },
+  // The picture is opengraph-image.jpg, beside this file.
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#061a24", colorScheme: "dark" };
@@ -43,11 +46,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${bodyFont.variable} ${headingFont.variable} ${figureFont.variable} antialiased`}
     >
       <head>
-        {/* Scroll reveals render hidden until JavaScript brings them up; without it, show them. */}
+        {/* Scroll reveals and the drawings that stand in for 3D render hidden until JavaScript brings
+            them up; without it, show them. */}
         <noscript>
           <style>
             {
-              "[data-reveal]{opacity:1!important;transform:none!important}.af-wait *{animation-play-state:running!important}"
+              "[data-reveal],[data-stand-in]{opacity:1!important;transform:none!important}.af-wait *{animation-play-state:running!important}"
             }
           </style>
         </noscript>

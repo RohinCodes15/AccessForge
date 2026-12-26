@@ -12,7 +12,7 @@ export default function Page() {
   const feedbackEmail = configuredFeedbackEmail();
   return (
     <>
-      <PageHeader title={item.label}>
+      <PageHeader title={item.label} view="pilot">
         A preview of what a Fremont pilot would report, not an official dashboard: how many barriers
         people have submitted, how many a reviewer has checked, and what the numbers can and cannot
         tell you.

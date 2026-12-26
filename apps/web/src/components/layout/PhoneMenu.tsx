@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { PageIcon } from "@/components/ui/Icon";
 import { NAV_GROUPS, NAV_ITEMS, REPORT_HREF, isCurrentPath } from "@/lib/navigation";
+import { usePageFlag } from "@/lib/page-flag";
 
 const PHONE_MENU_ID = "phone-menu";
 
@@ -13,6 +14,7 @@ export function PhoneMenu({ pathname }: { readonly pathname: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  usePageFlag("dialog", isOpen);
 
   useEffect(() => {
     const dialog = dialogRef.current;

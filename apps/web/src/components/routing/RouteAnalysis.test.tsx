@@ -37,7 +37,7 @@ it("loads the network's start and end choices and explains the corridor route", 
   await user.click(screen.getByRole("button", { name: "Check route" }));
 
   const summary = await screen.findByRole("heading", { name: /Route summary for Wheelchair user/ });
-  const list = summary.nextElementSibling as HTMLElement;
+  const list = summary.closest("section")!;
   expect(within(list).getByText(/Current network: no modeled route/)).toBeInTheDocument();
   expect(
     within(list).getByText(/Simulation with recommended repairs: modeled route of 50 m/),
@@ -385,6 +385,22 @@ it("says distance is unavailable rather than zero when a route has no distance",
   expect(within(comparison).getByText(/distance unavailable/)).toBeInTheDocument();
 });
 
+it("shows what stops the trip today, and that it opens after the repairs", async () => {
+  const user = userEvent.setup();
+  render(<RouteAnalysis defaultDataset="corridor" />);
+  await screen.findByRole("combobox", { name: "Start" });
+  await checkRoute(user);
+
+  expect(
+    screen.getByText("Step stops this traveler. It is the first of 2 on the way."),
+  ).toBeVisible();
+  await user.click(screen.getByRole("radio", { name: "After repairs" }));
+
+  expect(
+    screen.getByText("This traveler gets through in the model, past 2 repairs."),
+  ).toBeVisible();
+});
+
 it("plays the trip again on request", async () => {
   const user = userEvent.setup();
   const { container } = render(<RouteAnalysis defaultDataset="corridor" />);
@@ -394,7 +410,7 @@ it("plays the trip again on request", async () => {
 
   await user.click(screen.getByRole("button", { name: "Play the trip again" }));
 
-  expect(container.querySelectorAll(".af-travel")).toHaveLength(2);
+  expect(container.querySelectorAll(".af-travel")).toHaveLength(1);
   // A new element starts its animation from the beginning.
   expect(traveler).not.toBeInTheDocument();
 });

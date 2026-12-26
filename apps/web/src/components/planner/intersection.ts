@@ -2,12 +2,17 @@ import { formatDollars, repairsCost } from "@/lib/city-planning";
 import { recommended, type Network, type Plan } from "@/lib/planning-api";
 import { project, type Point3 } from "@/components/home/iso";
 
-// One made-up intersection where a plan's repairs are shown up close. Its main street is split by
+// One made-up intersection where a plan's repairs are shown up close, in pictures that
+// scripts/pictures/intersection.ts takes of the site's own 3D models. Its main street is split by
 // a median, so every crossing has two halves and there is room for a dozen repairs. Pure numbers
 // and words, so they can be checked without a screen.
 
+export const PICTURES = {
+  street: "/pictures/intersection-street.webp",
+  repairs: "/pictures/intersection-repairs.webp",
+} as const;
 /** The part of the drawing that is shown. */
-export const FRAME = { left: -392, top: -88, width: 784, height: 508 } as const;
+export const FRAME = { left: -392, top: -112, width: 784, height: 540 } as const;
 /** The sidewalks are at height 0 and the street lies this much lower. */
 export const CURB = 7;
 export const TILE = { x: 0, y: 0, width: 440, depth: 440 } as const;
@@ -49,6 +54,17 @@ export const ROOMY_COUNT = 4;
 /** The size of a marker's target, as a share of the drawing's width. */
 export const TARGET_SHARE = { roomy: 0.145, crowded: 0.078 } as const;
 
+/** What the sheet of pictures shows at every spot, from top to bottom. */
+export const LOOKS = ["curb", "obstacle", "broken", "ramp", "slab"] as const;
+export type Look = (typeof LOOKS)[number];
+/** What a barrier of this type looks like here, and what replaces it. */
+export function looksOf(type: string): { readonly barrier: Look; readonly repair: Look } {
+  if (type === "missing_curb_ramp") return { barrier: "curb", repair: "ramp" };
+  return { barrier: type === "obstruction" ? "obstacle" : "broken", repair: "slab" };
+}
+/** One picture of that sheet, and how far down in it the curb is. */
+export const CELL = { width: 140, height: 120, foot: 76 } as const;
+
 /** A point given as steps toward the street and along the curb. */
 export const beside =
   ({ x, y, toStreet: [dx, dy] }: Spot) =>
@@ -59,7 +75,7 @@ export const beside =
   ];
 
 /** A repair's marker stands on its curb, this much above it. */
-export const MARKER_HEIGHT = 44;
+export const MARKER_HEIGHT = 56;
 export function markerFoot(spot: Spot): readonly [x: number, y: number] {
   return project(spot.x, spot.y);
 }

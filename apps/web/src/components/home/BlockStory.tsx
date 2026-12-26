@@ -3,7 +3,6 @@
 import { m, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useRef } from "react";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
-import { BlockStoryPlan } from "./BlockStoryPlan";
 import {
   dollars,
   snap,
@@ -13,6 +12,7 @@ import {
   STORY_COST,
   STORY_PEOPLE,
 } from "./block-story";
+import { StreetStage } from "./StreetStage";
 
 const STAGES = [
   {
@@ -40,11 +40,13 @@ const STAGES = [
     text: "Every lit window is someone who can reach the library again. AccessForge looks for the groups of repairs that open the most trips for the money.",
   },
 ] as const;
+/** One scroll plays the whole story, slowly enough to read each part of it: see the glide. */
+const PLAYS_S = STAGES.length * 2.5;
 
 /**
  * The problem, told by scrolling: a street corner stays in view while six short passages go by, and
  * the scroll position plays it forwards or back. The passages carry the whole story as text, so
- * the picture is decorative. Reduced motion shows each stage finished, with nothing in between.
+ * the picture is decorative; it can also be turned and clicked, for the fun of it. Reduced motion shows each stage finished, with nothing in between.
  */
 export function BlockStory() {
   const listRef = useRef<HTMLOListElement>(null);
@@ -55,23 +57,29 @@ export function BlockStory() {
   );
   return (
     <section aria-labelledby="block-story-heading" className="relative bg-canvas">
-      <div className="af-page lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,9fr)] lg:gap-8">
+      <div
+        data-paced={PLAYS_S}
+        className="af-page lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,9fr)] lg:gap-8"
+      >
         <h2
           id="block-story-heading"
           className="af-display pt-16 pb-8 text-title lg:col-start-1 lg:row-start-1 lg:pt-32 lg:pb-0"
         >
           Three small barriers can end a trip
         </h2>
-        <div
-          aria-hidden="true"
-          className="sticky top-0 z-10 -mx-5 bg-canvas pt-20 pb-3 after:absolute after:inset-x-0 after:top-full after:h-10 after:bg-linear-to-b after:from-canvas after:to-transparent sm:-mx-8 lg:after:hidden lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:-mr-8 lg:ml-0 min-[90rem]:-mr-24 lg:flex lg:h-dvh lg:flex-col lg:justify-center lg:pt-16 lg:pb-6"
-        >
+        <div className="sticky top-0 z-10 -mx-5 bg-canvas pt-20 pb-3 after:absolute after:inset-x-0 after:top-full after:h-10 after:bg-linear-to-b after:from-canvas after:to-transparent sm:-mx-8 lg:after:hidden lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:-mr-8 lg:ml-0 min-[90rem]:-mr-24 lg:flex lg:h-dvh lg:flex-col lg:justify-center lg:pt-16 lg:pb-6">
           <div className="h-[34svh] lg:h-[66svh]">
-            <BlockStoryPlan progress={progress} />
+            <StreetStage progress={progress} />
           </div>
-          <Readouts progress={progress} />
+          <div aria-hidden="true">
+            <Readouts progress={progress} />
+          </div>
         </div>
-        <ol ref={listRef} className="lg:col-start-1 lg:row-start-2">
+        <ol
+          ref={listRef}
+          // The street stays in view until the last part has played.
+          className="mb-[25svh] lg:col-start-1 lg:row-start-2"
+        >
           {STAGES.map((stage) => (
             <li
               key={stage.title}

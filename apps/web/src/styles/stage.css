@@ -159,7 +159,7 @@
   }
 }
 @media (width < 80rem) {
-  html:has(.af-details) {
+  html[data-has-sheet] {
     scroll-padding-bottom: 54svh;
   }
 }

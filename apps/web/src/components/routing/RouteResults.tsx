@@ -14,7 +14,7 @@ import {
   type RouteOutcome,
 } from "@/lib/routing-api";
 import { homeName, placeShortName } from "@/lib/trips";
-import { TripLanes } from "./TripLanes";
+import { RouteRide } from "./RouteRide";
 import { tripLane } from "./trip-lane";
 
 const SNAPSHOT_PREFIX_LENGTH = 12;
@@ -53,7 +53,7 @@ function impactsForTrip(analysis: RouteAnalysis): readonly RouteImpact[] | null 
 type ResultsProps = { readonly analysis: RouteAnalysis; readonly network: Network };
 
 export function RouteResults({ analysis, network }: ResultsProps) {
-  const [today, afterRepairs, ...rest] = routeSummary(analysis, (id) => repairName(network, id));
+  const summary = routeSummary(analysis, (id) => repairName(network, id));
   const repaired = new Set(
     network.repairs
       .filter(({ id }) => analysis.recommended_repair_ids.includes(id))
@@ -65,19 +65,19 @@ export function RouteResults({ analysis, network }: ResultsProps) {
         <h2 id="route-summary-heading" className="af-h2">
           Route summary for {profileLabel(analysis.profile_id)}
         </h2>
-        <TripLanes
+        <RouteRide
+          // Another trip is another street.
+          key={`${analysis.origin_id}-${analysis.destination_id}-${analysis.profile_id}-${analysis.budget}-${analysis.snapshot_id}`}
           profileId={analysis.profile_id}
-          lanes={[
-            { lane: tripLane(analysis, analysis.current, NO_BARRIERS), text: today },
-            { lane: tripLane(analysis, analysis.after_repairs, repaired), text: afterRepairs },
-          ]}
+          today={tripLane(analysis, analysis.current, NO_BARRIERS)}
+          after={tripLane(analysis, analysis.after_repairs, repaired)}
         >
-          {rest.map((sentence) => (
+          {summary.map((sentence) => (
             <li key={sentence} className="af-divider border-t pt-4 text-muted">
               {sentence}
             </li>
           ))}
-        </TripLanes>
+        </RouteRide>
       </section>
       <div className="grid gap-6 xl:grid-cols-2">
         <Comparison analysis={analysis} network={network} />

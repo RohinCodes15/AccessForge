@@ -12,7 +12,9 @@ export default function CreditsPage() {
   const [openStreetMap, ...others] = DATA_SOURCES;
   return (
     <>
-      <PageHeader title={item.label}>{item.description}</PageHeader>
+      <PageHeader title={item.label} view="credits">
+        {item.description}
+      </PageHeader>
       <div className="af-page space-y-20 py-14 sm:space-y-28 sm:py-20">
         <div className="grid gap-6 md:grid-cols-2">
           <SourceCard source={openStreetMap} className="md:col-span-2 md:min-h-104 md:pr-[52%]">

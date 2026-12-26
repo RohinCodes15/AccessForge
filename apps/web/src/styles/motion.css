@@ -376,6 +376,79 @@
   animation: af-ring 0.9s var(--ease-out-long) both;
   animation-delay: calc(var(--i, 0) * 110ms + 620ms);
 }
+/* The way on to the next step (components/home/NextStep.tsx) lights up once what was just done has
+   landed. Three pairs of rings run out from it, then it only glows. */
+@utility af-next {
+  --beckon: 0.7s;
+  animation: af-spring-in 0.7s var(--ease-spring) var(--beckon) both;
+}
+@keyframes af-beckon {
+  from {
+    opacity: 0;
+    transform: none;
+  }
+  10% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.16, 1.6);
+  }
+}
+@utility af-beckon {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 3px solid var(--color-lamp-hot);
+    opacity: 0;
+    animation: af-beckon 1.3s var(--ease-out-long) calc(var(--beckon) + 0.25s) 3;
+  }
+  &::after {
+    animation-delay: calc(var(--beckon) + 0.5s);
+  }
+}
+/* The rider comes up the button's road, and sets off along it when the button is pointed at. */
+@keyframes af-roll-up {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes af-roll-on {
+  49.9% {
+    transform: translateX(100%);
+  }
+  50% {
+    transform: translateX(-100%);
+  }
+}
+@utility af-roll-up {
+  --travel: 1.4s;
+  --wait: calc(var(--beckon) + 0.2s);
+  animation: af-roll-up var(--travel) var(--ease-out-long) var(--wait) both;
+  .af-next:hover &,
+  .af-next:focus-visible & {
+    --travel: 0.9s;
+    --wait: 0s;
+    animation: af-roll-on var(--travel) ease-in-out;
+    & .af-wheel {
+      animation-name: af-wheel-on;
+    }
+  }
+}
+/* The same turn under another name, so that it starts anew. */
+@keyframes af-wheel-on {
+  from {
+    transform: rotate(-2turn);
+  }
+}
 /* A camera flash, once. */
 @keyframes af-flash {
   0%,
@@ -613,7 +686,9 @@
   .af-scan,
   .af-skeleton::after,
   .af-fill::after,
-  .af-pulse::after {
+  .af-pulse::after,
+  .af-beckon::before,
+  .af-beckon::after {
     animation: none !important;
     opacity: 0;
   }

@@ -11,7 +11,7 @@ const SHORTEST_S = 0.7;
 const FIRST_WAIT_S = 0.35;
 const BETWEEN_S = 0.5;
 
-const crossing = (lane: Lane) => Math.max(SHORTEST_S, CROSSING_S * lane.reach);
+export const crossing = (lane: Lane) => Math.max(SHORTEST_S, CROSSING_S * lane.reach);
 const seconds = (value: number) => `${value.toFixed(2)}s`;
 
 /**
@@ -65,7 +65,7 @@ export function TripLanes({
   );
 }
 
-function LanePicture({
+export function LanePicture({
   profileId,
   lane,
   wait,

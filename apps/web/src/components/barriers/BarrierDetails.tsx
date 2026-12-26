@@ -15,7 +15,9 @@ import { SeverityMeter } from "@/components/ui/SeverityMeter";
 import { SheetHandle } from "@/components/ui/SheetHandle";
 import { BARRIER_TYPE_LABELS, verificationDisplay, type Barrier } from "@/lib/barriers";
 import { BARRIER_DRAWINGS } from "@/lib/drawings";
+import { usePageFlag } from "@/lib/page-flag";
 import { isWatched, setWatched } from "@/lib/watched-barriers";
+import { StagePicture } from "./StagePicture";
 import { EvidenceProvenanceList } from "./EvidenceProvenanceList";
 import { SourceBadge } from "./SourceBadge";
 
@@ -41,6 +43,7 @@ export function BarrierDetails({
   /** Extra controls for the selected barrier, such as reviewer decisions. */
   readonly children?: ReactNode;
 }) {
+  usePageFlag("sheet", barrier !== null);
   return (
     <section
       aria-labelledby={HEADING_ID}
@@ -168,6 +171,7 @@ function BarrierFacts({ barrier }: { readonly barrier: Barrier }) {
         <Badge label={KIND_LABELS[barrier.dataKind ?? "sample"]} />
       </p>
       <p className="mt-3 text-small text-muted">{state.explanation}</p>
+      <StagePicture barrier={barrier} />
       <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 rounded-card bg-canvas/70 p-4">
         <Fact term="Severity">
           <SeverityMeter severity={barrier.severity} />

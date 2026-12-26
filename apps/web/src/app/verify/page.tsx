@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: item.label };
 export default function Page() {
   return (
     <>
-      <PageHeader title={item.label}>
+      <PageHeader title={item.label} view="verify">
         Inspect submitted reports and their evidence provenance. Pending reports are shown
         initially.
       </PageHeader>

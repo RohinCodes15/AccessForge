@@ -13,11 +13,12 @@ import { PlaceTag } from "./PlaceTag";
 import { SkipFlightButton } from "./SkipFlightButton";
 import { createMarkerElement, styleMarker } from "./barrier-marker";
 import { loadLandingTiles, type LandingTile } from "./landing-tiles";
+import { createMapModels, type MapModels } from "./map-models";
 import { createMarkerArranger } from "./marker-arranger";
 import { showBarrierReach } from "./map-interactions";
 import {
   metersBetween,
-  refreshDestinations,
+  refreshInSteps,
   setHiddenPlaceTypes,
   trackDestinationHover,
   type DestinationHover,
@@ -164,12 +165,25 @@ export function BarrierMap({
     markersRef.current.forEach((marker, id) => styleMarker(marker.getElement(), id === selectedId));
   }, [loaded, barriers, selectedId]);
 
+  // Close up, barriers stand on the map as models. The picker is about one spot, seen from above.
+  const modelsRef = useRef<MapModels | null>(null);
+  useEffect(() => {
+    if (!loaded || isPicker) return;
+    const models = createMapModels(loaded.map, barriers, markersRef.current);
+    modelsRef.current = models;
+    return () => {
+      modelsRef.current = null;
+      models.dispose();
+    };
+  }, [loaded, barriers, isPicker]);
+
   // Markers that would cover each other are grouped or nudged apart. Clusters come apart while the
   // zoom is still running; the finer nudging waits until the view settles.
   useEffect(() => {
     if (!loaded) return;
     const arranger = createMarkerArranger({
       ...loaded,
+      onAlone: (ids) => modelsRef.current?.show(ids),
       markers: markersRef.current,
       locations: new Map(barriers.map((barrier) => [barrier.id, barrier.location])),
       selectedId,
@@ -229,7 +243,11 @@ export function BarrierMap({
   useEffect(() => {
     if (!loaded) return;
     let landing: readonly LandingTile[] = [];
-    const refresh = () => setPlaces(refreshDestinations(loaded.map, landing));
+    let callOff = () => {};
+    const refresh = () => {
+      callOff();
+      callOff = refreshInSteps(loaded.map, landing, setPlaces);
+    };
     loaded.map.on("idle", refresh);
     const stopLoading = isFlyover
       ? loadLandingTiles(loaded.map, { lng: centerLng, lat: centerLat }, (tiles) => {
@@ -239,6 +257,7 @@ export function BarrierMap({
       : undefined;
     return () => {
       loaded.map.off("idle", refresh);
+      callOff();
       stopLoading?.();
     };
   }, [loaded, isFlyover, centerLng, centerLat, setPlaces]);

@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import type { CityScene, SceneCity } from "@/components/scene/city-scene";
+import { isInView } from "@/components/scene/use-scene";
 import { cityModelUrl, type CityModel } from "@/lib/city-model";
 import type { CityOption } from "@/lib/city-search";
+import { canDrawWebGl, whenIdle } from "@/lib/webgl";
 
 type Shown = Pick<CityOption, "slug" | "points">;
 
@@ -23,6 +25,11 @@ export function CityBackdrop({ city }: { readonly city: Shown }) {
   const [state, setState] = useState<"loading" | "moving" | "still">("loading");
   const [isPaused, setIsPaused] = useState(false);
   const [isSeen, setIsSeen] = useState(true);
+  const [visit, setVisit] = useState(0);
+
+  // Next keeps a page that was left, hidden, and a canvas whose scene was put away cannot draw
+  // again. So every return to the page gets a new canvas.
+  useEffect(() => () => setVisit((count) => count + 1), []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -43,9 +50,7 @@ export function CityBackdrop({ city }: { readonly city: Shown }) {
           if (shownRef.current !== opening) raise(sceneRef, shownRef);
           const sizes = new ResizeObserver(() => scene.resize());
           sizes.observe(canvas);
-          const views = new IntersectionObserver(([entry]) =>
-            setIsSeen(entry?.isIntersecting ?? true),
-          );
+          const views = new IntersectionObserver((entries) => setIsSeen(isInView(entries)));
           views.observe(canvas);
           observers.push(sizes, views);
           setState(isStill ? "still" : "moving");
@@ -59,8 +64,9 @@ export function CityBackdrop({ city }: { readonly city: Shown }) {
       observers.forEach((observer) => observer.disconnect());
       sceneRef.current?.dispose();
       sceneRef.current = null;
+      setState("loading");
     };
-  }, [isStill]);
+  }, [isStill, visit]);
 
   useEffect(() => {
     if (shownRef.current.slug === city.slug) return;
@@ -101,6 +107,7 @@ export function CityBackdrop({ city }: { readonly city: Shown }) {
   return (
     <>
       <canvas
+        key={`${isStill}-${visit}`}
         ref={canvasRef}
         aria-hidden="true"
         data-scene={state}
@@ -154,22 +161,4 @@ async function sceneCity({ slug, points }: Shown): Promise<SceneCity> {
     models.delete(slug);
     throw error;
   }
-}
-
-function canDrawWebGl(): boolean {
-  try {
-    return Boolean(document.createElement("canvas").getContext("webgl2"));
-  } catch {
-    return false;
-  }
-}
-
-/** Runs once the browser has nothing more urgent to do. Safari has no requestIdleCallback. */
-function whenIdle(run: () => void): () => void {
-  if (typeof window.requestIdleCallback === "function") {
-    const id = window.requestIdleCallback(run, { timeout: 1500 });
-    return () => window.cancelIdleCallback(id);
-  }
-  const id = window.setTimeout(run, 200);
-  return () => window.clearTimeout(id);
 }

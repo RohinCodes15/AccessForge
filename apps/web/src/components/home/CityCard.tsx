@@ -7,6 +7,7 @@ import { useRef, useState, ViewTransition } from "react";
 import { Odometer } from "@/components/ui/Odometer";
 import type { CityOption } from "@/lib/city-search";
 import { useMediaQuery } from "@/lib/use-media-query";
+import { whenStill } from "@/lib/webgl";
 import { cityTitleTransition, FLY_TRANSITION } from "./fly-transition";
 
 // The map library is only fetched the first time someone points at a card.
@@ -39,6 +40,7 @@ export function CityCard({
   const isSmall = useMediaQuery(SMALL_CARD_QUERY);
   const [hasOpenedMap, setHasOpenedMap] = useState(false);
   const [isPointedAt, setIsPointedAt] = useState(false);
+  const cancelShow = useRef(() => {});
   const show = () => {
     setHasOpenedMap(true);
     setIsPointedAt(true);
@@ -66,9 +68,13 @@ export function CityCard({
         transitionTypes={[FLY_TRANSITION]}
         // A touch opens the city at once, so only a mouse or the keyboard asks for the map.
         onPointerEnter={(event) => {
-          if (event.pointerType === "mouse") show();
+          // The card may only be passing under a resting mouse as the page scrolls.
+          if (event.pointerType === "mouse") cancelShow.current = whenStill(show);
         }}
-        onPointerLeave={() => setIsPointedAt(false)}
+        onPointerLeave={() => {
+          cancelShow.current();
+          setIsPointedAt(false);
+        }}
         onFocus={show}
         onBlur={() => setIsPointedAt(false)}
         className="relative isolate flex h-full min-h-20 flex-col justify-center rounded-[inherit] px-5 py-3.5 -outline-offset-4 sm:min-h-32 sm:justify-end lg:min-h-36 lg:px-6 lg:py-5"

@@ -29,6 +29,7 @@ import { Receipt, type SentReport } from "./Receipt";
 import { FieldError } from "./ReportField";
 import { ReportLocation } from "./ReportLocation";
 import { nextStep, ReportProgress, type ProgressItem } from "./ReportProgress";
+import { SeverityPicture } from "./SeverityPicture";
 import { SeverityScale } from "./SeverityScale";
 import { StepStatus } from "./StepStatus";
 import { TypeChoice } from "./TypeChoice";
@@ -405,7 +406,10 @@ function SingleReport({
             onChange={(type) => edit("type", type)}
             onPoint={setPointedType}
           />
-          <SeverityScale value={severity} error={errors.severity} onChange={chooseSeverity} />
+          <div>
+            <SeverityScale value={severity} error={errors.severity} onChange={chooseSeverity} />
+            <SeverityPicture type={draft.type} severity={severity} />
+          </div>
           <Description
             value={draft.description}
             error={errors.description}

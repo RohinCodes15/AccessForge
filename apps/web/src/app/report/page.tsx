@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: item.label };
 export default function Page() {
   return (
     <>
-      <PageHeader title={item.label}>
+      <PageHeader title={item.label} view="report">
         Show what is in the way and pin it on the map. Your report stays pending until a reviewer
         checks it. Everything except the photo is required.
       </PageHeader>

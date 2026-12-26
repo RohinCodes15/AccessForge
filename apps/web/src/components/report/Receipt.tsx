@@ -57,7 +57,7 @@ export function Receipt({
   );
 }
 
-/** A rubber stamp with a pin in it. */
+/** A seal with a pin on it, rendered by scripts/render-pictures.mjs, comes down hard. */
 function Stamp() {
   return (
     <svg aria-hidden="true" viewBox="0 0 120 120" className="size-28 overflow-visible">
@@ -70,24 +70,7 @@ function Stamp() {
       />
       <g className="af-stamp origin-center [transform-box:fill-box]">
         <g transform="rotate(-9 60 60)">
-          <circle cx={60} cy={60} r={52} className="fill-lamp-soft stroke-lamp" strokeWidth={6} />
-          <circle
-            cx={60}
-            cy={60}
-            r={41}
-            className="fill-none stroke-lamp"
-            strokeWidth={2.5}
-            strokeDasharray="5 6"
-            strokeLinecap="round"
-          />
-          <path d="M60 88S39 69 39 53a21 21 0 0 1 42 0c0 16-21 35-21 35z" className="fill-lamp" />
-          <path
-            d="M51 53l6.5 6.5L70 47"
-            className="fill-none stroke-on-lamp"
-            strokeWidth={6}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+          <image href="/pictures/report-seal.webp" width={120} height={120} />
         </g>
       </g>
     </svg>

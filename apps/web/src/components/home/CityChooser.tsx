@@ -51,6 +51,11 @@ export function CityChooser({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-abyss from-[22rem] to-transparent to-[29rem] sm:from-[24rem] sm:to-[31rem] lg:bg-linear-to-r lg:from-22% lg:to-62%"
       />
+      {/* Beside the city the sky is darker behind the headline, where towers and pins pass by. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 hidden bg-radial-[62%_13rem_at_30%_14rem] from-abyss/80 from-50% to-transparent lg:block"
+      />
       {/* The city runs into the dark street of the story below it. */}
       <div
         aria-hidden="true"

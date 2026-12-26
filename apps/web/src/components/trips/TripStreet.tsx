@@ -1,4 +1,9 @@
-import type { CSSProperties } from "react";
+"use client";
+
+import { useEffect, type CSSProperties } from "react";
+import { SceneCanvas } from "@/components/scene/SceneCanvas";
+import type { SideScene } from "@/components/scene/side-scene";
+import { useScene } from "@/components/scene/use-scene";
 import { Icon } from "@/components/ui/Icon";
 import { Traveler } from "@/components/ui/Traveler";
 import { PURPOSES, type Purpose } from "@/lib/trips-api";
@@ -14,6 +19,19 @@ const START_WINDOWS = "M22 34h16v16H22zM52 34h16v16H52zM22 62h16v16H22zM52 62h16
 const END_WINDOWS =
   "M16 78h14v16H16zM40 78h14v16H40zM98 78h14v16H98zM122 78h14v16h-14zM16 108h14v16H16zM40 108h14v16H40zM98 108h14v16H98zM122 108h14v16h-14z";
 
+const buildTrip = async (
+  canvas: HTMLCanvasElement,
+  {
+    box,
+    isStill,
+    onSettled,
+  }: { readonly box: HTMLElement; readonly isStill: boolean; readonly onSettled: () => void },
+): Promise<SideScene> => {
+  const { createSideScene } = await import("@/components/scene/side-scene");
+  const badge = box.querySelector<HTMLElement>("[data-badge]");
+  return createSideScene(canvas, { kind: "trip", isStill, onSettled, badge });
+};
+
 type TripStreetProps = {
   readonly hasStart: boolean;
   readonly hasEnd: boolean;
@@ -23,58 +41,99 @@ type TripStreetProps = {
 
 /**
  * The street between the two ends of a trip. Every choice lights more of it and brings the
- * traveler closer; with all of them made, they arrive. Decorative: the form says the same.
+ * traveler closer; with all of them made, they arrive. Drawn in 3D where the browser can, and
+ * as a flat street elsewhere. Decorative: the form says the same.
  */
 export function TripStreet({ hasStart, hasEnd, purpose, className = "" }: TripStreetProps) {
   const choices = Number(hasStart) + Number(hasEnd) + Number(Boolean(purpose));
   const lit = Math.floor((choices / CHOICES) * LAMP_COUNT);
   const reach = (choices - 1) / (CHOICES - 1);
+  const show = (scene: SideScene | null) =>
+    scene?.setTrip(hasStart ? Math.max(0, reach) : null, {
+      start: hasStart,
+      end: hasEnd,
+      lamps: lit,
+    });
+  const { boxRef, canvasRef, canvasKey, sceneRef, state, isFlat } = useScene({
+    build: buildTrip,
+    onReady: show,
+  });
+  const isReady = state !== "drawing";
+  useEffect(() => show(sceneRef.current));
   return (
     <div
+      ref={boxRef}
       aria-hidden="true"
-      className={`af-dusk relative isolate h-56 overflow-hidden sm:h-64 ${className}`}
+      className={`${isFlat ? "af-dusk" : "af-dusk-street"} relative isolate h-56 overflow-hidden sm:h-64 ${className}`}
     >
-      <svg
-        viewBox="0 0 100 20"
-        preserveAspectRatio="none"
-        className="absolute inset-x-0 bottom-10 -z-10 h-20 w-full fill-canvas/55"
-      >
-        <path d={FAR_ROOFS} />
-      </svg>
-      {/* The sidewalk and the road in front of it. */}
-      <div className="absolute inset-x-0 bottom-0 h-10 border-t-4 border-control bg-abyss" />
-      <div className="absolute inset-x-0 bottom-3.5 h-1 bg-[repeating-linear-gradient(90deg,var(--color-line)_0_34px,transparent_34px_62px)]" />
-
-      <div className="absolute inset-x-4 bottom-10 flex items-end sm:inset-x-10">
-        <StartBuilding isLit={hasStart} />
-        <div className="flex min-w-0 flex-1 items-end justify-around">
-          {Array.from({ length: LAMP_COUNT }, (_, index) => (
-            <Lamp key={index} index={index} isLit={index < lit} />
-          ))}
-        </div>
-        <EndBuilding isLit={hasEnd} purpose={purpose} />
-      </div>
-
-      {hasStart ? (
-        <div
-          className="af-travel absolute right-34 bottom-10 left-20 h-18 sm:h-20 transition-transform duration-[1500ms] ease-in-out sm:left-40 sm:right-52"
-          style={
-            {
-              "--travel": "1.7s",
-              transform: `translateX(${(reach - 1) * HUNDRED}%)`,
-              // Only until it has played, so the next choice can move them on from here.
-              animationFillMode: "backwards",
-            } as CSSProperties
-          }
+      {/* As low as the street itself, so that words over the picture stay over the sky. */}
+      <div className="absolute inset-x-0 bottom-0 h-56 sm:h-64">
+        <SceneCanvas
+          key={canvasKey}
+          ref={canvasRef}
+          sceneRef={sceneRef}
+          state={state}
+          onLean={(x, y) => sceneRef.current?.lean(x, y)}
+          className="absolute inset-0 size-full mask-t-from-72%"
+        />
+        <span
+          data-badge=""
+          className={`pointer-events-none absolute top-0 left-0 grid size-9 place-items-center rounded-full sm:size-11 ${isReady ? "" : "invisible"} ${purpose ? "" : "border-2 border-dashed border-control"}`}
         >
-          <Traveler
-            key={choices}
-            profileId="wheelchair"
-            className="absolute right-0 bottom-0 h-full w-auto translate-x-1/2"
-          />
+          {purpose ? <PurposeBadge key={purpose} purpose={purpose} /> : null}
+        </span>
+      </div>
+      <div data-stand-in="" className={isFlat ? "contents" : "hidden"}>
+        <svg
+          viewBox="0 0 100 20"
+          preserveAspectRatio="none"
+          className="absolute inset-x-0 bottom-10 -z-10 h-20 w-full fill-canvas/55"
+        >
+          <path d={FAR_ROOFS} />
+        </svg>
+        {/* The sidewalk and the road in front of it. */}
+        <div className="absolute inset-x-0 bottom-0 h-10 border-t-4 border-control bg-abyss" />
+        <div className="absolute inset-x-0 bottom-3.5 h-1 bg-[repeating-linear-gradient(90deg,var(--color-line)_0_34px,transparent_34px_62px)]" />
+
+        <div className="absolute inset-x-4 bottom-10 flex items-end sm:inset-x-10">
+          <StartBuilding isLit={hasStart} />
+          <div className="flex min-w-0 flex-1 items-end justify-around">
+            {Array.from({ length: LAMP_COUNT }, (_, index) => (
+              <Lamp key={index} index={index} isLit={index < lit} />
+            ))}
+          </div>
+          <EndBuilding isLit={hasEnd} purpose={purpose} />
         </div>
-      ) : null}
+
+        {hasStart ? (
+          <div
+            className="af-travel absolute right-34 bottom-10 left-20 h-18 sm:h-20 transition-transform duration-[1500ms] ease-in-out sm:left-40 sm:right-52"
+            style={
+              {
+                "--travel": "1.7s",
+                transform: `translateX(${(reach - 1) * HUNDRED}%)`,
+                // Only until it has played, so the next choice can move them on from here.
+                animationFillMode: "backwards",
+              } as CSSProperties
+            }
+          >
+            <Traveler
+              key={choices}
+              profileId="wheelchair"
+              className="absolute right-0 bottom-0 h-full w-auto translate-x-1/2"
+            />
+          </div>
+        ) : null}
+      </div>
     </div>
+  );
+}
+
+function PurposeBadge({ purpose }: { readonly purpose: Purpose }) {
+  return (
+    <span className="af-spring-in grid size-full place-items-center rounded-full bg-ink text-abyss shadow-[0_0_34px_rgb(241_246_243/0.35)]">
+      <Icon drawing={PURPOSES[purpose].drawing} className="size-3/5" />
+    </span>
   );
 }
 
@@ -143,14 +202,7 @@ function EndBuilding({
       <span
         className={`absolute top-[13%] left-1/2 grid size-10 -translate-x-1/2 place-items-center rounded-full sm:size-12 ${purpose ? "" : "border-2 border-dashed border-control"}`}
       >
-        {purpose ? (
-          <span
-            key={purpose}
-            className="af-spring-in grid size-full place-items-center rounded-full bg-ink text-abyss shadow-[0_0_34px_rgb(241_246_243/0.35)]"
-          >
-            <Icon drawing={PURPOSES[purpose].drawing} className="size-3/5" />
-          </span>
-        ) : null}
+        {purpose ? <PurposeBadge key={purpose} purpose={purpose} /> : null}
       </span>
     </div>
   );

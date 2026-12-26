@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { usePageFlag } from "@/lib/page-flag";
 
 /**
  * A modal that springs in. It is a native <dialog>: focus stays inside, Escape closes it, and
@@ -25,6 +26,7 @@ export function Dialog({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  usePageFlag("dialog", isOpen);
 
   useEffect(() => {
     const dialog = ref.current;

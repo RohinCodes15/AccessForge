@@ -143,6 +143,10 @@ export function MarkerKey() {
           one.
         </p>
         <p className="mt-2">
+          Close up, a barrier stands on the map as a small model of its kind. It is drawn far larger
+          than life, and it is not a picture of the place.
+        </p>
+        <p className="mt-2">
           Tab reaches each marker; Enter selects it. With the map focused, arrow keys pan and + or −
           zoom.
         </p>

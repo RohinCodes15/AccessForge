@@ -1,4 +1,5 @@
 import type { KeyboardEvent, ReactNode, Ref } from "react";
+import { usePageFlag } from "@/lib/page-flag";
 
 /** From here the panel sits on the map as glass; below it the map comes first and the panel under it. */
 export const STAGE_QUERY = "(min-width: 64rem)";
@@ -10,7 +11,7 @@ export const STAGE_INSET = {
 } as const;
 
 /**
- * A page that is a map: the whole window, with its panel docked on it. `data-map-stage` keeps the
+ * A page that is a map: the whole window, with its panel docked on it. The page flag keeps the
  * site bar on glass, because a map has no clear sky for it to sit on.
  */
 export function MapStage({
@@ -35,8 +36,9 @@ export function MapStage({
   /** The panel: everything the map shows, as text. */
   readonly children: ReactNode;
 }) {
+  usePageFlag("map");
   return (
-    <div data-map-stage="" onKeyDown={onKeyDown} className="af-stage">
+    <div onKeyDown={onKeyDown} className="af-stage">
       <div aria-hidden="true" className="af-stage-glass af-glass" />
       <div className="af-stage-header">{header}</div>
       <section ref={mapRef} aria-labelledby={mapLabelId} className="af-stage-map">

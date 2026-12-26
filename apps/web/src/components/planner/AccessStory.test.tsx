@@ -1,66 +1,52 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axeViolations } from "@/test/axe";
-
-// vi.mock factories are hoisted above the imports, so their shared pieces are hoisted too.
-const { goTo, dispose, startParticleScene, picture, blank } = vi.hoisted(() => {
-  const goTo = vi.fn<(index: number) => Promise<void>>(() => Promise.resolve());
-  const dispose = vi.fn();
-  // A plain flag, not a vi.fn: vitest reports errors thrown by mocks even when code catches them.
-  const picture = { shouldFail: false };
-  const blank = () => {
-    if (picture.shouldFail) throw new Error("No canvas");
-    return document.createElement("canvas");
-  };
-  return {
-    goTo,
-    dispose,
-    startParticleScene: vi.fn(() => Promise.resolve({ goTo, dispose })),
-    picture,
-    blank,
-  };
-});
-vi.mock("./particle-scene", () => ({ startParticleScene }));
-vi.mock("./story-pictures", () => ({
-  drawTripScene: blank,
-  drawBlockedScene: blank,
-  drawRepairScene: blank,
-  drawOpenScene: blank,
-}));
-
 import { AccessStory } from "./AccessStory";
 
+// What the story tells its 3D scene, and what stands in for it. The scene itself needs a graphics
+// chip: e2e/street-stage.spec.ts draws it.
+
+const fake = vi.hoisted(() => ({
+  scene: {
+    resize: vi.fn(),
+    setSeen: vi.fn(),
+    setStory: vi.fn(),
+    lean: vi.fn(),
+    point: vi.fn(() => false),
+    leave: vi.fn(),
+    poke: vi.fn(),
+    dispose: vi.fn(),
+  },
+  create: vi.fn(),
+}));
+vi.mock("@/components/scene/side-scene", () => ({ createSideScene: fake.create }));
+
+/** Says at once that everything it watches is in view. */
+class InView {
+  constructor(private readonly report: IntersectionObserverCallback) {}
+  observe(target: Element) {
+    this.report([{ isIntersecting: true, target } as IntersectionObserverEntry], this as never);
+  }
+  unobserve() {}
+  disconnect() {}
+}
+const allowWebGl = (isAllowed: boolean) =>
+  vi
+    .spyOn(HTMLCanvasElement.prototype, "getContext")
+    .mockReturnValue((isAllowed ? {} : null) as never);
+const stateOf = (container: HTMLElement) => container.querySelector("canvas")!.dataset.street;
+const pictureOf = (container: HTMLElement) =>
+  container.querySelector("figure image")!.getAttribute("href");
 const currentPart = () =>
   screen.getAllByRole("listitem").find((item) => item.getAttribute("aria-current") === "step");
 
-/** Reports every observed element as in view at once. */
-class InView implements Partial<IntersectionObserver> {
-  constructor(private readonly callback: IntersectionObserverCallback) {}
-  observe = (target: Element) =>
-    this.callback(
-      [{ isIntersecting: true, target } as IntersectionObserverEntry],
-      this as unknown as IntersectionObserver,
-    );
-  unobserve = () => {};
-  disconnect = () => {};
-}
-
-async function renderReadyStory() {
-  const view = render(<AccessStory />);
-  await waitFor(() => expect(startParticleScene).toHaveBeenCalled());
-  await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
-  return view;
-}
-
 describe("AccessStory", () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     vi.stubGlobal("IntersectionObserver", InView);
-    goTo.mockReset();
-    goTo.mockImplementation(() => Promise.resolve());
-    dispose.mockClear();
-    startParticleScene.mockClear();
-    picture.shouldFail = false;
+    fake.create.mockResolvedValue(fake.scene);
+    allowWebGl(true);
   });
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -68,59 +54,58 @@ describe("AccessStory", () => {
   });
 
   it("plays the next part each time its button is pressed, then starts over", async () => {
-    // Arrange
     const user = userEvent.setup();
-    const { container, unmount } = await renderReadyStory();
+    const { container } = render(<AccessStory />);
+    await waitFor(() => expect(stateOf(container)).toBe("moving"));
+    expect(fake.create.mock.calls[0]![1]).toMatchObject({ kind: "story" });
+    expect(fake.scene.setStory).toHaveBeenLastCalledWith(0);
     expect(await axeViolations(container)).toEqual([]);
 
-    // Act and assert, part by part
-    await user.click(screen.getByRole("button", { name: "Start the trip" }));
-    expect(goTo).toHaveBeenLastCalledWith(1);
-    expect(currentPart()).toHaveTextContent(/curb stops it/i);
-    await user.click(screen.getByRole("button", { name: "Find the best repair" }));
-    expect(goTo).toHaveBeenLastCalledWith(2);
-    await user.click(screen.getByRole("button", { name: "Build the ramp" }));
-    expect(goTo).toHaveBeenLastCalledWith(3);
-    await user.click(screen.getByRole("button", { name: "Play it again" }));
-    expect(goTo).toHaveBeenLastCalledWith(0);
-    expect(currentPart()).toHaveTextContent(/a short trip/i);
-
-    unmount();
-    expect(dispose).toHaveBeenCalled();
+    const presses = ["Start the trip", "Find the best repair", "Build the ramp", "Play it again"];
+    const titles = [/curb stops it/i, /ranked first/i, /way is open/i, /a short trip/i];
+    for (const [index, name] of presses.entries()) {
+      await user.click(screen.getByRole("button", { name }));
+      expect(fake.scene.setStory).toHaveBeenLastCalledWith((index + 1) % presses.length);
+      expect(currentPart()).toHaveTextContent(titles[index]!);
+    }
   });
 
-  it("finishes the part that is playing, then jumps to the last one asked for", async () => {
-    // Arrange: the first morph stays in progress until the test finishes it.
-    let finishMorph: () => void = () => {};
-    goTo.mockImplementationOnce(() => new Promise<void>((resolve) => (finishMorph = resolve)));
+  it("jumps straight to any part, without playing those between", async () => {
     const user = userEvent.setup();
-    await renderReadyStory();
+    const { container } = render(<AccessStory />);
+    await waitFor(() => expect(stateOf(container)).toBe("moving"));
+    fake.scene.setStory.mockClear();
 
-    // Act: two more choices arrive while the first part is still playing.
-    await user.click(screen.getByRole("button", { name: "The curb stops it" }));
-    await user.click(screen.getByRole("button", { name: "One repair, ranked first" }));
     await user.click(screen.getByRole("button", { name: "The way is open" }));
+    await user.click(screen.getByRole("button", { name: "The curb stops it" }));
 
-    // Assert: the text follows at once, the picture waits its turn and skips the middle.
-    expect(currentPart()).toHaveTextContent(/way is open/i);
-    expect(goTo.mock.calls).toEqual([[1]]);
-    await act(async () => finishMorph());
-    expect(goTo.mock.calls).toEqual([[1], [3]]);
+    expect(fake.scene.setStory.mock.calls).toEqual([[3], [1]]);
   });
 
-  it("tells the story in text, rather than breaking, when the 3D scene cannot start", async () => {
-    // Arrange
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    picture.shouldFail = true;
-
-    // Act
+  it("starts the scene at the part chosen while it was loading", async () => {
+    let finish: (scene: unknown) => void = () => {};
+    fake.create.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    const user = userEvent.setup();
     render(<AccessStory />);
+    await waitFor(() => expect(fake.create).toHaveBeenCalled());
 
-    // Assert
-    await waitFor(() =>
-      expect(screen.getByRole("status")).toHaveTextContent(/cannot show the animated story/i),
-    );
-    expect(screen.getByText(/appointment at Washington Hospital/i)).toBeInTheDocument();
-    expect(screen.getByText(/ranks this ramp first/i)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "One repair, ranked first" }));
+    finish(fake.scene);
+
+    await waitFor(() => expect(fake.scene.setStory.mock.calls).toEqual([[2]]));
+  });
+
+  it("tells the story in pictures and text where 3D is not available", async () => {
+    allowWebGl(false);
+    const user = userEvent.setup();
+    const { container } = render(<AccessStory />);
+    expect(pictureOf(container)).toBe("/pictures/story-1.webp");
+
+    await user.click(screen.getByRole("button", { name: "Start the trip" }));
+
+    expect(pictureOf(container)).toBe("/pictures/story-2.webp");
+    expect(stateOf(container)).toBe("drawing");
+    expect(currentPart()).toHaveTextContent(/the curb has no ramp/i);
+    expect(fake.create).not.toHaveBeenCalled();
   });
 });

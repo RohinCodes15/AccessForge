@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { CITIES, type City } from "@/lib/cities";
@@ -44,6 +45,11 @@ describe("CityCoverage", () => {
     expect(card).toHaveTextContent(/1,050 barrier labels citywide/);
     expect(card).toHaveTextContent(/12% of streets mapped/);
     expect(card).toHaveTextContent(/601 on the AccessForge map/);
+  });
+
+  it("has a landmark for every city", () => {
+    for (const { slug } of CITIES)
+      expect(existsSync(`public/pictures/city-${slug}.webp`), slug).toBe(true);
   });
 
   it("shows no percent and no total where nobody has counted", () => {

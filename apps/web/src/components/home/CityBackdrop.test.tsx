@@ -1,5 +1,6 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Activity, StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CityBackdrop } from "./CityBackdrop";
 
@@ -19,6 +20,12 @@ const fake = vi.hoisted(() => ({
 vi.mock("@/components/motion/use-prefers-reduced-motion", () => ({
   usePrefersReducedMotion: () => fake.isReduced,
 }));
+// The page asks the browser once and keeps the answer, so each test gives its own.
+const canDrawWebGl = vi.hoisted(() => vi.fn(() => true));
+vi.mock("@/lib/webgl", async (original) => ({
+  ...(await original<typeof import("@/lib/webgl")>()),
+  canDrawWebGl,
+}));
 vi.mock("@/components/scene/city-scene", () => ({ createCityScene: fake.create }));
 
 const SEATTLE = { slug: "seattle", points: [[-122.33, 47.6]] } as const;
@@ -28,10 +35,7 @@ const modelOf = (url: string) => ({ slug: url.replace(/^.*\/(\w+)\.json$/, "$1")
 
 const state = (container: HTMLElement) =>
   container.querySelector("canvas")!.getAttribute("data-scene");
-const allowWebGl = (isAllowed: boolean) =>
-  vi
-    .spyOn(HTMLCanvasElement.prototype, "getContext")
-    .mockReturnValue((isAllowed ? {} : null) as never);
+const allowWebGl = (isAllowed: boolean) => canDrawWebGl.mockReturnValue(isAllowed);
 
 beforeEach(() => {
   fake.isReduced = false;
@@ -62,6 +66,38 @@ describe("CityBackdrop", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Play city animation" }));
     expect(fake.scene.setPlaying).toHaveBeenLastCalledWith(true);
+  });
+
+  it("draws on a new canvas when a page that was put aside is shown again", async () => {
+    allowWebGl(true);
+    const aside = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <CityBackdrop city={SEATTLE} />
+      </Activity>
+    );
+    const { container, rerender } = render(aside("visible"));
+    await waitFor(() => expect(state(container)).toBe("moving"));
+    const first = container.querySelector("canvas");
+
+    rerender(aside("hidden"));
+    expect(fake.scene.dispose).toHaveBeenCalledTimes(1);
+    rerender(aside("visible"));
+    expect(state(container)).toBe("loading");
+    await waitFor(() => expect(state(container)).toBe("moving"));
+
+    // The first canvas lost its context for good when its scene was put away.
+    expect(container.querySelector("canvas")).not.toBe(first);
+    expect(fake.create.mock.lastCall![0]).toBe(container.querySelector("canvas"));
+  });
+
+  it("draws on the canvas in the page when React mounts everything twice", async () => {
+    allowWebGl(true);
+
+    // The development server does this. A scene on the thrown-away canvas is never seen.
+    const { container } = render(<CityBackdrop city={SEATTLE} />, { wrapper: StrictMode });
+    await waitFor(() => expect(state(container)).toBe("moving"));
+
+    expect(fake.create.mock.lastCall![0]).toBe(container.querySelector("canvas"));
   });
 
   it("shows one still picture when motion is reduced", async () => {

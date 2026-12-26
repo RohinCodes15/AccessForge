@@ -4,7 +4,7 @@
     /* The bar floats over the page, so anchors and focused controls stop below it. */
     scroll-padding-top: 6.5rem;
     /* The report's steps stay under the bar too. */
-    &:has([data-step-bar]) {
+    &[data-has-steps] {
       scroll-padding-top: 10rem;
     }
     background: var(--color-canvas);
@@ -41,7 +41,7 @@
     cursor: pointer;
   }
   /* The page behind an open dialog stays where it is. */
-  html:has(dialog:modal) {
+  html[data-has-dialog] {
     overflow: hidden;
     scrollbar-gutter: stable;
   }

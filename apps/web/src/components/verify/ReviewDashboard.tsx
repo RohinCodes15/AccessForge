@@ -36,7 +36,7 @@ export function ReviewDashboard() {
 
   return (
     <>
-      <div className="af-page relative z-10 -mt-20 space-y-6 pb-14 print:mt-0">
+      <div className="af-page space-y-6 pt-10 pb-14">
         <ReviewAccess
           reviewer={reviewer}
           onSignedIn={(id) => {

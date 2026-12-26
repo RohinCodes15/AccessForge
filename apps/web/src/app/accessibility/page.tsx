@@ -12,7 +12,7 @@ export default function AccessibilityPage() {
   const email = configuredFeedbackEmail();
   return (
     <>
-      <PageHeader title="Accessibility">
+      <PageHeader title="Accessibility" view="accessibility">
         We aim for this site to meet WCAG 2.2 Level AA. It is early in development and has not been
         audited yet.
       </PageHeader>
