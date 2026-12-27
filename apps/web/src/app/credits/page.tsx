@@ -12,16 +12,14 @@ export default function CreditsPage() {
   const [openStreetMap, ...others] = DATA_SOURCES;
   return (
     <>
-      <PageHeader title={item.label} view="credits">
-        {item.description}
-      </PageHeader>
+      <PageHeader title={item.label}>{item.description}</PageHeader>
       <div className="af-page space-y-20 py-14 sm:space-y-28 sm:py-20">
         <div className="grid gap-6 md:grid-cols-2">
           <SourceCard source={openStreetMap} className="md:col-span-2 md:min-h-104 md:pr-[52%]">
             {/* Its own data, drawn: the streets around Fremont's station. */}
             <div
               aria-hidden="true"
-              className="af-night absolute inset-y-3 right-3 hidden w-[46%] overflow-hidden rounded-[1rem] md:block"
+              className="absolute inset-y-0 right-0 hidden w-1/2 overflow-hidden rounded-r-card mask-l-from-50% mask-l-to-100% md:block"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- a small vector file, nothing to optimise */}
               <img

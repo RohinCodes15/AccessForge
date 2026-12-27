@@ -1,38 +1,25 @@
-# AccessForge AI: demo video script (about 2:30)
+# AccessForge AI — 2-Minute Demo Script
 
-**Record "before" first.** In the Vercel dashboard (project `accessforge` → Deployments), open the production deployment from **25 Nov 2026** (commit `6eeb2f6`). Its URL never changes. If you can't find it, show screenshots of the starting-point README's status table instead.
-**Record "after" on** https://accessforge-zeta.vercel.app. Use a 1440-wide browser window and close other tabs.
+**Target length:** 2:00 (~280 spoken words at a calm pace)
 
----
+> **Presenter note:** If presenting on the live site before all city street networks are loaded into the live database, use the city pages to show real barrier maps across the eight Project Sidewalk cities (Washington, DC, Seattle, Chicago, St. Louis, Columbus, Paterson, Pittsburgh, and Teaneck) plus Fremont, and note where the planner and route views show pre-computed city snapshots or the built-in sample network.
 
-### 0:00–0:20 | The problem
-**Screen:** the home page, with the 3D city.
-**Say:** "A sidewalk route only works for a wheelchair user if *every* corner is passable. Cities usually fix barriers one at a time, so a budget can fix one ramp while a broken slab a block away still blocks the same trip. AccessForge picks repairs as a *set*: the combination that opens the most complete trips for the money."
+## 0:00–0:20 — Hook & The Problem
+- **On screen:** AccessForge home page with the 3D street backdrop and city chooser.
+- **Say:** "A sidewalk is only accessible if the whole route works. Most cities rank repairs one barrier at a time—so a tight budget can fix a curb ramp while another broken block right around the corner still blocks the trip. AccessForge AI scores sidewalk repairs as a group on real city street networks, so communities can fund the fixes that actually open complete routes."
 
-### 0:20–0:40 | Before
-**Screen:** the 25 Nov deployment. Show the Fremont-only map and the budget slider in "repair units".
-**Say:** "This is where we started a week ago: one city, Fremont, with unchecked map data, and a budget in made-up 'repair units'. It worked, but only as a demo."
+## 0:20–0:50 — Eight Real Cities & Barrier Map
+- **On screen:** Scroll or search the city chooser showing all eight Project Sidewalk cities (**Washington, DC**, **Seattle**, **Chicago**, **St. Louis**, **Columbus**, **Paterson**, **Pittsburgh**, and **Teaneck**) plus **Fremont**. Open **Chicago** (or **St. Louis** / **Columbus**), pan the barrier map, click one pin to show its source badge, and scroll the paired accessible list.
+- **Say:** "From the city-first home page, you can explore eight real cities powered by crowdsourced Project Sidewalk barrier data—Washington, DC, Seattle, Chicago, St. Louis, Columbus, Paterson, Pittsburgh, and Teaneck—plus an OpenStreetMap fallback for Fremont. Each city focuses on neighborhoods around clinics, schools, libraries, and transit. Every barrier shows its source and license, and every map has a keyboard-accessible list right beside it."
 
-### 0:40–1:05 | Nine real cities, plus any US city
-**Screen:** home → scroll to the city cards and US map → open **Chicago**. Click one barrier pin and show its source badge. Then go back, type a city we don't cover (for example "Austin") and show the **Estimate** page.
-**Say:** "Now there are nine cities with about 7,900 real barrier labels from Project Sidewalk, and every pin names its source. Type any other US city and you get an estimate from OpenStreetMap, clearly marked as one."
+## 0:50–1:25 — Repair Planner, Dollar Budget & Equity Weighting
+- **On screen:** Open **Planner**, slide the modeled US dollar budget slider so chosen repairs light up on the map, and toggle **Equity weighting** to show the selected repair set update.
+- **Say:** "In the repair planner, budgets are in modeled US dollars based on public unit-cost benchmarks rather than abstract points. As we move the dollar slider, the engine chooses a coordinated set of repairs that unlocks the most reachable everyday destinations together—and we can turn on equity weighting to prioritize routes near essential services."
 
-### 1:05–1:40 | The planner, in real dollars
-**Screen:** **Repair planner** with Chicago. Drag the budget slider and point out the repairs lighting up, the 3D intersection building each repair, and the "who this plan reaches" counts. Toggle **equity weighting**.
-**Say:** "Budgets are in real dollars now. Every repair is priced from a published benchmark, and the planner links to it. As I move the slider, the engine picks the set that opens the most trips and counts the residents, clinics and transit stops it reaches. Equity weighting favours higher-need neighbourhoods."
+## 1:25–1:45 — Before-and-After Route Analysis
+- **On screen:** Open **Routes**, pick start and end points, and highlight the before-and-after wheelchair route comparison.
+- **Say:** "To make the impact concrete, route analysis snaps start and end points onto the same street network and compares the wheelchair route before and after the planned repairs—showing exactly which blocked trips become passable under that budget."
 
-### 1:40–2:00 | Proof: before and after, and Ask
-**Screen:** **Route analysis**. Click the first example: *"Can I get from Damen & Jackson to the CORE Center in a wheelchair?"*
-**Say:** "You can just ask. Today this trip to a clinic is about 1,090 metres in a wheelchair. With the plan's repairs it's 374, under a third of the distance."
-
-### 2:00–2:20 | Report with a photo
-**Screen:** **Report a barrier**. Add a photo of a cracked sidewalk, wait for the suggestion, press **Confirm type and severity**, drop the pin. Don't send it.
-**Say:** "Residents can report a barrier with a photo. Location data is stripped on the device, and a small model running *on your phone* suggests the type, but nothing is sent until you confirm it."
-
-### 2:20–2:30 | Close
-**Screen:** **What's new** page.
-**Say:** "One city became nine, repair units became dollars, and a guess became a before-and-after you can check. Everything is labelled as a modeled estimate, and every limit is in our patch notes."
-
----
-
-**Tips:** Read the script once out loud before recording. If a 3D scene loads slowly, wait a second before you talk. Under 3 minutes is the hard limit.
+## 1:45–2:00 — Privacy-First Reporting & Close
+- **On screen:** Briefly open **Report** to show the photo upload option, then point to the planning-estimate disclaimer and **What's new** link in the footer.
+- **Say:** "Residents can also submit photo reports—with location metadata stripped on both the device and server so only reviewers can view images. Everything is clearly labeled as a modeled planning estimate, turning open data into transparent, actionable sidewalk repair plans."

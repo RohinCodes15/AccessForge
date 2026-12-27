@@ -116,7 +116,7 @@ export function ReviewForm({
             be edited or undone here.
           </p>
           {reasonError ? (
-            <p id={REASON_ERROR_ID} className="af-shake text-small font-semibold text-error">
+            <p id={REASON_ERROR_ID} className="af-shake text-small font-semibold text-blocked">
               {reasonError}
             </p>
           ) : null}
@@ -164,7 +164,7 @@ export function ReviewForm({
         </p>
       )}
       {error ? (
-        <p role="alert" className="mt-3 text-small font-semibold text-error">
+        <p role="alert" className="mt-3 text-small font-semibold text-blocked">
           {error}
         </p>
       ) : null}

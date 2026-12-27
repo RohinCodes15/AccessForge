@@ -3,7 +3,7 @@ import { verificationDisplay, verificationState } from "./barriers";
 
 describe("verification status presentation", () => {
   it.each([
-    ["unverified", "Unverified", "?"],
+    ["unverified", "Pending", "?"],
     ["confirmed", "Verified", "V"],
     ["rejected", "Rejected", "×"],
   ])("presents %s consistently", (state, label, symbol) => {

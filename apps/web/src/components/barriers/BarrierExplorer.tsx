@@ -1,7 +1,7 @@
 "use client";
 
 import { SlidersHorizontal } from "lucide-react";
-import { Suspense, useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { MapStage, STAGE_INSET, STAGE_QUERY } from "@/components/layout/MapStage";
 import { Tabs, tabIds } from "@/components/ui/Segments";
 import {
@@ -16,7 +16,6 @@ import { BarrierDetails } from "./BarrierDetails";
 import { BarrierFilters } from "./BarrierFilters";
 import { BarrierList } from "./BarrierList";
 import { BarrierMap } from "./BarrierMap";
-import { LinkedReport } from "./LinkedReport";
 import { MapKey, MarkerKey } from "./MapKey";
 import { PlaceFilters } from "./PlaceFilters";
 import { prefersReducedMotion } from "./use-map-instance";
@@ -91,12 +90,10 @@ export function BarrierExplorer({
   const isDocked = useMediaQuery(STAGE_QUERY);
   // How much of the map the details sheet covers, so the camera centres the barrier above it.
   const [sheetPx, setSheetPx] = useState(0);
-  const inset = useMemo(() => {
-    if (isDocked) return { ...STAGE_INSET.docked, bottom: sheetPx };
-    // With a sheet open the map stands at the top of the window, under the site bar.
-    const top = sheetPx > 0 ? STAGE_INSET.docked.top : STAGE_INSET.stacked.top;
-    return { ...STAGE_INSET.stacked, top, bottom: sheetPx };
-  }, [isDocked, sheetPx]);
+  const inset = useMemo(
+    () => ({ ...(isDocked ? STAGE_INSET.docked : STAGE_INSET.stacked), bottom: sheetPx }),
+    [isDocked, sheetPx],
+  );
   // Stable identity while the filter is unchanged, so the map keeps its markers (and focus).
   const visible = useMemo(() => filterBarriers(barriers, filter), [barriers, filter]);
   const selected =
@@ -118,12 +115,7 @@ export function BarrierExplorer({
   }
   function close() {
     setSheetPx(0);
-    // A report opened by a link has no opener, so its row in the list takes the focus.
-    const opener =
-      openerRef.current === document.body
-        ? document.querySelector("[data-selected] [aria-pressed]")
-        : openerRef.current;
-    if (opener instanceof HTMLElement) opener.focus();
+    if (openerRef.current instanceof HTMLElement) openerRef.current.focus();
     setSelectedId(null);
     remote?.onClose();
   }
@@ -178,11 +170,6 @@ export function BarrierExplorer({
             ) : null
           }
         >
-          {remote ? (
-            <Suspense>
-              <LinkedReport onOpen={select} />
-            </Suspense>
-          ) : null}
           {notes}
           {status ?? (
             <BarrierList barriers={visible} selectedId={selected?.id ?? null} onSelect={select} />

@@ -4,12 +4,10 @@ import { CityCoverage } from "@/components/home/CityCoverage";
 import { CityLights } from "@/components/home/CityLights";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { RepairStory } from "@/components/home/RepairStory";
-import { GlideScroll } from "@/components/motion/GlideScroll";
 import { MotionLink } from "@/components/motion/MotionLink";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { Badge } from "@/components/ui/Badge";
 import { KineticTitle } from "@/components/ui/KineticTitle";
-import { PageStreet } from "@/components/ui/PageStreet";
 import { Skyline } from "@/components/ui/Skyline";
 import { CITIES } from "@/lib/cities";
 import { CITY_OPTIONS } from "@/lib/city-options";
@@ -40,13 +38,9 @@ export default function OverviewPage() {
   return (
     <div className="flex flex-col">
       <ScrollProgress />
-      <GlideScroll />
       <section aria-labelledby="home-heading">
         <CityChooser cities={CITY_OPTIONS}>
-          <h1
-            id="home-heading"
-            className="af-display relative z-10 max-w-[15ch] text-hero lg:max-w-[min(45vw,36rem)] lg:text-[clamp(2.75rem,0.8rem+3.4vw,4rem)]"
-          >
+          <h1 id="home-heading" className="af-display max-w-[15ch] text-hero">
             <KineticTitle text={item.heading ?? item.label} />
           </h1>
         </CityChooser>
@@ -55,18 +49,13 @@ export default function OverviewPage() {
       <CityCoverage cities={CITIES} />
       <BlockStory />
 
-      <section aria-labelledby="story-heading" className="bg-well pb-20 lg:pb-28">
+      <section aria-labelledby="story-heading" className="bg-surface/60 py-20 lg:py-28">
         <div className="af-page">
+          <h2 id="story-heading" className="af-display mb-10 text-title lg:mb-14">
+            One ramp can open nothing.{" "}
+            <span className="lg:block">The right pair can open the whole trip.</span>
+          </h2>
           <RepairStory
-            heading={
-              <h2
-                id="story-heading"
-                className="af-display pt-20 pb-10 text-title lg:pt-28 lg:pb-14"
-              >
-                One ramp can open nothing.{" "}
-                <span className="lg:block">The right pair can open the whole trip.</span>
-              </h2>
-            }
             skyline={
               <Skyline
                 city="seattle"
@@ -77,7 +66,15 @@ export default function OverviewPage() {
         </div>
       </section>
 
-      <HowItWorks />
+      <section aria-labelledby="steps-heading" className="py-20 lg:py-32">
+        <div className="af-page">
+          <h2 id="steps-heading" className="af-display mb-10 max-w-[18ch] text-title lg:mb-4">
+            From a reported barrier to a funded repair
+          </h2>
+          <HowItWorks />
+        </div>
+      </section>
+
       <EvidenceKey />
       <ClosingCall />
     </div>
@@ -114,15 +111,12 @@ function EvidenceKey() {
 
 function ClosingCall() {
   return (
-    <section aria-labelledby="pitch-heading" className="relative isolate overflow-hidden">
-      <div className="af-page pointer-events-none relative z-10 pt-24 pb-10 lg:flex lg:min-h-[52rem] lg:flex-col lg:justify-center lg:pt-28">
-        <h2
-          id="pitch-heading"
-          className="af-display max-w-[11ch] text-hero lg:text-[clamp(2.75rem,0.8rem+3.4vw,4.25rem)]"
-        >
+    <section aria-labelledby="pitch-heading" className="af-dusk overflow-hidden pt-24 lg:pt-36">
+      <div className="af-page">
+        <h2 id="pitch-heading" className="af-display max-w-[17ch] text-hero">
           Fix the barriers that reconnect the most routes
         </h2>
-        <div className="pointer-events-auto mt-10 flex w-fit flex-wrap items-center gap-4">
+        <div className="mt-10 flex flex-wrap items-center gap-4">
           <MotionLink href="/report" className="af-button-primary">
             Report a barrier
           </MotionLink>
@@ -131,17 +125,13 @@ function ClosingCall() {
           </MotionLink>
         </div>
       </div>
-      <PageStreet view="closing">
-        <div className="absolute inset-x-0 bottom-0">
-          <CityLights>
-            {/* Wider than a phone, so the towers keep their proportions. */}
-            <Skyline
-              city="seattle"
-              className="relative left-1/2 block aspect-24/5 w-full min-w-3xl -translate-x-1/2"
-            />
-          </CityLights>
-        </div>
-      </PageStreet>
+      <CityLights>
+        {/* Wider than a phone, so the towers keep their proportions. */}
+        <Skyline
+          city="seattle"
+          className="relative left-1/2 mt-10 block aspect-24/5 w-full min-w-3xl -translate-x-1/2"
+        />
+      </CityLights>
     </section>
   );
 }

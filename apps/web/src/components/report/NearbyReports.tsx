@@ -82,7 +82,7 @@ export function NearbyReports({ type, point }: { type: BarrierType; point: LngLa
             : ""}
       </p>
       {error && (
-        <p role="alert" className="mt-3 text-small font-semibold text-error">
+        <p role="alert" className="mt-3 text-small font-semibold text-blocked">
           {error}
         </p>
       )}
@@ -107,7 +107,7 @@ export function NearbyReports({ type, point }: { type: BarrierType; point: LngLa
                       {match.status}. Opens in a new tab.
                     </span>
                   </span>
-                  <ArrowUpRight aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                  <ArrowUpRight aria-hidden="true" className="size-5 shrink-0 text-accent" />
                 </a>
               </li>
             ))}

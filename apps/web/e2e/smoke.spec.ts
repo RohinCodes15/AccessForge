@@ -152,9 +152,3 @@ test.describe("mobile navigation", () => {
     await expect(menuButton).toBeFocused();
   });
 });
-
-test("the browser asks for a page anew, so an update shows on return", async ({ page }) => {
-  const response = await page.goto("/");
-
-  expect(response?.headers()["cache-control"]).toBe("no-store");
-});

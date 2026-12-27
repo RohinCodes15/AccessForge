@@ -1,14 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { preload } from "react-dom";
 import { CITIES } from "@/lib/cities";
 import { MAX_DOLLARS } from "@/lib/city-planning";
 import { DATASET_LABELS, fetchPlan, type CityDataset } from "@/lib/planning-api";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
 import { CityPlan } from "./CityPlan";
-import { PICTURES } from "./intersection";
 import { PlanError } from "./PlanError";
 import { useLoaded } from "./use-loaded";
 
@@ -19,10 +17,6 @@ const CHOICES = CITIES.filter(({ slug }) => `city:${slug}` in DATASET_LABELS).to
 );
 
 export function CityPlanner() {
-  // Loaded while the plan is worked out, so the first repairs do not rise unseen.
-  Object.values(PICTURES).forEach((picture) =>
-    preload(picture, { as: "image", fetchPriority: "low" }),
-  );
   const [slug, setSlug] = useState(DEFAULT_SLUG);
   const [equityWeighting, setEquityWeighting] = useState(true);
   const [attempt, setAttempt] = useState(0);
@@ -81,14 +75,13 @@ export function CityPlanner() {
   );
 }
 
-/** The console's own outline: map, slider, then the intersection beside the numbers. */
+/** The console's own outline: map, numbers, slider. */
 function PlanSkeleton({ label }: { readonly label: string }) {
   return (
     <div className="af-card grid gap-px overflow-hidden rounded-panel lg:grid-cols-[minmax(0,1fr)_24rem]">
-      <Skeleton label={label} className="af-night h-[46svh] min-h-80 lg:col-span-2 lg:h-[33rem]" />
-      <div aria-hidden="true" className="af-skeleton h-48 lg:col-span-2" />
-      <div aria-hidden="true" className="af-skeleton h-72 lg:h-[44rem]" />
+      <Skeleton label={label} className="h-[46svh] min-h-80 lg:h-[36rem]" />
       <div aria-hidden="true" className="af-skeleton h-72 lg:h-auto" />
+      <div aria-hidden="true" className="af-skeleton h-48 lg:col-span-2" />
     </div>
   );
 }

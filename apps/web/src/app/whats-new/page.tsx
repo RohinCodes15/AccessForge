@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { PatchStreet, RichText } from "@/components/about/PatchStreet";
-import { GlideScroll } from "@/components/motion/GlideScroll";
 import { Badge } from "@/components/ui/Badge";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { loadPatchNotes } from "@/lib/patch-notes";
@@ -11,8 +10,7 @@ export default function WhatsNewPage() {
   const notes = loadPatchNotes();
   return (
     <>
-      <GlideScroll />
-      <PageHeader title="What's new" view="news">
+      <PageHeader title="What's new">
         {notes.intro.map((paragraph) => (
           <p key={paragraph}>
             <RichText text={paragraph} />

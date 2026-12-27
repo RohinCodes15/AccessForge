@@ -13,7 +13,6 @@ import { AppShell } from "./AppShell";
 const pathname = vi.hoisted(() => ({ current: "/" }));
 vi.mock("maplibre-gl", () => import("@/test/fake-maplibre"));
 vi.mock("next/navigation", () => ({
-  useSearchParams: () => new URLSearchParams(),
   usePathname: () => pathname.current,
   useRouter: () => ({ push: vi.fn() }),
 }));

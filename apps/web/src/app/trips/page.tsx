@@ -14,9 +14,7 @@ export default function Page({
 }) {
   return (
     <>
-      <PageHeader title={item.label} view="trips">
-        {item.description}
-      </PageHeader>
+      <PageHeader title={item.label}>{item.description}</PageHeader>
       <div className="af-page py-12 sm:py-16">
         <Suspense
           fallback={<Skeleton label="Loading community trips…" className="h-160 rounded-card" />}

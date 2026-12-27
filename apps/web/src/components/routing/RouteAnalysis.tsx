@@ -189,10 +189,7 @@ export function RouteAnalysis({
               {loadError}
             </StatePanel>
           ) : (
-            <Skeleton
-              label="Loading the network…"
-              className="af-night h-[46svh] min-h-80 lg:h-full"
-            />
+            <Skeleton label="Loading the network…" className="h-[46svh] min-h-80 lg:h-full" />
           )}
         </div>
       </div>
@@ -212,7 +209,7 @@ export function RouteAnalysis({
           </p>
         ) : null}
         {plan && !canCheck ? (
-          <p className="font-semibold text-info">
+          <p className="font-semibold text-warning">
             This demonstration network has no starts, ends or profiles to choose from.
           </p>
         ) : null}

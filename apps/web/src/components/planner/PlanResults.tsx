@@ -15,7 +15,6 @@ import { NetworkDiagram } from "./NetworkDiagram";
 import { PlacesReconnected } from "./PlacesReconnected";
 import { PERCENT, TD } from "./result-styles";
 import { GainBar, RepairHeader, ScrollTable } from "./ScrollTable";
-import { TwoStreets } from "./TwoStreets";
 
 const CARD = "af-card p-5 sm:p-7";
 
@@ -67,7 +66,7 @@ export function PlanResults({ plan }: { readonly plan: Plan }) {
           />
         </dl>
         {best.selected_repair_ids.length === 0 ? (
-          <p className="rounded-card bg-info-soft p-4 text-ink lg:col-span-2">
+          <p className="rounded-card bg-warning-soft p-4 text-ink lg:col-span-2">
             No combination of repairs within this budget improves modeled access. The cheapest
             single repair costs {money(cheapest)}
             {plan.currency === "USD" ? "" : " cost units"}, and some repairs only help when funded
@@ -76,7 +75,6 @@ export function PlanResults({ plan }: { readonly plan: Plan }) {
         ) : null}
       </section>
 
-      <TwoStreets key={`${plan.dataset}-${plan.budget}-${plan.snapshot_id}`} plan={plan} />
       {best.explanations.length ? <WhyTheseRepairs plan={plan} /> : null}
       <div className="grid gap-6 lg:grid-cols-2">
         <NetworkDiagram
@@ -206,7 +204,7 @@ function Candidates({
                   </span>
                 ) : null}
               </td>
-              <td className={`${TD} whitespace-nowrap ${isChosen ? "font-bold text-primary" : ""}`}>
+              <td className={`${TD} whitespace-nowrap ${isChosen ? "font-bold text-accent" : ""}`}>
                 {isChosen ? "✓ Yes" : "No"}
               </td>
             </tr>

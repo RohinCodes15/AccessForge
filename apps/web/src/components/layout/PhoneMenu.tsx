@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { PageIcon } from "@/components/ui/Icon";
 import { NAV_GROUPS, NAV_ITEMS, REPORT_HREF, isCurrentPath } from "@/lib/navigation";
-import { usePageFlag } from "@/lib/page-flag";
 
 const PHONE_MENU_ID = "phone-menu";
 
@@ -14,7 +13,6 @@ export function PhoneMenu({ pathname }: { readonly pathname: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  usePageFlag("dialog", isOpen);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -104,10 +102,10 @@ function PhoneLinks({
                       aria-current={isCurrent ? "page" : undefined}
                       onClick={onNavigate}
                       className={`af-display flex min-h-13 items-center gap-4 rounded-control text-[1.5rem] ${
-                        isCurrent ? "text-primary" : ""
+                        isCurrent ? "text-accent" : ""
                       }`}
                     >
-                      <PageIcon href={item.href} className="size-6 text-primary" />
+                      <PageIcon href={item.href} className="size-6 text-accent" />
                       {item.label}
                     </Link>
                   </li>

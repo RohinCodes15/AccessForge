@@ -33,7 +33,6 @@ import { ImpactPanel } from "./ImpactPanel";
 import { impactWords, planImpact } from "./PlacesReconnected";
 import { PlanError } from "./PlanError";
 import { PlanMap, PlanMapKey } from "./PlanMap";
-import { RepairIntersection } from "./RepairIntersection";
 import { RepairList } from "./RepairList";
 import { useLoaded } from "./use-loaded";
 
@@ -163,7 +162,7 @@ export function CityPlan({
   const impact = impactWords(planImpact(shownPlan));
   return (
     <div className="space-y-6">
-      <div className="af-card overflow-hidden rounded-panel">
+      <div className="af-card grid overflow-hidden rounded-panel lg:grid-cols-[minmax(0,1fr)_24rem]">
         {hasMap ? (
           <PlanMap
             network={network}
@@ -174,12 +173,12 @@ export function CityPlan({
             pickLabel={STOP_LABELS[active]}
             onPick={pickOnMap}
           >
-            {/* The numbers are below the slider, so the map carries the one that counts. */}
+            {/* On a phone the numbers are below the slider, so the map carries the one that counts. */}
             <p
               aria-hidden="true"
-              className="af-glass absolute top-3 left-3 z-20 flex h-13 items-center gap-2 rounded-full px-4 text-small font-semibold text-ink"
+              className="af-glass absolute top-3 left-3 z-20 flex h-13 items-center gap-2 rounded-full px-4 text-small font-semibold text-ink lg:hidden"
             >
-              <span className="af-h3 text-[1.625rem] text-primary">
+              <span className="af-h3 text-[1.625rem] text-accent">
                 <Odometer text={impact.figure} />
               </span>
               {impact.unit}
@@ -191,7 +190,7 @@ export function CityPlan({
             without routes.
           </p>
         )}
-        <div className="af-divider border-y p-5 sm:px-7 sm:py-6">
+        <div className="af-divider border-y p-5 sm:px-7 sm:py-6 lg:order-last lg:col-span-2 lg:border-b-0">
           <BudgetSlider
             dollars={dollars}
             max={saved?.largest_budget}
@@ -202,10 +201,7 @@ export function CityPlan({
         {planError ? (
           <PlanError message={planError} onRetry={onReload} isBare />
         ) : network.repairs.length ? (
-          <div className="af-divider grid divide-y divide-ink/12 lg:grid-cols-[minmax(0,1fr)_24rem] lg:divide-x lg:divide-y-0">
-            <RepairIntersection plan={shownPlan} />
-            <ImpactPanel plan={shownPlan} isUpdating={!plan} />
-          </div>
+          <ImpactPanel plan={shownPlan} isUpdating={!plan} />
         ) : (
           <p className="p-7 text-muted">There is no repair to choose in {city.name}.</p>
         )}

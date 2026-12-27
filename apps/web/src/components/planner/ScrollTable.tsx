@@ -26,11 +26,11 @@ export function ScrollTable({
       role="region"
       aria-label={`${label}, scrollable table`}
       tabIndex={0}
-      className={`af-divider af-more relative overflow-auto rounded-control border bg-surface ${className}`}
+      className={`af-divider af-more relative overflow-auto rounded-control border bg-abyss/35 ${className}`}
     >
       <table className={`w-full border-collapse text-small ${tableClassName}`}>
         <caption className="sr-only">{caption}</caption>
-        <thead className="sticky top-0 z-10 bg-well">
+        <thead className="sticky top-0 z-10 bg-surface">
           <tr>
             {headings.map((heading) => (
               <th key={heading} scope="col" className={TH}>
@@ -74,10 +74,10 @@ export function GainBar({
     <>
       <span className="font-bold text-ink tabular-nums">{value}</span>
       {children}
-      <span aria-hidden="true" className="mt-2 block h-2.5 rounded-full bg-raised">
+      <span aria-hidden="true" className="mt-2 block h-2.5 rounded-full bg-abyss">
         <span
           style={{ width: `${share * 100}%` }}
-          className={`af-fill block h-full rounded-full ${isBest ? "bg-primary" : "bg-control"}`}
+          className={`af-fill block h-full rounded-full ${isBest ? "bg-lamp" : "bg-control"}`}
         />
       </span>
     </>

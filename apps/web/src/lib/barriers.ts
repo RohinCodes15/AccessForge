@@ -98,7 +98,7 @@ type StateDisplay = {
 
 export const STATE_DISPLAY: Record<VerificationState | "unknown", StateDisplay> = {
   unverified: {
-    label: "Unverified",
+    label: "Pending",
     symbol: "?",
     tone: "warning",
     explanation: "Awaiting reviewer verification; the report has not been confirmed.",
@@ -126,8 +126,7 @@ export const STATE_DISPLAY: Record<VerificationState | "unknown", StateDisplay> 
   repair_completed: {
     label: "Repair completed",
     symbol: "R",
-    // Not success: nobody has checked it yet.
-    tone: "info",
+    tone: "success",
     explanation: "A repair is reported complete, awaiting follow-up verification.",
   },
   resolved: {

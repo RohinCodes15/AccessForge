@@ -9,7 +9,6 @@ import { fakeMapControl, resetFakeMaplibre } from "@/test/fake-maplibre";
 
 vi.mock("maplibre-gl", () => import("@/test/fake-maplibre"));
 vi.mock("next/navigation", () => ({
-  useSearchParams: () => new URLSearchParams(),
   usePathname: () => "/barriers",
   useRouter: () => ({ push: vi.fn() }),
 }));
@@ -72,7 +71,7 @@ describe("Barriers page", () => {
     await renderLoadedPage();
 
     await user.click(screen.getByRole("radio", { name: "Missing curb ramp" }));
-    await user.selectOptions(screen.getByLabelText("Verification status"), "Unverified");
+    await user.selectOptions(screen.getByLabelText("Verification status"), "Pending");
 
     expect(screen.getByRole("status")).toHaveTextContent("Showing 1 of 10 sample barriers.");
     expect(within(listSection()).getAllByRole("listitem")).toHaveLength(1);
@@ -125,7 +124,7 @@ describe("Barriers page", () => {
     await renderLoadedPage();
     await user.click(screen.getByRole("button", { name: "View details for Sample barrier 1" }));
 
-    await user.selectOptions(screen.getByLabelText("Verification status"), "Unverified");
+    await user.selectOptions(screen.getByLabelText("Verification status"), "Pending");
 
     expect(detailsSection()).toHaveTextContent("Select a barrier on the map or in the list");
   });

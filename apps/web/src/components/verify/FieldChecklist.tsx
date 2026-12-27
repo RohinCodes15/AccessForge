@@ -40,7 +40,7 @@ export function FieldChecklist({
                 key={id}
                 className="af-spring-in flex break-inside-avoid gap-3 rounded-control bg-ink/5 p-4"
               >
-                <BarrierIcon type={type} className="size-6 text-error" />
+                <BarrierIcon type={type} className="size-6 text-blocked" />
                 <div className="min-w-0 flex-1 text-small">
                   <p>
                     <span className="font-bold">{BARRIER_TYPE_LABELS[type]}</span> at {location.lat}
@@ -61,7 +61,7 @@ export function FieldChecklist({
           </ol>
         </>
       ) : (
-        <p className="mt-2 text-muted">Select an unverified report and add it to your checklist.</p>
+        <p className="mt-2 text-muted">Select a pending report and add it to your checklist.</p>
       )}
     </section>
   );
