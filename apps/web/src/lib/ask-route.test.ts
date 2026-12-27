@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StreetRouteAnalysis } from "./routing-api";
-import {
-  buildAskRouteAnswer,
-  parseRouteQuestion,
-  resolveRouteQuestion,
-} from "./ask-route";
+import { buildAskRouteAnswer, parseRouteQuestion, resolveRouteQuestion } from "./ask-route";
 
 const SAMPLE_ANALYSIS: StreetRouteAnalysis = {
   snapshot_id: "snap-1234567890",
@@ -70,21 +66,23 @@ describe("parseRouteQuestion", () => {
   });
 
   it("detects low-vision, pedestrian, and inferred wheelchair profiles", () => {
-    expect(parseRouteQuestion("Route from Fremont BART to Washington Health with a white cane"))
-      .toMatchObject({
-        originText: "Fremont BART",
-        destinationText: "Washington Health",
-        profile: "low_vision",
-        profileInferred: false,
-      });
+    expect(
+      parseRouteQuestion("Route from Fremont BART to Washington Health with a white cane"),
+    ).toMatchObject({
+      originText: "Fremont BART",
+      destinationText: "Washington Health",
+      profile: "low_vision",
+      profileInferred: false,
+    });
 
-    expect(parseRouteQuestion("Walk from King Street Station to Harborview Medical Center"))
-      .toMatchObject({
-        originText: "King Street Station",
-        destinationText: "Harborview Medical Center",
-        profile: "pedestrian",
-        profileInferred: false,
-      });
+    expect(
+      parseRouteQuestion("Walk from King Street Station to Harborview Medical Center"),
+    ).toMatchObject({
+      originText: "King Street Station",
+      destinationText: "Harborview Medical Center",
+      profile: "pedestrian",
+      profileInferred: false,
+    });
 
     expect(parseRouteQuestion("between Fremont BART and Washington Health")).toMatchObject({
       originText: "Fremont BART",

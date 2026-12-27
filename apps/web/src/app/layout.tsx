@@ -29,7 +29,9 @@ const figureFont = localFont({
   adjustFontFallback: false,
 });
 
+// Absolute base for the share picture, so link previews (Devpost, chat apps) find it.
 export const metadata: Metadata = {
+  metadataBase: new URL("https://accessforge-zeta.vercel.app"),
   title: { default: "AccessForge AI", template: "%s | AccessForge AI" },
   description: "Decide which pedestrian repairs to fund first, and verify that they worked.",
   openGraph: { siteName: "AccessForge", type: "website" },

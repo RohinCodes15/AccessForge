@@ -49,9 +49,7 @@ describe("AskRouteBox", () => {
   });
 
   it("answers a natural wheelchair question with barriers and caveats", async () => {
-    const fetchSpy = vi
-      .spyOn(routingApi, "fetchStreetRoute")
-      .mockResolvedValue(MOCK_STREET_RESULT);
+    const fetchSpy = vi.spyOn(routingApi, "fetchStreetRoute").mockResolvedValue(MOCK_STREET_RESULT);
     const user = userEvent.setup();
     render(<AskRouteBox />);
 
@@ -87,7 +85,9 @@ describe("AskRouteBox", () => {
 
   it("shows an accessible alert with coverage caveats when the route API reports a coverage gap", async () => {
     vi.spyOn(routingApi, "fetchStreetRoute").mockRejectedValue(
-      new Error("No mapped street is close enough to one of your points. Pick a point nearer a street."),
+      new Error(
+        "No mapped street is close enough to one of your points. Pick a point nearer a street.",
+      ),
     );
     const user = userEvent.setup();
     render(<AskRouteBox />);
@@ -112,6 +112,8 @@ describe("AskRouteBox", () => {
     await user.type(screen.getByRole("searchbox", { name: "Ask a route question" }), "is it open?");
     await user.click(screen.getByRole("button", { name: "Ask" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(/from \[start\] to \[destination\]/i);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /from \[start\] to \[destination\]/i,
+    );
   });
 });

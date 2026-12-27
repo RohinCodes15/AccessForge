@@ -27,7 +27,10 @@ const STATUS_SYMBOL: Readonly<Record<RouteStatus, string>> = {
 
 type AskState =
   | { readonly kind: "idle" }
-  | { readonly kind: "loading"; readonly resolved: Extract<ResolvedQuestion, { readonly ok: true }> }
+  | {
+      readonly kind: "loading";
+      readonly resolved: Extract<ResolvedQuestion, { readonly ok: true }>;
+    }
   | { readonly kind: "answer"; readonly answer: AskRouteAnswer }
   | { readonly kind: "parse_error"; readonly message: string }
   | {
@@ -94,10 +97,7 @@ export function AskRouteBox() {
   }
 
   return (
-    <section
-      aria-labelledby="ask-route-heading"
-      className="af-card mb-8 rounded-panel p-5 sm:p-7"
-    >
+    <section aria-labelledby="ask-route-heading" className="af-card mb-8 rounded-panel p-5 sm:p-7">
       <div className="flex flex-wrap items-center gap-2">
         <h2 id="ask-route-heading" className="af-h2">
           Ask about a route
@@ -251,9 +251,7 @@ function AnswerCard({ answer }: { readonly answer: AskRouteAnswer }) {
               >
                 <span className="font-semibold text-ink">
                   {BARRIER_TYPE_LABELS[barrier.type as BarrierType] ?? barrier.type}
-                  <span className="ml-2 font-normal text-muted">
-                    Severity {barrier.severity}/5
-                  </span>
+                  <span className="ml-2 font-normal text-muted">Severity {barrier.severity}/5</span>
                 </span>
                 <span className="flex flex-wrap items-center gap-1.5">
                   <Badge

@@ -180,7 +180,10 @@ export function parseRouteQuestion(raw: string): ParsedRouteQuestion | null {
   if (!trimmed) return null;
 
   const { profile, profileInferred } = detectProfile(trimmed);
-  const withoutModes = trimmed.replace(MODE_PHRASE_RE, " ").replace(/[?!.]+$/g, "").trim();
+  const withoutModes = trimmed
+    .replace(MODE_PHRASE_RE, " ")
+    .replace(/[?!.]+$/g, "")
+    .trim();
 
   const fromTo = /\bfrom\s+(.+?)\s+to\s+(.+)$/i.exec(withoutModes);
   if (fromTo) {
@@ -226,7 +229,8 @@ function scoreCandidate(query: string, candidate: string): number {
 
   const matched = qTokens.filter((qt) =>
     cTokens.some(
-      (ct) => ct === qt || (qt.length >= 3 && ct.startsWith(qt)) || (ct.length >= 4 && qt.startsWith(ct)),
+      (ct) =>
+        ct === qt || (qt.length >= 3 && ct.startsWith(qt)) || (ct.length >= 4 && qt.startsWith(ct)),
     ),
   );
   if (matched.length === 0) return 0;
@@ -260,7 +264,8 @@ export function resolveRouteQuestion(
     return {
       ok: false,
       reason: "empty",
-      message: 'Type a question such as "Can I get from Union Station to Northwestern hospital in a wheelchair?"',
+      message:
+        'Type a question such as "Can I get from Union Station to Northwestern hospital in a wheelchair?"',
     };
   }
 
@@ -376,9 +381,11 @@ export function buildAskRouteAnswer(
   } else if (after.status === "accessible" && current.status === "accessible") {
     afterRepairsSummary = `With modeled repairs, the route remains modeled as accessible (${distanceText(after)}).`;
   } else if (after.status === "uncertain") {
-    afterRepairsSummary = "Even after modeled repairs, the path still depends on unverified barriers.";
+    afterRepairsSummary =
+      "Even after modeled repairs, the path still depends on unverified barriers.";
   } else {
-    afterRepairsSummary = "The city's current modeled repair plan does not open a route for this trip.";
+    afterRepairsSummary =
+      "The city's current modeled repair plan does not open a route for this trip.";
   }
 
   const seen = new Set<string>();
@@ -416,7 +423,9 @@ export function buildAskRouteAnswer(
   }
 
   if (resolved.parsed.profileInferred) {
-    caveats.push("Assumed a wheelchair traveler because no mobility profile was stated in the question.");
+    caveats.push(
+      "Assumed a wheelchair traveler because no mobility profile was stated in the question.",
+    );
   }
 
   return {
