@@ -28,7 +28,7 @@ const TREES = [
 export function StoryCorner() {
   return (
     <>
-      <rect x={-520} y={-220} width={1160} height={760} className="fill-abyss" />
+      <rect x={-520} y={-220} width={1160} height={760} className="fill-well" />
       {BLOCKS.map((block) => (
         <Solid key={`${block.x},${block.y}`} box={block} base={-CURB} tone="curb" />
       ))}
@@ -46,7 +46,7 @@ export function StoryCorner() {
       {HOMES.map((home) => (
         <g key={`${home.x},${home.y}`}>
           <Solid box={home} tone="home" />
-          <path d={windows(home).join("")} className="fill-abyss/75" />
+          <path d={windows(home).join("")} className="fill-well/75" />
         </g>
       ))}
       <Library />
@@ -199,7 +199,7 @@ function House() {
 function Tree({ at: [x, y] }: { readonly at: readonly [number, number] }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <ellipse rx={15} ry={7} className="fill-abyss/50" />
+      <ellipse rx={15} ry={7} className="fill-well/50" />
       <path d="M0 0v-16" className="stroke-control" strokeWidth={3} />
       <circle cy={-27} r={15} className="fill-leaf" />
       <circle cx={-4} cy={-31} r={9} className="fill-leaf-lit" />

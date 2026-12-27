@@ -130,7 +130,7 @@ function BlockedRoute({ progress }: Progress) {
           width={width}
           height={HOME.y - stop.y}
           rx={width / 2}
-          className="fill-blocked"
+          className="fill-error"
           fillOpacity={index ? 1 : 0.25}
           style={{ scaleY: drawn, originY: 1 }}
         />
@@ -151,7 +151,7 @@ function DeadEnd({ progress }: Progress) {
     <g transform={`translate(${x + 40} ${y - 4})`}>
       <m.path
         d="M-11-11L11 11M11-11L-11 11"
-        className="stroke-blocked"
+        className="stroke-error"
         strokeWidth={8}
         strokeLinecap="round"
         style={{ scale }}
@@ -234,10 +234,10 @@ function Beacon({ index, progress }: Progress & { readonly index: number }) {
     <Placed x={x} y={y}>
       <m.g style={{ y: fall, opacity }}>
         <m.g style={{ scale, originX: 0, originY: 1 }}>
-          <path d="M0 0v-32" className="stroke-blocked" strokeWidth={3.5} />
-          <circle cy={-50} r={27} className="fill-blocked/25" />
-          <circle cy={-50} r={20} className="fill-abyss stroke-blocked" strokeWidth={3} />
-          <g transform="translate(-12 -62)" className="af-icon text-blocked">
+          <path d="M0 0v-32" className="stroke-error" strokeWidth={3.5} />
+          <circle cy={-50} r={27} className="fill-error/25" />
+          <circle cy={-50} r={20} className="fill-well stroke-error" strokeWidth={3} />
+          <g transform="translate(-12 -62)" className="af-icon text-error">
             {BARRIER_DRAWINGS[type].lines.map((d) => (
               <path key={d} d={d} />
             ))}
@@ -269,7 +269,7 @@ function Traveller({ progress }: Progress) {
   const y = useTransform(position, (point) => point[1]);
   return (
     <m.g style={{ x, y }}>
-      <ellipse rx={13} ry={6} className="fill-abyss/70" />
+      <ellipse rx={13} ry={6} className="fill-well/70" />
       <g transform="translate(0 -20)">
         <circle r={18} className="fill-ink" />
         <g className="af-icon text-canvas" strokeWidth={2.2}>

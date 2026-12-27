@@ -7,7 +7,7 @@ import { FooterLamps } from "./FooterLamps";
 /** Every page by name, and the limits that hold on all of them. */
 export function SiteFooter() {
   return (
-    <footer className="relative bg-abyss pt-10 print:pt-4">
+    <footer className="relative bg-well print:pt-4">
       <FooterLamps />
       <div className="af-page grid gap-12 py-14 lg:grid-cols-[1.1fr_2fr] lg:gap-20 print:py-4">
         <div>
@@ -28,7 +28,7 @@ export function SiteFooter() {
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="inline-flex min-h-9 items-center font-semibold text-ink decoration-lamp decoration-2 underline-offset-4 hover:underline"
+                      className="inline-flex min-h-9 items-center font-semibold text-ink decoration-primary decoration-2 underline-offset-4 hover:underline"
                     >
                       {item.label}
                     </Link>

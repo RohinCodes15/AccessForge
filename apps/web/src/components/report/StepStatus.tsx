@@ -20,7 +20,7 @@ export function StepStatus({ items }: { readonly items: readonly ProgressItem[] 
           label={readyText(items)}
           className="size-11"
         >
-          {next ? done : <Check className="af-spring-in size-5 text-accent" strokeWidth={3.5} />}
+          {next ? done : <Check className="af-spring-in size-5 text-primary" strokeWidth={3.5} />}
         </ProgressRing>
       </span>
       <p aria-live="polite" aria-atomic="true" className="font-semibold text-ink tabular-nums">

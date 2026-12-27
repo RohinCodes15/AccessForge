@@ -52,7 +52,7 @@ export function BudgetSlider({
           <span className="af-h3">Repair budget</span>
           <output
             htmlFor={ID}
-            className="af-figure text-[clamp(2.25rem,1.9rem+1.4vw,3.25rem)] text-accent"
+            className="af-figure text-[clamp(2.25rem,1.9rem+1.4vw,3.25rem)] text-primary"
           >
             <Odometer text={formatDollars(dollars)} />
           </output>

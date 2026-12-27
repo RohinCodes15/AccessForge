@@ -13,7 +13,7 @@ export function LicensePlate({ license: { name, href, asks } }: { readonly licen
     </>
   );
   const className =
-    "af-plate relative inline-flex min-w-40 flex-col items-center gap-1 rounded-lg border-2 border-abyss bg-ink px-4 pt-5 pb-2.5 text-abyss shadow-card ring-2 ring-ink";
+    "af-plate relative inline-flex min-w-40 flex-col items-center gap-1 rounded-lg border-2 border-ink bg-canvas px-4 pt-5 pb-2.5 text-ink shadow-card ring-2 ring-canvas";
   return href ? (
     // Above the link that covers the whole card.
     <a href={href} className={`${className} z-10`}>
@@ -25,5 +25,5 @@ export function LicensePlate({ license: { name, href, asks } }: { readonly licen
 }
 
 function Bolt() {
-  return <span className="size-1.5 rounded-full bg-abyss/45" />;
+  return <span className="size-1.5 rounded-full bg-ink/45" />;
 }

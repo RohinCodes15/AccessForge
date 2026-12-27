@@ -19,11 +19,11 @@ export function Notice({
   return (
     <aside
       aria-label={label}
-      className={`flex gap-3 rounded-card border border-ink/12 bg-ink/5 p-4 text-small text-ink ${className}`}
+      className={`flex gap-3 rounded-card border border-line p-4 text-small text-ink ${tone === "warning" ? "bg-warning-soft" : "bg-info-soft"} ${className}`}
     >
       <Mark
         aria-hidden="true"
-        className={`mt-0.5 size-5 shrink-0 ${tone === "warning" ? "text-warning" : "text-accent"}`}
+        className={`mt-0.5 size-5 shrink-0 ${tone === "warning" ? "text-warning" : "text-info"}`}
       />
       <div className="min-w-0">{children}</div>
     </aside>

@@ -39,7 +39,7 @@ export function TripStage(props: StageProps) {
       network={plan.network}
       selected={analysis?.recommended_repair_ids ?? NO_REPAIRS}
       synthetic={plan.synthetic}
-      className="min-h-80 bg-abyss/40"
+      className="min-h-80 bg-well"
       trip={{
         start: origins.find(({ id }) => id === trip.origin)?.node_id,
         end: destinations.find(({ id }) => id === trip.destination)?.node_id,

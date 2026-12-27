@@ -36,7 +36,7 @@ export function ReviewDashboard() {
 
   return (
     <>
-      <div className="af-page relative z-10 -mt-20 space-y-6 pb-14 print:mt-0">
+      <div className="af-page space-y-6 pt-10 pb-14">
         <ReviewAccess
           reviewer={reviewer}
           onSignedIn={(id) => {
@@ -149,14 +149,14 @@ function ReviewAccess({
     <aside aria-labelledby="review-access-heading" className="af-card p-6 sm:p-8 print:hidden">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-14">
         <div className="flex gap-4">
-          <IconTile drawing={PAGE_DRAWINGS["/verify"]!} tone="text-accent" className="size-12" />
+          <IconTile drawing={PAGE_DRAWINGS["/verify"]!} tone="text-primary" className="size-12" />
           <div className="min-w-0">
             <h2 id="review-access-heading" className="af-h3">
               {reviewer ? "Signed in as a reviewer" : "Read-only verification dashboard"}
             </h2>
             <p className="mt-2 max-w-[62ch] wrap-anywhere text-muted">
               {reviewer
-                ? `Reviewer ID ${reviewer}. Select a pending report to verify or reject it, or change the status filter to record the next repair step for a verified report. Each decision is recorded with your ID, your reason, and the time.`
+                ? `Reviewer ID ${reviewer}. Select an unverified report to verify or reject it, or change the status filter to record the next repair step for a verified report. Each decision is recorded with your ID, your reason, and the time.`
                 : "Anyone can inspect reports here. Only signed-in reviewers can verify or reject them, so approve and reject controls are hidden until you sign in."}
             </p>
           </div>
@@ -187,7 +187,7 @@ function ReviewAccess({
             </form>
           )}
           {error ? (
-            <p role="alert" className="mt-3 font-semibold text-blocked">
+            <p role="alert" className="mt-3 font-semibold text-error">
               {error}
             </p>
           ) : null}
@@ -196,8 +196,8 @@ function ReviewAccess({
       <div className="af-divider mt-8 border-t pt-7">
         <Lifecycle />
         <p className="mt-6 max-w-[80ch] text-small text-muted">
-          A reviewer checks a pending report on site before it counts as verified, and a repair is
-          only resolved after a follow-up visit. Reports a reviewer did not accept are rejected.
+          A reviewer checks an unverified report on site before it counts as verified, and a repair
+          is only resolved after a follow-up visit. Reports a reviewer did not accept are rejected.
           These records are not official inspections or City repair records.
         </p>
       </div>

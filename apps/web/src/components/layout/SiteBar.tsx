@@ -200,7 +200,7 @@ function MoreMenu({
                         onClick={() => setIsOpen(false)}
                         className="af-menu-link"
                       >
-                        <PageIcon href={item.href} className="mt-0.5 size-6 text-accent" />
+                        <PageIcon href={item.href} className="mt-0.5 size-6 text-primary" />
                         <span className="min-w-0">
                           <span className="block font-bold">{item.label}</span>
                           <span className="block text-caption text-muted">{item.description}</span>

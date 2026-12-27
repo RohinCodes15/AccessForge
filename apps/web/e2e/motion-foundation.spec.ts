@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 const DESKTOP = { width: 1440, height: 900 };
-// The lamp (--color-accent), the only colour that marks focus.
-const FOCUS_RGB = "rgb(255, 185, 59)";
+// The lamp (--color-primary), the only colour that marks focus.
+const FOCUS_RGB = "rgb(29, 95, 204)";
 
 test.use({ viewport: DESKTOP });
 

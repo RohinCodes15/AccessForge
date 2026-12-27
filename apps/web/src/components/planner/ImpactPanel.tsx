@@ -138,7 +138,7 @@ function CostBar({
       </p>
       <div
         aria-hidden="true"
-        className="mt-2 flex h-5 gap-0.5 overflow-hidden rounded-full bg-abyss p-1 shadow-[inset_0_1px_4px_rgb(0_0_0/0.6)]"
+        className="mt-2 flex h-5 gap-0.5 overflow-hidden rounded-full bg-raised p-1 ring-1 ring-control ring-inset"
       >
         {isUpdating
           ? null
@@ -151,7 +151,7 @@ function CostBar({
                   // In step with the markers lighting up on the map.
                   animationDelay: `${lightUpDelay(index, chosenIds.length)}ms`,
                 }}
-                className="af-fill h-full rounded-xs bg-lamp first:rounded-l-full last:rounded-r-full"
+                className="af-fill h-full rounded-xs bg-primary first:rounded-l-full last:rounded-r-full"
               />
             ))}
       </div>

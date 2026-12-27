@@ -138,6 +138,27 @@ describe("createMarkerArranger", () => {
     expect(shown().map(({ id }) => id)).toEqual(["b2"]);
   });
 
+  it("moves only the marker that came back, not every one after it", () => {
+    const { map, arranger, shown, pin } = setUp();
+    fakeMapControl.zoom = NEAR;
+    map.getBounds.mockReturnValue(fakeBounds(0.9, -1, 2.1, 1));
+    arranger.settle();
+    expect(shown()).toHaveLength(2);
+    const moved = [
+      vi.spyOn(Element.prototype, "before"),
+      vi.spyOn(Element.prototype, "after"),
+    ] as const;
+
+    map.getBounds.mockReturnValue(fakeBounds());
+    arranger.settle();
+
+    expect(moved.flatMap(({ mock }) => mock.calls)).toHaveLength(1);
+    const inOrder = [...pin("b0").parentElement!.parentElement!.children];
+    expect(["b0", "b1", "b2"].map((id) => inOrder.indexOf(pin(id).parentElement!))).toEqual(
+      ["b0", "b1", "b2"].map((_, index) => inOrder.indexOf(pin("b0").parentElement!) + index),
+    );
+  });
+
   it("removes its clusters when the map is done with it", () => {
     const { arranger, clusters } = setUp();
     arranger.settle();

@@ -6,6 +6,7 @@ import { axeViolations } from "@/test/axe";
 import { fakeMapControl, resetFakeMaplibre } from "@/test/fake-maplibre";
 
 vi.mock("maplibre-gl", () => import("@/test/fake-maplibre"));
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams() }));
 const report = {
   id: "9b647da6-eae7-47f5-9e14-e5331217cffa",
   type: "obstruction",

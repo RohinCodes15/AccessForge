@@ -16,7 +16,7 @@ export default function Page({
 }) {
   return (
     <>
-      <PageHeader title="Track a report">
+      <PageHeader title="Track a report" view="track">
         See where a report stands, from the day it was sent to the finished repair.
       </PageHeader>
       <div className="af-page py-12 sm:py-16">

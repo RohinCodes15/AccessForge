@@ -218,7 +218,7 @@ function TripRow({
             <span key={lamp} className="relative size-3 rounded-full bg-control">
               <span
                 style={{ transitionDelay: `${lamp * 70}ms` }}
-                className="absolute inset-0 rounded-full bg-lamp opacity-0 shadow-[0_0_14px_3px_rgb(255_185_59/0.55)] transition-opacity duration-200 group-focus-within:opacity-100 group-hover:opacity-100"
+                className="absolute inset-0 rounded-full bg-primary opacity-0 transition-opacity duration-200 group-focus-within:opacity-100 group-hover:opacity-100"
               />
             </span>
           ))}

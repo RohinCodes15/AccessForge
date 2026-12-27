@@ -82,6 +82,21 @@ describe("CityCard", () => {
     );
   });
 
+  it("stays quiet while the page scrolls past under a resting mouse", async () => {
+    const onPreview = vi.fn();
+    render(<CityCard city={CITY} onPreview={onPreview} />);
+    const card = screen.getByRole("link");
+
+    fireEvent.scroll(window);
+    fireEvent.pointerEnter(card, { pointerType: "mouse" });
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    fireEvent.pointerLeave(card);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    expect(onPreview).not.toHaveBeenCalled();
+    expect(fakeMapControl.instances).toHaveLength(0);
+  });
+
   it("keeps its street picture on a small screen, where a live map would run into the words", async () => {
     vi.stubGlobal("matchMedia", (query: string) => ({
       matches: query === "(width < 80rem)",

@@ -57,7 +57,7 @@ export function ProgressRing({
               <path d={arc} className="stroke-ink/20" />
               <path
                 d={arc}
-                className="stroke-accent transition-opacity duration-300"
+                className="stroke-primary transition-opacity duration-300"
                 style={{
                   opacity: index < done ? 1 : 0,
                   transitionDelay: `${index * STAGGER_MS}ms`,

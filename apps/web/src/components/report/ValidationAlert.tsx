@@ -39,7 +39,7 @@ export function ValidationAlert({ checks, alertRef }: Props) {
       role="group"
       tabIndex={-1}
       aria-labelledby={HEADING_ID}
-      className="af-shake relative isolate scroll-mt-48 overflow-hidden rounded-card bg-blocked-soft p-6 text-ink ring-1 ring-blocked/60 ring-inset"
+      className="af-shake relative isolate scroll-mt-48 overflow-hidden rounded-card bg-error-soft p-6 text-ink ring-1 ring-error/60 ring-inset"
     >
       {/* Green runs in from the left as steps are fixed. */}
       <span
@@ -74,14 +74,14 @@ function CheckRow({ check, index }: { readonly check: StepCheck; readonly index:
         // A new key replays the spring when the row changes state.
         key={String(check.isOk)}
         aria-hidden="true"
-        className={`af-spring-in flex size-7 shrink-0 items-center justify-center rounded-full text-canvas ${check.isOk ? "bg-success" : "bg-blocked"}`}
+        className={`af-spring-in flex size-7 shrink-0 items-center justify-center rounded-full text-canvas ${check.isOk ? "bg-success" : "bg-error"}`}
       >
         <Mark className="size-4" strokeWidth={3.5} />
       </span>
       <div className="min-w-0">
         <p>
           <span className="font-bold">{check.name}</span>{" "}
-          <span className={`text-small ${check.isOk ? "text-success" : "text-blocked"}`}>
+          <span className={`text-small ${check.isOk ? "text-success" : "text-error"}`}>
             {check.isOk ? "Done" : "Not done yet"}
           </span>
         </p>

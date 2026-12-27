@@ -154,7 +154,7 @@ export function RepairPlanner({
           Run plan
         </ActionButton>
         {budgetError ? (
-          <p id={BUDGET_ERROR_ID} className="font-semibold text-blocked sm:col-span-full">
+          <p id={BUDGET_ERROR_ID} className="font-semibold text-error sm:col-span-full">
             {budgetError}
           </p>
         ) : null}
@@ -186,7 +186,7 @@ export function RepairPlanner({
         ) : null}
       </div>
       {error && !isLoading ? (
-        <p role="alert" className="af-shake rounded-card bg-blocked-soft p-5 text-ink">
+        <p role="alert" className="af-shake rounded-card bg-error-soft p-5 text-ink">
           {error}
           {plan ? " The results below are from the previous run." : ""}
         </p>

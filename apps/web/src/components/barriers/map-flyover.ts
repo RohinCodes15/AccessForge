@@ -4,6 +4,7 @@ import type {
   Map as MapLibreMap,
   SkySpecification,
 } from "maplibre-gl";
+import { STAGE_COLORS } from "@/lib/stage-colors";
 import type { LngLat } from "@/lib/barriers";
 
 // The opening shot: from a high overview down to a tilted street-level view of the city at blue
@@ -35,23 +36,23 @@ const BUILDING_OPACITY = 0.94;
  */
 export const HEIGHT_SCALE = 1.7;
 
-// Petrol night: low buildings stay close to the ground colour and towers catch the last light, so
+// Low buildings stay close to the ground colour and towers catch the last light, so
 // the barrier markers and the lit paths stay the brightest things on the map.
 export const BUILDING_RAMP = [
-  [0, "#15394a"],
-  [8, "#1b4a5e"],
-  [25, "#2b6880"],
-  [70, "#5f9fb5"],
+  [0, "#264845"],
+  [8, "#2e5652"],
+  [25, "#467772"],
+  [70, "#7fa9a3"],
 ] as const;
 
 // OpenStreetMap footpaths are pale lines; stairs, which stop wheelchairs, are dashed in the
-// blocked tone (--color-blocked). Shape differs as well as colour (WCAG 1.4.1).
+// blocked tone (--color-error). Shape differs as well as colour (WCAG 1.4.1).
 const WALKWAY_LAYER = "af-walkways";
 const WALKWAY_GLOW_LAYER = "af-walkways-glow";
 const STEPS_LAYER = "af-steps";
 export const TRANSPORT_SOURCE_LAYER = "transportation";
-export const WALKWAY_COLOR = "#8db9c6";
-export const STEPS_COLOR = "#ff8b78";
+export const WALKWAY_COLOR = "#a9c9c3";
+export const STEPS_COLOR = STAGE_COLORS.error;
 const NETWORK_MIN_ZOOM = 13;
 export const WALKWAY_SUBCLASSES = ["footway", "pedestrian", "path"] as const;
 export const isPath = (subclasses: readonly string[]): ExpressionSpecification => [
@@ -71,9 +72,9 @@ const widthByZoom = (atLow: number, atHigh: number): ExpressionSpecification => 
 // Night haze along the horizon, only a little lighter than the streets: the landing view shows a
 // sliver of sky behind the site bar, and a bright one would read as a stripe.
 const SKY: SkySpecification = {
-  "sky-color": "#082a3a",
-  "horizon-color": "#1f4c5e",
-  "fog-color": "#143646",
+  "sky-color": STAGE_COLORS.canvas,
+  "horizon-color": "#2c5557",
+  "fog-color": "#1d3b39",
   "sky-horizon-blend": 0.75,
   "horizon-fog-blend": 0.55,
   "fog-ground-blend": 0.5,

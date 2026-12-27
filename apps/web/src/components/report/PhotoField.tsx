@@ -23,7 +23,7 @@ type Props = {
   /** The cleaned photo to send, or null while there is none. */
   readonly onPhotoChange: (photo: Blob | null) => void;
   readonly onPreparing: (isPreparing: boolean) => void;
-  /** What can be done with the photo, shown over its lower edge. */
+  /** What can be done with the photo, right after its own buttons. */
   readonly children?: ReactNode;
 };
 
@@ -98,7 +98,10 @@ export function PhotoField({ error, aim, onError, onPhotoChange, onPreparing, ch
         aim={aim}
         isClosing={isDragging || isPreparing}
         photo={preview ? <Photo key={preview.url} url={preview.url} /> : null}
-        className="mt-4 aspect-[4/5] w-full sm:aspect-[4/3] lg:aspect-[4/5] lg:max-h-[calc(100dvh-20rem)]"
+        // Lower once there is a photo on wide screens, so the labels under it stay in view.
+        className={`mt-4 aspect-[4/5] w-full sm:aspect-[4/3] lg:aspect-[4/5] ${
+          preview ? "lg:max-h-[max(9rem,calc(100dvh-36rem))]" : "lg:max-h-[calc(100dvh-20rem)]"
+        }`}
         onDragOver={(event) => {
           event.preventDefault();
           setIsDragging(true);
@@ -111,12 +114,10 @@ export function PhotoField({ error, aim, onError, onPhotoChange, onPreparing, ch
         onDrop={drop}
       >
         {isPreparing ? <span aria-hidden="true" className="af-scan absolute inset-0" /> : null}
-        {preview ? (
-          children
-        ) : (
+        {preview ? null : (
           <p
             role="status"
-            className="absolute inset-x-0 bottom-0 bg-linear-to-t from-abyss from-30% to-transparent px-10 pt-24 pb-12 text-center text-small font-semibold text-ink"
+            className="absolute inset-x-0 bottom-0 bg-linear-to-t from-well from-30% to-transparent px-10 pt-24 pb-12 text-center text-small font-semibold text-ink"
           >
             {isPreparing
               ? "Preparing the photo…"
@@ -146,7 +147,7 @@ export function PhotoField({ error, aim, onError, onPhotoChange, onPreparing, ch
           data-testid="camera-input"
           onChange={chooseFrom}
         />
-        <span className="af-button-secondary has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-accent">
+        <span className="af-button-secondary has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus">
           <ImagePlus aria-hidden="true" className="size-5" />
           <span id="photo-action">{preview ? "Choose another" : "Choose a photo"}</span>
           {/* Unseen over the button drawn for it, so the click lands on the input itself. */}
@@ -173,17 +174,19 @@ export function PhotoField({ error, aim, onError, onPhotoChange, onPreparing, ch
           </span>
         )}
       </div>
+      {preview ? children : null}
       {preview ? <p className="mt-3 text-small break-all text-muted">{preview.name}</p> : null}
       {preview ? (
         <p id="photo-suggest-help" className="mt-3 max-w-[60ch] text-small text-muted">
-          Suggesting a type and severity is optional. It runs on this device after a one-time
-          download of about 13 MB. It knows only missing curb ramps, broken surfaces and
-          obstructions, and is often wrong, most of all on severity.
+          The image model knows only missing curb ramps, broken surfaces and obstructions, and is
+          often wrong, most of all on severity. Nothing is filled in until you confirm it.
         </p>
       ) : null}
       <p id="photo-help" className="mt-3 max-w-[60ch] text-small text-muted">
-        Up to 25 MiB. Your device shrinks the photo and removes its location data before sending.
-        Only reviewers can open it. Avoid faces, number plates and other personal information.
+        Up to 25 MiB. An image model on your device suggests the barrier type and severity; the
+        first photo downloads it, about 13 MB. Your device shrinks the photo and removes its
+        location data before sending. Only reviewers can open it. Avoid faces, number plates and
+        other personal information.
       </p>
     </div>
   );
@@ -192,7 +195,7 @@ export function PhotoField({ error, aim, onError, onPhotoChange, onPreparing, ch
 /** The photo in the frame, in full, over a blurred copy of itself. The flash goes off once. */
 function Photo({ url }: { readonly url: string }) {
   return (
-    <div className="absolute inset-0 bg-abyss">
+    <div className="absolute inset-0 bg-well">
       {/* A local object URL is not compatible with Next's image optimization. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

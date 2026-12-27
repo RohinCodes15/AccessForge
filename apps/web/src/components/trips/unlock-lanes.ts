@@ -8,6 +8,7 @@ const STILL_CLOSED_AT = 0.86;
 const marks = (analysis: TripAnalysis, kind: LaneMark["kind"]): readonly LaneMark[] =>
   analysis.crossings.map(({ node_id }, index) => ({
     id: node_id,
+    type: "missing_curb_ramp",
     at: (index + 1) / (analysis.crossings.length + 1),
     kind,
   }));

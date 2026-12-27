@@ -47,7 +47,7 @@ export function RepairList({
           return (
             <tr key={id} className={isChosen ? "af-unfold bg-lamp-soft text-ink" : "text-muted"}>
               <RepairHeader network={network} id={id} />
-              <td className={`${TD} whitespace-nowrap ${isChosen ? "font-bold text-accent" : ""}`}>
+              <td className={`${TD} whitespace-nowrap ${isChosen ? "font-bold text-primary" : ""}`}>
                 {isChosen ? "✓ Chosen" : "Not chosen"}
               </td>
               <td className={`${TD} tabular-nums`}>

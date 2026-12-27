@@ -7,7 +7,7 @@ export type BadgeTone = "neutral" | "info" | "success" | "warning" | "modeled";
 // looks like observed evidence even without colour.
 const TONES: Record<BadgeTone, { readonly className: string; readonly Mark: LucideIcon }> = {
   neutral: { className: "bg-ink/8 text-ink", Mark: Minus },
-  info: { className: "bg-ink/8 text-ink", Mark: Info },
+  info: { className: "bg-info-soft text-info", Mark: Info },
   success: { className: "bg-success-soft text-success", Mark: Check },
   warning: { className: "bg-warning-soft text-warning", Mark: Clock },
   modeled: {
@@ -35,7 +35,7 @@ export function Badge({
       {symbol ? (
         <span
           aria-hidden="true"
-          className="-ml-1 grid size-4.5 shrink-0 place-items-center rounded-full bg-ink leading-none font-extrabold text-abyss"
+          className="-ml-1 grid size-4.5 shrink-0 place-items-center rounded-full bg-ink leading-none font-extrabold text-well"
         >
           {symbol}
         </span>

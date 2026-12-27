@@ -35,9 +35,3 @@ export const SCENARIOS: readonly [Scenario, ...Scenario[]] = [
       "Funded together, the two repairs open the whole trip. That is why AccessForge chooses repairs as a group within the budget.",
   },
 ];
-
-/** The scenario that plays at this share of the scroll, from 0 to 1. */
-export function scenarioAt(progress: number): Scenario {
-  const index = Math.min(Math.floor(progress * SCENARIOS.length), SCENARIOS.length - 1);
-  return SCENARIOS[index] ?? SCENARIOS[0];
-}

@@ -13,15 +13,15 @@ const BARRIERS = new URL("../src/lib/city-barriers/", import.meta.url);
 const FOLDER = new URL("../public/city-models/", import.meta.url);
 /** By street class, narrowest first: the glow and the line, as [colour, width in metres, opacity]. */
 const STROKES = {
-  1: [["#235567", 5, 1]],
+  1: [["#3d6661", 5, 1]],
   2: [
-    ["#ffab4a", 24, 0.08],
-    ["#3b7387", 8, 1],
+    ["#e1b454", 24, 0.08],
+    ["#55827b", 8, 1],
   ],
   3: [
-    ["#ffab4a", 46, 0.16],
-    ["#ffab4a", 22, 0.2],
-    ["#c99a55", 9, 1],
+    ["#e1b454", 46, 0.16],
+    ["#e1b454", 22, 0.2],
+    ["#c9a04e", 9, 1],
   ],
 };
 
@@ -45,7 +45,7 @@ function dots(slug, center, radius) {
     .filter(([x, y]) => Math.hypot(x, y) < radius)
     .map(([x, y]) => `M${x} ${y}h0`)
     .join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-radius} ${-radius} ${radius * 2} ${radius * 2}"><path d="${path}" stroke="#ff8b78" stroke-width="${DOT_M}" stroke-linecap="round"/></svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-radius} ${-radius} ${radius * 2} ${radius * 2}"><path d="${path}" stroke="#ffa092" stroke-width="${DOT_M}" stroke-linecap="round"/></svg>\n`;
 }
 
 for (const file of readdirSync(FOLDER).filter((name) => name.endsWith(".json"))) {

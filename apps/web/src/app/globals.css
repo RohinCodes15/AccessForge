@@ -5,3 +5,7 @@
 @import "../styles/motion.css";
 @import "../styles/map.css";
 @import "../styles/stage.css";
+
+/* A story that stays in view while it is scrolled through needs a window that can hold it, and
+   JavaScript to go on. On paper, and anywhere else, its parts simply follow each other. */
+@custom-variant pinned (@media screen and (min-height: 33rem) and (scripting: enabled));

@@ -1,7 +1,7 @@
 // The numbers and geometry behind the scroll story: one street corner, three barriers, one trip.
 
 import { seededRandom } from "@/lib/random";
-import { windows, type Box } from "./iso";
+import { panePath, panes, type Box, type Pane } from "./iso";
 
 export const STAGE_COUNT = 6;
 
@@ -56,20 +56,24 @@ export const STORY_PEOPLE = 48;
 const PEOPLE_PER_TURN = 3;
 const WINDOW_SEED = 20;
 
-/** The windows that light up in the last stage, a few at a time, scattered over the corner. */
-export const LIT_WINDOWS: readonly string[] = (() => {
+/** The windows that light up in the last stage, one for each person, scattered over the corner. */
+export const LIT_PANES: readonly { readonly home: number; readonly pane: Pane }[] = (() => {
   const random = seededRandom(WINDOW_SEED);
-  const people = HOMES.flatMap(windows)
-    .map((path) => ({ path, order: random() }))
+  return HOMES.flatMap((box, home) => panes(box).map((pane) => ({ home, pane })))
+    .map((lit) => ({ ...lit, order: random() }))
     .toSorted((a, b) => a.order - b.order)
-    .slice(0, STORY_PEOPLE);
-  return Array.from({ length: STORY_PEOPLE / PEOPLE_PER_TURN }, (_, turnIndex) =>
-    people
-      .slice(turnIndex * PEOPLE_PER_TURN, (turnIndex + 1) * PEOPLE_PER_TURN)
-      .map(({ path }) => path)
-      .join(""),
-  );
+    .slice(0, STORY_PEOPLE)
+    .map(({ home, pane }) => ({ home, pane }));
 })();
+
+/** The same windows as paths, a few at a time. */
+export const LIT_WINDOWS: readonly string[] = Array.from(
+  { length: STORY_PEOPLE / PEOPLE_PER_TURN },
+  (_, turnIndex) =>
+    LIT_PANES.slice(turnIndex * PEOPLE_PER_TURN, (turnIndex + 1) * PEOPLE_PER_TURN)
+      .map(({ home, pane }) => panePath(HOMES[home]!, pane))
+      .join(""),
+);
 
 export const clamp = (value: number) => Math.min(1, Math.max(0, value));
 

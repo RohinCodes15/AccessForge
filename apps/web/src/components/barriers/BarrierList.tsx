@@ -79,7 +79,7 @@ function BarrierRow({
       style={{ "--i": Math.min(index, STAGGER_MAX_ROWS) } as CSSProperties}
       className="af-row af-rise flex gap-3.5 p-3"
     >
-      <IconTile drawing={BARRIER_DRAWINGS[barrier.type]} tone="text-blocked" />
+      <IconTile drawing={BARRIER_DRAWINGS[barrier.type]} tone="text-error" />
       <div className="min-w-0 flex-1">
         <p className="font-bold text-ink">{BARRIER_TYPE_LABELS[barrier.type]}</p>
         <h3 className="text-small break-words text-muted">{barrier.name}</h3>

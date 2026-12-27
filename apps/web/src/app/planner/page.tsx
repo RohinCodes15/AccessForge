@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: item.label };
 export default function Page() {
   return (
     <>
-      <PageHeader title={item.label}>
+      <PageHeader title={item.label} view="planner">
         Set a budget and see which combination of repairs opens the most modeled access, and why
         ranking barriers one at a time can miss it.
       </PageHeader>

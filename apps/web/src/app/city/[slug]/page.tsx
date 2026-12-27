@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CityBarrierMap } from "@/components/barriers/CityBarrierMap";
+import { ChicagoTrip } from "@/components/home/ChicagoTrip";
 import { CITIES, findCity } from "@/lib/cities";
 import { loadCityRows } from "@/lib/city-rows";
 
@@ -22,5 +23,10 @@ export default async function Page({ params }: Props) {
   const city = findCity((await params).slug);
   if (!city) notFound();
   // Keyed, so each city opens its own map and flies in.
-  return <CityBarrierMap key={city.slug} city={city} rows={await loadCityRows(city.slug)} />;
+  return (
+    <>
+      <CityBarrierMap key={city.slug} city={city} rows={await loadCityRows(city.slug)} />
+      {city.slug === "chicago" && <ChicagoTrip />}
+    </>
+  );
 }

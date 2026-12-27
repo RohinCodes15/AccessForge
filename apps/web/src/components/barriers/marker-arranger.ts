@@ -26,6 +26,8 @@ type ArrangerOptions = {
   readonly locations: ReadonlyMap<string, LngLat>;
   readonly selectedId: string | null;
   readonly isAnimated: boolean;
+  /** Told which barriers stand alone, exactly where they are, each time that is settled. */
+  readonly onAlone?: (ids: readonly string[]) => void;
 };
 
 function meanLocation(locations: readonly LngLat[]): LngLat {
@@ -126,6 +128,7 @@ export function createMarkerArranger({
   locations,
   selectedId,
   isAnimated,
+  onAlone,
 }: ArrangerOptions) {
   let clusters: ReadonlyMap<string, Cluster> = new Map();
   /** The cluster each clustered barrier is in. */
@@ -217,8 +220,13 @@ export function createMarkerArranger({
       .filter(({ element }) => element.isConnected)
       .sort((a, b) => a.first - b.first)
       .map(({ element }) => element);
-    const focused = placed.indexOf(document.activeElement as HTMLElement);
-    const pivot = Math.max(0, focused);
+    // Whatever was there before comes first and is in order already, so it stays: taking a marker
+    // out and putting it back makes the browser build it anew.
+    const known = new Set<Element>(placed);
+    const staying = known.has(document.activeElement!)
+      ? document.activeElement
+      : [...(placed[0]?.parentElement?.children ?? [])].find((element) => known.has(element));
+    const pivot = Math.max(0, placed.indexOf(staying as HTMLElement));
     for (let index = pivot - 1; index >= 0; index -= 1)
       if (placed[index]!.nextElementSibling !== placed[index + 1])
         placed[index + 1]!.before(placed[index]!);
@@ -270,6 +278,7 @@ export function createMarkerArranger({
     const next = new Map(groups.filter(({ ids }) => ids.length > 1).map(placeCluster));
     const singles = groups.filter(({ ids }) => ids.length === 1);
     singles.forEach(placeSingle);
+    onAlone?.(singles.filter(({ offset: [x, y] }) => x === 0 && y === 0).flatMap(({ ids }) => ids));
     const shown = new Set(singles.map(({ ids }) => ids[0]));
     markers.forEach((marker, id) => {
       if (!shown.has(id) && marker.getElement().isConnected) marker.remove();

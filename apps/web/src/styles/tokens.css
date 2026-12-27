@@ -1,76 +1,93 @@
 /*
- * "Lights on": a real city at blue hour. Petrol night, sodium lamp light.
+ * "Civic Daylight": paper, ink and civic green by day, with the street at night kept as a picture.
  *
- * One accent, the lamp. It is the only colour that glows and the only one you press. Green means a
- * route is open, coral means it is blocked, lilac always means modeled, sky means nobody has checked
- * it yet. Every text colour is at least 4.5:1 on canvas, surface and raised (WCAG 2.2 AA). The
- * pairs are checked by src/styles/contrast.test.ts.
+ * Two surfaces share one set of names. The page is light. Whatever carries `af-night` (3D art, maps
+ * and what is drawn on them) is a dark stage, and the same names there mean colours that read on it.
+ * So a component asks for a role, never for light or dark.
+ *
+ * Green is what you press, blue is the focus ring, and the lamp is light and nothing else: it is too
+ * pale on paper to carry a meaning. Lilac always means modeled, ochre that nobody has checked it yet.
+ * The pairs of both surfaces are checked by src/styles/contrast.test.ts.
  */
 @theme {
-  --color-canvas: #061a24;
-  --color-abyss: #03121a;
-  --color-surface: #0b2836;
-  --color-raised: #13394a;
-  --color-ink: #f1f6f3;
-  --color-muted: #a9c3cb;
-  --color-line: #21495a;
-  /* The 3:1 edge of inputs and buttons (WCAG 1.4.11). */
-  --color-control: #7199a6;
+  --color-canvas: #f7f7f2;
+  --color-surface: #ffffff;
+  /* Sunk into the page: wells, tracks, the footer. */
+  --color-well: #eef2ef;
+  /* The empty part of a meter, and what stands on a card. */
+  --color-raised: #e2e9e5;
+  --color-ink: #152d2c;
+  --color-muted: #4f635f;
+  /* Decorative only. The edge of anything you can use is --color-control (WCAG 1.4.11). */
+  --color-line: #cad6d2;
+  --color-control: #6b7f7a;
 
-  --color-lamp: #ffb93b;
-  --color-lamp-hot: #ffd27d;
-  --color-lamp-soft: #3a3020;
-  /* Text and icons on a lamp-coloured fill. */
-  --color-on-lamp: #2a1800;
-  /* The lamp as text: links, active labels. Black on paper. */
-  --color-accent: #ffb93b;
+  /* What you press, what is chosen, links and progress. */
+  --color-primary: #14594e;
+  --color-primary-hover: #0e473f;
+  --color-on-primary: #ffffff;
+  --color-focus: #1d5fcc;
 
-  --color-success: #5ce6a1;
-  --color-success-soft: #0e3d37;
-  --color-blocked: #ff8b78;
-  --color-blocked-soft: #3a2630;
-  --color-warning: #8fd2ff;
-  --color-warning-soft: #103a50;
-  --color-modeled: #cbb8ff;
-  --color-modeled-soft: #26314f;
+  /* Lamplight. Never the only sign of anything on paper. */
+  --color-lamp: #e1b454;
+  --color-lamp-hot: #f4d68c;
+  --color-lamp-soft: #faf1da;
+  --color-on-lamp: #152d2c;
+
+  /* Each status also has a label and an icon. */
+  --color-success: #196348;
+  --color-success-soft: #e0efe7;
+  --color-warning: #805500;
+  --color-warning-soft: #f8eed6;
+  --color-error: #a93232;
+  --color-error-soft: #f8e7e4;
+  --color-info: #1b5880;
+  --color-info-soft: #e1edf4;
+  --color-modeled: #5b4796;
+  --color-modeled-soft: #ece8f6;
+  /* The modeled route after repairs: a wide solid line. Before is thin, dashed and in ink. Not
+     --color-success, because a route in the model says nothing about the street. */
+  --color-route: #14594e;
 
   /* The evening itself, in skies and street pictures; never behind text. */
-  --color-dusk-high: #0a2f3f;
-  --color-dusk: #1f5162;
+  --color-dusk-high: #1a3b3b;
+  --color-dusk: #2c5557;
   --color-dusk-haze: #6f6b78;
   --color-dusk-low: #cf8574;
   --color-dusk-glow: #f0a27c;
-  --color-leaf: #164a41;
-  --color-leaf-lit: #1f6354;
+  --color-leaf: #1c5145;
+  --color-leaf-lit: #286a58;
   --color-soil: #5c4a38;
 
   /* Severity 1 to 5. A severity is always written with its number, in on-severity. */
-  /* Modeled equity score, low to high: lilac means modeled. */
-  --color-equity-1: #6f86b8;
+  --color-severity-1: #86640f;
+  --color-severity-2: #96520f;
+  --color-severity-3: #a23d1a;
+  --color-severity-4: #9c2a2a;
+  --color-severity-5: #7a1526;
+  --color-on-severity: #ffffff;
+
+  /* Modeled equity score, low to high: lilac means modeled. Only maps and their key are coloured by
+     it, so it has one set, for the dark stage. */
+  --color-equity-1: #8094c4;
   --color-equity-2: #8d97e0;
   --color-equity-3: #b3a1ff;
   --color-equity-4: #e0a8ff;
   --color-equity-5: #ff9be4;
-  --color-severity-1: #ffe3c4;
-  --color-severity-2: #ffc39c;
-  --color-severity-3: #ff9d7d;
-  --color-severity-4: #ff7763;
-  --color-severity-5: #f4504a;
-  --color-on-severity: #2b0a05;
 
   /* Where a barrier came from. Each source also has its own icon and name. */
-  --color-source-community: #ffb48a;
-  --color-source-city: #8fbcff;
-  --color-source-field: #6ee7b0;
-  --color-source-osm: #5fd9e4;
-  --color-source-sidewalk: #f5a3e3;
+  --color-source-community: #8c4513;
+  --color-source-city: #24539f;
+  --color-source-field: #17694a;
+  --color-source-osm: #0f6470;
+  --color-source-sidewalk: #8a2e79;
 
   /* Kinds of place people travel to. Each also has its own icon and name. */
-  --color-place-health: #ff93a8;
-  --color-place-education: #8abaff;
-  --color-place-community: #cfaeff;
-  --color-place-food: #c0e36e;
-  --color-place-transit: #d3e4e9;
+  --color-place-health: #a3304f;
+  --color-place-education: #2a5aa0;
+  --color-place-community: #6a45a8;
+  --color-place-food: #4f6300;
+  --color-place-transit: #3f5860;
 
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-figures), var(--font-heading), ui-sans-serif, system-ui, sans-serif;
@@ -105,12 +122,8 @@
   --radius-card: 1.375rem;
   --radius-panel: 1.875rem;
 
-  --shadow-card:
-    inset 0 1px 0 rgb(255 255 255 / 0.07), 0 1px 2px rgb(0 8 14 / 0.4),
-    0 18px 40px -20px rgb(0 8 14 / 0.85);
-  --shadow-lift:
-    inset 0 1px 0 rgb(255 255 255 / 0.1), 0 2px 4px rgb(0 8 14 / 0.4),
-    0 36px 64px -24px rgb(0 8 14 / 0.95);
+  --shadow-card: 0 1px 2px rgb(21 45 44 / 0.06), 0 14px 30px -20px rgb(21 45 44 / 0.28);
+  --shadow-lift: 0 2px 6px rgb(21 45 44 / 0.08), 0 26px 52px -22px rgb(21 45 44 / 0.4);
 
   /* A damped spring sampled for CSS: overshoots once by 8%. */
   --ease-spring: linear(
@@ -129,4 +142,63 @@
     1
   );
   --ease-out-long: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The dark stage. In the base layer, so any utility on the same element wins. */
+@layer base {
+  .af-night {
+    --color-canvas: #152d2c;
+    --color-surface: #1d3b39;
+    --color-well: #0d201f;
+    --color-raised: #2a4d4a;
+    --color-ink: #f3f7f4;
+    --color-muted: #b9ccc7;
+    --color-line: #3a5f5b;
+    --color-control: #8aa7a1;
+
+    --color-primary: #a5dccd;
+    --color-primary-hover: #c6ece1;
+    --color-on-primary: #152d2c;
+    --color-focus: #a9ccff;
+
+    --color-lamp-soft: #3d3b22;
+
+    --color-success: #74e0ab;
+    --color-success-soft: #1c4a3c;
+    --color-warning: #f0c779;
+    --color-warning-soft: #463b1f;
+    --color-error: #ffa092;
+    --color-error-soft: #4b2f2f;
+    --color-info: #9bd3f7;
+    --color-info-soft: #1f4659;
+    --color-modeled: #cfbeff;
+    --color-modeled-soft: #3a3b5e;
+    --color-route: #74e0ab;
+
+    --color-severity-1: #ffe3c4;
+    --color-severity-2: #ffc39c;
+    --color-severity-3: #ff9d7d;
+    --color-severity-4: #ff7b67;
+    --color-severity-5: #ff6a62;
+    --color-on-severity: #2b0a05;
+
+    --color-source-community: #ffb48a;
+    --color-source-city: #9cc4ff;
+    --color-source-field: #74e0ab;
+    --color-source-osm: #6cdde6;
+    --color-source-sidewalk: #f5a9e5;
+
+    --color-place-health: #ffa0b2;
+    --color-place-education: #97c1ff;
+    --color-place-community: #cfb4ff;
+    --color-place-food: #c0e36e;
+    --color-place-transit: #d3e4e0;
+
+    --shadow-card: 0 1px 2px rgb(5 14 13 / 0.4), 0 18px 40px -20px rgb(5 14 13 / 0.85);
+    --shadow-lift: 0 2px 4px rgb(5 14 13 / 0.4), 0 36px 64px -24px rgb(5 14 13 / 0.95);
+
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    color-scheme: dark;
+  }
 }

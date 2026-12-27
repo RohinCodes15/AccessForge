@@ -2,7 +2,7 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 import { PbfWriter } from "pbf";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { landingTileIds, loadLandingTiles, type LandingTile } from "./landing-tiles";
-import { refreshDestinations } from "./map-destinations";
+import { refreshDestinations, refreshInSteps } from "./map-destinations";
 
 const CENTER = { lng: -77.04, lat: 38.91 };
 const TILES_URL = "https://tiles.test/{z}/{x}/{y}.pbf";
@@ -87,6 +87,38 @@ describe("landing tiles", () => {
     // Assert
     expect(fetch).toHaveBeenCalledWith("https://tiles.test/14/4685/6266.pbf", expect.anything());
     expect(refreshDestinations(map, tiles).health).toBe(4);
+  });
+
+  it("counts the same in small steps, and sends the places once for the same tiles", async () => {
+    // Arrange
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response(hospitalTile()));
+    const { map, source } = farMap([TILES_URL]);
+    const tiles = await new Promise<readonly LandingTile[]>((resolve) => {
+      loadLandingTiles(map, CENTER, resolve);
+    });
+
+    // Act
+    const inSteps = () =>
+      new Promise<number>((resolve) => {
+        refreshInSteps(map, tiles, ({ health }) => resolve(health));
+      });
+
+    // Assert
+    expect(await inSteps()).toBe(4);
+    expect(await inSteps()).toBe(4);
+    expect(source.setData).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops when it is called off", async () => {
+    const { map } = farMap([TILES_URL]);
+    const counted = vi.fn();
+    vi.useFakeTimers();
+
+    refreshInSteps(map, [], counted)();
+    vi.advanceTimersByTime(5000);
+
+    expect(counted).not.toHaveBeenCalled();
+    vi.useRealTimers();
   });
 
   it.each([

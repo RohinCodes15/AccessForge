@@ -85,7 +85,7 @@ export function NetworkDiagram({
         role="img"
         aria-label={`Schematic of the ${synthetic ? "synthetic" : "Fremont pilot"} network: ${network.nodes.length} corners, ${network.edges.length} segments, ${network.barriers.length} barriers, ${fixed} repaired in this plan. The repair table lists the same information.`}
         viewBox={`0 0 ${width} ${height}`}
-        className="mx-auto my-auto block max-h-112 w-full text-ink"
+        className="af-night mx-auto my-auto block max-h-112 w-full rounded-card p-4"
       >
         {trip ? <TripLines at={at} trip={trip} grow={grow} /> : null}
         {network.edges.map((edge) => {
@@ -107,11 +107,11 @@ export function NetworkDiagram({
                 stroke="currentColor"
                 strokeWidth={(barrier && !isFixed ? 2 : 3) * grow}
                 strokeDasharray={barrier && !isFixed ? `${4 * grow} ${5 * grow}` : undefined}
-                className={barrier ? (isFixed ? "text-success" : "text-blocked") : "text-control"}
-                opacity={barrier ? 1 : 0.6}
+                className={barrier ? (isFixed ? "text-success" : "text-error") : "text-control"}
+                opacity={barrier ? 1 : 0.85}
               />
               {barrier ? (
-                <g className={isFixed ? "text-success" : "text-blocked"}>
+                <g className={isFixed ? "text-success" : "text-error"}>
                   <rect
                     x={midX - MARKER}
                     y={midY - MARKER}
@@ -131,7 +131,7 @@ export function NetworkDiagram({
                     fontWeight="600"
                     fill="currentColor"
                     // A gap in the street behind the name keeps it readable.
-                    stroke="var(--color-surface)"
+                    stroke="var(--color-canvas)"
                     strokeWidth="4"
                     paintOrder="stroke"
                   >
@@ -156,7 +156,7 @@ export function NetworkDiagram({
           const point = marks[index]!;
           const isFixed = selected.includes(repairOf.get(barrier.id) ?? "");
           return (
-            <g key={nodeId} className={isFixed ? "text-success" : "text-blocked"}>
+            <g key={nodeId} className={isFixed ? "text-success" : "text-error"}>
               <circle
                 cx={point.x}
                 cy={point.y}
@@ -200,7 +200,7 @@ function TripLines({
   readonly grow: number;
 }) {
   return [
-    { corners: trip.after, className: "stroke-success/70", width: 15 },
+    { corners: trip.after, className: "stroke-route/70", width: 15 },
     { corners: trip.before, className: "stroke-ink", width: 7 },
   ].flatMap(({ corners, className, width }) =>
     corners.slice(1).map((corner, index) => {
@@ -229,7 +229,7 @@ function TripEnd({ x, y, letter }: Point & { readonly letter: string }) {
   return (
     <g className="af-drop" style={{ transformOrigin: `${x}px ${y}px` }}>
       <path d={`M${x - 5} ${y - 14}h10l-5 7z`} className="fill-lamp" />
-      <circle cx={x} cy={y - 22} r={11} className="fill-lamp" />
+      <circle cx={x} cy={y - 22} r={11} className="fill-lamp stroke-ink" strokeWidth={1.5} />
       <g className="text-on-lamp">
         <Label x={x} y={y - 22} size={13} text={letter} />
       </g>

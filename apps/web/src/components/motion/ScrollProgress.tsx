@@ -11,7 +11,7 @@ export function ScrollProgress() {
   return (
     <m.div
       aria-hidden="true"
-      className="fixed inset-x-0 top-0 z-40 h-0.5 origin-left bg-accent"
+      className="fixed inset-x-0 top-0 z-40 h-0.5 origin-left bg-primary"
       style={{ scaleX }}
     />
   );

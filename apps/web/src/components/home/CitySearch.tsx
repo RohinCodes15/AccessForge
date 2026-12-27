@@ -102,7 +102,7 @@ export function CitySearch({
       <label htmlFor={INPUT_ID} className="text-lead font-semibold text-ink">
         Find your city
       </label>
-      <div className="mt-2 flex items-center gap-2 rounded-full border border-control bg-canvas/85 p-1.5 pl-4 shadow-card backdrop-blur-md has-[input:focus-visible]:border-accent has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-accent sm:pl-5">
+      <div className="mt-2 flex items-center gap-2 rounded-full border border-control bg-canvas/85 p-1.5 pl-4 shadow-card backdrop-blur-md has-[input:focus-visible]:border-focus has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-focus sm:pl-5">
         <svg aria-hidden="true" viewBox="0 0 24 24" className="af-icon size-6 shrink-0 text-muted">
           <circle cx={11} cy={11} r={6.5} />
           <path d="M16 16l4.5 4.5" />

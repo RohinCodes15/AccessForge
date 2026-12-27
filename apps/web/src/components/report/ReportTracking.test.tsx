@@ -14,7 +14,7 @@ it("looks up only the bookmarked report and refreshes its status", async () => {
   vi.stubGlobal("fetch", fetch);
   render(<ReportTracking id={id} />);
   expect(screen.getByRole("status")).toHaveTextContent("Loading report status");
-  expect(await screen.findByRole("heading", { name: "Pending" })).toBeVisible();
+  expect(await screen.findByRole("heading", { name: "Unverified" })).toBeVisible();
   await userEvent.setup().click(screen.getByRole("button", { name: "Refresh status" }));
   expect(await screen.findByRole("heading", { name: "Resolved" })).toBeVisible();
   expect(fetch.mock.calls.map(([url]) => url)).toEqual([

@@ -29,6 +29,7 @@ import { Receipt, type SentReport } from "./Receipt";
 import { FieldError } from "./ReportField";
 import { ReportLocation } from "./ReportLocation";
 import { nextStep, ReportProgress, type ProgressItem } from "./ReportProgress";
+import { SeverityPicture } from "./SeverityPicture";
 import { SeverityScale } from "./SeverityScale";
 import { StepStatus } from "./StepStatus";
 import { TypeChoice } from "./TypeChoice";
@@ -105,12 +106,12 @@ function Description({
       <div aria-hidden="true" className="mt-2.5 flex items-center gap-3">
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/12">
           <div
-            className={`h-full origin-left rounded-full transition-transform duration-200 ease-out ${isNearLimit ? "bg-blocked" : "bg-lamp"}`}
+            className={`h-full origin-left rounded-full transition-transform duration-200 ease-out ${isNearLimit ? "bg-error" : "bg-primary"}`}
             style={{ transform: `scaleX(${share})` }}
           />
         </div>
         <span
-          className={`text-caption tabular-nums ${isNearLimit ? "font-bold text-blocked" : "text-muted"}`}
+          className={`text-caption tabular-nums ${isNearLimit ? "font-bold text-error" : "text-muted"}`}
         >
           {value.length} of {MAX_DESCRIPTION_LENGTH}
         </span>
@@ -140,7 +141,7 @@ function Audience() {
       {AUDIENCES.map(({ who, what, Mark }) => (
         <div key={who} className="relative pl-9">
           <dt className="font-bold text-ink">
-            <Mark aria-hidden="true" className="absolute top-0.5 left-0 size-6 text-accent" />
+            <Mark aria-hidden="true" className="absolute top-0.5 left-0 size-6 text-primary" />
             {who}
           </dt>
           <dd className="mt-1 text-small text-muted">{what}</dd>
@@ -271,17 +272,9 @@ function SingleReport({
     setSeverity(value);
     setErrors((previous) => ({ ...previous, severity: undefined }));
   }
-  function applySuggestion(next: PhotoSuggestion) {
+  function confirmSuggestion(next: PhotoSuggestion) {
     edit("type", next.type);
     chooseSeverity(String(next.severity));
-  }
-  function receiveSuggestion(next: PhotoSuggestion | null) {
-    setSuggestion(next);
-    if (!next) return;
-    // Only empty fields are filled; the reporter's own choices stay, even ones made meanwhile.
-    setDraft((previous) => (previous.type ? previous : { ...previous, type: next.type }));
-    setSeverity((previous) => previous || String(next.severity));
-    setErrors((previous) => ({ ...previous, type: undefined, severity: undefined }));
   }
   async function check(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -358,7 +351,7 @@ function SingleReport({
           ref={summaryRef}
           tabIndex={-1}
           role="alert"
-          className="af-shake scroll-mt-48 rounded-card bg-blocked-soft p-6 text-ink ring-1 ring-blocked/60 ring-inset"
+          className="af-shake scroll-mt-48 rounded-card bg-error-soft p-6 text-ink ring-1 ring-error/60 ring-inset"
         >
           {failure}{" "}
           <Link href="/barriers" className="af-link">
@@ -371,7 +364,7 @@ function SingleReport({
         disabled={sending || confirmed}
         className="grid min-w-0 gap-x-14 gap-y-12 disabled:opacity-60 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
       >
-        {/* First, so a suggestion fills in the fields that follow. Stays beside them on wide screens. */}
+        {/* First, so confirming the suggestion fills in the fields that follow. Stays beside them on wide screens. */}
         <div className="min-w-0 lg:sticky lg:top-40 lg:self-start">
           <PhotoField
             error={photoProblem}
@@ -387,12 +380,11 @@ function SingleReport({
               <PhotoSuggest
                 photo={photo}
                 suggestion={suggestion}
-                isDifferent={
-                  suggestion !== null &&
-                  (draft.type !== suggestion.type || severity !== String(suggestion.severity))
+                isConfirmed={
+                  draft.type === suggestion?.type && severity === String(suggestion.severity)
                 }
-                onSuggestion={receiveSuggestion}
-                onUse={applySuggestion}
+                onSuggestion={setSuggestion}
+                onConfirm={confirmSuggestion}
               />
             ) : null}
           </PhotoField>
@@ -405,7 +397,10 @@ function SingleReport({
             onChange={(type) => edit("type", type)}
             onPoint={setPointedType}
           />
-          <SeverityScale value={severity} error={errors.severity} onChange={chooseSeverity} />
+          <div>
+            <SeverityScale value={severity} error={errors.severity} onChange={chooseSeverity} />
+            <SeverityPicture type={draft.type} severity={severity} />
+          </div>
           <Description
             value={draft.description}
             error={errors.description}

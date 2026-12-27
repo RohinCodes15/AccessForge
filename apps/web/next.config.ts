@@ -44,6 +44,13 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
+      {
+        // A tab that is reopened or gone back to shows the browser's own copy without asking, and
+        // after an update that is the old site. Scripts, styles and pictures are still kept.
+        source: "/:path*",
+        has: [{ type: "header", key: "sec-fetch-dest", value: "document" }],
+        headers: [{ key: "Cache-Control", value: "no-store" }],
+      },
     ];
   },
   cacheComponents: true,

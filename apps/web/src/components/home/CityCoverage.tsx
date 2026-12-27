@@ -36,7 +36,7 @@ export function CityCoverage({ cities }: { readonly cities: readonly City[] }) {
                   <Odometer
                     text={labels.toLocaleString("en-US")}
                     isRollingIn={isInView}
-                    className="af-display text-[clamp(2.5rem,1.2rem+5vw,4.5rem)] leading-none text-lamp-hot"
+                    className="af-display text-[clamp(2.5rem,1.2rem+5vw,4.5rem)] leading-none text-primary"
                   />
                   <span className="mt-3 block text-lead">
                     sidewalk labels made by Project Sidewalk volunteers in these cities
@@ -49,7 +49,9 @@ export function CityCoverage({ cities }: { readonly cities: readonly City[] }) {
               </>
             ) : null}
           </div>
-          <CoverageMap cities={cities} active={active} />
+          <div className="af-night rounded-panel p-5 sm:p-8">
+            <CoverageMap cities={cities} active={active} />
+          </div>
         </div>
         <ul className="mt-10 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:mt-14 lg:grid-cols-3 lg:gap-5">
           {cities.map((city) => (

@@ -90,7 +90,7 @@ export function CommandPalette() {
         <div className="relative">
           <Search
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-accent"
+            className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-primary"
           />
           <input
             role="combobox"
@@ -124,12 +124,12 @@ export function CommandPalette() {
               onClick={() => go(item)}
               onPointerMove={() => setActive(index)}
               className={`flex cursor-pointer items-start gap-4 rounded-card px-4 py-3 ${
-                index === activeIndex ? "bg-ink/10" : ""
+                index === activeIndex ? "bg-primary/8 ring-2 ring-primary ring-inset" : ""
               }`}
             >
               <PageIcon
                 href={item.href}
-                className={`mt-0.5 size-6 ${index === activeIndex ? "text-accent" : "text-muted"}`}
+                className={`mt-0.5 size-6 ${index === activeIndex ? "text-primary" : "text-muted"}`}
               />
               <span>
                 <span className="block font-bold">{item.label}</span>
