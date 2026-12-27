@@ -48,7 +48,7 @@ from .planning_schemas import (
 )
 
 PLAN_TIME_LIMIT_S = 10.0
-# Fixed so every visitor sees the same demonstration; all barriers are certain.
+# Fixed so every visitor sees the same plan; every barrier a plan counts is certain.
 DEMO_SEED = 1
 DEMO_SCENARIOS = 1
 GRID_WIDTH = 4
@@ -241,7 +241,7 @@ def _city_greedy_plan(
         )
     else:
         selected = chosen
-        metrics = evaluate(if_the_map_is_right(network.instance), chosen, params)
+        metrics = evaluate(network.instance, chosen, params)
     return MethodPlanView(
         method=method,
         selected_repair_ids=selected,
@@ -304,7 +304,14 @@ def build_plan(
     population_available: bool = True,
     impact_origins: tuple[Origin, ...] | None = None,
 ) -> PlanView:
-    """`chosen` is a plan worked out earlier; without it the engine searches now."""
+    """`chosen` is a plan worked out earlier; without it the engine searches now.
+
+    A city plan counts every mapped barrier as there. Drawing each unchecked one at random would
+    leave out about half of them, and with them the repairs that open a way only together.
+    """
+    recorded = network
+    if dataset.is_city:
+        network = replace(network, instance=if_the_map_is_right(network.instance))
     if (
         chosen is None
         and not priority_repair_ids
@@ -326,8 +333,6 @@ def build_plan(
         if dataset.is_city:
             impact_instance = network.instance
             if impact_origins is not None and plan.selected_repair_ids:
-                if chosen is not None:
-                    impact_instance = if_the_map_is_right(impact_instance)
                 impact_instance = replace(impact_instance, origins=impact_origins)
                 params = SolveParams(
                     budget,
@@ -355,7 +360,7 @@ def build_plan(
         accessibility_before=results[0][1].before.total,
         cost_perturbation_fraction=COST_PERTURBATION_FRACTION,
         engine_version=ENGINE_VERSION,
-        snapshot_id=network_snapshot_id(network),
-        network=_network_view(network, destination_names, cost_sources or {}),
+        snapshot_id=network_snapshot_id(recorded),
+        network=_network_view(recorded, destination_names, cost_sources or {}),
         plans=tuple(plans),
     )

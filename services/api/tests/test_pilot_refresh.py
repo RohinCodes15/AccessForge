@@ -86,14 +86,38 @@ def test_a_new_report_changes_the_next_computed_plan(tiny_pilot: Engine) -> None
         plan = pilot_plans.pilot_plan(dollars, after)
         return next(p for p in plan.plans if p.method == PlanningMethod.exhaustive)
 
-    # A curb ramp costs $4,436 and the new obstruction $417.
+    # A curb ramp costs $4,436 and the new obstruction $1,408.
     assert best(4_500).delta_a == 0  # one repair no longer opens the only path
-    assert len(best(5_000).selected_repair_ids) == 2
-    assert best(5_000).delta_a > 0
+    assert len(best(6_000).selected_repair_ids) == 2
+    assert best(6_000).delta_a > 0
     as_of_before = before.plans[5_000].barriers_as_of
     as_of_after = after.plans[5_000].barriers_as_of
     assert as_of_before is not None and as_of_after is not None
     assert as_of_after > as_of_before
+
+
+@pytest.mark.integration
+def test_a_search_cut_short_never_does_worse_than_a_plan_already_known(
+    tiny_pilot: Engine,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _add_barrier(tiny_pilot, BarrierType.obstruction.value, BLOCKING_SEVERITY + 1)
+    snapshot = pilot_plans.compute_snapshot(tiny_pilot)
+    assert snapshot is not None
+    build_plan = pilot_plans.build_plan
+
+    def finds_nothing(*args: object, **kwargs: object) -> object:
+        chosen = kwargs["chosen"]
+        return build_plan(*args, **{**kwargs, "chosen": chosen or ()})  # type: ignore[arg-type]
+
+    monkeypatch.setattr(pilot_plans, "build_plan", finds_nothing)
+
+    (enough,) = pilot_plans.pilot_plan(9_000, snapshot).plans
+    (too_little,) = pilot_plans.pilot_plan(5_500, snapshot).plans
+
+    assert len(enough.selected_repair_ids) == 2
+    assert enough.delta_a > 0
+    assert too_little.selected_repair_ids == ()
 
 
 def test_refresh_requests_during_a_run_coalesce_into_one_more_run() -> None:

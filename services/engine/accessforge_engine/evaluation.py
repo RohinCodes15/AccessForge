@@ -186,8 +186,12 @@ def evaluate(
     *,
     directed: bool = False,
     check_deadline: Callable[[], None] | None = None,
+    known_before: Accessibility | None = None,
 ) -> EvaluationMetrics:
     """Compare modeled access using matched before/after presence scenarios.
+
+    `known_before` is the `before` of an earlier call with the same instance and params. It does
+    not depend on the selection, so a search that passes it on does half the work.
 
     A = sum(profile weight * origin weight * reachable destination weights).
     Repairs remove their union of barriers, never alter structural attributes,
@@ -202,6 +206,16 @@ def evaluate(
     after: Counter[ReachKey] = Counter()
     for present in _scenarios(instance, n_scenarios=n_scenarios, seed=params.seed):
         remaining = present - removed
+        if known_before is not None:
+            after.update(
+                _reachable(
+                    instance,
+                    remaining,
+                    directed=directed,
+                    check_deadline=check_deadline,
+                )
+            )
+            continue
         trips = _reachable(
             instance, present, directed=directed, check_deadline=check_deadline
         )
@@ -220,7 +234,7 @@ def evaluate(
                 )
             )
     return EvaluationMetrics(
-        _accessibility(instance, before, n_scenarios),
+        known_before or _accessibility(instance, before, n_scenarios),
         _accessibility(instance, after, n_scenarios),
         total_cost,
         total_cost <= params.budget,

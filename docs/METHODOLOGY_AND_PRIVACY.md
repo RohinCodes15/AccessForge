@@ -4,7 +4,7 @@ Written 2026-11-16. This describes what the software does today and what a Fremo
 
 ## 1. What a report is
 
-A report is one anonymous person's description of a barrier at a point: type, free-text description, severity 1 to 5, and coordinates. It starts as **pending**. The software assigns pending reports an assumed 0.5 chance of being real; that number is a placeholder, not a measurement.
+A report is one anonymous person's description of a barrier at a point: type, free-text description, severity 1 to 5, and coordinates. It starts as **pending**. The software assigns pending reports an assumed 0.5 chance of being real; that number is a placeholder, not a measurement. City repair plans do not use it: they count every pending or verified barrier as there.
 
 A report becomes **verified** or **rejected** only when a signed-in reviewer decides and writes a reason. "Verified" means that reviewer accepted it. It is not a city inspection, an engineering assessment, or an ADA determination.
 

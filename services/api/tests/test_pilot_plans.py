@@ -186,6 +186,52 @@ def test_city_plan_uses_only_greedy_above_exhaustive_edge_limit() -> None:
     assert method.total_cost == 0
 
 
+@pytest.mark.parametrize("presence", [0.05, 0.5, 1.0])
+def test_a_city_plan_counts_unchecked_barriers_as_there(presence: float) -> None:
+    """Two barriers block the only way, so just the pair helps, however sure anyone is of them."""
+    from accessforge_engine.contract import (
+        Barrier,
+        Destination,
+        Edge,
+        Node,
+        Origin,
+        ProblemInstance,
+        Profile,
+        Repair,
+    )
+    from accessforge_engine.synthetic import SyntheticNetwork
+
+    from accessforge_api.planning_adapter import build_plan
+
+    instance = ProblemInstance(
+        edges=(Edge("first", "a", "b", 50, {}), Edge("second", "b", "c", 50, {})),
+        barriers=(
+            Barrier("one", "first", None, "step", 3, presence),
+            Barrier("two", "second", None, "step", 3, presence),
+        ),
+        repairs=(Repair("a", ("one",), 1, 1, 1), Repair("b", ("two",), 1, 1, 1)),
+        profiles=(Profile("wheelchair", 1, None, frozenset({"step"}), {}, 200),),
+        origins=(Origin("home", "a", 1, "all"),),
+        destinations=(Destination("shop", "c", "shop", 1),),
+        nodes=tuple(Node(id) for id in "abc"),
+    )
+    network = SyntheticNetwork(instance, {"a": (0, 0), "b": (50, 0), "c": (100, 0)})
+
+    plan = build_plan(
+        network,
+        PlanningDataset.city_fremont,
+        2,
+        5,
+        {},
+        priority_repair_ids=frozenset("a"),
+    )
+
+    (method,) = plan.plans
+    assert plan.accessibility_before == 0
+    assert method.selected_repair_ids == ("a", "b")
+    assert method.delta_a == 1
+
+
 def test_equity_toggle_defaults_on_and_changes_the_repair(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

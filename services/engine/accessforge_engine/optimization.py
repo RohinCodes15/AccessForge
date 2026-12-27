@@ -1,6 +1,6 @@
 """Small-instance exhaustive reference and fully recomputed single-repair greedy."""
 
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, replace
 from fractions import Fraction
 from itertools import combinations
@@ -9,7 +9,7 @@ from sys import float_info
 from time import monotonic
 
 from .contract import Explanation, ProblemInstance, SolveParams, SolveResult
-from .evaluation import EvaluationMetrics, evaluate
+from .evaluation import Accessibility, EvaluationMetrics, evaluate
 from .validation import InvalidInstanceError
 
 ENGINE_VERSION = "0.1.0"
@@ -27,6 +27,7 @@ class _Run:
     directed: bool
     deadline: float
     check_during_evaluation: bool = False
+    known_before: Accessibility | None = None
 
     def check_deadline(self) -> None:
         if monotonic() >= self.deadline:
@@ -42,6 +43,7 @@ class _Run:
             check_deadline=self.check_deadline
             if self.check_during_evaluation
             else None,
+            known_before=self.known_before,
         )
         self.check_deadline()
         return metrics
@@ -109,6 +111,7 @@ def _greedy_search(
 ) -> tuple[tuple[str, ...], EvaluationMetrics]:
     selected: tuple[str, ...] = ()
     current = run.evaluate(selected)
+    run = replace(run, known_before=current.before)
     costs = {repair.id: repair.cost for repair in run.instance.repairs}
     repairs = sorted(
         run.instance.repairs,
@@ -157,9 +160,85 @@ def _greedy_search(
             priority = repair.cost == 0, ratio
             if best_priority is None or priority > best_priority:
                 best, best_priority, best_metrics = candidate, priority, metrics
+        if best is None and bounded:
+            best, best_metrics = _best_pair(run, selected, current, priority_repair_ids)
         if best is None:
             return selected, current
         selected, current = best, best_metrics
+
+
+def _best_pair(
+    run: _Run,
+    selected: tuple[str, ...],
+    current: EvaluationMetrics,
+    priority_repair_ids: frozenset[str],
+) -> tuple[tuple[str, ...] | None, EvaluationMetrics]:
+    """The affordable pair with the most gain per dollar, for when no single repair helps."""
+    costs = {repair.id: repair.cost for repair in run.instance.repairs}
+    best: tuple[str, ...] | None = None
+    best_ratio = Fraction(0)
+    best_metrics = current
+    try:
+        for pair, metrics in _helpful_pairs(run, selected, current, costs):
+            ratio = Fraction(metrics.delta_a_expected - current.delta_a_expected)
+            ratio /= (
+                Fraction(costs[pair[0]]) + Fraction(costs[pair[1]]) or 1
+            )  # Free pair.
+            if priority_repair_ids.intersection(pair):
+                ratio *= PRIORITY_REPAIR_MULTIPLIER
+            if ratio > best_ratio:
+                best = tuple(sorted((*selected, *pair)))
+                best_ratio, best_metrics = ratio, metrics
+    except TimeoutError:
+        pass  # The best pair found by the deadline still beats stopping without one.
+    return best, best_metrics
+
+
+def _helpful_pairs(
+    run: _Run,
+    selected: tuple[str, ...],
+    current: EvaluationMetrics,
+    costs: Mapping[str, float],
+) -> Iterator[tuple[tuple[str, str], EvaluationMetrics]]:
+    """Every affordable pair that adds access.
+
+    A repair only removes barriers, so it never takes access away. When repairing a whole group
+    adds nothing, no pair inside it can, and one evaluation rules them all out.
+    """
+
+    def gain(ids: tuple[str, ...]) -> EvaluationMetrics | None:
+        metrics = run.evaluate(tuple(sorted((*selected, *ids))))
+        return metrics if metrics.delta_a_expected > current.delta_a_expected else None
+
+    def is_affordable(one: str, other: str) -> bool:
+        return run.cost((*selected, one, other)) <= run.params.budget
+
+    def across(
+        left: tuple[str, ...], right: tuple[str, ...]
+    ) -> Iterator[tuple[tuple[str, str], EvaluationMetrics]]:
+        cheapest = min(left, key=costs.__getitem__), min(right, key=costs.__getitem__)
+        if not is_affordable(*cheapest) or (metrics := gain(left + right)) is None:
+            return
+        if len(left) == len(right) == 1:
+            yield (left[0], right[0]), metrics
+            return
+        if len(left) < len(right):
+            left, right = right, left
+        middle = len(left) // 2
+        yield from across(left[:middle], right)
+        yield from across(left[middle:], right)
+
+    def within(
+        group: tuple[str, ...],
+    ) -> Iterator[tuple[tuple[str, str], EvaluationMetrics]]:
+        if len(group) < 2 or gain(group) is None:
+            return
+        middle = len(group) // 2
+        yield from across(group[:middle], group[middle:])
+        yield from within(group[:middle])
+        yield from within(group[middle:])
+
+    yield from within(tuple(key for key in sorted(costs) if key not in selected))
 
 
 def _search(run: _Run) -> tuple[str, ...]:

@@ -9,10 +9,10 @@ new ones are ready, and a failed refresh keeps the last good plans.
 import logging
 import threading
 from collections import OrderedDict
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from functools import lru_cache
+from functools import lru_cache, partial
 from types import MappingProxyType
 
 from sqlalchemy import Engine
@@ -21,13 +21,17 @@ from .bundled_network import bundled_choice, load_bundled_network
 from .mapped_barriers import with_mapped_barriers
 from .pilot_network import PilotNetwork, load_pilot_network
 from .planning_adapter import build_plan
-from .planning_schemas import PlanningDataset, PlanView
+from .planning_schemas import MethodPlanView, PlanningDataset, PlanView
 
 logger = logging.getLogger(__name__)
 
 # Common USD budgets precomputed on refresh.
 PILOT_BUDGETS = (0.0, 5_000.0, 10_000.0)
-PILOT_TIME_LIMIT_S = 4.0
+# About 2 s is enough for Fremont on a quiet machine; the web pages give up after 15 s.
+PILOT_TIME_LIMIT_S = 8.0
+# Nobody waits for the plans worked out ahead, and one cut short would be served until the next
+# refresh, so a busy machine gets far more time than the search needs.
+REFRESH_TIME_LIMIT_S = 120.0
 CUSTOM_BUDGET_CACHE_SIZE = 32
 CITY_METRIC_SRIDS = {
     PlanningDataset.city_dc: 32618,
@@ -79,7 +83,7 @@ def _build_snapshot(
             pilot.network,
             dataset,
             budget,
-            PILOT_TIME_LIMIT_S,
+            REFRESH_TIME_LIMIT_S,
             pilot.destination_names,
             cost_sources=pilot.cost_sources,
             clinic_ids=pilot.clinic_ids,
@@ -97,7 +101,7 @@ def _build_snapshot(
                     pilot.network,
                     dataset,
                     budget,
-                    PILOT_TIME_LIMIT_S,
+                    REFRESH_TIME_LIMIT_S,
                     pilot.destination_names,
                     priority_repair_ids=pilot.priority_repair_ids,
                     cost_sources=pilot.cost_sources,
@@ -262,6 +266,14 @@ def _bundled_snapshot(dataset: PlanningDataset) -> PilotSnapshot | None:
     return _build_snapshot(pilot, dataset, None) if pilot is not None else None
 
 
+def _best_affordable(plans: Iterable[PlanView], budget: float) -> MethodPlanView | None:
+    """The plan already worked out that adds the most access within this budget."""
+    affordable = (
+        method for plan in plans for method in plan.plans if method.total_cost <= budget
+    )
+    return max(affordable, key=lambda method: method.delta_a, default=None)
+
+
 def pilot_plan(
     budget: float,
     snapshot: PilotSnapshot | None = None,
@@ -281,7 +293,8 @@ def pilot_plan(
         plan = plans.get(budget) or snapshot.custom_plans.get(key)
     if plan is None:
         pilot = snapshot.network
-        plan = build_plan(
+        build = partial(
+            build_plan,
             pilot.network,
             dataset,
             budget,
@@ -294,10 +307,17 @@ def pilot_plan(
             clinic_ids=pilot.clinic_ids,
             population_available=not pilot.bundled,
             impact_origins=pilot.impact_origins,
+        )
+        plan = build(
             chosen=bundled_choice(_slug(dataset), budget, equity_weighting)
             if pilot.bundled
-            else None,
-        ).model_copy(
+            else None
+        )
+        known = _best_affordable(plans.values(), budget)
+        if known and known.delta_a > max(p.delta_a for p in plan.plans):
+            # The search ran out of time before it reached a plan that is already known.
+            plan = build(chosen=known.selected_repair_ids)
+        plan = plan.model_copy(
             update={"barriers_as_of": next(iter(plans.values())).barriers_as_of}
         )
         plan = _with_lng_lat(plan, pilot.coordinates)

@@ -10,7 +10,8 @@ from sqlalchemy.orm import DeclarativeBase, Session
 from .config import Settings
 
 CONNECT_TIMEOUT_S = 5
-STATEMENT_TIMEOUT_MS = 2000
+# Room for a busy database, yet below the 15 s after which the web pages give up.
+STATEMENT_TIMEOUT_MS = 10_000
 
 
 class Base(DeclarativeBase):

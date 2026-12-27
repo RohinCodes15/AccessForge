@@ -3,7 +3,7 @@
 Read this file, `docs/AGENT_OWNERSHIP.md`, and `docs/ARCHITECTURE.md` before changing anything.
 
 ## Project status
-Phase 0 (research and documentation) is complete. There is no application code yet. See `docs/ROADMAP.md` for the current phase and its acceptance criteria.
+The web app, API, and engine all run. The site covers nine cities with barrier maps, a repair planner, route analysis, barrier reports with reviewer checks, community trips, and a pilot dashboard. City plans count every mapped barrier, checked or not. The 3D street scenes are in `apps/web/src/components/scene/`, and their still pictures are made by `apps/web/scripts/pictures/`. See `docs/ROADMAP.md` for the phases and their acceptance criteria.
 
 ## Ownership
 Every path has one owner (Claude Code or Codex). See `docs/AGENT_OWNERSHIP.md`. Write only to paths you own. The engine contract (`docs/ARCHITECTURE.md` §3) changes only through the documented process.
