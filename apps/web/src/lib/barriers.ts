@@ -98,7 +98,7 @@ type StateDisplay = {
 
 export const STATE_DISPLAY: Record<VerificationState | "unknown", StateDisplay> = {
   unverified: {
-    label: "Pending",
+    label: "Unverified",
     symbol: "?",
     tone: "warning",
     explanation: "Awaiting reviewer verification; the report has not been confirmed.",

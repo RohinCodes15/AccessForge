@@ -8,17 +8,17 @@ AccessForge is an independent project, not a City of Fremont service. Nothing he
 2. Choose the barrier type and a severity from 1 (minor) to 5 (impassable).
 3. Describe what you saw. Leave out names, phone numbers, and anything about other people.
 4. Set the location: click the map, or type latitude and longitude. Check it carefully; the map background is a simple street outline.
-5. Submit. You will see a confirmation.
+5. Submit. You will see a confirmation with a link to your report on the map.
 
-**What happens next:** the type, severity, and location appear on the barrier map straight away, marked **Pending**. Your description stays hidden until a trained volunteer reviewer confirms the report. A reviewer may also reject it, for example if the barrier cannot be found. You can follow a report's status on the barrier map and list (`/barriers`), using the status filter.
+**What happens next:** the type, severity, and location appear on the barrier map straight away, marked **Unverified**. Your description stays hidden until a trained volunteer reviewer confirms the report. A reviewer may also reject it, for example if the barrier cannot be found. You can follow a report's status on the barrier map and list (`/barriers`), using the status filter.
 
-Photos: you can take or choose one. Your device shrinks it and removes its location data before sending, and only reviewers can open it. **Suggest type and severity** runs a small image model on your device; it is often wrong, so check what it fills in.
+Photos: you can take or choose one. Your device shrinks it and removes its location data before sending, and only reviewers can open it. A small image model on your device then suggests the type and severity. It is often wrong, so nothing is filled in until you choose **Confirm type and severity**, or you can choose them yourself.
 
 ## Everyone: explore barriers
 
 `/barriers` shows reports on a map and in a list with the same content. Filter by type and status. The list works fully with a keyboard and screen reader; you never need the map.
 
-**Status meanings:** *Pending* means not yet checked. *Verified* means a reviewer accepted it and recorded why. That is a volunteer check, not a city inspection. *Rejected* means a reviewer could not confirm it.
+**Status meanings:** *Unverified* means not yet checked. *Verified* means a reviewer accepted it and recorded why. That is a volunteer check, not a city inspection. *Rejected* means a reviewer could not confirm it.
 
 ## Everyone: the pilot dashboard
 
@@ -41,6 +41,6 @@ The other three networks are **generated examples** with relative cost units, no
 1. Get a reviewer key from the project maintainer (`docs/DEPLOYMENT.md` §4). Keep it private.
 2. Open `/verify` and sign in. The session lasts up to 8 hours.
 3. Signed in, you see every report's full description. Pick a report and choose **Verify** or **Reject**. You must write a reason, such as what you checked, when, and how (site visit or dated photo). Follow `docs/AUDIT_PROTOCOL.md`.
-4. Decisions are final and kept in an audit log that cannot be edited. Only pending reports can be reviewed.
+4. Decisions are final and kept in an audit log that cannot be edited. Only unverified reports can be reviewed.
 5. Do not verify a report whose description contains personal information. Reject it and say why. Its text then stays hidden.
 6. Sign out on shared computers.

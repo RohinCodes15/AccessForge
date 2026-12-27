@@ -32,7 +32,7 @@ async function photoWithLocation(page: import("@playwright/test").Page): Promise
   return Buffer.concat([jpeg.subarray(0, 2), header, EXIF, jpeg.subarray(2)]);
 }
 
-test("a phone photo is shrunk, loses its location, and can suggest a type on the device", async ({
+test("a phone photo is shrunk, loses its location, and is labelled on the device", async ({
   page,
 }) => {
   const uploads: Buffer[] = [];
@@ -48,6 +48,7 @@ test("a phone photo is shrunk, loses its location, and can suggest a type on the
     if (/\.(onnx|wasm)$/.test(request.url())) modelRequests.push(request.url());
   });
   await page.goto("/report");
+  expect(modelRequests).toEqual([]); // The large download waits until there is a photo.
   const original = await photoWithLocation(page);
   expect(original.includes("GPSLatitude")).toBe(true);
 
@@ -57,9 +58,7 @@ test("a phone photo is shrunk, loses its location, and can suggest a type on the
   const preview = page.getByAltText("Preview of selected photo");
   await expect(preview).toBeVisible();
   expect(await preview.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(MAX_EDGE);
-  expect(modelRequests).toEqual([]);
 
-  await page.getByRole("button", { name: "Suggest type and severity" }).click();
   await expect(page.getByText(/Modeled guess|No clear suggestion/)).toBeVisible({
     timeout: MODEL_TIMEOUT_MS,
   });

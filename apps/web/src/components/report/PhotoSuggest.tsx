@@ -1,7 +1,7 @@
 "use client";
 
-import { ScanSearch } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Check, RotateCw } from "lucide-react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { IconTile } from "@/components/ui/Icon";
 import { BARRIER_TYPE_LABELS, MAX_SEVERITY } from "@/lib/barriers";
@@ -9,99 +9,103 @@ import { BARRIER_DRAWINGS } from "@/lib/drawings";
 import type { PhotoSuggestion } from "@/lib/photo-model";
 
 const PERCENT = 100;
-const NO_GUESS = {
-  failed: "The suggestion could not run on this device. Choose the type and severity yourself.",
+const MESSAGES = {
+  working: "Looking at the photo… You can fill in the form meanwhile.",
+  failed: "The image model could not run on this device. Choose the type and severity yourself.",
   unsure: "No clear suggestion from this photo. Choose the type and severity yourself.",
 } as const;
 
 type Props = {
   readonly photo: Blob;
   readonly suggestion: PhotoSuggestion | null;
-  /** The form already holds other choices, which a suggestion never replaces by itself. */
-  readonly isDifferent: boolean;
+  /** The form holds exactly what the model suggested. */
+  readonly isConfirmed: boolean;
   readonly onSuggestion: (suggestion: PhotoSuggestion | null) => void;
-  readonly onUse: (suggestion: PhotoSuggestion) => void;
+  readonly onConfirm: (suggestion: PhotoSuggestion) => void;
 };
 
-/** Runs the image model on request only: it is a large download, and the photo stays here. */
-export function PhotoSuggest({ photo, suggestion, isDifferent, onSuggestion, onUse }: Props) {
-  const [status, setStatus] = useState<"idle" | "working" | "unsure" | "failed">("idle");
-  // Removing or replacing the photo unmounts this; a late answer is then for the wrong photo.
-  const isCurrent = useRef(false);
+/**
+ * Labels the photo on this device as soon as it is added. The form stays empty until the reporter
+ * confirms the labels or chooses others, so a wrong guess is never sent unseen.
+ */
+export function PhotoSuggest({ photo, suggestion, isConfirmed, onSuggestion, onConfirm }: Props) {
+  const [status, setStatus] = useState<"working" | "done" | "unsure" | "failed">("working");
+  const [attempt, setAttempt] = useState(0);
+  const receive = useEffectEvent(onSuggestion);
   useEffect(() => {
-    isCurrent.current = true;
-    return () => {
-      isCurrent.current = false;
-    };
-  }, []);
-  async function suggest() {
-    setStatus("working");
-    try {
-      const { suggestFromPhoto } = await import("@/lib/photo-model");
-      const result = await suggestFromPhoto(photo);
-      if (!isCurrent.current) return;
-      onSuggestion(result);
-      setStatus(result ? "idle" : "unsure");
-    } catch (error) {
-      console.error("Photo suggestion failed", error);
-      setStatus("failed");
+    // Removing or replacing the photo ends this; a late answer is then for the wrong photo.
+    let isCurrent = true;
+    async function label() {
+      try {
+        const { suggestFromPhoto } = await import("@/lib/photo-model");
+        const result = await suggestFromPhoto(photo);
+        if (!isCurrent) return;
+        receive(result);
+        setStatus(result ? "done" : "unsure");
+      } catch (error) {
+        console.error("Photo suggestion failed", error);
+        if (isCurrent) setStatus("failed");
+      }
     }
-  }
+    void label();
+    return () => {
+      isCurrent = false;
+    };
+  }, [photo, attempt]);
   const isWorking = status === "working";
-  const guess = status === "idle" ? suggestion : null;
+  const guess = status === "done" ? suggestion : null;
+  const isOff = guess ? isConfirmed : isWorking;
+  function act() {
+    if (isOff) return;
+    if (guess) {
+      onConfirm(guess);
+      return;
+    }
+    setStatus("working");
+    setAttempt((count) => count + 1);
+  }
+  const Mark = guess ? Check : RotateCw;
   return (
-    <>
+    <div className="relative mt-4 space-y-4 overflow-hidden rounded-card border border-dashed border-modeled bg-surface p-4">
       {isWorking ? <span aria-hidden="true" className="af-scan absolute inset-0" /> : null}
-      <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 bg-linear-to-t from-well from-35% to-transparent p-6 pt-20 pb-17">
-        <div role="status" className="w-full max-w-md empty:hidden">
-          {guess ? (
-            <Guess guess={guess} isDifferent={isDifferent} />
-          ) : status in NO_GUESS ? (
-            <p className="af-pop rounded-card bg-surface/95 p-4 text-center text-small text-ink">
-              {NO_GUESS[status as keyof typeof NO_GUESS]}
-            </p>
-          ) : null}
-        </div>
-        {guess ? null : (
-          <>
-            <button
-              type="button"
-              className="af-button-secondary bg-surface/90"
-              aria-describedby="photo-suggest-help"
-              aria-disabled={isWorking}
-              onClick={() => {
-                if (!isWorking) void suggest();
-              }}
-            >
-              <ScanSearch aria-hidden="true" className="size-5" />
-              {isWorking ? "Looking at the photo…" : "Suggest type and severity"}
-            </button>
-          </>
+      <div role="status">
+        {guess ? (
+          <Guess guess={guess} isConfirmed={isConfirmed} />
+        ) : status === "done" ? null : (
+          <p className="text-small text-ink">{MESSAGES[status]}</p>
         )}
-        {guess && isDifferent ? (
-          <button
-            type="button"
-            className="af-button-secondary bg-surface/90"
-            onClick={() => onUse(guess)}
-          >
-            Use this guess instead
-          </button>
-        ) : null}
       </div>
-    </>
+      {/* One button throughout, so keyboard focus stays on it while its job changes. */}
+      {guess || status === "failed" || attempt > 0 ? (
+        <button
+          type="button"
+          className={`relative w-full ${isOff ? "af-button-secondary" : "af-button-primary"}`}
+          aria-describedby="photo-suggest-help"
+          aria-disabled={isOff}
+          onClick={act}
+        >
+          <Mark aria-hidden="true" className="size-5" />
+          {guess
+            ? isConfirmed
+              ? "Type and severity confirmed"
+              : "Confirm type and severity"
+            : "Try again"}
+        </button>
+      ) : null}
+    </div>
   );
 }
 
-/** What the model thinks it sees, revealed over the photo. */
+/** What the model thinks it sees. */
 function Guess({
   guess,
-  isDifferent,
+  isConfirmed,
 }: {
   readonly guess: PhotoSuggestion;
-  readonly isDifferent: boolean;
+  readonly isConfirmed: boolean;
 }) {
   return (
-    <div className="af-spring-in flex items-start gap-4 rounded-card border border-dashed border-modeled bg-surface/95 p-4 text-left">
+    <div className="af-spring-in flex items-start gap-4">
       <IconTile
         drawing={BARRIER_DRAWINGS[guess.type]}
         tone="text-modeled"
@@ -122,9 +126,9 @@ function Guess({
         <p className="mt-2 text-small text-muted">
           {Math.round(guess.confidence * PERCENT)}% match, severity {guess.severity} of{" "}
           {MAX_SEVERITY}.{" "}
-          {isDifferent
-            ? "Your own choices were kept."
-            : "Filled in for you. Change anything that is wrong."}
+          {isConfirmed
+            ? "You confirmed this."
+            : "Often wrong, so check the photo. Confirm it, or choose the type and severity yourself."}
         </p>
       </div>
     </div>

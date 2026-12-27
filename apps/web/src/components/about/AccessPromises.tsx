@@ -111,7 +111,7 @@ function WithoutColor() {
   const labels = (
     <>
       <Badge label="Verified" tone="success" />
-      <Badge label="Pending" tone="warning" />
+      <Badge label="Unverified" tone="warning" />
       <Badge label="Modeled" tone="modeled" />
     </>
   );
