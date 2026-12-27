@@ -1,45 +1,56 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useMotionValueEvent, useScroll } from "motion/react";
+import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { Odometer } from "@/components/ui/Odometer";
 import { Segments } from "@/components/ui/Segments";
 import { dollars, UNIT_COSTS } from "./block-story";
-import { SCENARIOS, type ScenarioId } from "./repair-scenarios";
+import { SCENARIOS, scenarioAt, type ScenarioId } from "./repair-scenarios";
 import { StreetRide } from "./StreetRide";
 
 const CHOICES = SCENARIOS.map(({ id, label }) => ({ value: id, label }));
 
-/** Repair neither corner, one, or both, and watch how far the same trip gets. */
+/**
+ * Repair neither corner, one, or both, and watch how far the same trip gets. The street stays in
+ * view while scrolling plays the three scenarios in order; the buttons jump straight to one.
+ */
 export function RepairStory({ skyline }: { readonly skyline?: ReactNode }) {
-  const [chosen, setChosen] = useState<ScenarioId>("today");
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [chosen, setChosen] = useScrolledScenario(trackRef);
   const scenario = SCENARIOS.find(({ id }) => id === chosen) ?? SCENARIOS[0];
   const isOpen = scenario.id === "both";
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6 pb-6">
-        <Segments
-          label="Choose a scenario"
-          segments={CHOICES}
-          value={chosen}
-          onChange={setChosen}
-          className="w-full sm:w-auto"
-        />
-        <dl className="flex gap-10 *:flex *:flex-col-reverse">
-          <div>
-            <dt className="text-small text-muted">spent on ramps</dt>
-            <dd className="af-display text-h2">
-              <Odometer text={dollars(scenario.fixed * UNIT_COSTS.curb_ramp)} />
-            </dd>
+      <div ref={trackRef}>
+        {/* On a window too short for all of it, the street and its caption stay in view. */}
+        <div className="sticky top-[min(6.5rem,100svh-31rem)]">
+          <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6 pb-6">
+            <Segments
+              label="Choose a scenario"
+              segments={CHOICES}
+              value={chosen}
+              onChange={setChosen}
+              className="w-full sm:w-auto"
+            />
+            <dl className="flex gap-10 *:flex *:flex-col-reverse">
+              <div>
+                <dt className="text-small text-muted">spent on ramps</dt>
+                <dd className="af-display text-h2">
+                  <Odometer text={dollars(scenario.fixed * UNIT_COSTS.curb_ramp)} />
+                </dd>
+              </div>
+              <div>
+                <dt className="text-small text-muted">{isOpen ? "trip opened" : "trips opened"}</dt>
+                <dd className={`af-display text-h2 ${isOpen ? "text-success" : "text-blocked"}`}>
+                  <Odometer text={isOpen ? "1" : "0"} />
+                </dd>
+              </div>
+            </dl>
           </div>
-          <div>
-            <dt className="text-small text-muted">{isOpen ? "trip opened" : "trips opened"}</dt>
-            <dd className={`af-display text-h2 ${isOpen ? "text-success" : "text-blocked"}`}>
-              <Odometer text={isOpen ? "1" : "0"} />
-            </dd>
-          </div>
-        </dl>
+          <StreetRide fixed={scenario.fixed} summary={scenario.summary} skyline={skyline} />
+        </div>
+        <div className="h-[180svh]" />
       </div>
-      <StreetRide fixed={scenario.fixed} summary={scenario.summary} skyline={skyline} />
       <ol className="mt-12 grid gap-8 md:grid-cols-3 md:gap-10">
         {SCENARIOS.map(({ id, label, detail }) => {
           const isActive = id === scenario.id;
@@ -56,4 +67,21 @@ export function RepairStory({ skyline }: { readonly skyline?: ReactNode }) {
       </ol>
     </>
   );
+}
+
+/** The scenario the reader has scrolled to. Choosing one also scrolls there, so the two agree. */
+function useScrolledScenario(trackRef: RefObject<HTMLDivElement | null>) {
+  const [chosen, setChosen] = useState<ScenarioId>("today");
+  const { scrollYProgress } = useScroll({ target: trackRef, offset: ["start start", "end end"] });
+  useMotionValueEvent(scrollYProgress, "change", (progress) => setChosen(scenarioAt(progress).id));
+
+  const choose = (id: ScenarioId) => {
+    setChosen(id);
+    const track = trackRef.current;
+    if (!track) return;
+    const { top, height } = track.getBoundingClientRect();
+    const middle = (SCENARIOS.findIndex((scenario) => scenario.id === id) + 0.5) / SCENARIOS.length;
+    window.scrollBy({ top: top + (height - window.innerHeight) * middle, behavior: "instant" });
+  };
+  return [chosen, choose] as const;
 }
