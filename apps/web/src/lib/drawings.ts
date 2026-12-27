@@ -1,129 +1,79 @@
 import type { DestinationTypeId } from "@/components/barriers/place-types";
-import type { BarrierSource, BarrierType } from "./barriers";
+import type { BarrierSource, BarrierType, VerificationState } from "./barriers";
 
 /**
- * AccessForge's own icons: one 24×24 two-tone drawing per barrier type, data source, kind of place
- * and page. A soft area sits under round strokes, both in the text colour. They are always
- * decorative: a text label next to them says the same thing. Shared by React (components/ui/Icon)
- * and by map markers, which are built outside React.
+ * AccessForge's own symbols. Kinds of barrier, place and source are small 3D pictures
+ * (scripts/pictures/symbols.ts); statuses and pages are 24×24 two-tone sketches in the text colour.
+ * They are always decorative: a text label next to them says the same thing. Shared by React
+ * (components/ui/Icon) and by map markers, which are built outside React.
  */
-export type Drawing = { readonly fill: string; readonly lines: readonly string[] };
+export type Sketch = { readonly fill: string; readonly lines: readonly string[] };
+export type Picture = { readonly picture: string };
+export type Drawing = Sketch | Picture;
 
-export const BARRIER_DRAWINGS: Record<BarrierType, Drawing> = {
-  // A wheel stopped by the face of a raised curb.
-  missing_curb_ramp: {
-    fill: "M13.5 9.5H22V21h-8.5z",
-    lines: [
-      "M2 21h11.5V9.5H22",
-      "M6.8 20.6a4.3 4.3 0 1 0 0-8.6 4.3 4.3 0 0 0 0 8.6z",
-      "M6.8 16.3h.01",
-    ],
-  },
-  // A paving slab cracked through, one half sunk.
-  surface_problem: {
-    fill: "M11.5 8.5H22v11H9.5l3-4.5-3.5-2z",
-    lines: ["M10 5.5H2.5v11h4", "M12 5.5l-3 4 3.5 2-3.5 5", "M14.5 8.5H22v11H10.5"],
-  },
-  // A traffic cone standing in the way.
-  obstruction: {
-    fill: "M9.2 10h5.6l1.7 5.5h-9z",
-    lines: ["M3 20.5h18", "M6 20.5L10.8 4h2.4L18 20.5", "M9.2 10h5.6", "M7.5 15.5h9"],
-  },
-  // A path that stops, crossed out where it should go on.
-  no_sidewalk: {
-    fill: "M6.5 12h11L21 21H3z",
-    lines: ["M3 21l3.5-9h11l3.5 9", "M9.2 3.2l5.6 5.6", "M14.8 3.2L9.2 8.8"],
-  },
-  // A slope too steep to climb, with its angle marked.
-  steep_slope: {
-    fill: "M2.5 20h19V6z",
-    lines: ["M2.5 20h19V6z", "M10 20a8 8 0 0 0-1.5-4.5"],
-  },
+/** The width and height of every symbol's picture. */
+export const PICTURE_SIZE = 192;
+const symbol = (name: string): Picture => ({ picture: `/pictures/symbol-${name}.webp` });
+
+export const BARRIER_DRAWINGS: Record<BarrierType, Picture> = {
+  // Someone in a wheelchair, stopped by a step.
+  missing_curb_ramp: symbol("barrier-missing_curb_ramp"),
+  // A slab broken in two.
+  surface_problem: symbol("barrier-surface_problem"),
+  // A traffic cone.
+  obstruction: symbol("barrier-obstruction"),
+  // Paving that stops, crossed out where it should go on.
+  no_sidewalk: symbol("barrier-no_sidewalk"),
+  // Someone in a wheelchair on a hill.
+  steep_slope: symbol("barrier-steep_slope"),
 };
 
-export const SOURCE_DRAWINGS: Record<BarrierSource, Drawing> = {
-  // Someone speaking up.
-  community_report: {
-    fill: "M4 4.5h16v11.5h-8.5L7 20.5V16H4z",
-    lines: ["M4 4.5h16v11.5h-8.5L7 20.5V16H4z", "M8 8.8h8", "M8 12h5"],
-  },
+export const SOURCE_DRAWINGS: Record<BarrierSource, Picture> = {
+  // A few people.
+  community_report: symbol("source-community"),
   // City hall.
-  city_record: {
-    fill: "M3.5 10.5L12 4l8.5 6.5z",
-    lines: ["M3.5 10.5L12 4l8.5 6.5z", "M3 20.5h18", "M6 11v9M10 11v9M14 11v9M18 11v9"],
-  },
-  // Checked on site.
-  field_verification: {
-    fill: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13z",
-    lines: [
-      "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13z",
-      "M15.4 15.4L21 21",
-      "M7.7 10.6l2 2 3.6-3.8",
-    ],
-  },
-  // A folded map.
-  open_map_data: {
-    fill: "M9 4l6 2.5V20l-6-2.5z",
-    lines: ["M3 6.5L9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z", "M9 4v13.5", "M15 6.5V20"],
-  },
-  // Labels drawn on street photos.
-  project_sidewalk: {
-    fill: "M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
-    lines: [
-      "M3 7.5h4.5L9 5h6l1.5 2.5H21V20H3z",
-      "M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
-      "M18 10.5h.01",
-    ],
-  },
+  city_record: symbol("source-city"),
+  // A checked clipboard.
+  field_verification: symbol("source-field"),
+  // A map with a pin.
+  open_map_data: symbol("source-osm"),
+  // Labels are drawn on street photos: a camera.
+  project_sidewalk: symbol("source-sidewalk"),
 };
 
 // Parks are destinations in the planner but not a place type of their own on the city maps.
-export const PLACE_DRAWINGS: Record<DestinationTypeId | "park", Drawing> = {
-  health: {
-    fill: "M9.3 3.5h5.4v5.8h5.8v5.4h-5.8v5.8H9.3v-5.8H3.5V9.3h5.8z",
-    lines: ["M9.3 3.5h5.4v5.8h5.8v5.4h-5.8v5.8H9.3v-5.8H3.5V9.3h5.8z"],
+export const PLACE_DRAWINGS: Record<DestinationTypeId | "park", Picture> = {
+  health: symbol("place-health"),
+  education: symbol("place-education"),
+  community: symbol("place-community"),
+  food: symbol("place-food"),
+  transit: symbol("place-transit"),
+  park: symbol("place-park"),
+};
+
+/** How far a report has come. Bold enough to be read in the corner of a map marker. */
+export const STATUS_DRAWINGS: Record<VerificationState | "unknown", Sketch> = {
+  // Nobody knows yet.
+  unverified: {
+    fill: "",
+    lines: ["M8 8.6a4.1 4.1 0 1 1 5.9 3.6c-1.3.7-1.9 1.4-1.9 2.8", "M12 19.4v.01"],
   },
-  education: {
-    fill: "M12 4.5L22 9.5l-10 5-10-5z",
-    lines: [
-      "M12 4.5L22 9.5l-10 5-10-5z",
-      "M6 11.8v4.7c0 1.5 2.7 2.8 6 2.8s6-1.3 6-2.8v-4.7",
-      "M22 9.5v5.5",
-    ],
+  // It is really there.
+  confirmed: { fill: "", lines: ["M12 4.6v9", "M12 19.2v.01"] },
+  rejected: { fill: "", lines: ["M6.5 6.5l11 11", "M17.5 6.5l-11 11"] },
+  // A clock: its time will come.
+  repair_planned: { fill: "", lines: ["M12 5v7.4l4.8 3"] },
+  // A wrench.
+  repair_completed: {
+    fill: "",
+    lines: ["M5.6 18.4l7.2-7.2", "M19.2 8.6a4.6 4.6 0 1 1-3.8-3.8l-2 2.6 1.2 2 2 1.200z"],
   },
-  community: {
-    fill: "M12 6.5c2-1.5 5-2 9-2v13c-4 0-7 .5-9 2z",
-    lines: [
-      "M12 6.5c-2-1.5-5-2-9-2v13c4 0 7 .5 9 2 2-1.5 5-2 9-2v-13c-4 0-7 .5-9 2z",
-      "M12 6.5v13",
-    ],
-  },
-  food: {
-    fill: "M3.5 10h17l-1.9 9.5H5.4z",
-    lines: ["M3.5 10h17l-1.9 9.5H5.4z", "M8 10l3-6", "M16 10l-3-6", "M9.7 13.5v2.5M14.3 13.5v2.5"],
-  },
-  transit: {
-    fill: "M4.5 6h15v6.5h-15z",
-    lines: [
-      "M6.5 3.5h11a2 2 0 0 1 2 2V18h-15V5.5a2 2 0 0 1 2-2z",
-      "M4.5 12.5h15",
-      "M7.5 18v2.5M16.5 18v2.5",
-      "M8 15.3h.01M16 15.3h.01",
-    ],
-  },
-  park: {
-    fill: "M12 3a6 6 0 0 1 5.6 8.1A4.2 4.2 0 0 1 15.5 16h-7a4.2 4.2 0 0 1-2.1-4.9A6 6 0 0 1 12 3z",
-    lines: [
-      "M12 3a6 6 0 0 1 5.6 8.1A4.2 4.2 0 0 1 15.5 16h-7a4.2 4.2 0 0 1-2.1-4.9A6 6 0 0 1 12 3z",
-      "M12 9.5V21",
-      "M12 14l2.8-2.6",
-      "M8.5 21h7",
-    ],
-  },
+  resolved: { fill: "", lines: ["M5.4 12.8l4.4 4.4 8.8-9.8"] },
+  unknown: { fill: "", lines: ["M6.5 12h11"] },
 };
 
 /** One drawing per page, keyed by its address (lib/navigation.ts). */
-export const PAGE_DRAWINGS: Record<string, Drawing> = {
+export const PAGE_DRAWINGS: Record<string, Sketch> = {
   "/": {
     fill: "M6 10l6-5.5 6 5.5v10H6z",
     lines: ["M3 11.5L12 4l9 7.5", "M6 9.5v10.5h12V9.5", "M10 20v-5.5h4V20"],
@@ -199,7 +149,21 @@ export const PAGE_DRAWINGS: Record<string, Drawing> = {
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
 /** The same drawing as a DOM element, for map markers. */
-export function drawingElement(drawing: Drawing, className: string): SVGSVGElement {
+export function drawingElement(
+  drawing: Drawing,
+  className: string,
+): SVGSVGElement | HTMLImageElement {
+  if ("picture" in drawing) {
+    const image = document.createElement("img");
+    image.alt = "";
+    image.width = PICTURE_SIZE;
+    image.height = PICTURE_SIZE;
+    // Dragging it would drag the picture, not the map.
+    image.draggable = false;
+    image.className = `af-symbol ${className}`;
+    image.src = drawing.picture;
+    return image;
+  }
   const svg = document.createElementNS(SVG_NAMESPACE, "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("aria-hidden", "true");

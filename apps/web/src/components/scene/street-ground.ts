@@ -160,8 +160,8 @@ export function buildGround(finishes: Finishes): Group {
 
 export type Corner = {
   readonly mesh: Mesh;
-  /** 0 is a full curb, 1 the finished ramp. */
-  readonly lower: (share: number) => void;
+  /** 0 is a full curb, 1 the finished ramp: one share for all of its ramps, or one for each. */
+  readonly lower: (...shares: readonly number[]) => void;
 };
 
 const isStoryStreet = (x: number, z: number) =>
@@ -206,11 +206,13 @@ export function buildCorner(
   geometry.setAttribute("uv", new BufferAttribute(uv, 2));
   geometry.setAttribute("color", new BufferAttribute(color, 3));
   geometry.setIndex(index);
-  const lower = (share: number) => {
+  const lower = (...shares: readonly number[]) => {
     zs.forEach((z, down) =>
       xs.forEach((x, across) => {
         const at = down * row + across;
-        const depth = share * Math.max(...ramps.map((ramp) => rampShare(ramp, x, z)));
+        const depth = Math.max(
+          ...ramps.map((ramp, index) => (shares[index] ?? shares[0]!) * rampShare(ramp, x, z)),
+        );
         const y = isSkirt(across) || isSkirt(down) ? SKIRT : -CURB * depth;
         position.set([x, y, z], at * 3);
         uv.set([x / 24, z / 24], at * 2);

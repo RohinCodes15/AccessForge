@@ -1,5 +1,6 @@
 "use client";
 
+import { useInView } from "motion/react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { Segments } from "@/components/ui/Segments";
@@ -17,20 +18,23 @@ import {
   markerFoot,
   noRepairReason,
   resultKey,
-  ROOMY_COUNT,
   shownRepairs,
-  TARGET_SHARE,
+  targetShare,
+  tripOf,
   type ShownRepair,
 } from "./intersection";
 import { IntersectionDrawing } from "./IntersectionDrawing";
 import type { PlanView } from "./plan-pins";
 import { playRepairs } from "./play-repairs";
+import { RepairStage, spotKey } from "./RepairStage";
 
 const VIEWS = [
   { value: "before", label: "Before" },
   { value: "after", label: "After" },
 ] as const;
 const DETAIL_ID = "repair-detail";
+/** The share of the picture that is on the screen when its repairs start. */
+const WATCHED = 0.45;
 
 /** The repairs one result pays for, built up close on a made-up intersection. */
 export function RepairIntersection({
@@ -41,10 +45,13 @@ export function RepairIntersection({
 }) {
   const key = resultKey(plan);
   const count = recommended(plan).selected_repair_ids.length;
-  const repairs = shownRepairs(plan);
+  const shown = shownRepairs(plan);
+  const repairs = shown.filter(({ isSelected }) => isSelected);
   const isStill = usePrefersReducedMotion();
   const drawingRef = useRef<SVGSVGElement>(null);
   const stopRef = useRef(() => {});
+  const figureRef = useRef<HTMLElement>(null);
+  const isWatched = useInView(figureRef, { once: true, amount: WATCHED });
   const [view, setView] = useState<PlanView>("after");
   const [pickedId, setPickedId] = useState<string | null>(null);
   // Every new result starts by showing what it does.
@@ -64,6 +71,8 @@ export function RepairIntersection({
   }, [key, isStill]);
 
   const picked = repairs.find(({ id }) => id === pickedId);
+  const trip = tripOf(plan);
+  const target = targetShare(repairs.map(({ spot }) => spot));
   return (
     <section
       aria-labelledby="intersection-heading"
@@ -90,27 +99,33 @@ export function RepairIntersection({
           />
         ) : null}
       </div>
-      <figure>
-        {/* A phone sees the middle, where the repairs are, so their markers stay apart. */}
-        <div className="af-night @container overflow-hidden rounded-card">
-          <div className="@container relative @max-sm:-mx-[25%]">
-            <IntersectionDrawing ref={drawingRef} repairs={repairs} view={view} />
-            {repairs.map((repair) => (
-              <Hotspot
-                key={repair.id}
-                repair={repair}
-                network={plan.network}
-                isRoomy={repairs.length <= ROOMY_COUNT}
-                isRepaired={view === "after"}
-                isPicked={repair === picked}
-                onPick={() => setPickedId(repair === picked ? null : repair.id)}
-              />
-            ))}
-          </div>
-        </div>
+      <figure ref={figureRef}>
+        <RepairStage
+          repairs={shown}
+          isRepaired={view === "after" && isWatched}
+          trip={trip}
+          picked={picked?.spot ?? null}
+          drawing={<IntersectionDrawing ref={drawingRef} repairs={shown} view={view} />}
+        >
+          {repairs.map((repair) => (
+            <Hotspot
+              key={repair.id}
+              repair={repair}
+              network={plan.network}
+              share={target}
+              isRepaired={view === "after"}
+              isPicked={repair === picked}
+              onPick={() => setPickedId(repair === picked ? null : repair.id)}
+            />
+          ))}
+        </RepairStage>
         <figcaption className="mt-2 text-caption text-muted">
           Modeled illustration, not a real place: one intersection stands in for repairs across the
           city.
+          {trip === "none"
+            ? ""
+            : " The traveler stands for the wheelchair trips these repairs open in the model."}
+          {shown.length > repairs.length ? " Barricades stand for barriers this plan leaves." : ""}
           {count > repairs.length
             ? ` Showing ${repairs.length} of ${count}; the list below has them all.`
             : ""}
@@ -145,20 +160,20 @@ const percent = (value: number, whole: number) => `${(value / whole) * 100}%`;
 function Hotspot({
   repair: { id, spot },
   network,
-  isRoomy,
+  share,
   isRepaired,
   isPicked,
   onPick,
 }: {
   readonly repair: ShownRepair;
   readonly network: Network;
-  readonly isRoomy: boolean;
+  /** How wide its target can be, as a share of the drawing. */
+  readonly share: number;
   readonly isRepaired: boolean;
   readonly isPicked: boolean;
   readonly onPick: () => void;
 }) {
   const [x, y] = markerFoot(spot);
-  const share = isRoomy ? TARGET_SHARE.roomy : TARGET_SHARE.crowded;
   const name = repairName(network, id);
   const looks = isRepaired
     ? "bg-lamp text-on-lamp"
@@ -166,6 +181,7 @@ function Hotspot({
   return (
     <button
       type="button"
+      data-spot={spotKey(spot)}
       aria-pressed={isPicked}
       aria-controls={DETAIL_ID}
       aria-label={`Details of ${name}`}

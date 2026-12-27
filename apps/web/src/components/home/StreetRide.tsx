@@ -238,7 +238,7 @@ function RideTrack({
           </span>
         ))}
       </div>
-      <PlaceIcon type="health" />
+      <PlaceIcon type="health" className="size-7" />
     </div>
   );
 }

@@ -28,7 +28,17 @@ import {
   type Station,
   type Supplies,
 } from "./step-models";
-import { assemble, ball, bar, box, drawnTexture, lump, post, type Part } from "./street-kit";
+import {
+  assemble,
+  ball,
+  bar,
+  box,
+  drawnTexture,
+  lump,
+  post,
+  type Finishes,
+  type Part,
+} from "./street-kit";
 
 // The first station: a phone whose shutter works, and a map for the pins.
 
@@ -38,7 +48,7 @@ const PHONE_AT = { x: -14, y: 36, z: 2 } as const;
 const PHOTO_PX = 512;
 /** How far the camera can look to either side, as a share of a photo. */
 const GLANCE = 0.13;
-const MAP = { x: 33, z: 12, size: 48, top: 3, turn: -0.2 } as const;
+export const MAP = { x: 33, z: 12, size: 48, top: 3, turn: -0.2 } as const;
 /** The streets of the map, each from one end to the other. Barriers are found along them. */
 const STREETS = [
   { left: -21, right: 21, back: 4, front: 4 },
@@ -46,7 +56,7 @@ const STREETS = [
   { left: 14, right: 14, back: -21, front: 4 },
 ] as const;
 /** Where pins land when nobody says otherwise, on the map. */
-const PLACES = [
+export const PLACES = [
   { x: -5, z: 4 },
   { x: 14, z: 4 },
   { x: -5, z: -15 },
@@ -134,7 +144,7 @@ function buildPhone({ finishes, spot, photos }: Supplies) {
   };
 }
 
-function buildMap({ finishes }: Supplies): Group {
+export function buildMap(finishes: Finishes): Group {
   const road = "#dfe8e4";
   const house = (x: number, z: number, w: number, h: number, d: number, color: string) =>
     box([w, h, d], [x, MAP.top, z], color, { bevel: 0.5 });
@@ -159,6 +169,16 @@ function buildMap({ finishes }: Supplies): Group {
   );
 }
 
+export const buildPin = (finishes: Finishes): Group =>
+  assemble(
+    [
+      post([6, 0.3, 12], [0, 0, 0], CORAL, { sides: 28 }),
+      ball(6.6, [0, 14.4, 0], CORAL),
+      ball(3.2, [0, 15.4, 4.4], INK),
+    ],
+    finishes,
+  );
+
 function onStreet(x: number, z: number) {
   const places = STREETS.map(({ left, right, back, front }) => ({
     x: MathUtils.clamp(x, left, right),
@@ -182,17 +202,15 @@ export function buildReport(supplies: Supplies): Station {
   const { finishes, photos: scenes, onAct } = supplies;
   const group = new Group();
   const { phone, play: playPhone } = buildPhone(supplies);
-  const map = buildMap(supplies);
+  const map = buildMap(finishes);
   const pins = scenes.map((_, index): Pin => {
-    const pin = assemble(
-      [
-        post([6, 0.3, 12], [0, 0, 0], CORAL, { sides: 28 }),
-        ball(6.6, [0, 14.4, 0], CORAL),
-        ball(3.2, [0, 15.4, 4.4], INK),
-      ],
-      finishes,
-    );
-    return { group: pin, place: { ...PLACES[index]! }, leapt: 0, dropped: 0, lift: 0 };
+    return {
+      group: buildPin(finishes),
+      place: { ...PLACES[index]! },
+      leapt: 0,
+      dropped: 0,
+      lift: 0,
+    };
   });
   const landing = buildRing(CORAL);
   landing.ring.rotation.x = -Math.PI / 2;

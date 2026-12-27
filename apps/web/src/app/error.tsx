@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { StartAtTop } from "@/components/motion/StartAtTop";
 import { StatePanel } from "@/components/ui/StatePanel";
 
 type Props = { readonly error: unknown; readonly retry: () => void };
@@ -13,6 +14,7 @@ export default function PageError({ error, retry }: Props) {
   }, [error]);
   return (
     <div className="af-page flex min-h-[80dvh] items-center justify-center pt-28 pb-16">
+      <StartAtTop />
       <StatePanel
         kind="error"
         isBare

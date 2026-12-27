@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { axeViolations } from "@/test/axe";
@@ -32,6 +32,7 @@ let reviews: unknown[];
 let reviewStatus: number;
 let calls: Call[];
 let reportState: string;
+let hasPhoto: boolean;
 
 function reply(data: unknown, status = 200) {
   return new Response(
@@ -49,6 +50,7 @@ beforeEach(() => {
   reviewStatus = 201;
   calls = [];
   reportState = "unverified";
+  hasPhoto = false;
   vi.stubGlobal(
     "fetch",
     vi.fn().mockImplementation((url: string, init: RequestInit = {}) => {
@@ -72,7 +74,13 @@ beforeEach(() => {
             ? reply(review, reviewStatus)
             : reply(signedIn ? reviews : null, signedIn ? 200 : 401),
         );
-      const current = { ...report, state: reportState };
+      // Like the API: only a signed-in reviewer is told about a photo or sees unchecked text.
+      const current = {
+        ...report,
+        state: reportState,
+        description: signedIn ? report.description : null,
+        photo: signedIn && hasPhoto ? { width: 1280, height: 960 } : null,
+      };
       return Promise.resolve(reply(url.includes("?") ? [current] : current));
     }),
   );
@@ -213,4 +221,50 @@ it("prints selected visits without report text, removes entries and clears them 
   await user.click(add);
   await user.click(screen.getByRole("button", { name: "Sign out" }));
   expect(screen.queryByRole("region", { name: "Field visit checklist" })).toBeNull();
+});
+
+it("shows the report's photo to a signed-in reviewer, and says so when it cannot load", async () => {
+  const user = userEvent.setup();
+  hasPhoto = true;
+  const { container } = render(<ReviewDashboard />);
+  const detail = await signInAndOpenReport(user);
+
+  const photo = await within(detail).findByRole("img", { name: "Photo sent with this report" });
+  expect(photo).toHaveAttribute("src", `/api/reports/${report.id}/photo`);
+  expect(photo).toHaveAttribute("width", "1280");
+  expect(await axeViolations(container)).toEqual([]);
+
+  fireEvent.error(photo);
+  expect(await within(detail).findByRole("alert")).toHaveTextContent("photo could not be loaded");
+  expect(within(detail).queryByRole("img", { name: "Photo sent with this report" })).toBeNull();
+});
+
+it("shows no photo for a report without one", async () => {
+  const user = userEvent.setup();
+  render(<ReviewDashboard />);
+  const detail = await signInAndOpenReport(user);
+  await within(detail).findByText(/No review has been recorded/);
+  expect(within(detail).queryByRole("img", { name: "Photo sent with this report" })).toBeNull();
+});
+
+it("adds the photo and text to a report opened before signing in, and takes them away after", async () => {
+  const user = userEvent.setup();
+  hasPhoto = true;
+  render(<ReviewDashboard />);
+  await user.click(
+    await screen.findByRole("button", { name: `View details for Report ${report.id}` }),
+  );
+  expect((await screen.findAllByText(/Description hidden until/)).length).toBeGreaterThan(0);
+  expect(screen.queryByRole("img", { name: "Photo sent with this report" })).toBeNull();
+
+  await user.type(screen.getByLabelText("Reviewer access key"), "right-key");
+  await user.click(screen.getByRole("button", { name: "Sign in" }));
+  expect(
+    await screen.findByRole("img", { name: "Photo sent with this report" }),
+  ).toBeInTheDocument();
+  expect((await screen.findAllByText(report.description)).length).toBeGreaterThan(0);
+
+  await user.click(screen.getByRole("button", { name: "Sign out" }));
+  await waitFor(() => expect(screen.queryAllByText(report.description)).toEqual([]));
+  expect(screen.queryByRole("img", { name: "Photo sent with this report" })).toBeNull();
 });

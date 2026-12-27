@@ -3,16 +3,16 @@ import { recommended, type Network, type Plan } from "@/lib/planning-api";
 import { project, type Point3 } from "@/components/home/iso";
 
 // One made-up intersection where a plan's repairs are shown up close, in pictures that
-// scripts/pictures/intersection.ts takes of the site's own 3D models. Its main street is split by
-// a median, so every crossing has two halves and there is room for a dozen repairs. Pure numbers
-// and words, so they can be checked without a screen.
+// scripts/pictures/intersection.ts takes of the site's own 3D models, and live in 3D over them. Its
+// main street is split by a median, so every crossing has two halves and there is room for many
+// repairs. Pure numbers and words, so they can be checked without a screen.
 
 export const PICTURES = {
   street: "/pictures/intersection-street.webp",
   repairs: "/pictures/intersection-repairs.webp",
 } as const;
 /** The part of the drawing that is shown. */
-export const FRAME = { left: -392, top: -112, width: 784, height: 540 } as const;
+export const FRAME = { left: -392, top: -162, width: 784, height: 606 } as const;
 /** The sidewalks are at height 0 and the street lies this much lower. */
 export const CURB = 7;
 export const TILE = { x: 0, y: 0, width: 440, depth: 440 } as const;
@@ -32,34 +32,45 @@ export type Spot = {
   readonly toStreet: readonly [x: number, y: number];
 };
 /**
- * Filled in this order. Curbs that face the reader come first, as a ramp shows best there, and the
- * first four are far apart, so their markers have room on a phone.
+ * Someone at the apartments wants to get to the clinic. These two places are on their way, one for
+ * a curb without a ramp and one for something on the sidewalk, and the first repair of each kind
+ * goes there. How far they get follows the plan: see `tripOf`.
  */
-export const SPOTS: readonly Spot[] = [
-  { x: 292, y: 120, toStreet: [0, 1] },
+export const TRIP_SPOTS = {
+  curb: { x: 180, y: 44, toStreet: [1, 0] },
+  sidewalk: { x: 292, y: 120, toStreet: [0, 1] },
+} as const satisfies Record<string, Spot>;
+/** Further ramps fill these from the first on, and other repairs from the last. */
+const OTHER_SPOTS: readonly Spot[] = [
   { x: 156, y: 248, toStreet: [0, 1] },
-  { x: 156, y: 120, toStreet: [0, 1] },
   { x: 292, y: 248, toStreet: [0, 1] },
   { x: 180, y: 388, toStreet: [1, 0] },
-  { x: 180, y: 44, toStreet: [1, 0] },
-  { x: 156, y: 312, toStreet: [0, -1] },
   { x: 292, y: 312, toStreet: [0, -1] },
+  { x: 156, y: 312, toStreet: [0, -1] },
+  { x: 156, y: 120, toStreet: [0, 1] },
   { x: 292, y: 184, toStreet: [0, -1] },
   { x: 156, y: 184, toStreet: [0, -1] },
-  { x: 268, y: 44, toStreet: [-1, 0] },
   { x: 268, y: 388, toStreet: [-1, 0] },
 ];
-/** With this many repairs or fewer, markers can be nearly twice as big without touching. */
-export const ROOMY_COUNT = 4;
-/** The size of a marker's target, as a share of the drawing's width. */
-export const TARGET_SHARE = { roomy: 0.145, crowded: 0.078 } as const;
+export const SPOTS: readonly Spot[] = [TRIP_SPOTS.curb, TRIP_SPOTS.sidewalk, ...OTHER_SPOTS];
+
+/** The largest a marker's target may be, as a share of the drawing's width. */
+const LARGEST_TARGET = 0.145;
+/** How large the targets at these places can be without touching. */
+export function targetShare(spots: readonly Spot[]): number {
+  const feet = spots.map(markerFoot);
+  const gaps = feet.flatMap(([x, y], index) =>
+    feet.slice(index + 1).map(([otherX, otherY]) => Math.hypot(x - otherX, y - otherY)),
+  );
+  return Math.min(LARGEST_TARGET, ...gaps.map((gap) => gap / FRAME.width));
+}
 
 /** What the sheet of pictures shows at every spot, from top to bottom. */
 export const LOOKS = ["curb", "obstacle", "broken", "ramp", "slab"] as const;
 export type Look = (typeof LOOKS)[number];
 /** What a barrier of this type looks like here, and what replaces it. */
 export function looksOf(type: string): { readonly barrier: Look; readonly repair: Look } {
-  if (type === "missing_curb_ramp") return { barrier: "curb", repair: "ramp" };
+  if (isRamp(type)) return { barrier: "curb", repair: "ramp" };
   return { barrier: type === "obstruction" ? "obstacle" : "broken", repair: "slab" };
 }
 /** One picture of that sheet, and how far down in it the curb is. */
@@ -101,18 +112,56 @@ export const patch = (spot: Spot, from: number, to: number, half: number, z: num
   return [at(from, -half, z), at(from, half, z), at(to, half, z), at(to, -half, z)] as const;
 };
 
-export type ShownRepair = { readonly id: string; readonly type: string; readonly spot: Spot };
+export type ShownRepair = {
+  readonly id: string;
+  readonly type: string;
+  readonly spot: Spot;
+  /** Whether the plan pays for it. The others stay barriers. */
+  readonly isSelected: boolean;
+};
 
-/** The repairs a plan selected, each at its own place, as far as there are places. */
+/** More barriers than this would hide the street, and what the plan does repair. */
+const MOST_UNDONE = 4;
+const isRamp = (type: string) => type === "missing_curb_ramp";
+
+/**
+ * The repairs of a plan, each at its own place, as far as there are places: the selected ones
+ * first, then a few that it leaves undone. A repair that is left undone stands on the way to the
+ * clinic only when nothing is selected.
+ */
 export function shownRepairs(plan: Plan): readonly ShownRepair[] {
   const { network } = plan;
-  return recommended(plan)
-    .selected_repair_ids.slice(0, SPOTS.length)
-    .map((id, index) => {
-      const barrierId = network.repairs.find((repair) => repair.id === id)?.barrier_ids[0];
-      const type = network.barriers.find((barrier) => barrier.id === barrierId)?.type ?? "";
-      return { id, type, spot: SPOTS[index]! };
-    });
+  const types = new Map(network.barriers.map(({ id, type }) => [id, type]));
+  const chosen = recommended(plan).selected_repair_ids;
+  const isChosen = new Set(chosen);
+  const undone = network.repairs
+    .map(({ id }) => id)
+    .filter((id) => !isChosen.has(id))
+    .slice(0, MOST_UNDONE);
+  const typeOf = new Map(
+    network.repairs.map(({ id, barrier_ids: [first] }) => [id, types.get(first ?? "") ?? ""]),
+  );
+  let free: readonly Spot[] = SPOTS;
+  return [...chosen, ...undone].flatMap((id) => {
+    const type = typeOf.get(id) ?? "";
+    const isSelected = isChosen.has(id);
+    const onTrip = isRamp(type) ? TRIP_SPOTS.curb : TRIP_SPOTS.sidewalk;
+    const others = free.filter((spot) => OTHER_SPOTS.includes(spot));
+    const isTripsTurn = free.includes(onTrip) && (isSelected || !chosen.length);
+    const spot = isTripsTurn ? onTrip : others.at(isRamp(type) ? 0 : -1);
+    if (!spot) return [];
+    free = free.filter((other) => other !== spot);
+    return [{ id, type, spot, isSelected }];
+  });
+}
+
+/** How far a wheelchair user gets on this street once the repairs are done. */
+export type Trip = "none" | "across" | "clinic";
+/** Shows no more than the plan models: a way across for any trip gained, a clinic only for one. */
+export function tripOf(plan: Plan): Trip {
+  const { delta_a_by_profile: gains, wheelchair_impact: impact } = recommended(plan);
+  if (!((gains.wheelchair ?? 0) > 0)) return "none";
+  return impact?.clinics ? "clinic" : "across";
 }
 
 /** Changes with every finished result, and with nothing else. */

@@ -32,6 +32,20 @@ async function buildWaiting(): Promise<void> {
   isBuilding = false;
 }
 
+/**
+ * Has `run` build a scene in its turn, so that no two are built at once. Returns what calls it off
+ * before that. `run` sees to its own errors.
+ */
+export function queueBuild(box: Element, run: () => Promise<void>): () => void {
+  const job = { box, run };
+  waiting = [...waiting, job];
+  const cancelIdle = whenIdle(() => void buildWaiting());
+  return () => {
+    waiting = waiting.filter((other) => other !== job);
+    cancelIdle();
+  };
+}
+
 type Scene = {
   readonly resize: () => void;
   readonly setSeen: (isSeen: boolean) => void;
@@ -121,8 +135,11 @@ export function useScene<T extends Scene>({
     if (!box || !canvas || !isNear) return;
     let isCancelled = false;
     const observers: { disconnect: () => void }[] = [];
-    const run = async () => {
+    const cancelBuild = queueBuild(box, async () => {
       try {
+        // Even the first piece of the work must not hold up what is moving.
+        await new Promise<void>(whenStill);
+        if (isCancelled) return;
         const onSettled = () => setState("still");
         const scene = await buildRef.current(canvas, { box, isStill, onSettled });
         // The first drawing is the slowest.
@@ -142,14 +159,10 @@ export function useScene<T extends Scene>({
         // The drawing underneath tells the same story.
         if (!isCancelled) setIsFlat(true);
       }
-    };
-    const job = { box, run };
-    waiting = [...waiting, job];
-    const cancelIdle = whenIdle(() => void buildWaiting());
+    });
     return () => {
       isCancelled = true;
-      waiting = waiting.filter((other) => other !== job);
-      cancelIdle();
+      cancelBuild();
       observers.forEach((observer) => observer.disconnect());
       sceneRef.current?.dispose();
       sceneRef.current = null;

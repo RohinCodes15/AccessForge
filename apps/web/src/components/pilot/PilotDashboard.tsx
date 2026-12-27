@@ -2,11 +2,12 @@
 
 import { Info } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { StatePanel } from "@/components/ui/StatePanel";
-import { fetchSummary, type ReportSummary } from "@/lib/reports-api";
+import type { ReportSummary } from "@/lib/reports-api";
 import { FeedbackForm } from "./FeedbackForm";
+import { useSummary } from "./PilotSummary";
 import { ReportCounts } from "./ReportCounts";
 
 function day(value: string | null): string {
@@ -20,32 +21,6 @@ const LIMITS = [
   "A repair status does not mean the repair happened because of this site.",
   "Nothing here says a route is safe or usable.",
 ] as const;
-
-function useSummary() {
-  const [summary, setSummary] = useState<ReportSummary | null>(null);
-  const [error, setError] = useState("");
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchSummary(controller.signal)
-      .then((response) => {
-        if (!controller.signal.aborted) setSummary(response.data);
-      })
-      .catch((failure: unknown) => {
-        if (!controller.signal.aborted)
-          setError(failure instanceof Error ? failure.message : "Could not load the summary.");
-      });
-    return () => controller.abort();
-  }, [attempt]);
-  return {
-    summary,
-    error,
-    retry: () => {
-      setError("");
-      setAttempt((value) => value + 1);
-    },
-  };
-}
 
 export function PilotDashboard({ feedbackEmail }: { readonly feedbackEmail: string | null }) {
   const { summary, error, retry } = useSummary();

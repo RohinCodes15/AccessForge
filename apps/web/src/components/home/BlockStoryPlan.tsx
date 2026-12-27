@@ -237,11 +237,7 @@ function Beacon({ index, progress }: Progress & { readonly index: number }) {
           <path d="M0 0v-32" className="stroke-error" strokeWidth={3.5} />
           <circle cy={-50} r={27} className="fill-error/25" />
           <circle cy={-50} r={20} className="fill-well stroke-error" strokeWidth={3} />
-          <g transform="translate(-12 -62)" className="af-icon text-error">
-            {BARRIER_DRAWINGS[type].lines.map((d) => (
-              <path key={d} d={d} />
-            ))}
-          </g>
+          <image href={BARRIER_DRAWINGS[type].picture} x={-16} y={-67} width={32} height={32} />
           <m.g style={{ scale: price }}>
             <rect x={-33} y={-104} width={66} height={26} rx={13} className="fill-ink" />
             <text

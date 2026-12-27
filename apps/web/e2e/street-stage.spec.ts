@@ -148,6 +148,11 @@ const SCENES = [
     within: 'section[aria-labelledby="planner-network-heading"]',
   },
   { what: "the trip form", path: "/trips", within: "form" },
+  {
+    what: "the accessibility promises",
+    path: "/accessibility",
+    within: 'section[aria-labelledby="promises-heading"]',
+  },
 ] as const;
 
 for (const { what, path, within } of SCENES) {

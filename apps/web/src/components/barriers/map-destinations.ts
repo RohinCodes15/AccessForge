@@ -22,8 +22,10 @@ import {
   BUILDING_SOURCE_LAYER,
   buildingSource,
   firstLabelLayer,
+  layerAboveBuildings,
   risingHeight,
 } from "./map-flyover";
+import { cityOf } from "./map-city";
 import {
   POI_SOURCE_LAYER,
   missingTiles,
@@ -33,8 +35,10 @@ import {
 import {
   DESTINATION_TYPES,
   HOVER_STATE,
+  PLACE_BUILDINGS_LAYER,
   PLACE_CLASSES,
   PLACE_COLOR,
+  PLACE_TINT,
   placeType,
   type DestinationType,
   type DestinationTypeId,
@@ -61,7 +65,6 @@ export type DestinationHover = {
 
 const POI_LOADER_LAYER = "af-poi-loader";
 const PLACES_SOURCE = "af-places";
-const PLACE_BUILDINGS_LAYER = "af-place-buildings";
 const PLACE_DOTS_LAYER = "af-place-dots";
 const PLACE_DOT_RINGS_LAYER = "af-place-dot-rings";
 // A destination point this close to a wall belongs to that building (OSM often puts the point
@@ -127,7 +130,7 @@ export function addDestinationLayers(map: MapLibreMap): void {
     data: { type: "FeatureCollection", features: [] },
     promoteId: "key",
   });
-  // Both go beneath the basemap labels, like the buildings, so no street name is hidden.
+  // The stops lie on the street, beneath its names.
   const beforeLabels = firstLabelLayer(map);
   map.addLayer(
     {
@@ -140,12 +143,14 @@ export function addDestinationLayers(map: MapLibreMap): void {
         // Rises with the camera exactly like the building beneath it.
         "fill-extrusion-height": risingHeight(["+", ["get", "height"], ROOF_LIFT_M]),
         "fill-extrusion-base": risingHeight(["get", "base"]),
-        "fill-extrusion-opacity": 1,
+        "fill-extrusion-opacity": PLACE_TINT,
+        "fill-extrusion-opacity-transition": { duration: 0, delay: 0 },
         // No darkening toward the ground: walls keep the place colour from roof to street.
         "fill-extrusion-vertical-gradient": false,
       },
     },
-    beforeLabels,
+    // It tints the plain buildings, so it has to come after them.
+    layerAboveBuildings(map),
   );
   map.addLayer(
     {
@@ -192,6 +197,7 @@ function shownOnly(filter: FilterSpecification, hidden: readonly DestinationType
  * and pointing at them no longer names them; the key still counts them.
  */
 export function setHiddenPlaceTypes(map: MapLibreMap, hidden: readonly DestinationTypeId[]): void {
+  cityOf(map)?.hideTypes(hidden);
   if (!map.getLayer(PLACE_BUILDINGS_LAYER) || !map.getLayer(PLACE_DOTS_LAYER)) return;
   map.setFilter(PLACE_BUILDINGS_LAYER, shownOnly(BUILDING_FILTER, hidden));
   map.setFilter(PLACE_DOTS_LAYER, shownOnly(DOT_FILTER, hidden));
@@ -226,12 +232,18 @@ function byTile(features: readonly TileFeature[]): ReadonlyMap<string, readonly 
 }
 
 /** Every loaded building piece and place, on screen or not. */
-function loadedFeatures(map: MapLibreMap, source: string, landing: readonly LandingTile[]): Loaded {
+function* loadedFeatures(
+  map: MapLibreMap,
+  source: string,
+  landing: readonly LandingTile[],
+): Work<Loaded> {
   const live = map.querySourceFeatures(source, { sourceLayer: BUILDING_SOURCE_LAYER });
+  yield;
   const livePois = map.querySourceFeatures(source, {
     sourceLayer: POI_SOURCE_LAYER,
     filter: ["in", ["get", "class"], ["literal", PLACE_CLASSES]],
   });
+  yield;
   const [liveBuildings, places] = [byTile(live), byTile(livePois)];
   const oneOfEach = [...liveBuildings.values(), ...places.values()].flatMap(([one]) => one ?? []);
   const added = missingTiles(map, landing, oneOfEach);
@@ -313,11 +325,12 @@ function* collectPlaces({ livePois, added }: Loaded, footprints: FootprintIndex)
       else dots.push({ point, places: [{ type, name }] });
     }
   }
-  return {
-    counts,
-    buildings,
-    dots: spacedDots(dots.map((dot) => clearOfBuildings(dot, footprints))),
-  };
+  const clear: Dot[] = [];
+  for (const dot of dots) {
+    yield;
+    clear.push(clearOfBuildings(dot, footprints));
+  }
+  return { counts, buildings, dots: spacedDots(clear) };
 }
 
 // A stop's disc must stand on open ground: one too near a wall is pushed straight away from it.
@@ -444,7 +457,7 @@ function* colourPlaces(map: MapLibreMap, landing: readonly LandingTile[]): Work<
   const source = buildingSource(map);
   const places = map.getSource<GeoJSONSource>(PLACES_SOURCE);
   if (!source || !places) return emptyCounts();
-  const loaded = loadedFeatures(map, source, landing);
+  const loaded = yield* loadedFeatures(map, source, landing);
   const before = memories.get(map);
   if (before?.tiles === loaded.tiles) return before.counts;
   yield;
@@ -458,12 +471,23 @@ function* colourPlaces(map: MapLibreMap, landing: readonly LandingTile[]): Work<
   const index = indexFootprints([...read.values()].flatMap(({ pieces }) => pieces));
   yield;
   const { counts, buildings, dots } = yield* collectPlaces(loaded, index);
-  const features = [
-    ...[...buildings].flatMap(([key, building]) => buildingFeatures(key, building)),
-    ...dots.flatMap(dotFeatures),
-  ];
+  const features: Feature[] = [];
+  for (const [key, building] of buildings) {
+    yield;
+    features.push(...buildingFeatures(key, building));
+  }
+  features.push(...dots.flatMap(dotFeatures));
   yield;
   places.setData({ type: "FeatureCollection", features: structuredClone(features) });
+  yield;
+  cityOf(map)?.showPlaces(
+    [...buildings].flatMap(([key, { pieces, places: inside }]) =>
+      inside[0] ? [{ key, pieces, type: inside[0].type.id }] : [],
+    ),
+    dots.flatMap(({ point: [lng, lat], places: [first] }) =>
+      first ? [{ key: `stop:${lng}:${lat}`, type: first.type.id, lng, lat }] : [],
+    ),
+  );
   memories.set(map, { tiles: loaded.tiles, counts, read });
   return counts;
 }
@@ -519,6 +543,7 @@ export function trackDestinationHover(
     if (key !== null)
       map.setFeatureState({ source: PLACES_SOURCE, id: key }, { [HOVER_STATE]: true });
     hoveredKey = key;
+    cityOf(map)?.light(key);
   };
   // Mice fire far more often than frames paint; hit-test at most once per frame.
   let pending: MapMouseEvent | null = null;

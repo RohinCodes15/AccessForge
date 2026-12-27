@@ -7,7 +7,7 @@ import { useRef, useState, ViewTransition } from "react";
 import { Odometer } from "@/components/ui/Odometer";
 import type { CityOption } from "@/lib/city-search";
 import { useMediaQuery } from "@/lib/use-media-query";
-import { whenStill } from "@/lib/webgl";
+import { whenScrollRests } from "@/lib/webgl";
 import { cityTitleTransition, FLY_TRANSITION } from "./fly-transition";
 
 // The map library is only fetched the first time someone points at a card.
@@ -65,7 +65,7 @@ export function CityCard({
         // A touch opens the city at once, so only a mouse or the keyboard asks for the map.
         onPointerEnter={(event) => {
           // The card may only be passing under a resting mouse as the page scrolls.
-          if (event.pointerType === "mouse") cancelShow.current = whenStill(show);
+          if (event.pointerType === "mouse") cancelShow.current = whenScrollRests(show);
         }}
         onPointerLeave={() => {
           cancelShow.current();

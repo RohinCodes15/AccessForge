@@ -149,7 +149,7 @@ it("refreshes changed statuses across markers, cards and open details without re
   );
   await user.click(screen.getByRole("button", { name: "Refresh reports" }));
   const marker = await screen.findByRole("button", { name: /^Report .*Status: Verified/ });
-  expect(marker).toHaveTextContent("V");
+  expect(marker.querySelector(".af-coin")).toHaveAttribute("data-state", "confirmed");
   const detail = await screen.findByRole("region", { name: `Report ${report.id}` });
   expect(within(detail).getByText(/A reviewer confirmed/)).toBeInTheDocument();
   expect(

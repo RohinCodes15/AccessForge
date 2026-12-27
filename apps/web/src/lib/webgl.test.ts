@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { noteMotion, whenStill } from "./webgl";
+import { noteMotion, whenScrollRests, whenStill } from "./webgl";
 
 const RENDERER = 0x9246;
 const drawWith = (name: string | null) =>
@@ -35,6 +35,7 @@ describe("Heavy work", () => {
 
   it("waits until a picture has come to rest too", () => {
     const work = vi.fn();
+    vi.advanceTimersByTime(300);
     noteMotion();
     whenStill(work);
     vi.advanceTimersByTime(100);
@@ -42,6 +43,15 @@ describe("Heavy work", () => {
 
     vi.advanceTimersByTime(100);
     expect(work).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets what the reader asks for go ahead while only a picture moves", () => {
+    const answer = vi.fn();
+    vi.advanceTimersByTime(300);
+    noteMotion();
+    whenScrollRests(answer);
+    vi.advanceTimersByTime(50);
+    expect(answer).toHaveBeenCalledTimes(1);
   });
 
   it.each([

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { motionValue } from "motion/react";
 import { Activity } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AccessPromises } from "@/components/about/AccessPromises";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { StreetStage } from "@/components/home/StreetStage";
 import { HOME_X } from "@/components/home/street-ride";
@@ -49,6 +50,18 @@ const fake = vi.hoisted(() => {
       cancel: vi.fn(),
       leave: vi.fn(),
     },
+    promises: {
+      ...shared(),
+      goTo: vi.fn(),
+      show: vi.fn(),
+      point: vi.fn(() => "pointer"),
+      press: vi.fn(),
+      release: vi.fn(),
+      cancel: vi.fn(),
+      leave: vi.fn(),
+    },
+    ride: { ...shared(), ride: vi.fn(), setPlaying: vi.fn() },
+    createPromises: vi.fn(),
     createStreet: vi.fn(),
     createSide: vi.fn(),
     createSteps: vi.fn(),
@@ -65,6 +78,7 @@ vi.mock("@/lib/webgl", async (original) => ({
 vi.mock("@/components/scene/street-scene", () => ({ createStreetScene: fake.createStreet }));
 vi.mock("@/components/scene/side-scene", () => ({ createSideScene: fake.createSide }));
 vi.mock("@/components/scene/step-scene", () => ({ createStepScene: fake.createSteps }));
+vi.mock("@/components/scene/promise-scene", () => ({ createPromiseScene: fake.createPromises }));
 vi.mock("@/components/scene/street-ride-scene", () => ({ createRideScene: fake.createRide }));
 
 /** Says at once that everything it watches is in view. */
@@ -86,6 +100,8 @@ beforeEach(() => {
   fake.createStreet.mockResolvedValue(fake.street);
   fake.createSide.mockResolvedValue(fake.side);
   fake.createSteps.mockResolvedValue(fake.steps);
+  fake.createPromises.mockResolvedValue(fake.promises);
+  fake.createRide.mockResolvedValue(fake.ride);
   vi.stubGlobal("IntersectionObserver", SeenObserver);
   fake.hasChip = true;
 });
@@ -377,7 +393,38 @@ describe("TripStreet", () => {
 
     const { badge, kind } = fake.createSide.mock.calls[0]![1];
     expect(kind).toBe("trip");
-    expect(badge.querySelector("svg")).toBeInTheDocument();
+    expect(badge.querySelector("img")).toBeInTheDocument();
+  });
+});
+
+describe("RidePicture", () => {
+  const picture = (
+    <RidePicture lanes={[]} profileId="wheelchair">
+      Street
+    </RidePicture>
+  );
+  const tell = (isPlaying: boolean) =>
+    act(() => fake.createRide.mock.calls[0]![1].onPlay(isPlaying));
+
+  it("can be paused while it rides, and played once it has stopped", async () => {
+    const { container } = render(picture);
+    await whenReady(container);
+    tell(true);
+
+    await userEvent.click(screen.getByRole("button", { name: "Pause the trip" }));
+    expect(fake.ride.setPlaying).toHaveBeenLastCalledWith(false);
+
+    tell(false);
+    await userEvent.click(screen.getByRole("button", { name: "Play the trip" }));
+    expect(fake.ride.setPlaying).toHaveBeenLastCalledWith(true);
+  });
+
+  it("has nothing to pause with reduced motion", async () => {
+    fake.isReduced = true;
+    const { container } = render(picture);
+    await whenReady(container, "still");
+
+    expect(screen.queryByRole("button")).toBeNull();
   });
 });
 
@@ -458,5 +505,63 @@ describe("HowItWorks", () => {
     expect(
       [fake.steps.release, fake.steps.cancel, fake.steps.leave].map(({ mock }) => mock.calls),
     ).toEqual([[[]], [[]], [[]]]);
+  });
+});
+
+describe("AccessPromises", () => {
+  const shown = () => fake.promises.show.mock.lastCall as unknown as [Record<string, unknown>];
+
+  it("shows in the picture what is done with the controls, and walks to them", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<AccessPromises />);
+    await whenReady(container);
+
+    await user.click(screen.getByRole("button", { name: /Obstruction/ }));
+    expect(shown()).toMatchObject([{ chosen: 2 }]);
+    expect(fake.promises.goTo).toHaveBeenLastCalledWith(0);
+
+    await user.tab();
+    expect(shown()).toMatchObject([{ focused: 0 }]);
+    expect(fake.promises.goTo).toHaveBeenLastCalledWith(1);
+    await user.keyboard("{Enter}");
+    expect(shown()).toMatchObject([{ lit: [false, false, false] }]);
+
+    await user.click(screen.getByRole("switch", { name: "Take the color away" }));
+    expect(canvasOf(container)).toHaveAttribute("data-grey");
+  });
+
+  it("shows on the page what is done in the picture", async () => {
+    const { container } = render(<AccessPromises />);
+    await whenReady(container);
+    const { onAct } = fake.createPromises.mock.calls[0]![1];
+
+    act(() => onAct({ kind: "choose", index: 1 }));
+    act(() => onAct({ kind: "press", index: 2 }));
+    act(() => onAct({ kind: "send" }));
+
+    expect(screen.getByRole("button", { name: /One corner to the right/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: /Right house/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByText("Describe the barrier.")).toBeInTheDocument();
+  });
+
+  it("has a picture of each example only where 3D is not available", async () => {
+    fake.hasChip = false;
+
+    const { container } = render(<AccessPromises />);
+
+    await waitFor(() =>
+      container
+        .querySelectorAll("img")
+        .forEach((image) => expect(image).not.toHaveClass("pinned:hidden")),
+    );
+    expect(container.querySelectorAll("img")).toHaveLength(5);
+    expect(screen.getByText(/The picture here is still/)).not.toHaveClass("pinned:hidden");
+    expect(screen.queryByRole("button", { name: /traveler/ })).not.toBeInTheDocument();
   });
 });

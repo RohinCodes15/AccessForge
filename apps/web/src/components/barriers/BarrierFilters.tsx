@@ -20,7 +20,7 @@ const TYPE_OPTIONS: readonly ChipOption<BarrierFilter["type"]>[] = [
   ...BARRIER_TYPES.map((type) => ({
     value: type,
     label: BARRIER_TYPE_LABELS[type],
-    icon: <BarrierIcon type={type} className="size-4.5" />,
+    icon: <BarrierIcon type={type} className="-my-1 -ml-1 size-7" />,
   })),
 ];
 

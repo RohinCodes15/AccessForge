@@ -91,6 +91,7 @@ function Street({
         lanes={[lane]}
         replays={replays}
         profileId={profileId}
+        what={`trip: ${title}`}
         className="aspect-4/3 rounded-card"
       >
         <div className="grid h-full items-center px-3">

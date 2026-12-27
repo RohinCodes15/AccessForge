@@ -3,17 +3,17 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import type { CityScene, SceneCity } from "@/components/scene/city-scene";
-import { isInView } from "@/components/scene/use-scene";
+import { isInView, queueBuild } from "@/components/scene/use-scene";
 import { cityModelUrl, type CityModel } from "@/lib/city-model";
 import type { CityOption } from "@/lib/city-search";
-import { canDrawWebGl, whenIdle } from "@/lib/webgl";
+import { canDrawWebGl } from "@/lib/webgl";
 
 type Shown = Pick<CityOption, "slug" | "points">;
 
 /**
  * The 3D city behind the headline: real streets and buildings, with the city's own barriers.
- * Decorative, so it is hidden from assistive tech. The drawing code loads only once the page
- * itself is ready, and the scene stops whenever it cannot be seen. Reduced motion gets one still
+ * Decorative, so it is hidden from assistive tech. It is in view first, so it is built before any
+ * other scene of the page, and the scene stops whenever it cannot be seen. Reduced motion gets one still
  * picture; browsers without WebGL keep the evening sky. The canvas fills the nearest positioned
  * parent, and the pause button stands where the component is placed.
  */
@@ -37,30 +37,34 @@ export function CityBackdrop({ city }: { readonly city: Shown }) {
     const opening = shownRef.current;
     let isCancelled = false;
     const observers: { disconnect: () => void }[] = [];
-    const cancelIdle = whenIdle(() => {
-      Promise.all([import("@/components/scene/city-scene"), sceneCity(opening)])
-        .then(([{ createCityScene }, first]) => {
-          if (isCancelled) return;
-          const scene = createCityScene(canvas, first, {
-            isStill,
-            onSettled: () => setState("still"),
-          });
-          sceneRef.current = scene;
-          // Someone may have pointed at another city while the first one was loading.
-          if (shownRef.current !== opening) raise(sceneRef, shownRef);
-          const sizes = new ResizeObserver(() => scene.resize());
-          sizes.observe(canvas);
-          const views = new IntersectionObserver((entries) => setIsSeen(isInView(entries)));
-          views.observe(canvas);
-          observers.push(sizes, views);
-          setState(isStill ? "still" : "moving");
-        })
+    const loading = Promise.all([import("@/components/scene/city-scene"), sceneCity(opening)]);
+    // A failure is dealt with below, when its turn comes.
+    loading.catch(() => {});
+    const cancelBuild = queueBuild(canvas, async () => {
+      try {
+        const [{ createCityScene }, first] = await loading;
+        if (isCancelled) return;
+        const onSettled = () => setState("still");
+        const scene = await createCityScene(canvas, first, { isStill, onSettled });
+        // The reader may have left while it was being built.
+        if (isCancelled) return scene.dispose();
+        sceneRef.current = scene;
+        // Someone may have pointed at another city while the first one was loading.
+        if (shownRef.current !== opening) raise(sceneRef, shownRef);
+        const sizes = new ResizeObserver(() => scene.resize());
+        sizes.observe(canvas);
+        const views = new IntersectionObserver((entries) => setIsSeen(isInView(entries)));
+        views.observe(canvas);
+        observers.push(sizes, views);
+        setState(isStill ? "still" : "moving");
+      } catch (error) {
         // The headline and search do not depend on the picture, so the page carries on without it.
-        .catch((error: unknown) => console.error("The city picture could not be drawn", error));
+        console.error("The city picture could not be drawn", error);
+      }
     });
     return () => {
       isCancelled = true;
-      cancelIdle();
+      cancelBuild();
       observers.forEach((observer) => observer.disconnect());
       sceneRef.current?.dispose();
       sceneRef.current = null;
@@ -140,7 +144,7 @@ function raise(sceneRef: RefObject<CityScene | null>, shownRef: RefObject<Shown>
   const wanted = shownRef.current;
   sceneCity(wanted)
     .then((next) => {
-      if (shownRef.current === wanted) sceneRef.current?.show(next);
+      if (shownRef.current === wanted) return sceneRef.current?.show(next);
     })
     .catch((error: unknown) => console.error("The city picture could not be changed", error));
 }

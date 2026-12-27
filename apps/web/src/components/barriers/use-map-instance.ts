@@ -2,9 +2,12 @@
 
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import { useEffect, useState, type RefObject } from "react";
+import { preload } from "react-dom";
 import type { LngLat } from "@/lib/barriers";
 import { FREMONT_ZOOM, basemap } from "@/lib/basemap";
 import { loadMapLibre } from "@/lib/load-maplibre";
+import { noteMotion } from "@/lib/webgl";
+import { addCity } from "./map-city";
 import { addDestinationLayers } from "./map-destinations";
 import {
   FLYOVER_MAX_PITCH,
@@ -12,7 +15,9 @@ import {
   flyoverStartView,
   isAtOverview,
   playFlyover,
+  steepestAt,
 } from "./map-flyover";
+import { addLabelRoom } from "./label-room";
 import { addInteractionLayers } from "./map-interactions";
 import { paintNight } from "./map-night";
 
@@ -56,6 +61,8 @@ export function useMapInstance(
   { lng, lat }: LngLat,
   { isFlyover, isTilted, isCooperative }: MapManner,
 ) {
+  // On its way with the page, so that it is there when MapLibre asks for it.
+  preload(BASEMAP.styleUrl, { as: "fetch", crossOrigin: "anonymous" });
   const [loaded, setLoaded] = useState<LoadedMap | null>(null);
   const [status, setStatus] = useState<MapStatus>("loading");
   const [hasTileError, setHasTileError] = useState(false);
@@ -68,11 +75,13 @@ export function useMapInstance(
     let isCancelled = false;
     let instance: MapLibreMap | null = null;
     let deadline: ReturnType<typeof setTimeout> | undefined;
+    let removeCity = () => {};
     const reduceMotion = prefersReducedMotion();
 
     function fail(error: unknown): void {
       console.error("Barrier map failed to load", error);
       clearTimeout(deadline);
+      removeCity();
       instance?.remove();
       instance = null;
       if (!isCancelled) {
@@ -102,6 +111,9 @@ export function useMapInstance(
         attributionControl: { compact: false },
         // 3x phone screens triple the pixels to shade for no visible gain over 2x.
         pixelRatio: Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO),
+        // The edges of buildings show their steps on screens with large pixels.
+        canvasContextAttributes: { antialias: window.devicePixelRatio < MAX_PIXEL_RATIO },
+        transformCameraUpdate: ({ zoom, pitch }) => ({ pitch: Math.min(pitch, steepestAt(zoom)) }),
         // Hold more tiles so panning back does not re-parse buildings.
         maxTileCacheZoomLevels: TILE_CACHE_ZOOM_LEVELS,
       });
@@ -113,6 +125,8 @@ export function useMapInstance(
         if (!isShown) fail(event.error);
         else if (!isCancelled) setHasTileError(true);
       });
+      // The page's 3D scenes are built while nothing moves, so not under a flight or a drag.
+      map.on("move", noteMotion);
       function fly(): void {
         if (isCancelled || !isFlyover || reduceMotion || !isAtOverview(map, { lng, lat })) return;
         const skip = playFlyover(map, { lng, lat }, (landed) => {
@@ -136,6 +150,11 @@ export function useMapInstance(
         addCityscape(map);
         addInteractionLayers(map);
         addDestinationLayers(map);
+        addLabelRoom(map);
+        removeCity = addCity(map, {
+          landing: isFlyover ? { lng, lat } : null,
+          isStill: reduceMotion,
+        });
         // Barriers and places need the style, not the tiles or the flight, so they start here.
         isShown = true;
         setLoaded({ map, MarkerClass: maplibre.Marker });
@@ -154,6 +173,7 @@ export function useMapInstance(
     return () => {
       isCancelled = true;
       clearTimeout(deadline);
+      removeCity();
       instance?.remove();
     };
   }, [containerRef, isFlyover, isTilted, isCooperative, lng, lat, attempt]);

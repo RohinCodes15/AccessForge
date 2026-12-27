@@ -2,7 +2,15 @@ import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import type { LngLat } from "@/lib/barriers";
 import { equityLevel } from "@/lib/equity";
 import { STEM_PX, equityScoreElement } from "./barrier-marker";
-import { SPREAD_ZOOM, isGroupingAt, layoutMarkers, type MarkerGroup } from "./marker-layout";
+import { keepClear } from "./label-room";
+import {
+  MARKER_GAP_PX,
+  SPREAD_ZOOM,
+  isGroupingAt,
+  layoutMarkers,
+  markerSize,
+  type MarkerGroup,
+} from "./marker-layout";
 
 // Keeps the map's markers and clusters matched to the view. When a cluster breaks up, its markers
 // slide out from where it stood; when markers join, the new cluster springs up in their place.
@@ -44,6 +52,7 @@ function createClusterElement(
   const button = document.createElement("button");
   button.type = "button";
   button.className = "af-cluster";
+  button.style.setProperty("--size", `${markerSize(count)}px`);
   const equity =
     equityScore === null ? "" : ` Average modeled equity score: ${equityScore.toFixed(2)}.`;
   button.setAttribute(
@@ -271,6 +280,15 @@ export function createMarkerArranger({
       enter(marker, from ? "af-split" : "af-spring-in", from ?? undefined);
   }
 
+  /** The part of the screen a marker covers, badges included. */
+  function roomOf({ ids, offset }: MarkerGroup) {
+    const at = meanLocation(ids.flatMap((id) => locations.get(id) ?? []));
+    const { x, y } = map.project([at.lng, at.lat]);
+    const [right, down] = lifted(offset);
+    const size = ids.length > 1 ? markerSize(ids.length) + STEM_PX : MARKER_GAP_PX;
+    return { x: x + right, y: y + down, size };
+  }
+
   function arrange(groups: readonly MarkerGroup[]): void {
     const focusedCluster = [...clusters.values()].find(
       (cluster) => cluster.marker.getElement() === document.activeElement,
@@ -318,10 +336,14 @@ export function createMarkerArranger({
     },
     /** Once the view is still: places everything exactly. */
     settle(): void {
-      arrange(currentGroups());
+      const groups = currentGroups();
+      arrange(groups);
+      keepClear(map, "markers", groups.map(roomOf));
     },
     dispose(): void {
       listeners.forEach((stop) => stop());
+      // The map may be gone before its markers are.
+      if (map.style) keepClear(map, "markers", []);
       clusters.forEach(({ marker }) => marker.remove());
       clusters = new Map();
       clusterOf = new Map();

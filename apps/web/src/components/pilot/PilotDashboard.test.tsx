@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { axeViolations } from "@/test/axe";
 import { PilotDashboard } from "./PilotDashboard";
+import { PilotSummary } from "./PilotSummary";
 
 const summary = {
   total: 3,
@@ -11,6 +12,12 @@ const summary = {
   first_report_at: "2026-11-10T09:00:00Z",
   last_report_at: "2026-11-16T12:00:00Z",
 };
+const renderPage = (feedbackEmail: string | null) =>
+  render(
+    <PilotSummary>
+      <PilotDashboard feedbackEmail={feedbackEmail} />
+    </PilotSummary>,
+  );
 function reply(data: unknown) {
   return new Response(JSON.stringify({ data, error: null, meta: {} }));
 }
@@ -18,7 +25,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 it("shows verified and pending counts, provenance, and an honest pilot label", async () => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(summary)));
-  const { container } = render(<PilotDashboard feedbackEmail="pilot@example.org" />);
+  const { container } = renderPage("pilot@example.org");
   expect(screen.getByText("Loading report counts…")).toBeInTheDocument();
 
   const byStatus = await screen.findByRole("table", { name: "By verification status" });
@@ -56,7 +63,7 @@ it("counts repairs underway and resolved repairs separately", async () => {
     by_state: { confirmed: 1, repair_planned: 2, repair_completed: 1, resolved: 2 },
   };
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(repairs)));
-  render(<PilotDashboard feedbackEmail={null} />);
+  renderPage(null);
 
   const underway = (await screen.findByText("Repair underway")).closest("div");
   const resolved = screen.getByText("Repair rechecked on site by a reviewer.").closest("div");
@@ -80,7 +87,7 @@ it("invites the first report when empty and offers the form without an email", a
         reply({ total: 0, by_state: {}, by_type: {}, first_report_at: null, last_report_at: null }),
       ),
   );
-  render(<PilotDashboard feedbackEmail={null} />);
+  renderPage(null);
   expect(await screen.findByRole("link", { name: "Report the first barrier" })).toHaveAttribute(
     "href",
     "/report",
@@ -93,7 +100,7 @@ it("invites the first report when empty and offers the form without an email", a
 it("announces a failed load and retries", async () => {
   const fetchMock = vi.fn().mockResolvedValueOnce(new Response("", { status: 503 }));
   vi.stubGlobal("fetch", fetchMock);
-  render(<PilotDashboard feedbackEmail={null} />);
+  renderPage(null);
   expect(await screen.findByRole("alert")).toHaveTextContent("could not complete");
   expect(screen.getAllByText("Unavailable")).toHaveLength(2);
   fetchMock.mockResolvedValueOnce(reply(summary));
@@ -105,7 +112,7 @@ it("validates, sends anonymous feedback, and reports rate limits", async () => {
   const fetchMock = vi.fn().mockResolvedValue(reply(summary));
   vi.stubGlobal("fetch", fetchMock);
   const user = userEvent.setup();
-  render(<PilotDashboard feedbackEmail={null} />);
+  renderPage(null);
   await screen.findByRole("table", { name: "By barrier type" });
 
   await user.click(screen.getByRole("button", { name: "Send feedback" }));

@@ -22,7 +22,12 @@ export default function Page({
       <div className="af-page py-12 sm:py-16">
         <div className="mx-auto max-w-4xl space-y-8">
           <Suspense
-            fallback={<Skeleton label="Loading report status…" className="h-72 rounded-card" />}
+            fallback={
+              <Skeleton
+                label="Loading report status…"
+                className="h-[59rem] rounded-card md:h-[39rem]"
+              />
+            }
           >
             {searchParams.then(({ id }) =>
               isReportId(id) ? (

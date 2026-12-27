@@ -1,9 +1,16 @@
 import { verificationDisplay, verificationState } from "./barriers";
-import type { Barrier, BarrierFilter, EvidenceProvenance, BarrierType, Severity } from "./barriers";
+import type {
+  Barrier,
+  BarrierFilter,
+  BarrierType,
+  EvidenceProvenance,
+  PhotoSize,
+  Severity,
+} from "./barriers";
 import type { PhotoSuggestion } from "./photo-model";
 import type { ReportDraft } from "./report";
 
-// Public fields from FastAPI's ReportView and Envelope; no identity or photo fields.
+// Fields from FastAPI's ReportView and Envelope; no identity fields.
 export type Report = {
   readonly evidence: readonly EvidenceProvenance[];
   readonly id: string;
@@ -14,6 +21,8 @@ export type Report = {
   readonly state?: unknown;
   readonly location: { readonly longitude: number; readonly latitude: number };
   readonly created_at: string;
+  /** Its size only. Missing or null without a photo, and for anyone but a reviewer. */
+  readonly photo?: PhotoSize | null;
 };
 type Envelope<T> = { data: T; meta: { page: number; limit: number; total: number } };
 const PHOTO_PATH = "/photo";
@@ -140,5 +149,6 @@ export function reportBarrier(report: Report): Barrier {
     location: { lng: report.location.longitude, lat: report.location.latitude },
     locationDescription: `${report.location.latitude}, ${report.location.longitude}`,
     reportedOn: report.created_at,
+    photo: report.photo ?? undefined,
   };
 }

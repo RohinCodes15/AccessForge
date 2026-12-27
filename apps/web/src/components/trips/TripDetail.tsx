@@ -2,6 +2,7 @@
 
 import { CircleCheck, CircleX } from "lucide-react";
 import Link from "next/link";
+import { RouteRide } from "@/components/routing/RouteRide";
 import { TripLanes } from "@/components/routing/TripLanes";
 import { Badge } from "@/components/ui/Badge";
 import { IconTile } from "@/components/ui/Icon";
@@ -39,7 +40,8 @@ export function TripDetail({ id }: { readonly id: string }) {
   return (
     <div className="space-y-12 sm:space-y-16">
       <section className="af-card overflow-hidden">
-        <TripStreet hasStart hasEnd purpose={data.purpose} />
+        {/* It always arrives, so it may only stand where no answer says otherwise. */}
+        {data.analysis ? null : <TripStreet hasStart hasEnd purpose={data.purpose} />}
         <div className="flex flex-wrap items-center gap-5 p-5 sm:p-8">
           <IconTile drawing={drawing} tone={tone} className="size-14" />
           <div className="min-w-0 flex-1 basis-64">
@@ -70,30 +72,42 @@ function Unlock({ analysis }: { readonly analysis: TripAnalysis | null }) {
   );
 }
 
-function UnlockOptions({ analysis }: { readonly analysis: TripAnalysis }) {
+/** The trip as a ride. A trip without any modeled path has no street to ride: it stays a sketch. */
+function UnlockPicture({ analysis }: { readonly analysis: TripAnalysis }) {
   const { baseline_reachable: isOpenToday, combined_reachable: isOpened, crossings } = analysis;
-  const lanes = [
-    {
-      lane: laneToday(analysis),
-      text: isOpenToday
-        ? "A connection exists in the current model."
-        : "The current model finds no step-free connection.",
-    },
-    ...(crossings.length
-      ? [
-          {
-            lane: laneRepaired(analysis),
-            text: `Fixing all listed crossings together: ${isOpened ? "modeled connection found" : "no modeled connection"}.`,
-          },
-        ]
-      : []),
-  ];
+  const today = {
+    lane: laneToday(analysis),
+    text: isOpenToday
+      ? "A connection exists in the current model."
+      : "The current model finds no step-free connection.",
+  };
+  const repaired = crossings.length
+    ? {
+        lane: laneRepaired(analysis),
+        text: `Fixing all listed crossings together: ${isOpened ? "modeled connection found" : "no modeled connection"}.`,
+      }
+    : null;
+  const answers = repaired ? [today, repaired] : [today];
+  if (!isOpened) return <TripLanes profileId="wheelchair" lanes={answers} />;
+  return (
+    <RouteRide profileId="wheelchair" today={today.lane} after={repaired?.lane}>
+      {answers.map(({ text }) => (
+        <li key={text} className="af-divider border-t pt-4 text-muted">
+          {text}
+        </li>
+      ))}
+    </RouteRide>
+  );
+}
+
+function UnlockOptions({ analysis }: { readonly analysis: TripAnalysis }) {
+  const { crossings } = analysis;
   return (
     <>
       <div className="mt-3">
         <Badge label="Modeled estimate" tone="modeled" />
       </div>
-      <TripLanes profileId="wheelchair" lanes={lanes} />
+      <UnlockPicture analysis={analysis} />
       {crossings.length ? (
         <>
           <h3 className="af-h3 mt-10">Modeled crossing options</h3>

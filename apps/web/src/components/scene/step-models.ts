@@ -24,10 +24,10 @@ import { assemble, box, drawnTexture, type Finishes } from "./street-kit";
 
 /** How the pointer looks over something: the glass of the second station is a pointer itself. */
 export type Cursor = "" | "pointer" | "grab" | "grabbing" | "none";
-export type Station = {
+export type Station<Shown = Story> = {
   readonly group: Group;
   /** Shows what has been done so far; if `isSudden`, as if it had been so for long. */
-  readonly show: (story: Story, isSudden: boolean) => void;
+  readonly show: (story: Shown, isSudden: boolean) => void;
   /** Moves on by some seconds. `time` counts from the moment its lamp struck. */
   readonly play: (seconds: number, time: number) => void;
   /** What the pointer is over, or null once it is gone. */
@@ -40,9 +40,8 @@ export type Station = {
   /** Pictures that come up only later, to be got ready with the rest. */
   readonly pictures: readonly Texture[];
 };
-export type Supplies = {
-  readonly finishes: Finishes;
-  readonly spot: CanvasTexture;
+export type Kit = { readonly finishes: Finishes; readonly spot: CanvasTexture };
+export type Supplies = Kit & {
   /** One photo of each thing that can be reported. */
   readonly photos: readonly HTMLImageElement[];
   /** Tells what the reader has done in the scene itself. */
@@ -86,8 +85,8 @@ export function reach([w, h, d]: readonly [number, number, number]): Mesh {
 }
 
 /** One long sidewalk for all of them. */
-export function buildSidewalk(finishes: Finishes, stations: number): Group {
-  const [wide, middle] = [SPACING * (stations - 1) + 124, (SPACING * (stations - 1)) / 2];
+export function buildSidewalk(finishes: Finishes, stations: number, spacing: number): Group {
+  const [wide, middle] = [spacing * (stations - 1) + 124, (spacing * (stations - 1)) / 2];
   return assemble(
     [
       box([wide, 5, 72], [middle, -5, 0], "#7d9296", { finish: "paving", bevel: 2 }),
@@ -97,8 +96,27 @@ export function buildSidewalk(finishes: Finishes, stations: number): Group {
   );
 }
 
-/** The lamp of one station, with its number on the post. */
-export function buildPost({ finishes, spot }: Supplies, number: number) {
+function buildPlate(finishes: Finishes, number: number): Group {
+  const digit = drawnTexture(64, 64, (pen) => {
+    pen.fillStyle = DARK;
+    pen.font = `800 50px ${FONT}`;
+    pen.textAlign = "center";
+    pen.textBaseline = "middle";
+    pen.fillText(String(number), 32, 35);
+  });
+  const face = flat(digit, 10, 10);
+  face.position.set(-50, 24, -15.6);
+  const plate = assemble([box([11, 12, 1.2], [-50, 18, -16.4], INK, { bevel: 0.6 })], finishes);
+  plate.add(face);
+  return plate;
+}
+
+/** How bright a lamp is on its way from 0 to 1: two short flickers, then steady. */
+export const flickering = (share: number) =>
+  share * (share < 1 && share > 0 ? 0.55 + 0.45 * Math.cos(share * Math.PI * 4) : 1);
+
+/** The lamp of one station, with its number on the post if it has one. */
+export function buildPost({ finishes, spot }: Kit, number?: number) {
   const lamp = buildLamp(finishes, spot);
   lamp.group.position.set(-50, 0, -18);
   lamp.group.scale.setScalar(1.36);
@@ -108,25 +126,13 @@ export function buildPost({ finishes, spot }: Supplies, number: number) {
     if (part instanceof Mesh && part.material.blending === AdditiveBlending)
       part.scale.setScalar(0.55);
   });
-  const digit = drawnTexture(64, 64, (pen) => {
-    pen.fillStyle = DARK;
-    pen.font = `800 50px ${FONT}`;
-    pen.textAlign = "center";
-    pen.textBaseline = "middle";
-    pen.fillText(String(number), 32, 35);
-  });
-  const plate = flat(digit, 10, 10);
-  plate.position.set(-50, 24, -15.6);
-  const group = assemble([box([11, 12, 1.2], [-50, 18, -16.4], INK, { bevel: 0.6 })], finishes);
-  group.add(lamp.group, plate);
+  const group = new Group();
+  group.add(lamp.group);
+  if (number) group.add(buildPlate(finishes, number));
   return {
     group,
-    /** Two short flickers, then steady, as every lamp of this site comes on. */
-    strike(time: number) {
-      const share = clamp(time / 0.9);
-      const flicker = share < 1 && share > 0 ? 0.55 + 0.45 * Math.cos(share * Math.PI * 4) : 1;
-      lamp.shine(share * flicker);
-    },
+    /** Comes on as every lamp of this site does. */
+    strike: (time: number) => lamp.shine(flickering(clamp(time / 0.9))),
   };
 }
 

@@ -34,6 +34,8 @@ export const MIN_SEVERITY = 1;
 export const MAX_SEVERITY = 5;
 export type Severity = 1 | 2 | 3 | 4 | 5;
 
+export type PhotoSize = { readonly width: number; readonly height: number };
+
 export type LngLat = { readonly lng: number; readonly lat: number };
 
 export type EvidenceProvenance = {
@@ -61,6 +63,8 @@ export type Barrier = {
   readonly locationDescription: string;
   readonly reportedOn: string;
   readonly description: string;
+  /** Only on a report with a photo, and only for a signed-in reviewer. */
+  readonly photo?: PhotoSize;
 };
 
 export const BARRIER_TYPE_LABELS: Record<BarrierType, string> = {
@@ -79,19 +83,8 @@ export const SOURCE_LABELS: Record<BarrierSource, string> = {
   project_sidewalk: "Project Sidewalk",
 };
 
-/** Short codes on map markers, so a barrier's source is never shown by colour. */
-export const SOURCE_CODES: Record<BarrierSource, string> = {
-  community_report: "C",
-  city_record: "CD",
-  field_verification: "FV",
-  open_map_data: "OSM",
-  project_sidewalk: "PS",
-};
-
 type StateDisplay = {
   readonly label: string;
-  // Shown on map markers and in the legend so status is never encoded by color alone.
-  readonly symbol: string;
   readonly tone: BadgeTone;
   readonly explanation: string;
 };
@@ -99,47 +92,40 @@ type StateDisplay = {
 export const STATE_DISPLAY: Record<VerificationState | "unknown", StateDisplay> = {
   unverified: {
     label: "Pending",
-    symbol: "?",
     tone: "warning",
     explanation: "Awaiting reviewer verification; the report has not been confirmed.",
   },
   confirmed: {
     label: "Verified",
-    symbol: "V",
     tone: "success",
     explanation:
       "A reviewer confirmed the reported barrier. This is not an official inspection or a safe-route guarantee.",
   },
   rejected: {
     label: "Rejected",
-    symbol: "×",
     tone: "neutral",
     explanation:
       "A reviewer rejected the report. This does not establish that the location is accessible or safe.",
   },
   repair_planned: {
     label: "Repair planned",
-    symbol: "P",
     tone: "info",
     explanation: "A repair is planned; completion has not been verified.",
   },
   repair_completed: {
     label: "Repair completed",
-    symbol: "R",
     // Not success: nobody has checked it yet.
     tone: "info",
     explanation: "A repair is reported complete, awaiting follow-up verification.",
   },
   resolved: {
     label: "Resolved",
-    symbol: "✓",
     tone: "success",
     explanation:
       "The barrier was marked resolved after follow-up verification; conditions can change.",
   },
   unknown: {
     label: "Unknown status",
-    symbol: "–",
     tone: "neutral",
     explanation:
       "Verification status is missing or unrecognized. Do not treat this report as verified.",
@@ -180,7 +166,7 @@ export function severityLabel(severity: Severity | null): string {
 }
 
 export function barrierSummary(barrier: Barrier): string {
-  return `${barrier.name}. ${BARRIER_TYPE_LABELS[barrier.type]}. Status: ${verificationDisplay(barrier.state).label}. Source: ${SOURCE_CODES[barrier.source]}, ${SOURCE_LABELS[barrier.source]}.${equityText(barrier)}`;
+  return `${barrier.name}. ${BARRIER_TYPE_LABELS[barrier.type]}. Status: ${verificationDisplay(barrier.state).label}. Source: ${SOURCE_LABELS[barrier.source]}.${equityText(barrier)}`;
 }
 
 function equityText({ equityScore }: Barrier): string {

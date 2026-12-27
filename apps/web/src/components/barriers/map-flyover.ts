@@ -1,5 +1,7 @@
 import type {
   ExpressionSpecification,
+  FilterSpecification,
+  LayerSpecification,
   LightSpecification,
   Map as MapLibreMap,
   SkySpecification,
@@ -11,9 +13,11 @@ import type { LngLat } from "@/lib/barriers";
 // hour, with buildings rising out of the haze. It takes 2 s, a button skips it, and any drag,
 // zoom, or selection stops it where it is (WCAG 2.2.2).
 const START_VIEW = { zoom: 11.5, pitch: 0, bearing: 0 } as const;
-const END_VIEW = { zoom: 15.6, pitch: 70, bearing: -28 } as const;
+export const END_VIEW = { zoom: 15.7, pitch: 58, bearing: -28 } as const;
 /** Past MapLibre's default 60° cap, so the horizon and its haze come into view. */
 export const FLYOVER_MAX_PITCH = 72;
+/** From far off the map lies flatter, so that nothing hides behind the horizon. */
+const FLATTER = { below: { zoom: 11.5, pitch: 22 }, above: { zoom: 15, pitch: FLYOVER_MAX_PITCH } };
 const CAMERA_MS = 2000;
 /** How close, in zoom levels and degrees, counts as the same view. */
 const VIEW_TOLERANCE = 1e-3;
@@ -24,12 +28,15 @@ const COOPERATIVE_GRABS = ["mousedown"] as const;
 export const BUILDINGS_LAYER = "af-buildings-3d";
 export const BUILDING_SOURCE_LAYER = "building";
 const BUILDINGS_MIN_ZOOM = 13;
+const GROUND_MIN_ZOOM = 14.2;
+const LAMPS_MIN_ZOOM = 15;
+const IS_SOLID: ExpressionSpecification = ["!=", ["get", "hide_3d"], true];
 // Buildings grow with the camera's descent: flat at the first zoom, full height by the second.
 // Heights keyed on zoom are interpolated on the GPU. Animating them from JavaScript instead
 // forces MapLibre to re-parse every basemap tile on every frame, which stalled loading.
 const RISE_FROM_ZOOM = 13.6;
 const RISE_TO_ZOOM = 15.2;
-const BUILDING_OPACITY = 0.94;
+export const BUILDING_OPACITY = 0.94;
 /**
  * Vertical exaggeration. Fremont is mostly one and two storeys, which read as flat slabs from a
  * tilted camera; drawing them taller than mapped makes the 3D city legible. The map key says so.
@@ -88,6 +95,13 @@ const SUN: LightSpecification = {
   position: [1.3, 250, 52],
 };
 
+/** The steepest the camera may look at a zoom. */
+export function steepestAt(zoom: number): number {
+  const { below, above } = FLATTER;
+  const share = Math.min(1, Math.max(0, (zoom - below.zoom) / (above.zoom - below.zoom)));
+  return below.pitch + (above.pitch - below.pitch) * share;
+}
+
 /** A height that rises with the camera like the buildings do, so overlays stay in step. */
 export const risingHeight = (height: ExpressionSpecification): ExpressionSpecification => [
   "interpolate",
@@ -98,6 +112,9 @@ export const risingHeight = (height: ExpressionSpecification): ExpressionSpecifi
   RISE_TO_ZOOM,
   ["*", height, HEIGHT_SCALE],
 ];
+/** The same rise as a share, for what is drawn outside the style. */
+export const riseAt = (zoom: number): number =>
+  Math.min(1, Math.max(0, (zoom - RISE_FROM_ZOOM) / (RISE_TO_ZOOM - RISE_FROM_ZOOM)));
 const heightProperty = (property: string): ExpressionSpecification =>
   risingHeight(["coalesce", ["get", property], 0]);
 
@@ -142,7 +159,7 @@ function addWalkingNetwork(map: MapLibreMap, source: string): void {
         "line-color": WALKWAY_COLOR,
         "line-width": widthByZoom(2, 9),
         "line-blur": widthByZoom(2, 6),
-        "line-opacity": 0.16,
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 15, 0, 16.5, 0.16],
       },
     },
     BUILDINGS_LAYER,
@@ -155,8 +172,9 @@ function addWalkingNetwork(map: MapLibreMap, source: string): void {
       filter: walkways,
       paint: {
         "line-color": WALKWAY_COLOR,
-        "line-width": widthByZoom(0.6, 2.6),
-        "line-opacity": 0.75,
+        "line-width": widthByZoom(0.5, 2.4),
+        // Quiet from afar, where there are hundreds; clear once someone could walk along one.
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 14.5, 0.28, 16.5, 0.72],
       },
     },
     BUILDINGS_LAYER,
@@ -178,6 +196,90 @@ function addWalkingNetwork(map: MapLibreMap, source: string): void {
   );
 }
 
+const SHADOW_COLOR = STAGE_COLORS.well;
+const MAIN_ROADS: FilterSpecification = [
+  "in",
+  ["get", "class"],
+  ["literal", ["trunk", "primary", "secondary", "tertiary"]],
+];
+const closeUp = (atFar: number, atNear: number): ExpressionSpecification => [
+  "interpolate",
+  ["exponential", 2],
+  ["zoom"],
+  GROUND_MIN_ZOOM,
+  atFar,
+  18,
+  atNear,
+];
+
+/** What makes buildings stand on the ground: their shadow, and street lamps along the main roads. */
+function addGround(map: MapLibreMap, source: string): void {
+  const building = { source, "source-layer": BUILDING_SOURCE_LAYER, minzoom: GROUND_MIN_ZOOM };
+  map.addLayer(
+    {
+      ...building,
+      id: "af-shadows",
+      type: "fill",
+      paint: {
+        "fill-color": SHADOW_COLOR,
+        "fill-opacity": 0.6,
+        "fill-antialias": false,
+        // Away from the low sun in the west (SUN).
+        "fill-translate": [
+          "interpolate",
+          ["exponential", 2],
+          ["zoom"],
+          GROUND_MIN_ZOOM,
+          ["literal", [2, 1]],
+          18,
+          ["literal", [22, 9]],
+        ],
+        "fill-translate-anchor": "map",
+      },
+    },
+    BUILDINGS_LAYER,
+  );
+  map.addLayer(
+    {
+      ...building,
+      id: "af-shadow-edges",
+      type: "line",
+      paint: {
+        "line-color": SHADOW_COLOR,
+        "line-width": closeUp(3, 26),
+        "line-blur": closeUp(3, 24),
+        "line-opacity": 0.75,
+      },
+    },
+    BUILDINGS_LAYER,
+  );
+  [-1, 1].forEach((side) =>
+    map.addLayer(
+      {
+        id: side < 0 ? "af-lamps-left" : "af-lamps-right",
+        type: "line",
+        source,
+        "source-layer": TRANSPORT_SOURCE_LAYER,
+        minzoom: LAMPS_MIN_ZOOM,
+        filter: MAIN_ROADS,
+        layout: { "line-cap": "round" },
+        paint: {
+          "line-color": STAGE_COLORS["lamp-hot"],
+          "line-width": closeUp(1.4, 5),
+          "line-offset": closeUp(3.5 * side, 26 * side),
+          // No length and round ends: a row of dots.
+          "line-dasharray": [0, 11],
+          "line-opacity": 0.8,
+        },
+      },
+      BUILDINGS_LAYER,
+    ),
+  );
+}
+
+const isStreetName = (layer: LayerSpecification) =>
+  layer.type === "symbol" && layer["source-layer"] === "transportation_name";
+
 /** Adds extruded buildings and the walking network if the basemap has them. */
 function addBuildings(map: MapLibreMap): void {
   const source = buildingSource(map);
@@ -189,16 +291,26 @@ function addBuildings(map: MapLibreMap): void {
       source,
       "source-layer": BUILDING_SOURCE_LAYER,
       minzoom: BUILDINGS_MIN_ZOOM,
+      // Outlines that only wrap a building's detailed parts would hide them.
+      filter: IS_SOLID,
       paint: {
         "fill-extrusion-color": buildingColor,
         "fill-extrusion-height": heightProperty("render_height"),
         "fill-extrusion-base": heightProperty("render_min_height"),
         "fill-extrusion-opacity": BUILDING_OPACITY,
+        // The detailed city takes over at once (map-city.ts): two sets of walls would flicker.
+        "fill-extrusion-opacity-transition": { duration: 0, delay: 0 },
       },
     },
     firstLabelLayer(map),
   );
+  addGround(map, source);
   addWalkingNetwork(map, source);
+  // Street names lie on the street. Over the buildings they would seem to be written on their walls.
+  map
+    .getStyle()
+    .layers.filter(isStreetName)
+    .forEach(({ id }) => map.moveLayer(id, BUILDINGS_LAYER));
 }
 
 /** Where the map opens: the overview, or the final 3D view under reduced motion. */
@@ -256,4 +368,10 @@ export function playFlyover(
     map.jumpTo(landing);
     finish(true);
   };
+}
+
+/** The style layer drawn right after the plain buildings. */
+export function layerAboveBuildings(map: MapLibreMap): string | undefined {
+  const layers = map.getStyle().layers;
+  return layers[layers.findIndex(({ id }) => id === BUILDINGS_LAYER) + 1]?.id;
 }

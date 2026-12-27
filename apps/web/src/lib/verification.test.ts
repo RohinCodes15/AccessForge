@@ -3,11 +3,11 @@ import { verificationDisplay, verificationState } from "./barriers";
 
 describe("verification status presentation", () => {
   it.each([
-    ["unverified", "Pending", "?"],
-    ["confirmed", "Verified", "V"],
-    ["rejected", "Rejected", "×"],
-  ])("presents %s consistently", (state, label, symbol) => {
-    expect(verificationDisplay(state)).toMatchObject({ label, symbol });
+    ["unverified", "Pending"],
+    ["confirmed", "Verified"],
+    ["rejected", "Rejected"],
+  ])("presents %s consistently", (state, label) => {
+    expect(verificationDisplay(state)).toMatchObject({ label });
     expect(verificationState(state)).toBe(state);
   });
   it.each([undefined, null, "", "verified", "future_status", "__proto__", {}, 1])(

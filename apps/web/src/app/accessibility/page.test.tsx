@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { axeViolations } from "@/test/axe";
@@ -44,7 +44,8 @@ it("keeps the accessibility topic after a report is sent, ready for the next one
   await user.type(screen.getByLabelText("Your feedback"), "The map zoom buttons have no labels.");
   await user.click(screen.getByRole("button", { name: /send feedback/i }));
 
-  expect(await screen.findByRole("status")).toHaveTextContent("Your feedback was received");
+  const form = within(screen.getByRole("form", { name: "Report an accessibility problem" }));
+  expect(await form.findByRole("status")).toHaveTextContent("Your feedback was received");
   expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ topic: "accessibility" });
   expect(screen.getByLabelText("What is it about?")).toHaveValue("accessibility");
 });

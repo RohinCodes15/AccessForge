@@ -2,6 +2,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Activity, StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PageStreet } from "@/components/ui/PageStreet";
 import { CityBackdrop } from "./CityBackdrop";
 
 const fake = vi.hoisted(() => ({
@@ -22,11 +23,14 @@ vi.mock("@/components/motion/use-prefers-reduced-motion", () => ({
 }));
 // The page asks the browser once and keeps the answer, so each test gives its own.
 const canDrawWebGl = vi.hoisted(() => vi.fn(() => true));
+vi.mock("@/components/scene/city-scene", () => ({ createCityScene: fake.create }));
 vi.mock("@/lib/webgl", async (original) => ({
   ...(await original<typeof import("@/lib/webgl")>()),
   canDrawWebGl,
+  hasGraphicsChip: () => true,
 }));
-vi.mock("@/components/scene/city-scene", () => ({ createCityScene: fake.create }));
+const createStreet = vi.hoisted(() => vi.fn());
+vi.mock("@/components/scene/street-scene", () => ({ createStreetScene: createStreet }));
 
 const SEATTLE = { slug: "seattle", points: [[-122.33, 47.6]] } as const;
 const DC = { slug: "dc", points: [[-77.03, 38.9]] } as const;
@@ -168,5 +172,66 @@ describe("CityBackdrop", () => {
         barriers: DC.points,
       }),
     );
+  });
+
+  describe("with a street further down the page", () => {
+    const page = (
+      <>
+        <PageStreet view="closing">Skyline</PageStreet>
+        <CityBackdrop city={SEATTLE} />
+      </>
+    );
+    beforeEach(() => {
+      createStreet.mockResolvedValue({ ...fake.scene, setSeen: vi.fn() });
+      vi.stubGlobal(
+        "IntersectionObserver",
+        class {
+          constructor(private readonly report: IntersectionObserverCallback) {}
+          observe() {
+            this.report([{ isIntersecting: true } as IntersectionObserverEntry], this as never);
+          }
+          disconnect() {}
+        },
+      );
+    });
+
+    it("is drawn before any work on the street starts", async () => {
+      allowWebGl(true);
+      let finish: (scene: typeof fake.scene) => void = () => {};
+      fake.create.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+      render(page);
+      await waitFor(() => expect(fake.create).toHaveBeenCalled());
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(createStreet).not.toHaveBeenCalled();
+
+      finish(fake.scene);
+
+      await waitFor(() => expect(createStreet).toHaveBeenCalled());
+    });
+
+    it.each([
+      ["cannot be drawn", () => fake.create.mockRejectedValue(new Error("no context"))],
+      ["is not wanted", () => allowWebGl(false)],
+    ])("does not hold up the street when it %s", async (_, given) => {
+      allowWebGl(true);
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      given();
+      render(page);
+
+      await waitFor(() => expect(createStreet).toHaveBeenCalled());
+    });
+
+    it("is put away when the page is left while it is being built", async () => {
+      allowWebGl(true);
+      let finish: (scene: typeof fake.scene) => void = () => {};
+      fake.create.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+      const { unmount } = render(page);
+      await waitFor(() => expect(fake.create).toHaveBeenCalled());
+
+      unmount();
+      finish(fake.scene);
+
+      await waitFor(() => expect(fake.scene.dispose).toHaveBeenCalledOnce());
+    });
   });
 });

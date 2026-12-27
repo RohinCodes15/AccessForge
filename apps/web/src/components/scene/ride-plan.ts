@@ -101,14 +101,23 @@ export type View = {
 const FOLLOWING: View = { from: [13, 35, 66], at: [-3, 15, -46] };
 /** Round to the side of the traveler, so that what stops them is in plain sight. */
 const LOOKING: View = { from: [47, 27, 40], at: [-4, 9, -20] };
+/** Further back and up, so that the whole place at the end is in the picture. */
+const ARRIVING: View = { from: [13, 44, 112], at: [-3, 34, -46] };
 
-/** From behind the traveler, who is at 0. `halted` goes to 1 once something has stopped them. */
-export function rideView(halted: number): View {
-  const share = ease(clamp(halted));
-  const mix = (a: View["at"], b: View["at"]): View["at"] => [
-    a[0] + (b[0] - a[0]) * share,
-    a[1] + (b[1] - a[1]) * share,
-    a[2] + (b[2] - a[2]) * share,
+function between(a: View, b: View, share: number): View {
+  const mix = (from: View["at"], to: View["at"]): View["at"] => [
+    from[0] + (to[0] - from[0]) * share,
+    from[1] + (to[1] - from[1]) * share,
+    from[2] + (to[2] - from[2]) * share,
   ];
-  return { from: mix(FOLLOWING.from, LOOKING.from), at: mix(FOLLOWING.at, LOOKING.at) };
+  return { from: mix(a.from, b.from), at: mix(a.at, b.at) };
+}
+
+/**
+ * From behind the traveler, who is at 0. `halted` goes to 1 once something has stopped them,
+ * `arrived` as they get to the door.
+ */
+export function rideView(halted: number, arrived = 0): View {
+  const behind = between(FOLLOWING, ARRIVING, ease(clamp(arrived)));
+  return between(behind, LOOKING, ease(clamp(halted)));
 }

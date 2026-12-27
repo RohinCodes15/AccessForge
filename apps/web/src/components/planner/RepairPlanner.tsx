@@ -242,9 +242,8 @@ export function RepairPlanner({
             </h3>
             <ul className="mt-3 max-w-[74ch] list-disc space-y-1.5 pl-5 text-small text-muted marker:text-control">
               <li>
-                {plan.synthetic || plan.saved
-                  ? "Every barrier here is treated as certainly present. Uncertain reports are not sampled."
-                  : "A barrier nobody has verified is there in some modeled runs and missing in others, so a repair counts for less than one whose barrier is confirmed."}
+                Every barrier here is treated as certainly present, even one that nobody has
+                checked.
               </li>
               <li>
                 Each repair has one fixed cost. The only cost check is whether a repair is still

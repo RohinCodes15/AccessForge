@@ -132,7 +132,7 @@ export function TripStreet({ hasStart, hasEnd, purpose, className = "" }: TripSt
 function PurposeBadge({ purpose }: { readonly purpose: Purpose }) {
   return (
     <span className="af-spring-in grid size-full place-items-center rounded-full bg-ink text-well shadow-[0_0_34px_color-mix(in_srgb,var(--color-ink)_35%,transparent)]">
-      <Icon drawing={PURPOSES[purpose].drawing} className="size-3/5" />
+      <Icon drawing={PURPOSES[purpose].drawing} className="size-4/5" />
     </span>
   );
 }

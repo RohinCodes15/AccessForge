@@ -17,7 +17,14 @@ const marks = (analysis: TripAnalysis, kind: LaneMark["kind"]): readonly LaneMar
 export function laneToday(analysis: TripAnalysis): Lane {
   if (analysis.baseline_reachable) return { length: 1, reach: 1, end: "arrives", marks: [] };
   const blocking = marks(analysis, "blocking");
-  return { length: 1, reach: blocking[0]?.at ?? 0.5, end: "blocked", marks: blocking };
+  return {
+    length: 1,
+    reach: blocking[0]?.at ?? 0.5,
+    end: "blocked",
+    marks: blocking,
+    // The service walks the path from its start and lists each crossing as it meets it.
+    isOrdered: true,
+  };
 }
 
 /** The same trip with every listed crossing repaired. */

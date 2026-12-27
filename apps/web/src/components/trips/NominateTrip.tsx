@@ -19,7 +19,7 @@ const PURPOSE_ERROR_ID = "trip-purpose-error";
 const PURPOSE_OPTIONS = (Object.keys(PURPOSES) as Purpose[]).map((value) => ({
   value,
   label: PURPOSES[value].label,
-  icon: <Icon drawing={PURPOSES[value].drawing} className="size-5" />,
+  icon: <Icon drawing={PURPOSES[value].drawing} className="-my-1 -ml-1 size-7" />,
 }));
 
 export type TripDraft = {

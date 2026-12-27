@@ -31,3 +31,18 @@ test("a missing page points to the overview and the maps", async () => {
   expect(screen.getByRole("link", { name: "Go to the overview" })).toHaveAttribute("href", "/");
   expect(await axeViolations(container)).toEqual([]);
 });
+
+test.each([
+  ["missing", <NotFound key="missing" />],
+  ["failed", <PageError key="failed" error={new Error("broken")} retry={() => {}} />],
+])(
+  "the screen for a %s page starts at the top, wherever the last page stood",
+  (_name, screenShown) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    document.documentElement.scrollTop = 500;
+
+    render(screenShown);
+
+    expect(document.documentElement.scrollTop).toBe(0);
+  },
+);

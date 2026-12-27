@@ -1,3 +1,5 @@
+import type { VerificationState } from "@/lib/barriers";
+import { StatusMark } from "./Icon";
 import { Check, Clock, Info, Minus, PencilRuler, type LucideIcon } from "lucide-react";
 
 export type BadgeTone = "neutral" | "info" | "success" | "warning" | "modeled";
@@ -19,12 +21,12 @@ const TONES: Record<BadgeTone, { readonly className: string; readonly Mark: Luci
 /** A status in words. The text always carries the meaning (WCAG 1.4.1). */
 export function Badge({
   label,
-  symbol,
+  state,
   tone = "neutral",
 }: {
   readonly label: string;
-  /** The character that says the same on a map marker. It takes the icon's place. */
-  readonly symbol?: string;
+  /** Shows the coin that a map marker carries for this status, in the icon's place. */
+  readonly state?: VerificationState | "unknown";
   readonly tone?: BadgeTone;
 }) {
   const { className, Mark } = TONES[tone];
@@ -32,13 +34,8 @@ export function Badge({
     <span
       className={`inline-flex min-h-7 items-center gap-1.5 rounded-full px-2.5 text-caption font-bold ${className}`}
     >
-      {symbol ? (
-        <span
-          aria-hidden="true"
-          className="-ml-1 grid size-4.5 shrink-0 place-items-center rounded-full bg-ink leading-none font-extrabold text-well"
-        >
-          {symbol}
-        </span>
+      {state ? (
+        <StatusMark state={state} className="-ml-1 size-5" />
       ) : (
         <Mark aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.75} />
       )}

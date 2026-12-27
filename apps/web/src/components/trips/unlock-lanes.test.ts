@@ -23,6 +23,8 @@ test("today the traveler stops at the first listed crossing", () => {
   const lane = laneToday(analysis);
   expect(lane.end).toBe("blocked");
   expect(lane.reach).toBe(lane.marks[0].at);
+  // The service walks the path from its start, so the first one listed is the first one met.
+  expect(lane.isOrdered).toBe(true);
   expect(lane.marks.map(({ id, kind }) => [id, kind])).toEqual([
     ["a", "blocking"],
     ["b", "blocking"],

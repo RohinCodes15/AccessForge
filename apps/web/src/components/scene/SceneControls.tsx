@@ -1,4 +1,4 @@
-import type { MouseEvent, ReactNode } from "react";
+import type { MouseEvent, ReactNode, RefObject } from "react";
 
 /** Where a pointer is in the picture, each way from -1 to 1. */
 export function placeInPicture({
@@ -33,6 +33,51 @@ export function SceneButton({
         {children}
       </svg>
     </button>
+  );
+}
+
+const TURN_STEP = 0.31;
+
+/** Does by button what a drag does. */
+export function TurnButtons({
+  what,
+  sceneRef,
+}: {
+  readonly what: string;
+  readonly sceneRef: RefObject<{
+    readonly swing: (angle: number, elevation: number) => void;
+  } | null>;
+}) {
+  return (
+    <>
+      <SceneButton
+        label={`Turn the ${what} left`}
+        onClick={() => sceneRef.current?.swing(-TURN_STEP, 0)}
+      >
+        <path d="M14.5 5.5L8 12l6.5 6.5" />
+      </SceneButton>
+      <SceneButton
+        label={`Turn the ${what} right`}
+        onClick={() => sceneRef.current?.swing(TURN_STEP, 0)}
+      >
+        <path d="M9.5 5.5L16 12l-6.5 6.5" />
+      </SceneButton>
+    </>
+  );
+}
+
+/** Shows once more what plays only once. */
+export function ReplayButton({
+  what,
+  onClick,
+}: {
+  readonly what: string;
+  readonly onClick: () => void;
+}) {
+  return (
+    <SceneButton label={`Play the ${what} again`} onClick={onClick}>
+      <path d="M4.5 4.5v5h5M5 9.5a8 8 0 1 1-1 5" />
+    </SceneButton>
   );
 }
 

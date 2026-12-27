@@ -4,9 +4,28 @@
 // evening sky shows through behind it and the city never ends in a hard line. Brick, trim, awnings
 // and trees have the colours of the street models (street-homes.ts), seen from much farther away.
 
+/** Paint and light at blue hour, shared with the maps' buildings (map-city-shaders.ts). */
+export const EVENING = /* glsl */ `
+  const vec3 LAMP = vec3(1.0, 0.70, 0.30);
+  float hash(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+  const vec3 MOON = normalize(vec3(0.36, 0.62, 0.70));
+  const vec3 AFTERGLOW = normalize(vec3(-0.75, 0.2, -0.62));
+  /** Paint under the evening sky, the moon and the last of the sunset. */
+  vec3 inEvening(vec3 paint, vec3 facing) {
+    vec3 sky = mix(vec3(0.25, 0.27, 0.31), vec3(0.40, 0.46, 0.52), facing.y * 0.5 + 0.5);
+    vec3 moon = vec3(0.60, 0.58, 0.56) * max(dot(facing, MOON), 0.0);
+    vec3 dusk = vec3(0.95, 0.50, 0.30) * max(dot(facing, AFTERGLOW), 0.0);
+    return paint * (sky + moon + dusk);
+  }
+`;
+
 const COMMON = /* glsl */ `
   precision highp float;
-  const vec3 LAMP = vec3(1.0, 0.70, 0.30);
+  ${EVENING}
   const vec3 HAZE = vec3(0.22, 0.35, 0.36);
 
   uniform float uClock;   // seconds since this city began to rise
@@ -14,11 +33,6 @@ const COMMON = /* glsl */ `
   uniform vec3 uEye;
   uniform vec3 uTorch;    // the pointer on the ground: x, z and strength
 
-  float hash(vec2 p) {
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
-  }
   /** 1 in the city, 0 at its edge. */
   float inCity(vec3 at) {
     return 1.0 - smoothstep(0.78, 1.0, length(at.xz) / uRadius);
@@ -35,15 +49,36 @@ const COMMON = /* glsl */ `
   float lightsOn(float distance, float roll) {
     return smoothstep(0.0, 0.25, uClock - 1.1 - distance * 1.5 - roll * 1.1);
   }
-  const vec3 MOON = normalize(vec3(0.36, 0.62, 0.70));
-  const vec3 AFTERGLOW = normalize(vec3(-0.75, 0.2, -0.62));
-  /** Paint under the evening sky, the moon and the last of the sunset. */
-  vec3 inEvening(vec3 paint, vec3 facing) {
-    vec3 sky = mix(vec3(0.25, 0.27, 0.31), vec3(0.40, 0.46, 0.52), facing.y * 0.5 + 0.5);
-    vec3 moon = vec3(0.60, 0.58, 0.56) * max(dot(facing, MOON), 0.0);
-    vec3 dusk = vec3(0.95, 0.50, 0.30) * max(dot(facing, AFTERGLOW), 0.0);
-    return paint * (sky + moon + dusk);
-  }
+`;
+
+/** What the walls and roofs of both cities are made of. */
+export const MASONRY = /* glsl */ `
+    vec3 brick(float roll, bool isTower) {
+      float pick = fract(roll * 11.0);
+      if (isTower) {
+        return pick < 0.30 ? vec3(0.36, 0.49, 0.55)
+          : pick < 0.52 ? vec3(0.80, 0.68, 0.50)
+          : pick < 0.68 ? vec3(0.55, 0.33, 0.38)
+          : pick < 0.88 ? vec3(0.74, 0.32, 0.22) : vec3(0.79, 0.52, 0.26);
+      }
+      return pick < 0.24 ? vec3(0.72, 0.33, 0.24)
+        : pick < 0.42 ? vec3(0.79, 0.56, 0.31)
+        : pick < 0.58 ? vec3(0.42, 0.53, 0.58)
+        : pick < 0.72 ? vec3(0.55, 0.39, 0.47)
+        : pick < 0.88 ? vec3(0.78, 0.60, 0.42) : vec3(0.93, 0.88, 0.77);
+    }
+    vec3 roofing(float roll, bool isHipped) {
+      float pick = fract(roll * 17.0);
+      if (isHipped) {
+        return pick < 0.45 ? vec3(0.30, 0.43, 0.49)
+          : pick < 0.70 ? vec3(0.55, 0.30, 0.25) : vec3(0.25, 0.56, 0.52);
+      }
+      return pick < 0.16 ? vec3(0.22, 0.50, 0.38) : vec3(0.22, 0.31, 0.35);
+    }
+    /** 1 between the two edges, blurred by what one pixel covers. */
+    float between(float at, float from, float to, float soft) {
+      return smoothstep(from - soft, from + soft, at) * (1.0 - smoothstep(to - soft, to + soft, at));
+    }
 `;
 
 const RISE = /* glsl */ `
@@ -94,33 +129,7 @@ export const BUILDINGS = {
     /** Taller than this, a building is a tower of stone and slate, without shops. */
     const float TOWER = 62.0;
 
-    vec3 brick(float roll, bool isTower) {
-      float pick = fract(roll * 11.0);
-      if (isTower) {
-        return pick < 0.30 ? vec3(0.36, 0.49, 0.55)
-          : pick < 0.52 ? vec3(0.80, 0.68, 0.50)
-          : pick < 0.68 ? vec3(0.55, 0.33, 0.38)
-          : pick < 0.88 ? vec3(0.74, 0.32, 0.22) : vec3(0.79, 0.52, 0.26);
-      }
-      return pick < 0.24 ? vec3(0.72, 0.33, 0.24)
-        : pick < 0.42 ? vec3(0.79, 0.56, 0.31)
-        : pick < 0.58 ? vec3(0.42, 0.53, 0.58)
-        : pick < 0.72 ? vec3(0.55, 0.39, 0.47)
-        : pick < 0.88 ? vec3(0.78, 0.60, 0.42) : vec3(0.93, 0.88, 0.77);
-    }
-    vec3 roofing(float roll, bool isHipped) {
-      float pick = fract(roll * 17.0);
-      if (isHipped) {
-        return pick < 0.45 ? vec3(0.30, 0.43, 0.49)
-          : pick < 0.70 ? vec3(0.55, 0.30, 0.25) : vec3(0.25, 0.56, 0.52);
-      }
-      return pick < 0.16 ? vec3(0.22, 0.50, 0.38) : vec3(0.22, 0.31, 0.35);
-    }
-    /** 1 between the two edges, blurred by what one pixel covers. */
-    float between(float at, float from, float to, float soft) {
-      return smoothstep(from - soft, from + soft, at) * (1.0 - smoothstep(to - soft, to + soft, at));
-    }
-
+    ${MASONRY}
     void main() {
       float roll = vDetail.y;
       float tall = vTop - vDetail.z;

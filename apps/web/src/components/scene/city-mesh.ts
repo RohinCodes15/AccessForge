@@ -134,6 +134,16 @@ export type BuildingRow = {
   readonly distance: number;
 };
 
+/** Whether a point lies in an outline. */
+export function isInside([x, z]: Point, points: readonly Point[]): boolean {
+  let isIn = false;
+  points.forEach(([ax, az], corner) => {
+    const [bx, bz] = points[(corner + 1) % points.length]!;
+    if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) isIn = !isIn;
+  });
+  return isIn;
+}
+
 /** The average of the corners: inside any building that is not strongly bent. */
 export const middleOf = (points: readonly Point[]): Point => [
   points.reduce((sum, [x]) => sum + x, 0) / points.length,

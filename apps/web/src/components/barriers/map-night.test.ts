@@ -66,6 +66,37 @@ describe("paintNight", () => {
     );
   });
 
+  it("gives names room: side streets wait, city names leave, fountains stay out", () => {
+    // Arrange
+    const name = (id: string, group: string) => ({ id, type: "symbol", "source-layer": group });
+    const isPoint = ["==", ["geometry-type"], "Point"];
+    const setLayerZoomRange = vi.fn();
+    const setFilter = vi.fn();
+    const map = {
+      ...fakeStyle([
+        name("highway-name-minor", "transportation_name"),
+        name("highway-name-major", "transportation_name"),
+        { ...name("label_city", "place"), minzoom: 3 },
+        { ...name("water_name_point_label", "water_name"), filter: isPoint },
+      ]),
+      setLayerZoomRange,
+      setFilter,
+    };
+
+    // Act
+    paintNight(map as unknown as MapLibreMap);
+
+    // Assert
+    const ranges = new Map(setLayerZoomRange.mock.calls.map(([id, from, to]) => [id, [from, to]]));
+    expect([...ranges.keys()]).toEqual(["highway-name-minor", "label_city"]);
+    expect(ranges.get("highway-name-minor")![0]).toBeGreaterThan(16);
+    expect(ranges.get("label_city")).toEqual([3, 14]);
+    expect(setFilter).toHaveBeenCalledExactlyOnceWith(
+      "water_name_point_label",
+      expect.arrayContaining(["all", isPoint]),
+    );
+  });
+
   it("adds no glow to a basemap without roads", () => {
     // Arrange
     const map = fakeStyle([{ id: "background", type: "background" }]);

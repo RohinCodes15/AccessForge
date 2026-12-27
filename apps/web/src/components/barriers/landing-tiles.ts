@@ -1,3 +1,4 @@
+import type { VectorTile } from "@mapbox/vector-tile";
 import type { Geometry } from "geojson";
 import type { GeoJSONFeature, Map as MapLibreMap, VectorTileSource } from "maplibre-gl";
 import type { LngLat } from "@/lib/barriers";
@@ -10,14 +11,14 @@ import { BUILDING_SOURCE_LAYER, buildingSource } from "./map-flyover";
 
 export const POI_SOURCE_LAYER = "poi";
 /** First zoom whose tiles hold every place. */
-const LANDING_ZOOM = 14;
+export const LANDING_ZOOM = 14;
 const TILE_PIXELS = 512;
 
 /** The parts of a basemap feature that the place layers read. */
 export type TileFeature = Pick<GeoJSONFeature, "properties" | "_x" | "_y" | "_z"> & {
   toJSON(): { readonly geometry: Geometry };
 };
-type TileId = { readonly x: number; readonly y: number };
+export type TileId = { readonly x: number; readonly y: number };
 export type LandingTile = TileId & {
   /** West, south, east, north. */
   readonly bounds: [number, number, number, number];
@@ -69,13 +70,14 @@ function tileBounds({ x, y }: TileId): LandingTile["bounds"] {
   return [lng(x), lat(y + 1), lng(x + 1), lat(y)];
 }
 
-async function fetchTile(
+/** One basemap tile at the landing zoom, decoded. */
+export async function fetchTile(
   template: string,
   { x, y }: TileId,
   signal: AbortSignal,
-): Promise<LandingTile> {
+): Promise<VectorTile> {
   // The decoders MapLibre itself is built with; it does not export them.
-  const [{ VectorTile }, { PbfReader }, response] = await Promise.all([
+  const [{ VectorTile: Tile }, { PbfReader }, response] = await Promise.all([
     import("@mapbox/vector-tile"),
     import("pbf"),
     fetch(
@@ -87,18 +89,24 @@ async function fetchTile(
     ),
   ]);
   if (!response.ok) throw new Error(`Map tile request failed with ${response.status}.`);
-  const { layers } = new VectorTile(new PbfReader(await response.arrayBuffer()));
+  return new Tile(new PbfReader(await response.arrayBuffer()));
+}
+
+function landingTile({ layers }: VectorTile, { x, y }: TileId): LandingTile {
   const featuresOf = (name: string): TileFeature[] => {
     const layer = layers[name];
     return Array.from({ length: layer?.length ?? 0 }, (_, index) => {
       const feature = layer!.feature(index);
-      const { geometry } = feature.toGeoJSON(x, y, LANDING_ZOOM);
+      // Thousands of outlines take whole frames, and most are never asked for.
+      let geometry: Geometry | undefined;
       return {
         properties: feature.properties,
         _x: x,
         _y: y,
         _z: LANDING_ZOOM,
-        toJSON: () => ({ geometry }),
+        toJSON: () => ({
+          geometry: (geometry ??= feature.toGeoJSON(x, y, LANDING_ZOOM).geometry),
+        }),
       };
     });
   };
@@ -111,6 +119,24 @@ async function fetchTile(
   };
 }
 
+/** Calls back with the address of the basemap's tiles once it is known. Returns a cleanup. */
+export function whenTilesKnown(
+  map: MapLibreMap,
+  sourceId: string,
+  onKnown: (template: string) => void,
+): () => void {
+  // The basemap names its tile URLs in a file of its own, which can arrive after the style.
+  const start = () => {
+    const template = map.getSource<VectorTileSource>(sourceId)?.tiles?.[0];
+    if (!template) return;
+    map.off("sourcedata", start);
+    onKnown(template);
+  };
+  map.on("sourcedata", start);
+  start();
+  return () => map.off("sourcedata", start);
+}
+
 /** Fetches the tiles around `center` whatever the camera does. Returns a cleanup. */
 export function loadLandingTiles(
   map: MapLibreMap,
@@ -120,12 +146,12 @@ export function loadLandingTiles(
   const sourceId = buildingSource(map);
   if (!sourceId) return () => {};
   const controller = new AbortController();
-  // The basemap names its tile URLs in a file of its own, which can arrive after the style.
-  const start = () => {
-    const template = map.getSource<VectorTileSource>(sourceId)?.tiles?.[0];
-    if (!template) return;
-    map.off("sourcedata", start);
-    Promise.all(landingTileIds(center).map((id) => fetchTile(template, id, controller.signal)))
+  const forget = whenTilesKnown(map, sourceId, (template) => {
+    Promise.all(
+      landingTileIds(center).map(async (id) =>
+        landingTile(await fetchTile(template, id, controller.signal), id),
+      ),
+    )
       .then((tiles) => {
         if (!controller.signal.aborted) onLoad(tiles);
       })
@@ -134,11 +160,9 @@ export function loadLandingTiles(
         if (!controller.signal.aborted)
           console.error("Places near the landing did not load", error);
       });
-  };
-  map.on("sourcedata", start);
-  start();
+  });
   return () => {
     controller.abort();
-    map.off("sourcedata", start);
+    forget();
   };
 }

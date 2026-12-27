@@ -18,6 +18,7 @@ import {
   WebGLRenderer,
 } from "three";
 import { modelPoint, type CityModel } from "@/lib/city-model";
+import { noteMotion } from "@/lib/webgl";
 import { buildingMesh, streetMesh, type MeshData } from "./city-mesh";
 import { propGeometries } from "./city-props";
 import { BARRIERS, BUILDINGS, GROUND, PROPS, STREETS } from "./city-shaders";
@@ -41,7 +42,7 @@ export type CityScene = {
   /** How far the page has scrolled past the city, 0 to 1. The camera flies down into the streets. */
   readonly approach: (share: number) => void;
   /** Makes the city on show give way to another. */
-  readonly show: (city: SceneCity) => void;
+  readonly show: (city: SceneCity) => Promise<void>;
   readonly dispose: () => void;
 };
 
@@ -84,6 +85,29 @@ function toGeometry({ position, normal, detail, top, index }: MeshData): BufferG
   return geometry;
 }
 
+/** Lets the picture on show move on between two pieces of building work. */
+const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+/** Everything that differs from city to city, worked out over several frames. */
+async function shapeCity(city: SceneCity) {
+  const buildings = toGeometry(buildingMesh(city.model));
+  await nextFrame();
+  const streets = toGeometry(streetMesh(city.model));
+  await nextFrame();
+  const props = propGeometries(city.model);
+  await nextFrame();
+  const { radius } = city.model;
+  return {
+    buildings,
+    streets,
+    props,
+    rings: barrierGeometry(city),
+    radius,
+    back: standBack(city.model),
+  };
+}
+type CityShapes = Awaited<ReturnType<typeof shapeCity>>;
+
 /** How far back to stand, as a share of `DISTANCE_M`, from how high the higher roofs are. */
 function standBack({ buildings }: CityModel): number {
   const heights = buildings.map(([height]) => height!).sort((a, b) => a - b);
@@ -122,17 +146,19 @@ function barrierGeometry({ model, barriers }: SceneCity): InstancedBufferGeometr
 }
 
 /** Builds the scene on a canvas. `isStill` draws the finished city once, with no movement. */
-export function createCityScene(
+export async function createCityScene(
   canvas: HTMLCanvasElement,
   first: SceneCity,
   { isStill, onSettled }: { readonly isStill: boolean; readonly onSettled: () => void },
-): CityScene {
+): Promise<CityScene> {
   const renderer = new WebGLRenderer({
     canvas,
     antialias: true,
     alpha: true,
     powerPreference: "high-performance",
   });
+  // Asking every shader for its errors makes the page wait for the graphics chip.
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV === "development";
   const scene = new Scene();
   const camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 40, 6000);
   // One object holds each value, so every material reads the same clock.
@@ -193,30 +219,33 @@ export function createCityScene(
   });
   scene.add(...parts);
 
-  function build(city: SceneCity): void {
+  function put(shapes: CityShapes): void {
     [buildings, ...props, streets, rings].forEach(({ geometry }) => geometry.dispose());
-    buildings.geometry = toGeometry(buildingMesh(city.model));
-    streets.geometry = toGeometry(streetMesh(city.model));
-    propGeometries(city.model).forEach((geometry, index) => {
+    buildings.geometry = shapes.buildings;
+    streets.geometry = shapes.streets;
+    shapes.props.forEach((geometry, index) => {
       props[index]!.geometry = geometry;
     });
-    rings.geometry = barrierGeometry(city);
+    rings.geometry = shapes.rings;
     beams.geometry = rings.geometry;
-    uniforms.uRadius.value = city.model.radius;
-    back.to = standBack(city.model);
+    uniforms.uRadius.value = shapes.radius;
+    back.to = shapes.back;
   }
   const back = { to: 1, at: 1 };
-  build(first);
+  put(await shapeCity(first));
   back.at = back.to;
+  await renderer.compileAsync(scene, camera);
 
   let width = 1;
   let height = 1;
   /** Runs on from city to city, so the camera never jumps when one gives way to another. */
   let orbit = isStill ? INTRO_S : 0;
-  let next: SceneCity | null = null;
+  let next: CityShapes | null = null;
+  let wanted = first;
   let last: number | null = null;
   let frame = 0;
   let isPlaying = false;
+  let isGone = false;
   const trial = createTrial();
   const pointer = { x: 0, y: 0, atX: 0, atY: 0, strength: 0, isThere: false };
   const dive = { to: 0, at: 0 };
@@ -271,7 +300,7 @@ export function createCityScene(
     if (!next) return;
     uniforms.uSink.value = Math.min(1, uniforms.uSink.value + seconds / SINK_S);
     if (uniforms.uSink.value < 1) return;
-    build(next);
+    put(next);
     next = null;
     uniforms.uSink.value = 0;
     uniforms.uClock.value = 0;
@@ -281,6 +310,8 @@ export function createCityScene(
     if (!isPlaying) return;
     const elapsed = last === null ? 16 : now - last;
     last = now;
+    // Nothing else is built while a city rises. Later it only turns slowly.
+    if (uniforms.uClock.value < INTRO_S) noteMotion();
     // A long gap (a background tab, a stalled frame) must not jump the city forward.
     step(Math.min(elapsed, LONGEST_STEP_MS) / 1000);
     draw();
@@ -300,6 +331,8 @@ export function createCityScene(
     onSettled();
   }
 
+  // The first frame is about to come.
+  if (!isStill) noteMotion();
   return {
     resize() {
       width = canvas.clientWidth || 1;
@@ -334,15 +367,20 @@ export function createCityScene(
     approach(share) {
       dive.to = MathUtils.clamp(share, 0, 1);
     },
-    show(city) {
+    async show(city) {
+      wanted = city;
+      const shapes = await shapeCity(city);
+      // Another city may have been asked for in the meantime, or the page left.
+      if (wanted !== city || isGone) return;
       if (isPlaying) {
-        next = city;
+        next = shapes;
         return;
       }
-      build(city);
+      put(shapes);
       draw();
     },
     dispose() {
+      isGone = true;
       isPlaying = false;
       cancelAnimationFrame(frame);
       parts.forEach(({ geometry, material }) => {

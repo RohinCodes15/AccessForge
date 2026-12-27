@@ -41,6 +41,8 @@ export type Block = Box & {
   readonly style: number;
   readonly roof?: number;
   readonly hasFireEscape?: boolean;
+  /** No shops, so no awnings either. */
+  readonly isOnlyHomes?: boolean;
 };
 /** The homes of the story first, in its own order. */
 export const BUILDINGS: readonly Block[] = [
@@ -78,9 +80,9 @@ export function eveningWindow(building: number, pane: number, share: number): nu
   const waits = kind < 3 ? 0 : (1 + ((building * 31 + pane * 17) % 23)) / 24;
   return waits ? 0.9 * Math.min(1, Math.max(0, (share - waits * 0.9) * 10)) : 0.9;
 }
-const DARK_GLASS = new Color("#123244");
-const LIT_GLASS = new Color("#ffc45e").multiplyScalar(1.35);
-const RIPPLE_GLASS = new Color("#7fd6e6");
+export const DARK_GLASS = new Color("#123244");
+export const LIT_GLASS = new Color("#ffc45e").multiplyScalar(1.35);
+export const RIPPLE_GLASS = new Color("#7fd6e6");
 const ROOF = "#33474f";
 
 /** Where a point of a wall stands: `along` runs with the wall, `out` away from it. */
@@ -233,6 +235,8 @@ function rooftop(index: number, home: Box): readonly Part[] {
 
 export type Homes = {
   readonly groups: readonly Group[];
+  /** The windows of each building, in the order of `panes`. */
+  readonly glass: readonly InstancedMesh[];
   /** Lights the windows: `lit` says how far each window of each building has come on, 0 to 1. */
   readonly light: (
     lit: (building: number, pane: number) => number,
@@ -260,7 +264,7 @@ export function buildHomes(finishes: Finishes, blocks: readonly Block[] = BUILDI
     const homePanes = panes(home);
     const parts = [
       ...shell(home, style),
-      ...awnings(home, style),
+      ...(home.isOnlyHomes ? [] : awnings(home, style)),
       ...(home.roof === undefined ? [] : rooftop(home.roof, home)),
       ...(home.hasFireEscape ? fireEscape(home) : []),
     ];
@@ -286,6 +290,7 @@ export function buildHomes(finishes: Finishes, blocks: readonly Block[] = BUILDI
   const color = new Color();
   return {
     groups: built.map(({ group }) => group),
+    glass: built.map(({ glass }) => glass),
     light(lit, ripples) {
       built.forEach(({ glass, homePanes }, index) => {
         const ripple = ripples[index] ?? 0;

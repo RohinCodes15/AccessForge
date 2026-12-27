@@ -386,6 +386,45 @@
   }
 }
 
+/* A small 3D picture (scripts/pictures/symbols.ts). It has colours of its own. */
+@utility af-symbol {
+  flex-shrink: 0;
+  max-width: none;
+  object-fit: contain;
+  user-select: none;
+}
+/* A status, on a coin with a thick edge. Its colours are the same on paper and on the map. */
+@utility af-coin {
+  --coin: #f3f7f4;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 9999px;
+  background: var(--coin);
+  color: #0d201f;
+  box-shadow:
+    0 0 0 1.5px #0d201f,
+    0 2px 0 1.5px color-mix(in srgb, var(--coin) 55%, #0d201f);
+  & .af-icon {
+    stroke-width: 3.75;
+  }
+  &[data-state="confirmed"] {
+    --coin: #ffa092;
+  }
+  &[data-state="repair_planned"] {
+    --coin: #f0c779;
+  }
+  &[data-state="repair_completed"] {
+    --coin: #9bd3f7;
+  }
+  &[data-state="resolved"] {
+    --coin: #74e0ab;
+  }
+  &:is([data-state="rejected"], [data-state="unknown"]) {
+    --coin: #b9ccc7;
+  }
+}
+
 /* ---- Tooltip ---- */
 /* Placed by its own translate utilities (components/ui/Tooltip.tsx), so it springs with scale. */
 @utility af-tooltip {

@@ -44,6 +44,10 @@ export type Review = {
   readonly reviewed_at: string;
 };
 
+/** Where a signed-in reviewer's browser loads a report's photo; anyone else gets a 401. */
+export const reportPhotoUrl = (reportId: string) =>
+  `/api/reports/${encodeURIComponent(reportId)}/photo`;
+
 export const REASON_MAX_LENGTH = 2000;
 const REQUEST_TIMEOUT_MS = 15_000;
 const UNAUTHORIZED = 401;

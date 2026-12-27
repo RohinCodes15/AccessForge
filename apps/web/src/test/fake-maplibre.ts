@@ -54,9 +54,15 @@ export class FakeMap {
   readonly coveringTiles = () => [{ canonical: { x: 0, y: 0, z: 0 } }];
   readonly cameraForBounds = vi.fn(() => ({ zoom: 15 }));
   readonly project = vi.fn(([lng, lat]: LngLatTuple) => ({ x: lng * 1e5, y: -lat * 1e5 }));
+  readonly unproject = vi.fn(([x, y]: LngLatTuple) => ({ lng: x / 1e5, lat: -y / 1e5 }));
   readonly isMoving = vi.fn(() => false);
   readonly streets = { setData: vi.fn() };
   readonly addSource = vi.fn();
+  readonly addImage = vi.fn();
+  readonly moveLayer = vi.fn();
+  readonly removeLayer = vi.fn();
+  readonly setFilter = vi.fn();
+  readonly setLayerZoomRange = vi.fn();
   readonly addLayer = vi.fn();
   readonly jumpTo = vi.fn();
   readonly flyTo = vi.fn();
@@ -144,6 +150,7 @@ export class FakeMap {
 export class Marker {
   private readonly element: HTMLElement;
   private lngLat: LngLatTuple = [0, 0];
+  private offset = { x: 0, y: 0 };
 
   constructor(options: { element: HTMLElement }) {
     this.element = options.element;
@@ -157,8 +164,12 @@ export class Marker {
   getLngLat(): LngLatTuple {
     return this.lngLat;
   }
-  setOffset(): this {
+  setOffset([x, y]: readonly [number, number]): this {
+    this.offset = { x, y };
     return this;
+  }
+  getOffset(): { x: number; y: number } {
+    return this.offset;
   }
   getElement(): HTMLElement {
     return this.element;

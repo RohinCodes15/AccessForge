@@ -9,6 +9,10 @@ import { buildStreet, useScene } from "@/components/scene/use-scene";
 /** How far the view leans as the pointer crosses the picture, in radians. */
 const LEAN = { across: 0.34, down: 0.12 } as const;
 
+/** Where the 3D picture beside a page's title stands. */
+export const HEADER_STAGE =
+  "af-night af-dusk-street relative mt-8 h-64 overflow-hidden sm:h-80 lg:absolute lg:inset-y-0 lg:right-0 lg:left-[46%] lg:mt-0 lg:h-auto lg:rounded-bl-[4.5rem] print:hidden";
+
 /**
  * The 3D street corner beside a page's title, looking at what the page is about. It leans with
  * the pointer and answers a click. Decorative: `children`, the city's skyline, stand in for it
@@ -37,10 +41,7 @@ export function PageStreet({
     sceneRef.current?.swing((x - fromX) * LEAN.across, (fromY - y) * LEAN.down);
   };
   return (
-    <div
-      ref={boxRef}
-      className="af-night af-dusk-street relative mt-8 h-64 overflow-hidden sm:h-80 lg:absolute lg:inset-y-0 lg:right-0 lg:left-[46%] lg:mt-0 lg:h-auto lg:rounded-bl-[4.5rem] print:hidden"
-    >
+    <div ref={boxRef} className={HEADER_STAGE}>
       <div
         aria-hidden="true"
         data-stand-in=""

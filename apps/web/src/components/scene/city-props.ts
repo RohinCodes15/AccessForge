@@ -2,7 +2,7 @@ import { BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry } fr
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { CityModel } from "@/lib/city-model";
 import { seededRandom } from "@/lib/random";
-import { buildingRows, middleOf, streetLines, type Point } from "./city-mesh";
+import { buildingRows, isInside, middleOf, streetLines, type Point } from "./city-mesh";
 import { bar, box, lump, painted, post, type Part } from "./street-kit";
 
 // What stands in a city besides its buildings: trees along the streets, and water towers and vents
@@ -21,6 +21,8 @@ type Spot = {
 
 const SEED = 23;
 const TREE = { every: 21, clear: 4.6, most: 900, inParks: 420, within: 0.8 } as const;
+/** The city is searched in squares this wide. */
+const CELL_M = 40;
 /** Roofs large and high enough for a water tower, and those that only get a vent. */
 const TOWER_ROOF = { area: 260, lowest: 14, tallest: 95, share: 0.42 } as const;
 const VENT_ROOF = { area: 320, lowest: 7 } as const;
@@ -62,14 +64,6 @@ function scatter(parts: readonly Part[], spots: readonly Spot[]): InstancedBuffe
   return geometry;
 }
 
-function isInside([x, z]: Point, points: readonly Point[]): boolean {
-  let isIn = false;
-  points.forEach(([ax, az], corner) => {
-    const [bx, bz] = points[(corner + 1) % points.length]!;
-    if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) isIn = !isIn;
-  });
-  return isIn;
-}
 function distanceTo([x, z]: Point, [ax, az]: Point, [bx, bz]: Point): number {
   const [dx, dz] = [bx - ax, bz - az];
   const share = Math.max(
@@ -99,9 +93,21 @@ function treeSpots(model: CityModel): readonly Spot[] {
       return { x, z, reach, isHit: (at: Point) => isInside(at, points) };
     }),
   ];
-  // Thousands of spots against hundreds of obstacles: the circle around each rules most of them out.
+  // Thousands of spots against hundreds of obstacles: a spot is only held against those near it.
+  const cellOf = (metres: number) => Math.floor(metres / CELL_M);
+  const nearby = new Map<string, (typeof obstacles)[number][]>();
+  for (const obstacle of obstacles) {
+    const { x, z, reach } = obstacle;
+    for (let column = cellOf(x - reach); column <= cellOf(x + reach); column += 1)
+      for (let row = cellOf(z - reach); row <= cellOf(z + reach); row += 1) {
+        const key = `${column},${row}`;
+        const cell = nearby.get(key);
+        if (cell) cell.push(obstacle);
+        else nearby.set(key, [obstacle]);
+      }
+  }
   const isFree = (at: Point) =>
-    obstacles.every(
+    (nearby.get(`${cellOf(at[0])},${cellOf(at[1])}`) ?? []).every(
       ({ x, z, reach, isHit }) => (at[0] - x) ** 2 + (at[1] - z) ** 2 > reach ** 2 || !isHit(at),
     );
   const alongStreets = segments.flatMap(({ from: [ax, az], to: [bx, bz], half }) => {

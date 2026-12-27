@@ -1,7 +1,7 @@
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import type { Barrier, LngLat } from "@/lib/barriers";
 import { repairStage, type StageLook } from "@/lib/repair-stage";
-import { hasGraphicsChip } from "@/lib/webgl";
+import { hasGraphicsChip, whenStill } from "@/lib/webgl";
 import type { MapModelLayer } from "@/components/scene/street-map-layer";
 
 // Close up, the flat picture on a barrier's marker gives way to a small model that stands on the
@@ -11,6 +11,8 @@ import type { MapModelLayer } from "@/components/scene/street-map-layer";
 /** Here the models begin to rise out of the ground, and here they have their size. */
 export const RISE_ZOOM = 16;
 export const MODEL_ZOOM = 16.45;
+/** From here on they are made ready, before the reader is close enough to wait for them. */
+const READY_ZOOM = 15;
 const EARTH_M = 40_075_016.686;
 const TILE_PX = 512;
 /** How wide a model is on the screen, and how much it grows with each level closer. */
@@ -51,7 +53,7 @@ export type MapModels = {
 
 const NONE: ReadonlyMap<string, Standing> = new Map();
 
-/** Fetches the models the first time the map is close enough, and keeps them with the markers. */
+/** Fetches the models the first time the map rests close enough, and keeps them with the markers. */
 export function createMapModels(
   map: MapLibreMap,
   barriers: readonly Barrier[],
@@ -61,6 +63,7 @@ export function createMapModels(
   let models: ReadonlyMap<string, Standing> = NONE;
   let isDisposed = false;
   let isAsked = false;
+  let callOff = () => {};
   let marked: ReadonlyMap<string, Standing> = NONE;
 
   function markMarkers(): void {
@@ -73,9 +76,13 @@ export function createMapModels(
     next.forEach((_, id) => markers.get(id)?.getElement().setAttribute("data-model", ""));
     marked = next;
   }
-  async function fetchLayer(): Promise<void> {
-    if (isAsked || map.getZoom() < RISE_ZOOM || !hasGraphicsChip()) return;
+  function askForLayer(): void {
+    if (isAsked || map.getZoom() < READY_ZOOM || !hasGraphicsChip()) return;
     isAsked = true;
+    // Making them ready would hold up a zoom or a flight.
+    callOff = whenStill(() => void fetchLayer());
+  }
+  async function fetchLayer(): Promise<void> {
     try {
       const { createMapModelLayer } = await import("@/components/scene/street-map-layer");
       if (isDisposed) return;
@@ -93,7 +100,7 @@ export function createMapModels(
     }
   }
   function zoomed(): void {
-    void fetchLayer();
+    askForLayer();
     markMarkers();
   }
   map.on("zoom", zoomed);
@@ -105,6 +112,7 @@ export function createMapModels(
     },
     dispose() {
       isDisposed = true;
+      callOff();
       map.off("zoom", zoomed);
       layer?.remove();
       layer = null;

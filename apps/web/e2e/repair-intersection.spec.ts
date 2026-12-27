@@ -125,6 +125,24 @@ test.describe("the intersection beside what a budget does", () => {
     await expect(scene(page)).toContainText("Price source");
   });
 
+  test("the block is live, and a chosen marker moves in with it", async ({ page }) => {
+    await openPlanner(page);
+    await scene(page).locator("figure").scrollIntoViewIfNeeded();
+    await expect(scene(page).locator("canvas")).toHaveAttribute("data-street", /moving|still/, {
+      timeout: RESULT_MS,
+    });
+    const marker = markers(page).last();
+    const before = (await marker.boundingBox())!;
+
+    await marker.click();
+
+    await expect(async () => {
+      const after = (await marker.boundingBox())!;
+      expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeGreaterThan(10);
+    }).toPass({ timeout: RESULT_MS });
+    await expect(scene(page).getByRole("button", { name: "Turn the block left" })).toBeVisible();
+  });
+
   test("with reduced motion the repairs are there at once", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await watchMotion(page);

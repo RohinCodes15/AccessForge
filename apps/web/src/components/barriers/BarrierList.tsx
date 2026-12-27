@@ -84,7 +84,7 @@ function BarrierRow({
         <p className="font-bold text-ink">{BARRIER_TYPE_LABELS[barrier.type]}</p>
         <h3 className="text-small break-words text-muted">{barrier.name}</h3>
         <p className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-caption text-muted">
-          <Badge label={state.label} symbol={state.symbol} tone={state.tone} />
+          <Badge label={state.label} state={barrier.state} tone={state.tone} />
           {barrier.dataKind ? null : <Badge label="Fictional sample" />}
           <SourceBadge source={barrier.source} className="text-caption" />
           {barrier.severity === null ? null : <span>{severityLabel(barrier.severity)}</span>}

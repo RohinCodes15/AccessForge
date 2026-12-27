@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { StartAtTop } from "@/components/motion/StartAtTop";
 import { StatePanel } from "@/components/ui/StatePanel";
 
 export const metadata: Metadata = { title: "Page not found" };
@@ -7,6 +8,7 @@ export const metadata: Metadata = { title: "Page not found" };
 export default function NotFound() {
   return (
     <div className="af-page flex min-h-[80dvh] items-center justify-center pt-28 pb-16">
+      <StartAtTop />
       <StatePanel
         kind="missing"
         isBare

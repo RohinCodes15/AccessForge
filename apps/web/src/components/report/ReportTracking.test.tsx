@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { ReportTracking } from "./ReportTracking";
@@ -42,4 +42,73 @@ it("reports a missing record and never displays another report's verification", 
   await userEvent.setup().click(screen.getByRole("button", { name: "Retry" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Could not confirm");
   expect(screen.queryByRole("heading", { name: "Verified" })).toBeNull();
+});
+
+const answers = (...reports: readonly object[]) => {
+  const fetch = vi.fn();
+  reports.forEach((report) =>
+    fetch.mockResolvedValueOnce(Response.json({ data: { id, ...report } })),
+  );
+  vi.stubGlobal("fetch", fetch);
+};
+
+it("draws the kind of barrier at its stored stage, and says that it is only a drawing", async () => {
+  answers({ type: "missing_curb_ramp", state: "repair_completed" });
+  render(<ReportTracking id={id} />);
+
+  const figure = await screen.findByRole("figure");
+  expect(figure).toHaveTextContent("Nobody has checked it yet.");
+  expect(figure).toHaveTextContent("not of this place");
+  // The picture would be read out with every new status.
+  expect(screen.getByRole("status")).not.toContainElement(figure);
+});
+
+it("keeps the drawing while the status is checked again, so it can play on from there", async () => {
+  answers({ type: "obstruction", state: "unverified" }, { type: "obstruction", state: "resolved" });
+  render(<ReportTracking id={id} />);
+  const canvas = (await screen.findByRole("figure")).querySelector("canvas");
+
+  await userEvent.setup().click(screen.getByRole("button", { name: "Refresh status" }));
+
+  expect(await screen.findByText("Repaired, and checked.")).toBeVisible();
+  expect(screen.getByRole("figure").querySelector("canvas")).toBe(canvas);
+});
+
+it("tells the status anew when it has not changed, so a refresh is never silent", async () => {
+  answers(
+    { type: "obstruction", state: "unverified" },
+    { type: "obstruction", state: "unverified" },
+  );
+  render(<ReportTracking id={id} />);
+  const before = await screen.findByRole("heading", { name: "Pending" });
+
+  await userEvent.setup().click(screen.getByRole("button", { name: "Refresh status" }));
+
+  await waitFor(() => expect(before).not.toBeInTheDocument());
+  expect(screen.getByRole("heading", { name: "Pending" })).toBeVisible();
+});
+
+it("takes the drawing away when the new status cannot be loaded", async () => {
+  answers({ type: "obstruction", state: "confirmed" });
+  render(<ReportTracking id={id} />);
+  await screen.findByRole("figure");
+
+  await userEvent.setup().click(screen.getByRole("button", { name: "Refresh status" }));
+
+  expect(await screen.findByRole("alert")).toBeVisible();
+  expect(screen.queryByRole("figure")).toBeNull();
+  expect(screen.queryByRole("heading", { name: "Verified" })).toBeNull();
+});
+
+it.each([
+  { state: "confirmed" },
+  { type: "a new kind", state: "confirmed" },
+  { type: "obstruction", state: "rejected" },
+  { type: "obstruction", state: "unrecognized" },
+])("draws nothing for %o", async (report) => {
+  answers(report);
+  render(<ReportTracking id={id} />);
+
+  expect(await screen.findByRole("heading", { level: 2 })).toBeVisible();
+  expect(screen.queryByRole("figure")).toBeNull();
 });

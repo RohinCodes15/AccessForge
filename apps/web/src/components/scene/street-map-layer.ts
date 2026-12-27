@@ -25,7 +25,8 @@ import { box, createFinishes, painted } from "./street-kit";
 // kind is one set of copies, so a full screen of them costs little more than one. Drawn only when
 // the map draws.
 
-const LAYER_ID = "af-barrier-models";
+/** New barriers can bring a new layer while the last one is still getting ready. */
+let layersMade = 0;
 /** Turned so that the road side faces the way the map is first looked at. */
 const TURN = new Matrix4().makeRotationY(-0.35);
 /** The models stand on y, the map on z, and its y runs south. */
@@ -42,6 +43,8 @@ type Kind = {
 
 /** Resolves once the models can be drawn without holding up the map. */
 export async function createMapModelLayer(map: MapLibreMap): Promise<MapModelLayer> {
+  layersMade += 1;
+  const id = `af-barrier-models-${layersMade}`;
   const scene = new Scene();
   const sun = new DirectionalLight("#fff0d8", 2.6);
   sun.position.set(-0.5, 0.9, 0.8);
@@ -56,6 +59,14 @@ export async function createMapModelLayer(map: MapLibreMap): Promise<MapModelLay
   /** The map's own numbers are too large for a model, so its place is told from a spot nearby. */
   let origin = MercatorCoordinate.fromLngLat(map.getCenter());
   let placedAt: number | null = null;
+  // Striped boards and warning lamps bring materials of their own, without painted corners. A shader
+  // goes with the last material that uses it, so these stay as long as the layer.
+  const uncolored = [
+    new MeshStandardMaterial(),
+    new MeshStandardMaterial({ map: (finishes.stone as MeshStandardMaterial).map }),
+  ];
+  /** Set while the swatches wait to be drawn. */
+  let onDrawn: (() => void) | null = null;
   const [spot, copy] = [new Matrix4(), new Matrix4()];
 
   function kindOf(look: StageLook): Kind {
@@ -107,13 +118,27 @@ export async function createMapModelLayer(map: MapLibreMap): Promise<MapModelLay
     });
   }
 
-  /** Has the shaders built beforehand, one for each finish: every model is made of these. */
+  /**
+   * Has the shaders built and used once beforehand, one for each finish: every model is made of
+   * these. The first use is the slow one. The swatches have no size, so nobody sees them.
+   */
   async function warmUp(): Promise<void> {
     const swatches = new Group();
-    Object.values(finishes).forEach((finish) =>
+    [...Object.values(finishes), ...uncolored].forEach((finish) =>
       swatches.add(new InstancedMesh(painted(box([1, 1, 1], [0, 0, 0], "#ffffff")), finish, 1)),
     );
+    swatches.children.forEach((swatch) => {
+      swatch.frustumCulled = false;
+      // Without this they would stand in the middle of the view for one frame.
+      if (swatch instanceof InstancedMesh) swatch.setMatrixAt(0, new Matrix4().makeScale(0, 0, 0));
+    });
     await renderer?.compileAsync(swatches, camera, scene);
+    scene.add(swatches);
+    await new Promise<void>((resolve) => {
+      onDrawn = resolve;
+      map.triggerRepaint();
+    });
+    scene.remove(swatches);
     swatches.children.forEach((swatch) => {
       if (!(swatch instanceof InstancedMesh)) return;
       swatch.geometry.dispose();
@@ -122,7 +147,7 @@ export async function createMapModelLayer(map: MapLibreMap): Promise<MapModelLay
   }
 
   const layer: CustomLayerInterface = {
-    id: LAYER_ID,
+    id,
     type: "custom",
     renderingMode: "3d",
     onAdd(_, gl) {
@@ -133,6 +158,15 @@ export async function createMapModelLayer(map: MapLibreMap): Promise<MapModelLay
     },
     render(gl, { defaultProjectionData }) {
       const zoom = map.getZoom();
+      if (renderer && onDrawn) {
+        renderer.resetState();
+        renderer.setViewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+        renderer.render(scene, camera);
+        renderer.resetState();
+        onDrawn();
+        onDrawn = null;
+        return;
+      }
       if (!renderer || !models.length || modelWidthM(zoom, map.getCenter().lat) === 0) return;
       place(zoom);
       const metre = origin.meterInMercatorCoordinateUnits();
@@ -157,7 +191,7 @@ export async function createMapModelLayer(map: MapLibreMap): Promise<MapModelLay
           part.dispose();
         }
       });
-      Object.values(finishes).forEach((finish) => finish.dispose());
+      [...Object.values(finishes), ...uncolored].forEach((finish) => finish.dispose());
       // The picture belongs to the map, so only what three.js put there goes.
       renderer?.dispose();
       renderer = null;
@@ -174,7 +208,7 @@ export async function createMapModelLayer(map: MapLibreMap): Promise<MapModelLay
     },
     remove() {
       // The map may be gone already, and its layers with it.
-      if (map.style && map.getLayer(LAYER_ID)) map.removeLayer(LAYER_ID);
+      if (map.style && map.getLayer(id)) map.removeLayer(id);
     },
   };
 }

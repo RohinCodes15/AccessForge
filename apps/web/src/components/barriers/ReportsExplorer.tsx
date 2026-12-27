@@ -63,6 +63,7 @@ export function LiveReports({
   review,
   header,
   isInPage,
+  viewer = null,
 }: {
   readonly initialFilter?: BarrierFilter;
   /** Reviewer-only controls for the selected report; `reload` refreshes the queue. */
@@ -71,6 +72,8 @@ export function LiveReports({
   readonly header: ReactNode;
   /** Comes after other parts of its page, which then scrolls past the map. */
   readonly isInPage?: boolean;
+  /** The signed-in reviewer. Reports load again on a change, because reviewers get more of them. */
+  readonly viewer?: string | null;
 }) {
   const [filter, setFilter] = useState<BarrierFilter>(initialFilter);
   const [page, setPage] = useState(1);
@@ -105,7 +108,7 @@ export function LiveReports({
         }
       });
     return () => controller.abort();
-  }, [filter, page, retry]);
+  }, [filter, page, retry, viewer]);
   useEffect(() => {
     if (!selected) return;
     const controller = new AbortController();
@@ -123,7 +126,7 @@ export function LiveReports({
         }
       });
     return () => controller.abort();
-  }, [selected, retry]);
+  }, [selected, retry, viewer]);
   function change(filter: BarrierFilter, nextPage = 1) {
     setFilter(filter);
     setPage(nextPage);

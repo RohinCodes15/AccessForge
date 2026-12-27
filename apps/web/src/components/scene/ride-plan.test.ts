@@ -1,3 +1,4 @@
+import { PerspectiveCamera, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { CURB } from "@/components/home/story-path";
 import type { Lane, LaneMark } from "@/components/routing/trip-lane";
@@ -11,6 +12,7 @@ import {
   rideView,
   stoppedBy,
 } from "./ride-plan";
+import { SIGN_AT } from "./side-models";
 
 const mark = (id: string, type: string, kind: LaneMark["kind"]): LaneMark => ({
   id,
@@ -78,5 +80,19 @@ describe("the plan of a ride", () => {
   it("looks round to the side once the traveler is stopped", () => {
     expect(rideView(1).from[0]).toBeGreaterThan(rideView(0).from[0]);
     expect(rideView(5)).toEqual(rideView(1));
+  });
+
+  it("keeps the whole sign and the traveler in the picture on arrival", () => {
+    const camera = new PerspectiveCamera(44, 1216 / 521, 4, 1500);
+    const { from, at } = rideView(0, 1);
+    camera.position.set(...from);
+    camera.lookAt(...at);
+    camera.updateMatrixWorld();
+    const left = rideLength([]) - rideEnd(lane("arrives", []));
+    const signTop = new Vector3(0, SIGN_AT.y + 11, SIGN_AT.z - left).project(camera);
+    const wheels = new Vector3(-2, 0, 8).project(camera);
+
+    expect(signTop.y).toBeLessThan(0.95);
+    expect(wheels.y).toBeGreaterThan(-0.95);
   });
 });

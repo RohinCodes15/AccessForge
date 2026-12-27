@@ -1,41 +1,41 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { recommended } from "@/lib/planning-api";
+import { recommended, type Plan } from "@/lib/planning-api";
 import { savedPlan, type SavedPlans } from "@/lib/saved-plans";
 import { planFor } from "@/test/city-plan";
 import {
   costText,
-  FRAME,
-  markerFoot,
   noRepairReason,
   resultKey,
-  ROOMY_COUNT,
   shownRepairs,
   SPOTS,
-  TARGET_SHARE,
+  targetShare,
+  TRIP_SPOTS,
+  tripOf,
 } from "./intersection";
 
 const seattle = JSON.parse(readFileSync("public/plans/seattle.json", "utf8")) as SavedPlans;
 
-/** The smallest gap between any two markers, as a share of the drawing's width. */
-function closest(count: number): number {
-  const feet = SPOTS.slice(0, count).map(markerFoot);
-  const gaps = feet.flatMap(([x, y], index) =>
-    feet.slice(index + 1).map(([otherX, otherY]) => Math.hypot(x - otherX, y - otherY)),
-  );
-  return Math.min(...gaps) / FRAME.width;
-}
+const selected = (plan: Plan) => shownRepairs(plan).filter(({ isSelected }) => isSelected);
+/** The same plan, with these repairs selected. */
+const choosing = (plan: Plan, ids: readonly string[]): Plan => ({
+  ...plan,
+  plans: [{ ...recommended(plan), selected_repair_ids: ids }],
+});
 
 describe("the places on the intersection", () => {
-  it("keeps the markers' targets from touching", () => {
-    expect(closest(ROOMY_COUNT)).toBeGreaterThanOrEqual(TARGET_SHARE.roomy);
-    expect(closest(SPOTS.length)).toBeGreaterThanOrEqual(TARGET_SHARE.crowded);
+  it("makes targets smaller only where markers stand close together", () => {
+    // 24 pixels, the least a target may be, on the 350 pixels a 320 pixel phone draws it at.
+    expect(targetShare(SPOTS)).toBeGreaterThanOrEqual(24 / 350);
+    expect(targetShare(SPOTS.slice(0, 1))).toBe(0.145);
+    // 44 pixels for a finger, on the 435 pixels a 390 pixel phone draws two of them at.
+    expect(targetShare(SPOTS.slice(0, 2))).toBeGreaterThanOrEqual(44 / 435);
   });
 
   it("gives every selected repair its own place and its barrier's type", () => {
     const plan = savedPlan(seattle, 50_000);
 
-    const shown = shownRepairs(plan);
+    const shown = selected(plan);
 
     expect(shown.map(({ id }) => id)).toEqual(recommended(plan).selected_repair_ids);
     expect(new Set(shown.map(({ spot }) => spot)).size).toBe(shown.length);
@@ -48,13 +48,35 @@ describe("the places on the intersection", () => {
     const plan = savedPlan(seattle, 50_000);
     const ids = plan.network.repairs.map(({ id }) => id);
 
-    const shown = shownRepairs({
-      ...plan,
-      plans: [{ ...recommended(plan), selected_repair_ids: ids }],
-    });
+    const shown = shownRepairs(choosing(plan, ids));
 
     expect(ids.length).toBeGreaterThan(SPOTS.length);
     expect(shown).toHaveLength(SPOTS.length);
+  });
+
+  it("puts the first selected ramp on the way, and nothing that is left undone", () => {
+    const shown = shownRepairs(savedPlan(seattle, 5000));
+
+    const onTheWay = shown.filter(({ spot }) => Object.values(TRIP_SPOTS).includes(spot as never));
+    expect(onTheWay.length).toBeGreaterThan(0);
+    expect(onTheWay.every(({ isSelected }) => isSelected)).toBe(true);
+    expect(shown.some(({ isSelected }) => !isSelected)).toBe(true);
+  });
+
+  it("leaves a barrier on the way when the budget repairs nothing", () => {
+    const shown = shownRepairs(savedPlan(seattle, 0));
+
+    expect(shown.some(({ spot }) => spot === TRIP_SPOTS.curb)).toBe(true);
+    expect(shown.every(({ isSelected }) => !isSelected)).toBe(true);
+  });
+});
+
+describe("tripOf", () => {
+  it("goes no farther than the plan models", () => {
+    expect(tripOf(savedPlan(seattle, 0))).toBe("none");
+    // It opens wheelchair trips, but none to a clinic.
+    expect(tripOf(savedPlan(seattle, 1000))).toBe("across");
+    expect(tripOf(savedPlan(seattle, 10_000))).toBe("clinic");
   });
 });
 

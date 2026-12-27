@@ -84,7 +84,7 @@ describe("ReportForm", () => {
     expect(map.options).toEqual(
       expect.objectContaining({ pitch: 0, zoom: 11.5, cooperativeGestures: true }),
     );
-    expect(map.flyTo).toHaveBeenCalledWith(expect.objectContaining({ pitch: 70 }));
+    expect(map.flyTo).toHaveBeenCalledWith(expect.objectContaining({ pitch: 58 }));
   });
 
   it("focuses an accessible error summary and links to required fields", async () => {

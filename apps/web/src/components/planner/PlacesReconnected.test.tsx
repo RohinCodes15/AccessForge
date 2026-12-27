@@ -49,11 +49,10 @@ describe("PlacesReconnected", () => {
   });
 
   it("shows the modeled gain when it comes without a place that is sure to be in reach", () => {
-    // One of two barriers in a row: it helps only if the other one is not really there.
     const { container } = render(<PlacesReconnected plan={planWith(["r0"], 4)} planKey="a" />);
 
     expect(container).toHaveTextContent(/\+40%\s*modeled access/);
-    expect(screen.getByText(/nobody has checked these barriers/)).toBeInTheDocument();
+    expect(screen.getByText(/every mapped barrier counts as there/)).toBeInTheDocument();
     expect(confetti(container)).not.toBeNull();
   });
 

@@ -24,6 +24,7 @@ export default defineConfig({
         "src/components/scene/city-*.ts",
         "src/components/scene/street-*.ts",
         "src/components/scene/curb-*.ts",
+        "src/components/scene/map-city-{layer,props,signs}.ts",
         "src/components/scene/side-*.ts",
         "src/components/scene/step-*.ts",
         "src/components/scene/stage.ts",

@@ -9,6 +9,7 @@ import type { Barrier } from "@/lib/barriers";
 import { PAGE_DRAWINGS } from "@/lib/drawings";
 import { fetchSession, signIn, signOut } from "@/lib/review-api";
 import { FieldChecklist, type FieldVisit } from "./FieldChecklist";
+import { ReportPhoto } from "./ReportPhoto";
 import { ReviewForm } from "./ReviewForm";
 
 /** Public visitors get the read-only queue; signed-in reviewers also get decisions. */
@@ -57,6 +58,7 @@ export function ReviewDashboard() {
       <div className={reviewer ? "print:hidden" : undefined}>
         <LiveReports
           isInPage
+          viewer={reviewer}
           initialFilter={{ type: "all", state: "unverified" }}
           header={
             <>
@@ -70,6 +72,9 @@ export function ReviewDashboard() {
             reviewer
               ? (report, reload) => (
                   <>
+                    {report.photo ? (
+                      <ReportPhoto key={report.id} reportId={report.id} size={report.photo} />
+                    ) : null}
                     {report.state === "unverified" ? (
                       <AddVisit
                         isAdded={visits.some((item) => item.id === report.id)}

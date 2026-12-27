@@ -1,8 +1,25 @@
 // Barriers a few metres apart land on the same pixels. Zoomed out, such markers become one
 // numbered button that zooms in; zoomed in, they are nudged apart so each can be clicked.
 
-/** Least distance between marker centres: a 42 px beacon with its badges next to a 52 px cluster. */
-export const MARKER_GAP_PX = 62;
+/** A marker of one barrier is this wide. */
+export const MARKER_PX = 52;
+/** Room for a marker's badges and stem between it and the next one. */
+const CLEARANCE_PX = 14;
+/** Least distance between the middles of two single markers. */
+export const MARKER_GAP_PX = MARKER_PX + CLEARANCE_PX;
+/** The more barriers in a group, the wider it is, so the crowded places are seen first. */
+const GROUP_SIZES = [
+  { from: 100, px: 82 },
+  { from: 25, px: 72 },
+  { from: 10, px: 62 },
+  { from: 5, px: 54 },
+  { from: 2, px: 48 },
+] as const;
+/** How wide the marker of this many barriers is. */
+export const markerSize = (count: number): number =>
+  GROUP_SIZES.find(({ from }) => count >= from)?.px ?? MARKER_PX;
+/** No two markers ever have to be further apart than this. */
+const WIDEST_GAP_PX = GROUP_SIZES[0].px + CLEARANCE_PX;
 /** From this zoom on, every barrier has its own marker, unless there are too many in view. */
 export const SPREAD_ZOOM = 18;
 /** More than this many would push each other far from where they belong. */
@@ -18,6 +35,10 @@ export type MarkerGroup = {
 };
 type Group = { readonly ids: readonly string[]; readonly x: number; readonly y: number };
 
+/** Least distance between the middles of two markers. */
+const gapBetween = (a: Group, b: Group): number =>
+  (markerSize(a.ids.length) + markerSize(b.ids.length)) / 2 + CLEARANCE_PX;
+
 function merged(a: Group, b: Group): Group {
   const total = a.ids.length + b.ids.length;
   const mean = (p: number, q: number) => (p * a.ids.length + q * b.ids.length) / total;
@@ -28,13 +49,13 @@ function merged(a: Group, b: Group): Group {
 const ROW_STRIDE = 2 ** 21;
 
 /**
- * Markers sorted into squares of MARKER_GAP_PX, so only the nine squares around one need a look.
+ * Markers sorted into squares of WIDEST_GAP_PX, so only the nine squares around one need a look.
  * Comparing every pair would hold the page up for seconds in a city with thousands.
  */
 function createSquares() {
   const squares = new Map<number, number[]>();
   const squareOf = (x: number, y: number) =>
-    Math.floor(y / MARKER_GAP_PX) * ROW_STRIDE + Math.floor(x / MARKER_GAP_PX);
+    Math.floor(y / WIDEST_GAP_PX) * ROW_STRIDE + Math.floor(x / WIDEST_GAP_PX);
   return {
     add(index: number, x: number, y: number): void {
       const square = squares.get(squareOf(x, y));
@@ -61,8 +82,8 @@ function grouped(points: readonly Group[]): readonly Group[] {
     const near = squares
       .around(point.x, point.y)
       .filter((index) => {
-        const { x, y } = groups[index]!;
-        return Math.hypot(x - point.x, y - point.y) < MARKER_GAP_PX;
+        const group = groups[index]!;
+        return Math.hypot(group.x - point.x, group.y - point.y) < gapBetween(group, point);
       })
       .reduce((first, index) => Math.min(first, index), groups.length);
     const before = groups[near];
@@ -80,7 +101,7 @@ export function isGroupingAt(zoom: number, count: number): boolean {
   return zoom < SPREAD_ZOOM || count > SPREAD_MOST;
 }
 
-/** Groups (or only spreads) markers so no two centres are closer than MARKER_GAP_PX. */
+/** Groups (or only spreads) markers so no two of them touch. */
 export function layoutMarkers(
   points: readonly ScreenPoint[],
   pinned: ReadonlySet<string>,
@@ -103,13 +124,14 @@ export function layoutMarkers(
         const dx = xs[j]! - xs[i]!;
         const dy = ys[j]! - ys[i]!;
         const distance = Math.hypot(dx, dy);
-        if (distance >= MARKER_GAP_PX - 0.5) continue;
+        const gap = gapBetween(a, b);
+        if (distance >= gap - 0.5) continue;
         const shareA = isPinned(a) ? 0 : isPinned(b) ? 1 : 0.5;
         const shareB = isPinned(b) ? 0 : 1 - shareA;
         if (shareA + shareB === 0) continue;
         // Points at the very same spot have no direction between them; give each its own.
         const angle = distance > 0.01 ? Math.atan2(dy, dx) : j * GOLDEN_ANGLE;
-        const push = MARKER_GAP_PX - distance;
+        const push = gap - distance;
         xs[i]! -= Math.cos(angle) * push * shareA;
         ys[i]! -= Math.sin(angle) * push * shareA;
         xs[j]! += Math.cos(angle) * push * shareB;

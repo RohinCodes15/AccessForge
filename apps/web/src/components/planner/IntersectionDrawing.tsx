@@ -21,7 +21,7 @@ import type { PlanView } from "./plan-pins";
 const RAMP_GROUND = { from: -37, to: 2, half: 28 } as const;
 const SLAB_GROUND = { from: -37, to: -5, half: 16 } as const;
 
-/** The street before any repair, which no result changes, and the repairs a plan selected on it. */
+/** The street, which no result changes, with the repairs of a plan and the barriers it leaves. */
 export function IntersectionDrawing({
   ref,
   repairs,
@@ -47,9 +47,13 @@ export function IntersectionDrawing({
         width={FRAME.width}
         height={FRAME.height}
       />
-      {byDepth.map((repair) => (
-        <Repair key={repair.id} repair={repair} isRepaired={view === "after"} />
-      ))}
+      {byDepth.map((repair) =>
+        repair.isSelected ? (
+          <Repair key={repair.id} repair={repair} isRepaired={view === "after"} />
+        ) : (
+          <Cell key={repair.id} spot={repair.spot} look={looksOf(repair.type).barrier} />
+        ),
+      )}
     </svg>
   );
 }
@@ -83,7 +87,7 @@ function Repair({
           <Cell spot={spot} look={repair} />
         </g>
       </g>
-      <path d={`M${x} ${y}v${-MARKER_HEIGHT}`} className="stroke-ink" strokeWidth={2} />
+      <path d={`M${x} ${y}v${-MARKER_HEIGHT}`} className="stroke-lamp" strokeWidth={2} />
     </g>
   );
 }

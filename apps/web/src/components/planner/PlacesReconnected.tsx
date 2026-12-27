@@ -77,7 +77,7 @@ export function PlacesReconnected({
       <p className="relative mt-2 text-small text-muted">
         {count || !isGain
           ? "Modeled: listed places that at least one home can newly reach by wheelchair."
-          : "Modeled: nobody has checked these barriers, so the gain counts them as there or not by chance. If all of them are there, these repairs alone bring no listed place back in reach."}
+          : "Modeled: every mapped barrier counts as there, even one that nobody has checked. These repairs open more access, but bring no listed place back in reach."}
       </p>
       {count ? (
         <>

@@ -568,16 +568,6 @@
     animation: af-swing 0.9s ease-out;
   }
 }
-/* A focus ring moves over three buttons, each a step of 6rem from the last. */
-@keyframes af-tab {
-  33% {
-    transform: translateX(6rem);
-  }
-  66%,
-  100% {
-    transform: translateX(12rem);
-  }
-}
 
 /* ---- Answers to an action ---- */
 /* Something did not work: a short shake, like a locked door. */

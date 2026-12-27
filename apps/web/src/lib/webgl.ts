@@ -48,12 +48,13 @@ export function whenIdle(run: () => void, timeout = 1500): () => void {
 const STILL_AFTER_MS = 150;
 /** How long heavy work can go on slowing down the frames after it. */
 const WORK_ECHOES_MS = 1000;
-let movedAt = -Infinity;
+let scrolledAt = -Infinity;
+let playedAt = -Infinity;
 let workedAt = -Infinity;
 
 /** What moves in a picture counts like a scroll: heavy work would show there too. */
 export const noteMotion = (): void => {
-  movedAt = performance.now();
+  playedAt = performance.now();
 };
 
 /** Pictures not drawn yet, of stories that one scroll plays from their start to their end. */
@@ -65,22 +66,35 @@ const isAtMissing = () =>
     return top <= 0 && bottom >= window.innerHeight;
   });
 if (typeof window !== "undefined") {
-  window.addEventListener("scroll", () => isAtMissing() || noteMotion(), { passive: true });
+  window.addEventListener("scroll", () => isAtMissing() || (scrolledAt = performance.now()), {
+    passive: true,
+  });
+}
+
+/** Runs in the next frame that comes long enough after `lastMoved`. */
+function whenRested(lastMoved: () => number, run: () => void): () => void {
+  let id = window.requestAnimationFrame(function check() {
+    if (performance.now() - lastMoved() > STILL_AFTER_MS) run();
+    else id = window.requestAnimationFrame(check);
+  });
+  return () => window.cancelAnimationFrame(id);
 }
 
 /**
  * Runs in the next frame in which the page stands still, so that a scroll never has to wait for
  * heavy work, and whatever else is moving gets drawn between two pieces of it.
  */
-export function whenStill(run: () => void): () => void {
-  let id = window.requestAnimationFrame(function check() {
-    if (performance.now() - movedAt > STILL_AFTER_MS) {
+export const whenStill = (run: () => void): (() => void) =>
+  whenRested(
+    () => Math.max(scrolledAt, playedAt),
+    () => {
       workedAt = performance.now();
       run();
-    } else id = window.requestAnimationFrame(check);
-  });
-  return () => window.cancelAnimationFrame(id);
-}
+    },
+  );
+
+/** For what the reader asks for: waits for the end of a scroll, but not for a moving picture. */
+export const whenScrollRests = (run: () => void): (() => void) => whenRested(() => scrolledAt, run);
 
 /** Whether a slow frame may come from the work of `whenStill`, and not from what it drew. */
 export const hasJustWorked = () => performance.now() - workedAt < WORK_ECHOES_MS;

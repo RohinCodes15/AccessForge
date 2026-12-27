@@ -133,7 +133,7 @@ export async function createSideScene(
   const isStory = kind === "story";
   // The story happens on the street of the ride.
   const isRide = kind !== "trip";
-  const stage = createStage(canvas, { x: isStory ? 220 : 170, z: 0 });
+  const stage = await createStage(canvas, { x: isStory ? 220 : 170, z: 0 });
   const { renderer, scene } = stage;
   const fog = new Fog("#264c4d", 330, 860);
   scene.fog = fog;

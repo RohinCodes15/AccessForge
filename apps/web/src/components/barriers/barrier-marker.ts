@@ -1,11 +1,11 @@
-import { BARRIER_DRAWINGS, drawingElement } from "@/lib/drawings";
+import { BARRIER_DRAWINGS, SOURCE_DRAWINGS, STATUS_DRAWINGS, drawingElement } from "@/lib/drawings";
 import { equityLevel } from "@/lib/equity";
-import { SOURCE_CODES, barrierSummary, verificationDisplay, type Barrier } from "@/lib/barriers";
+import { barrierSummary, type Barrier } from "@/lib/barriers";
 
 // One barrier on the map: a button MapLibre positions, holding a beacon that is free to move
-// (styles/map.css). The picture is the barrier's type. The beacon is hollow until someone has
-// checked it. Its corners carry the status symbol and the source code, so nothing on the map is
-// told by colour alone (WCAG 1.4.1).
+// (styles/map.css). The picture is the barrier's type. The ring is thin until someone has checked it.
+// One corner carries the status, and another the source while the marker is pointed at or selected.
+// Each has a picture of its own, so nothing on the map is told by colour alone (WCAG 1.4.1).
 
 /** How far the beacon's stem holds its head above the spot on the ground. */
 export const STEM_PX = 14;
@@ -39,16 +39,13 @@ export function createMarkerElement(barrier: Barrier, index: number): HTMLButton
   pin.setAttribute("aria-hidden", "true");
   pin.className = "af-beacon-pin af-drop";
   pin.style.animationDelay = `${Math.min(index, DROP_MAX_PINS) * DROP_STAGGER_MS}ms`;
-  const symbol = document.createElement("span");
-  symbol.className = "af-beacon-status";
-  symbol.textContent = verificationDisplay(barrier.state).symbol;
-  // Drawn from an attribute, so the status symbol and the source code do not read as one word.
-  // The marker's accessible name carries the code as well (WCAG 2.5.3).
-  const source = document.createElement("span");
-  source.className = "af-beacon-source";
+  const status = document.createElement("span");
+  status.className = "af-coin af-beacon-status";
+  status.dataset.state = barrier.state;
+  status.append(drawingElement(STATUS_DRAWINGS[barrier.state], "size-[72%]"));
+  const source = drawingElement(SOURCE_DRAWINGS[barrier.source], "af-beacon-source");
   source.dataset.source = barrier.source;
-  source.dataset.code = SOURCE_CODES[barrier.source];
-  pin.append(drawingElement(BARRIER_DRAWINGS[barrier.type], "size-[1.375rem]"), symbol, source);
+  pin.append(drawingElement(BARRIER_DRAWINGS[barrier.type], "af-beacon-symbol"), status, source);
   if (barrier.equityScore !== undefined) pin.append(equityScoreElement(barrier.equityScore));
   button.append(pin);
   return button;

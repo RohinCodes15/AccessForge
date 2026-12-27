@@ -1,19 +1,22 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { PauseButton } from "@/components/scene/SceneControls";
 import type { RideScene } from "@/components/scene/street-ride-scene";
 import { useScene } from "@/components/scene/use-scene";
 import type { Lane } from "./trip-lane";
 
 /**
  * A trip as the person who makes it sees it: down the street, up to what stops them or to the door.
- * Decorative: the words beside it say the same. `children` stands in where 3D is not available.
+ * The picture is decorative: the words beside it say the same. `children` stands in where 3D is not
+ * available.
  */
 export function RidePicture({
   lanes,
   shown = 0,
   replays = 0,
   profileId,
+  what = "trip",
   className = "",
   children,
 }: {
@@ -24,13 +27,22 @@ export function RidePicture({
   /** Goes up when the trip should start over. */
   readonly replays?: number;
   readonly profileId: string;
+  /** Names the ride on its button, where a page has more than one. */
+  readonly what?: string;
   readonly className?: string;
   readonly children: ReactNode;
 }) {
-  const { boxRef, canvasRef, canvasKey, sceneRef, state, isFlat } = useScene<RideScene>({
+  const [isPlaying, setIsPlaying] = useState(false);
+  const { boxRef, canvasRef, canvasKey, sceneRef, state, isFlat, isStill } = useScene<RideScene>({
     build: async (canvas, { isStill, onSettled }) => {
       const { createRideScene } = await import("@/components/scene/street-ride-scene");
-      return createRideScene(canvas, { lanes, profileId, isStill, onSettled });
+      return createRideScene(canvas, {
+        lanes,
+        profileId,
+        isStill,
+        onSettled,
+        onPlay: setIsPlaying,
+      });
     },
     onReady: (scene) => scene.ride(shown, false),
   });
@@ -58,6 +70,15 @@ export function RidePicture({
         data-street={state}
         className={`af-sky absolute inset-0 size-full [--horizon:46%] transition-opacity duration-700 ${isDrawn ? "" : "opacity-0"}`}
       />
+      {isDrawn && !isStill ? (
+        <div className="absolute right-4 bottom-4">
+          <PauseButton
+            what={what}
+            isPaused={!isPlaying}
+            onToggle={() => sceneRef.current?.setPlaying(!isPlaying)}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

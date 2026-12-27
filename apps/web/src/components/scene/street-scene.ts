@@ -107,7 +107,7 @@ export async function createStreetScene(
   canvas: HTMLCanvasElement,
   { isStill, labels, onSettled, fixed }: Options,
 ): Promise<StreetScene> {
-  const stage = createStage(canvas, { x: 250, z: 190 });
+  const stage = await createStage(canvas, { x: 250, z: 190 });
   const { renderer, scene } = stage;
   const view = createStreetCamera(fixed?.shot);
 

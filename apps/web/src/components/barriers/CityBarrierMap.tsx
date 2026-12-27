@@ -67,12 +67,9 @@ export function CityBarrierMap({
       places={city.places.length ? <CityPlaces city={city} /> : null}
     />
   );
-  // `contents` keeps the wrapper out of the layout; it only tells the markers how to colour.
-  return (
-    <div className="contents" data-color-by={isByEquity ? "equity" : undefined}>
-      {explorer}
-    </div>
-  );
+  // The wrapper tells the markers how to colour. It must have a box: Next scrolls a new page to its
+  // top only if it can measure it, and `display: contents` has nothing to measure.
+  return <div data-color-by={isByEquity ? "equity" : undefined}>{explorer}</div>;
 }
 
 function EquityToggle({

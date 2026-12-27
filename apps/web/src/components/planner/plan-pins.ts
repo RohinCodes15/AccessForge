@@ -84,7 +84,7 @@ export function placePin(
     "af-reached af-spring-in",
     false,
   );
-  face.append(drawingElement(placeCategory(place.category).drawing, "size-3.5"));
+  face.append(drawingElement(placeCategory(place.category).drawing, "size-6"));
   face.style.animationDelay = `${delayMs}ms`;
   return element;
 }

@@ -2,9 +2,9 @@ import { MathUtils, type Group, type Object3D } from "three";
 import { CURB, type Ramp } from "@/components/home/story-path";
 import type { Severity } from "@/lib/barriers";
 import type { StageLook } from "@/lib/repair-stage";
-import { buildTruck } from "./side-models";
+import { buildTruck, type Truck } from "./side-models";
 import { buildTree } from "./street-greenery";
-import { buildCorner } from "./street-ground";
+import { buildCorner, type Corner } from "./street-ground";
 import { assemble, bar, box, slice, type Finishes, type Part } from "./street-kit";
 import { barricade, buildDomes, buildSlab, cone, stripedBoard } from "./street-repairs";
 
@@ -21,9 +21,9 @@ export type CurbOptions = {
   readonly isThin?: boolean;
 };
 
-const USUAL_LEVEL = 3;
+export const USUAL_LEVEL = 3;
 /** What each level does to a barrier. The third is the usual one. */
-const LEVELS = {
+export const LEVELS = {
   /** How deep the road lies under the sidewalk, against an ordinary curb. */
   drop: [0.3, 0.65, 1, 1.3, 1.6],
   /** How far broken slabs stand up. */
@@ -34,16 +34,16 @@ const LEVELS = {
   rise: [4, 9, 15, 21, 27],
 } as const;
 const TRUCK_SIZE = 0.62;
-const at = (values: readonly number[], level: Severity) => values[level - 1]!;
+export const at = (values: readonly number[], level: Severity) => values[level - 1]!;
 
 const [PAVING, CURBSTONE, ASPHALT] = ["#6f8589", "#a3b3b3", "#2a3a43"];
 const [CONCRETE, GRAVEL, SOIL] = ["#93a3a5", "#8d8478", "#5a4030"];
 const [GRASS, PAINT, WARNING] = ["#2f6e53", "#dfe8e4", "#ff8b78"];
 export const BLOCK_WIDTH = 76;
-const [WIDE, BACK, FRONT, EDGE] = [BLOCK_WIDTH, -34, 30, 6];
+export const [WIDE, BACK, FRONT, EDGE] = [BLOCK_WIDTH, -34, 30, 6];
 /** The square of sidewalk that a ramp is cut into. */
 const CUT = 30;
-const RAMP: Ramp = { axis: "y", middle: 0, edge: EDGE, inland: -1, run: 20, halfWidth: 9 };
+export const RAMP: Ramp = { axis: "y", middle: 0, edge: EDGE, inland: -1, run: 20, halfWidth: 9 };
 
 const CAMERA = { fieldOfView: 24, lookAtY: -1, radius: 47 } as const;
 
@@ -75,12 +75,23 @@ const layer = (
     finish,
   });
 
-function ground(look: CurbLook, level: Severity, isThin: boolean): readonly Part[] {
+/** One piece of sidewalk, and one of the curb along it. */
+export const walkway = (
+  x: readonly [number, number],
+  z: readonly [number, number],
+): readonly Part[] => [
+  layer(x, z, [-6.6, 5.4], CONCRETE),
+  layer(x, z, [-1.2, 1.2], PAVING, "paving"),
+];
+export const curbstone = (x: readonly [number, number]): Part =>
+  layer(x, [EDGE - 2.6, EDGE + 0.4], [-6.6, 6.7], CURBSTONE);
+
+export function ground(look: CurbLook, level: Severity, isThin: boolean): readonly Part[] {
   const drop = CURB * (look === "missing_curb_ramp" ? at(LEVELS.drop, level) : 1);
   const [left, right] = [-WIDE / 2, WIDE / 2];
   const all = [left, right] as const;
   const end = look === "no_sidewalk" ? at(LEVELS.end, level) : right;
-  const walkway: readonly (readonly [readonly [number, number], readonly [number, number]])[] =
+  const paved: readonly (readonly [readonly [number, number], readonly [number, number]])[] =
     look === "fixed_ramp"
       ? [
           [all, [BACK, EDGE - CUT]],
@@ -115,11 +126,8 @@ function ground(look: CurbLook, level: Severity, isThin: boolean): readonly Part
           layer(all, [BACK, FRONT], [-10, 3.4], GRAVEL, "stone"),
         ]),
     layer(all, [EDGE, FRONT], [-6.6, 6.6 - drop], ASPHALT),
-    ...walkway.flatMap(([x, z]) => [
-      layer(x, z, [-6.6, 5.4], CONCRETE),
-      layer(x, z, [-1.2, 1.2], PAVING, "paving"),
-    ]),
-    ...curb.map((x) => layer(x, [EDGE - 2.6, EDGE + 0.4], [-6.6, 6.7], CURBSTONE)),
+    ...paved.flatMap(([x, z]) => walkway(x, z)),
+    ...curb.map(curbstone),
     ...(end < right ? [layer([end, right], [BACK, EDGE], [-6.6, 5.6], GRASS)] : []),
     ...(isCrossing
       ? [-24, -12, 0, 12, 24].map((x) =>
@@ -129,19 +137,22 @@ function ground(look: CurbLook, level: Severity, isThin: boolean): readonly Part
   ];
 }
 
-/** The ramp's own square of sidewalk, sunk into the curb, with its raised domes. */
-function ramp(finishes: Finishes): readonly Object3D[] {
-  const corner = buildCorner(
+/** The ramp's own square of sidewalk, which sinks into the curb. */
+export const buildRampSquare = (finishes: Finishes): Corner =>
+  buildCorner(
     { left: -CUT / 2, top: EDGE - CUT, size: CUT },
     [RAMP],
     finishes.paving,
     (_, z) => z > EDGE,
   );
+
+function ramp(finishes: Finishes): readonly Object3D[] {
+  const corner = buildRampSquare(finishes);
   corner.lower(1);
   return [corner.mesh, buildDomes(finishes, RAMP)];
 }
 
-function place<T extends Object3D>(model: T, x: number, z: number, size = 1, turn = 0): T {
+export function place<T extends Object3D>(model: T, x: number, z: number, size = 1, turn = 0): T {
   model.position.set(x, 0, z);
   model.scale.setScalar(size);
   model.rotation.y = turn;
@@ -189,7 +200,7 @@ function blockage(finishes: Finishes, level: Severity): readonly Object3D[] {
   ];
 }
 
-function onTop(look: CurbLook, finishes: Finishes, level: Severity): readonly Object3D[] {
+export function onTop(look: CurbLook, finishes: Finishes, level: Severity): readonly Object3D[] {
   const warning = (size: readonly [number, number, number], z: number, x = 0) =>
     box(size, [x, 0.1, z], WARNING, { finish: "glow" });
   switch (look) {
@@ -238,25 +249,31 @@ function onTop(look: CurbLook, finishes: Finishes, level: Severity): readonly Ob
   }
 }
 
+/** Where the crew leaves its cones, round what it has made. */
+export const CONES = [
+  [-17, 1],
+  [17, 1],
+  [-17, -26],
+  [17, -26],
+] as const;
+/** The crew's truck, parked at the curb. */
+export function buildParkedTruck(finishes: Finishes): Truck {
+  const truck = buildTruck(finishes);
+  truck.work(0);
+  place(truck.group, -21, 19, TRUCK_SIZE).position.y = -CURB;
+  return truck;
+}
+
 /** The crew: at the curb with the barrier still there, or gone, with cones round what they made. */
 function crewAt(finishes: Finishes, crew: NonNullable<CurbOptions["crew"]>): readonly Object3D[] {
   if (crew === "leaving")
     return [
       assemble(
-        [
-          [-17, 1],
-          [17, 1],
-          [-17, -26],
-          [17, -26],
-        ].flatMap(([x, z]) => cone(x!, z!)),
+        CONES.flatMap(([x, z]) => cone(x, z)),
         finishes,
       ),
     ];
-  const truck = buildTruck(finishes);
-  truck.work(0);
-  const parked = place(truck.group, -21, 19, TRUCK_SIZE);
-  parked.position.y = -CURB;
-  return [parked];
+  return [buildParkedTruck(finishes).group];
 }
 
 export function buildCurb(

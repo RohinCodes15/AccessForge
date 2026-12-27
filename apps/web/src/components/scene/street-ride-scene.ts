@@ -22,12 +22,16 @@ export type RideScene = {
    * repairs are in, when both lanes run past the same barriers. Otherwise it starts over.
    */
   readonly ride: (lane: number, goesOn: boolean) => void;
+  /** Holds the ride where it is, or lets it go on. One that has ended starts over. */
+  readonly setPlaying: (isPlaying: boolean) => void;
 };
 type Options = {
   readonly lanes: readonly Lane[];
   readonly profileId: string;
   readonly isStill: boolean;
   readonly onSettled: () => void;
+  /** Whether anything moves, each time that changes. */
+  readonly onPlay: (isPlaying: boolean) => void;
 };
 
 const NIGHT = 0.4;
@@ -40,6 +44,8 @@ const MEND_S = 1.5;
 const LOOK_ROUND_S = 1.1;
 const JOLT_S = 0.7;
 const DOORS_FROM = 90;
+/** How far from the door the camera starts to fall back. */
+const FALLS_BACK_FROM = 160;
 const DUST = ["#c9d3d1", "#8fa3a6", "#e9eeec"] as const;
 const PARTY = ["#5ce6a1", "#ffd58a", "#ff8b78", "#ffffff"] as const;
 
@@ -47,9 +53,9 @@ const signature = ({ marks }: Lane) => marks.map(({ id, type }) => `${id}:${type
 
 export async function createRideScene(
   canvas: HTMLCanvasElement,
-  { lanes, profileId, isStill, onSettled }: Options,
+  { lanes, profileId, isStill, onSettled, onPlay }: Options,
 ): Promise<RideScene> {
-  const stage = createStage(canvas, { x: 0, z: -60 });
+  const stage = await createStage(canvas, { x: 0, z: -60 });
   stage.fall(NIGHT);
   stage.scene.fog = new Fog(FOG.color, FOG.near, FOG.far);
   const camera = new PerspectiveCamera(LENS.fieldOfView, 1, LENS.near, LENS.far);
@@ -83,6 +89,7 @@ export async function createRideScene(
   let hasArrived = false;
   let [clock, frame, last, width, height] = [0, 0, 0, 1, 1];
   let isSeen = false;
+  let isPaused = false;
   const trial = createTrial();
 
   const goal = () => rideEnd(lanes[shown]!);
@@ -147,7 +154,8 @@ export async function createRideScene(
     traveler.group.rotation.set(Math.atan2(back! - front!, 12) * -1 + jolt * 0.05, Math.PI, 0);
     traveler.roll(along, isMoving);
     street.open(MathUtils.clamp(1 - (street.length - along - 20) / DOORS_FROM, 0, 1));
-    const { from, at } = rideView(halted);
+    const isArriving = lanes[shown]!.end === "arrives";
+    const { from, at } = rideView(halted, isArriving ? 1 - (goal() - along) / FALLS_BACK_FROM : 0);
     // The camera rides along on the same ground, a little softened.
     camera.position.set(from[0], from[1] + height * 0.8, from[2]);
     camera.lookAt(at[0], at[1] + height * 0.8, at[2]);
@@ -158,7 +166,7 @@ export async function createRideScene(
   const SETTLES_S = 2.4;
   function tick(now: number): void {
     frame = 0;
-    if (!isSeen) return;
+    if (!isSeen || isPaused) return;
     const elapsed = last ? now - last : 16;
     last = now;
     const seconds = Math.min(elapsed / 1000, LONGEST_STEP_S);
@@ -167,7 +175,10 @@ export async function createRideScene(
     travel(seconds);
     draw();
     if (!isAtRest() || clock - restedAt < SETTLES_S) frame = requestAnimationFrame(tick);
-    else last = 0;
+    else {
+      last = 0;
+      onPlay(false);
+    }
     if (trial.isTooSlow(elapsed)) {
       stage.simplify(width, height);
       draw();
@@ -175,7 +186,7 @@ export async function createRideScene(
     }
   }
   function wake(): void {
-    if (!isSeen) return;
+    if (!isSeen || isPaused) return;
     if (isStill) {
       repair(0);
       travel(0);
@@ -195,7 +206,8 @@ export async function createRideScene(
       mended = next.stops.map((_, index) => mendGoal(index));
       mended.forEach((share, index) => next.mend(index, share));
     }
-    [speed, restedAt, hasArrived] = [0, -Infinity, false];
+    [speed, restedAt, hasArrived, isPaused] = [0, -Infinity, false, false];
+    onPlay(!isStill);
     wake();
   }
 
@@ -223,6 +235,13 @@ export async function createRideScene(
       if (isSeen) wake();
     },
     ride: start,
+    setPlaying(willPlay) {
+      if (willPlay && !isPaused) return start(shown, false);
+      isPaused = !willPlay;
+      last = 0;
+      onPlay(willPlay);
+      wake();
+    },
     dispose() {
       isSeen = false;
       cancelAnimationFrame(frame);

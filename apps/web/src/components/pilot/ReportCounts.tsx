@@ -2,9 +2,9 @@
 
 import { Download } from "lucide-react";
 import Link from "next/link";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { CountUp } from "@/components/motion/CountUp";
-import { BarrierIcon } from "@/components/ui/Icon";
+import { BarrierIcon, StatusMark } from "@/components/ui/Icon";
 import {
   BARRIER_TYPES,
   BARRIER_TYPE_LABELS,
@@ -13,65 +13,44 @@ import {
 } from "@/lib/barriers";
 import { dataUri } from "@/lib/planning-api";
 import type { ReportSummary } from "@/lib/reports-api";
-import { groupCounts, REPORT_GROUPS, type ReportGroup } from "./report-groups";
-import { ReportWindows, reportsPerWindow } from "./ReportWindows";
+import { groupCounts, REPORT_GROUPS } from "./report-groups";
 import { summaryCsv } from "./summary-csv";
 
 const PERCENT = 100;
 
 export function ReportCounts({ summary }: { readonly summary: ReportSummary }) {
-  const [active, setActive] = useState<ReportGroup | null>(null);
   const counts = groupCounts(summary);
-  const perWindow = reportsPerWindow(summary.total);
   return (
     <>
-      <div className="mt-8 grid items-center gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-        <div>
-          <dl>
-            <div className="mb-6">
-              <dt className="text-lead font-semibold">Total reports</dt>
-              <dd className="af-figure mt-1 text-figure text-primary">
-                <CountUp value={summary.total} />
-              </dd>
-              <dd className="mt-2 text-muted">Everything submitted through this site.</dd>
-            </div>
-            {REPORT_GROUPS.map(({ id, label, note, windowClass }) => (
-              <div
-                key={id}
-                onPointerEnter={() => setActive(id)}
-                onPointerLeave={() => setActive(null)}
-                className="relative grid grid-cols-[1fr_auto] items-center gap-x-5 border-t border-line/60 py-4 pr-3 pl-14 transition-colors duration-200 hover:bg-ink/5"
-              >
-                <svg
-                  aria-hidden="true"
-                  viewBox="-2 -2 24 29"
-                  className="af-night absolute top-1/2 left-3 h-8 w-auto -translate-y-1/2 rounded-md"
-                >
-                  <rect width={20} height={25} rx={2} className="fill-well/70" />
-                  <rect width={20} height={25} rx={2} className={windowClass} />
-                </svg>
-                <dt className="font-display text-lead font-bold">{label}</dt>
-                <dd className="af-figure row-span-2 text-h2">
-                  <CountUp value={counts[id]} />
-                </dd>
-                <dd className="text-small text-muted">{note}</dd>
-              </div>
-            ))}
-          </dl>
+      <dl className="mt-8 grid gap-x-16 lg:grid-cols-3">
+        <div className="mb-6 lg:row-span-2 lg:mb-0">
+          <dt className="text-lead font-semibold">Total reports</dt>
+          <dd className="af-figure mt-1 text-figure text-primary">
+            <CountUp value={summary.total} />
+          </dd>
+          <dd className="mt-2 text-muted">Everything submitted through this site.</dd>
         </div>
-        <figure>
-          <div className="af-night rounded-panel p-5">
-            <ReportWindows counts={counts} total={summary.total} active={active} />
+        {REPORT_GROUPS.map(({ id, label, note, windowClass }) => (
+          <div
+            key={id}
+            className="relative grid grid-cols-[1fr_auto] content-center items-center gap-x-5 border-t border-line/60 py-5 pl-14"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="-2 -2 24 29"
+              className="af-night absolute top-1/2 left-1 h-9 w-auto -translate-y-1/2 rounded-md"
+            >
+              <rect width={20} height={25} rx={2} className="fill-well/70" />
+              <rect width={20} height={25} rx={2} className={windowClass} />
+            </svg>
+            <dt className="font-display text-lead font-bold">{label}</dt>
+            <dd className="af-figure row-span-2 text-h2">
+              <CountUp value={counts[id]} />
+            </dd>
+            <dd className="text-small text-muted">{note}</dd>
           </div>
-          <figcaption className="mt-4 text-center text-small text-muted">
-            {summary.total === 0
-              ? "Every window is waiting for a report."
-              : perWindow === 1
-                ? "Every lit or outlined window is one report."
-                : `Every lit or outlined window is up to ${perWindow} reports.`}
-          </figcaption>
-        </figure>
-      </div>
+        ))}
+      </dl>
       {summary.total === 0 ? (
         <div className="af-card mt-10 flex flex-wrap items-center justify-between gap-5 p-6 sm:px-8">
           <p className="af-h3">No reports have been submitted yet.</p>
@@ -87,11 +66,7 @@ export function ReportCounts({ summary }: { readonly summary: ReportSummary }) {
           rows={VERIFICATION_STATES.map((state) => ({
             label: STATE_DISPLAY[state].label,
             count: summary.by_state[state] ?? 0,
-            mark: (
-              <span className="grid size-8 place-items-center rounded-full bg-raised font-display text-small font-extrabold">
-                {STATE_DISPLAY[state].symbol}
-              </span>
-            ),
+            mark: <StatusMark state={state} className="size-8" />,
           }))}
         />
         <CountTable
@@ -100,7 +75,7 @@ export function ReportCounts({ summary }: { readonly summary: ReportSummary }) {
           rows={BARRIER_TYPES.map((type) => ({
             label: BARRIER_TYPE_LABELS[type],
             count: summary.by_type[type] ?? 0,
-            mark: <BarrierIcon type={type} className="size-7" />,
+            mark: <BarrierIcon type={type} className="size-9" />,
           }))}
         />
       </div>

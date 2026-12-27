@@ -27,7 +27,7 @@ export async function shootShare(): Promise<HTMLCanvasElement> {
   const { group: rider, roll } = buildRider(finishes);
   roll(0, false);
   const { from, at } = rideView(1);
-  const ride = shoot({
+  const ride = await shoot({
     width: WIDTH,
     height: HEIGHT,
     night: 0.4,

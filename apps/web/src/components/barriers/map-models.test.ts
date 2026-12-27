@@ -16,16 +16,24 @@ vi.mock("@/components/scene/street-map-layer", () => ({
   createMapModelLayer: () => createMapModelLayer(),
 }));
 const hasGraphicsChip = vi.fn(() => true);
-vi.mock("@/lib/webgl", () => ({ hasGraphicsChip: () => hasGraphicsChip() }));
+const camera = { rest: (run: () => void) => run() };
+vi.mock("@/lib/webgl", () => ({
+  hasGraphicsChip: () => hasGraphicsChip(),
+  whenStill: (run: () => void) => {
+    let isOff = false;
+    camera.rest(() => isOff || run());
+    return () => (isOff = true);
+  },
+}));
 
 const barrier = (id: string, state: Barrier["state"] = "unverified") =>
   ({ id, state, type: "obstruction", location: { lng: -122, lat: 37 } }) as unknown as Barrier;
 
 function setUp(barriers: readonly Barrier[], zoom: number) {
-  const camera = { zoom };
+  const view = { zoom };
   const handlers = new Set<() => void>();
   const map = {
-    getZoom: () => camera.zoom,
+    getZoom: () => view.zoom,
     on: (_: string, handler: () => void) => handlers.add(handler),
     off: (_: string, handler: () => void) => handlers.delete(handler),
   } as unknown as MapLibreMap;
@@ -35,7 +43,7 @@ function setUp(barriers: readonly Barrier[], zoom: number) {
   );
   const models = createMapModels(map, barriers, markers);
   const zoomTo = (next: number) => {
-    camera.zoom = next;
+    view.zoom = next;
     handlers.forEach((handler) => handler());
   };
   const modeled = () =>
@@ -93,6 +101,25 @@ describe("createMapModels", () => {
 
     zoomTo(15);
     expect(modeled()).toEqual([]);
+  });
+
+  it("makes the models ready only once the map rests, and not at all after it was left", () => {
+    // Arrange
+    let rest = () => {};
+    camera.rest = (run) => (rest = run);
+    const first = setUp([barrier("a")], 14);
+    const second = setUp([barrier("a")], 14);
+
+    // Act and assert
+    first.zoomTo(17);
+    expect(createMapModelLayer).not.toHaveBeenCalled();
+    rest();
+    second.zoomTo(17);
+    second.models.dispose();
+    rest();
+    camera.rest = (run) => run();
+
+    return vi.waitFor(() => expect(createMapModelLayer).toHaveBeenCalledOnce());
   });
 
   it("keeps the flat pictures without a graphics chip", () => {

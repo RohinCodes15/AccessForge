@@ -13,12 +13,14 @@ import {
   MathUtils,
   Mesh,
   PCFShadowMap,
+  PerspectiveCamera,
   PMREMGenerator,
   RGBAFormat,
   Scene,
   ShaderChunk,
   Texture,
   WebGLRenderer,
+  WebGLRenderTarget,
   type BufferGeometry,
   type Camera,
   type CanvasTexture,
@@ -58,7 +60,7 @@ export type Stage = {
 type Middle = { readonly x: number; readonly z: number };
 
 /** An empty street at dusk, with its light aimed at `middle`. */
-export function createStage(canvas: HTMLCanvasElement, middle: Middle): Stage {
+export async function createStage(canvas: HTMLCanvasElement, middle: Middle): Promise<Stage> {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   // Asking every shader for its errors makes the page wait for the graphics chip.
   renderer.debug.checkShaderErrors = process.env.NODE_ENV === "development";
@@ -68,7 +70,7 @@ export function createStage(canvas: HTMLCanvasElement, middle: Middle): Stage {
   renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene();
   scene.fog = new Fog(new Color(NIGHT), 1000, 1900);
-  const surroundings = roomLight(renderer);
+  const surroundings = await roomLight(renderer);
   scene.environment = surroundings;
   const { moon, fall } = lightStreet(scene, middle);
   return {
@@ -76,16 +78,13 @@ export function createStage(canvas: HTMLCanvasElement, middle: Middle): Stage {
     scene,
     fall,
     async prepare(camera) {
+      const parts = drawnParts(scene);
+      await inPieces(parts.map((part) => () => void renderer.compile(part, camera, scene)));
       await renderer.compileAsync(scene, camera);
       await breathe();
       await inPieces([...readyMaterials(renderer), ...readyShapes(scene)]);
       await breathe();
-      // Whatever is drawn for the first time holds up its frame, so all of it is drawn once, unseen.
-      const culled: Object3D[] = [];
-      scene.traverse((part) => part.frustumCulled && culled.push(part));
-      culled.forEach((part) => (part.frustumCulled = false));
-      renderer.render(scene, camera);
-      culled.forEach((part) => (part.frustumCulled = true));
+      await drawUnseen(renderer, scene, camera, parts);
     },
     resize(width, height) {
       const ratio = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
@@ -117,6 +116,44 @@ export function createStage(canvas: HTMLCanvasElement, middle: Middle): Stage {
   };
 }
 
+type Drawn = Object3D & { readonly material: Material | Material[] };
+const drawnParts = (scene: Scene): readonly Drawn[] => {
+  const parts: Drawn[] = [];
+  scene.traverse((part) => "material" in part && parts.push(part as Drawn));
+  return parts;
+};
+
+/** How many materials are drawn for the first time in one frame. */
+const MATERIALS_AT_ONCE = 5;
+
+/**
+ * Whatever is drawn for the first time holds up its frame, and every other picture on the page with
+ * it. So all of it is drawn once, unseen, with a few materials in each frame.
+ */
+async function drawUnseen(
+  renderer: WebGLRenderer,
+  scene: Scene,
+  camera: Camera,
+  parts: readonly Drawn[],
+): Promise<void> {
+  const before = parts.map(({ layers, frustumCulled }) => ({ mask: layers.mask, frustumCulled }));
+  const showOnly = (shown: ReadonlySet<Drawn["material"]>) =>
+    parts.forEach((part, index) => {
+      part.layers.mask = shown.has(part.material) ? before[index]!.mask : 0;
+      part.frustumCulled = false;
+    });
+  const materials = [...new Set(parts.map((part) => part.material))];
+  for (let first = 0; first < materials.length; first += MATERIALS_AT_ONCE) {
+    showOnly(new Set(materials.slice(first, first + MATERIALS_AT_ONCE)));
+    renderer.render(scene, camera);
+    await breathe();
+  }
+  parts.forEach((part, index) => {
+    part.layers.mask = before[index]!.mask;
+    part.frustumCulled = before[index]!.frustumCulled;
+  });
+}
+
 /** What the first use of each shader would otherwise look up in the middle of a frame. */
 const readyMaterials = (renderer: WebGLRenderer) =>
   (renderer.info.programs ?? []).map((program) => () => void program.getUniforms());
@@ -145,10 +182,19 @@ async function inPieces(jobs: readonly (() => void)[]): Promise<void> {
 let room: { data: Uint16Array; width: number; height: number } | undefined;
 
 /** The soft light of a room, which every street reflects. Worked out once, as it takes a while. */
-function roomLight(renderer: WebGLRenderer): Texture {
+async function roomLight(renderer: WebGLRenderer): Promise<Texture> {
   if (!room) {
-    const pmrem = new PMREMGenerator(renderer);
     const model = new RoomEnvironment();
+    await breathe();
+    // The shaders depend on what is drawn on: a texture here, and not the page.
+    const sample = new WebGLRenderTarget(1, 1, { type: HalfFloatType });
+    renderer.setRenderTarget(sample);
+    const compiled = renderer.compileAsync(model, new PerspectiveCamera());
+    renderer.setRenderTarget(null);
+    await compiled;
+    sample.dispose();
+    await breathe();
+    const pmrem = new PMREMGenerator(renderer);
     // Nothing on these streets is polished enough to need a sharper picture of it.
     const target = pmrem.fromScene(model, 0.04, 0.1, 100, { size: 64 });
     const { width, height } = target;
@@ -202,6 +248,16 @@ function lightStreet(scene: Scene, middle: Middle) {
       scene.environmentIntensity = MathUtils.lerp(0.28, 0.16, night);
     },
   };
+}
+
+/** Pulls the shadows of the moon in to what is this far from the middle, so that they are crisp. */
+export function sharpenShadows(scene: Scene, reach: number): void {
+  scene.traverse((part) => {
+    if (!(part instanceof DirectionalLight) || !part.castShadow) return;
+    const { camera } = part.shadow;
+    Object.assign(camera, { left: -reach, right: reach, top: reach, bottom: -reach });
+    camera.updateProjectionMatrix();
+  });
 }
 
 /** A round glow that fades to nothing, for pools of light. */

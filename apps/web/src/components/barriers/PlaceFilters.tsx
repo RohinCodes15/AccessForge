@@ -84,7 +84,7 @@ function PlaceSwitch({ id, label, count, isShown, onToggle, onShowOnly }: PlaceS
         <IconTile
           drawing={PLACE_DRAWINGS[id]}
           tone={isShown ? PLACE_TONES[id] : "text-muted"}
-          className="size-10"
+          className={`size-11 ${isShown ? "" : "opacity-60 grayscale"}`}
         />
         {/* The name comes from the visible text plus hidden words: "Healthcare, 12 in this view". */}
         <span className={`flex-1 ${isShown ? "" : "text-muted line-through decoration-2"}`}>

@@ -1,4 +1,4 @@
-import type { Map as MapLibreMap } from "maplibre-gl";
+import type { ExpressionSpecification, FilterSpecification, Map as MapLibreMap } from "maplibre-gl";
 import { STAGE_COLORS } from "@/lib/stage-colors";
 
 // The basemap arrives in daytime greys. These are the same streets at blue hour, on the dark stage
@@ -9,11 +9,14 @@ const NIGHT = {
   park: "#1d4437",
   water: "#1d4d66",
   building: "#23423f",
-  minorRoad: "#44706a",
-  path: "#50807a",
+  minorRoad: "#3a625d",
+  /** Driveways and the lanes of car parks, by far the most lines on a map. */
+  service: "#25423f",
+  path: "#46726c",
   rail: "#355854",
   boundary: "#6b8f89",
   label: "#d5e2de",
+  sideLabel: "#a3bab4",
   waterLabel: STAGE_COLORS.info,
   halo: STAGE_COLORS.well,
 } as const;
@@ -31,20 +34,44 @@ type StyleLayer = {
   readonly id: string;
   readonly type?: string;
   readonly source?: string;
+  readonly minzoom?: number;
+  readonly filter?: FilterSpecification;
   readonly "source-layer"?: string;
 };
-type Paint = Readonly<Record<string, string | number>>;
+type Paint = Readonly<Record<string, string | number | ExpressionSpecification>>;
 type PaintName = Parameters<MapLibreMap["setPaintProperty"]>[1];
 
 const isMainRoad = (id: string) => /motorway|trunk|primary|major/.test(id);
 const isRoadEdge = (id: string) => /casing/.test(id);
+/** The names of side streets and paths. */
+const isSideName = (id: string) => /name.*(minor|path)/.test(id);
+/** From here on there is room for them between the buildings. */
+const SIDE_NAMES_ZOOM = 16.3;
+const DEEPEST_ZOOM = 24;
+/** Down in its streets, a city's own name only stands in the way. */
+const isCityName = (id: string) => /city|town|village/.test(id);
+const CITY_NAMES_UNTIL = 14;
+/** Where a place's name can go when a marker stands on it, and how far aside, in letters. */
+const NAME_ANCHORS = ["center", "top", "bottom", "left", "right"] as const;
+const NAME_ASIDE_EM = 2.2;
+const NOT_FOUNTAIN: ExpressionSpecification = [
+  "!",
+  ["in", "Fountain", ["coalesce", ["get", "name"], ""]],
+];
+const SIDE_ROAD: ExpressionSpecification = [
+  "match",
+  ["get", "class"],
+  "service",
+  NIGHT.service,
+  NIGHT.minorRoad,
+];
 
 function linePaint({ id, "source-layer": group }: StyleLayer): Paint {
   if (group === "waterway") return { "line-color": NIGHT.water };
   if (group === "boundary") return { "line-color": NIGHT.boundary };
   if (/rail/.test(id)) return { "line-color": NIGHT.rail };
   if (isMainRoad(id)) return { "line-color": isRoadEdge(id) ? LIT_ROAD_EDGE : LIT_ROAD };
-  return { "line-color": /path|pier/.test(id) ? NIGHT.path : NIGHT.minorRoad };
+  return { "line-color": /path|pier/.test(id) ? NIGHT.path : SIDE_ROAD };
 }
 
 function fillPaint({ "source-layer": group }: StyleLayer): Paint {
@@ -63,7 +90,11 @@ export function nightPaint(layer: StyleLayer): Paint {
   if (layer.type === "symbol") {
     const isWater = /water/.test(layer["source-layer"] ?? "");
     return {
-      "text-color": isWater ? NIGHT.waterLabel : NIGHT.label,
+      "text-color": isWater
+        ? NIGHT.waterLabel
+        : isSideName(layer.id)
+          ? NIGHT.sideLabel
+          : NIGHT.label,
       "text-halo-color": NIGHT.halo,
       "text-halo-width": LABEL_HALO_PX,
     };
@@ -96,6 +127,23 @@ function addRoadGlow(map: MapLibreMap, layers: readonly StyleLayer[]): void {
   );
 }
 
+/** Gives names room: side streets wait until the map is close, and places step aside for markers. */
+function calmNames(
+  map: MapLibreMap,
+  { id, type, "source-layer": group, minzoom = 0, filter }: StyleLayer,
+): void {
+  if (type !== "symbol") return;
+  if (isSideName(id)) map.setLayerZoomRange(id, SIDE_NAMES_ZOOM, DEEPEST_ZOOM);
+  // Every fountain has a name as large as a lake's.
+  if (group === "water_name" && filter)
+    map.setFilter(id, ["all", filter, NOT_FOUNTAIN] as FilterSpecification);
+  if (group === "place") {
+    if (isCityName(id)) map.setLayerZoomRange(id, minzoom, CITY_NAMES_UNTIL);
+    map.setLayoutProperty(id, "text-variable-anchor", [...NAME_ANCHORS]);
+    map.setLayoutProperty(id, "text-radial-offset", NAME_ASIDE_EM);
+  }
+}
+
 /** Turns the loaded basemap to night. Call on "style.load", before the map draws its first frame. */
 export function paintNight(map: MapLibreMap): void {
   const layers: readonly StyleLayer[] = map.getStyle()?.layers ?? [];
@@ -108,6 +156,7 @@ export function paintNight(map: MapLibreMap): void {
     Object.entries(nightPaint(layer)).forEach(([name, value]) =>
       map.setPaintProperty(layer.id, name as PaintName, value),
     );
+    calmNames(map, layer);
   });
   addRoadGlow(map, layers);
 }

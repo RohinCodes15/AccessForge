@@ -25,6 +25,8 @@ export type Footprint = {
 
 export function footprintsOf(features: readonly TileFeature[]): Footprint[] {
   return features.flatMap((feature) => {
+    // An outline that only wraps the building's detailed parts would hide them.
+    if (feature.properties?.hide_3d) return [];
     const { geometry } = feature.toJSON();
     const polygons =
       geometry.type === "Polygon"

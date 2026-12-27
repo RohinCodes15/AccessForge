@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { PilotDashboard } from "@/components/pilot/PilotDashboard";
+import { PilotSummary } from "@/components/pilot/PilotSummary";
+import { ReportHouse } from "@/components/pilot/ReportHouse";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { configuredFeedbackEmail } from "@/lib/feedback-email";
 import { findNavItem } from "@/lib/navigation";
@@ -11,8 +13,8 @@ export const metadata: Metadata = { title: item.label };
 export default function Page() {
   const feedbackEmail = configuredFeedbackEmail();
   return (
-    <>
-      <PageHeader title={item.label} view="pilot">
+    <PilotSummary>
+      <PageHeader title={item.label} stage={<ReportHouse />}>
         A preview of what a Fremont pilot would report, not an official dashboard: how many barriers
         people have submitted, how many a reviewer has checked, and what the numbers can and cannot
         tell you.
@@ -20,6 +22,6 @@ export default function Page() {
       <div className="af-page py-14 sm:py-20">
         <PilotDashboard feedbackEmail={feedbackEmail} />
       </div>
-    </>
+    </PilotSummary>
   );
 }

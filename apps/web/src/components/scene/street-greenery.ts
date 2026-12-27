@@ -93,7 +93,8 @@ const LAMPS = [
   { x: 392, z: 168, at: 0.88, turn: Math.PI / 2 },
 ] as const;
 
-export function buildLamp(finishes: Finishes, glow: CanvasTexture): Omit<Lamp, "at"> {
+/** `ground` is how high its light falls, just over what it stands on. */
+export function buildLamp(finishes: Finishes, glow: CanvasTexture, ground = 0.9): Omit<Lamp, "at"> {
   const iron = "#2c444c";
   const group = assemble(
     [
@@ -119,7 +120,7 @@ export function buildLamp(finishes: Finishes, glow: CanvasTexture): Omit<Lamp, "
     toneMapped: false,
   });
   const pool = new Mesh(new PlaneGeometry(120, 120).rotateX(-Math.PI / 2), sheen);
-  pool.position.set(10, 0.9, 0);
+  pool.position.set(10, ground, 0);
   const light = new PointLight("#ffbe62", 0, 130, 1.4);
   light.position.set(10, 38, 0);
   group.add(globe, pool, light);

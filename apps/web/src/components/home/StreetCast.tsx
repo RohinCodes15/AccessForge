@@ -51,11 +51,13 @@ export function Corner({
             <path d="M0 12v-140" className="stroke-error" strokeWidth={5} />
             <circle cy={-160} r={42} className="fill-error/20" />
             <circle cy={-160} r={32} className="fill-well stroke-error" strokeWidth={4.5} />
-            <g transform="translate(-19 -179) scale(1.6)" className="af-icon text-error">
-              {BARRIER_DRAWINGS.missing_curb_ramp.lines.map((d) => (
-                <path key={d} d={d} />
-              ))}
-            </g>
+            <image
+              href={BARRIER_DRAWINGS.missing_curb_ramp.picture}
+              x={-25}
+              y={-186}
+              width={50}
+              height={50}
+            />
           </g>
         </g>
       </g>

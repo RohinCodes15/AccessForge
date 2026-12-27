@@ -33,8 +33,6 @@ export const STREET_VIEWS = {
     from: 0.45,
     to: 0.66,
   },
-  /** Windows come on all over the corner. */
-  pilot: { shot: { x: 236, z: 170, tall: 380, angle: 0.785, elevation: 0.42 }, from: 0.82, to: 1 },
   /** From high up, the way a map sees it. */
   credits: { shot: { x: 262, z: 200, tall: 430, angle: 0.785, elevation: 1.02 }, from: 0.8, to: 1 },
   /** Over the raised domes of a new ramp. */

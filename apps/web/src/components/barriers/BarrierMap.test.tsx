@@ -274,7 +274,7 @@ describe("BarrierMap", () => {
   });
 
   it.each([
-    { how: "lands", zoom: 15.6, locks: 1 },
+    { how: "lands", zoom: 15.7, locks: 1 },
     { how: "is stopped on the way", zoom: 12.4, locks: 0 },
   ])("clamps a pilot flyover $locks times when it $how", async ({ zoom, locks }) => {
     // Arrange
@@ -463,7 +463,7 @@ describe("BarrierMap flyover", () => {
     expect(map.options).toEqual(expect.objectContaining({ pitch: 0, zoom: 11.5 }));
     expect(map.jumpTo).not.toHaveBeenCalled();
     expect(map.flyTo).toHaveBeenCalledWith(
-      expect.objectContaining({ center: [FREMONT_CENTER.lng, FREMONT_CENTER.lat], pitch: 70 }),
+      expect.objectContaining({ center: [FREMONT_CENTER.lng, FREMONT_CENTER.lat], pitch: 58 }),
     );
     expect(map.fitBounds).not.toHaveBeenCalled();
   });
@@ -541,7 +541,7 @@ describe("BarrierMap flyover", () => {
     // Assert
     expect(map.flyTo).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: "Skip animation" })).not.toBeInTheDocument();
-    expect(map.options).toEqual(expect.objectContaining({ pitch: 70, zoom: 15.6 }));
+    expect(map.options).toEqual(expect.objectContaining({ pitch: 58, zoom: 15.7 }));
     vi.unstubAllGlobals();
   });
 
@@ -559,8 +559,8 @@ describe("BarrierMap flyover", () => {
     expect(map.jumpTo).toHaveBeenCalledWith(
       expect.objectContaining({
         center: [FREMONT_CENTER.lng, FREMONT_CENTER.lat],
-        pitch: 70,
-        zoom: 15.6,
+        pitch: 58,
+        zoom: 15.7,
       }),
     );
     expect(screen.queryByRole("button", { name: "Skip animation" })).not.toBeInTheDocument();

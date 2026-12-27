@@ -64,9 +64,15 @@ function fit(
 }
 
 /** One picture, as a canvas. */
-export function shoot({ width, height, view, night = 0.45, build }: Shoot): HTMLCanvasElement {
+export async function shoot({
+  width,
+  height,
+  view,
+  night = 0.45,
+  build,
+}: Shoot): Promise<HTMLCanvasElement> {
   const canvas = document.createElement("canvas");
-  const stage = createStage(canvas, { x: 0, z: 0 });
+  const stage = await createStage(canvas, { x: 0, z: 0 });
   const finishes = createFinishes();
   const { all, fit: subject = all } = build({ finishes, spot: softSpot() });
   stage.scene.add(all);

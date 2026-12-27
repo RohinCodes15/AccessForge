@@ -1,4 +1,5 @@
 import { STATE_DISPLAY, type VerificationState } from "@/lib/barriers";
+import { StatusMark } from "./Icon";
 
 /** What a barrier goes through, in order. A rejected report leaves this path at the first step. */
 const STEPS = [
@@ -18,7 +19,7 @@ export function Lifecycle({ current }: { readonly current?: VerificationState })
   return (
     <ol className="isolate flex flex-col gap-0 sm:flex-row">
       {STEPS.map((step, index) => {
-        const { label, symbol } = STATE_DISPLAY[step];
+        const { label } = STATE_DISPLAY[step];
         const isLit = index <= reached;
         return (
           <li
@@ -35,16 +36,12 @@ export function Lifecycle({ current }: { readonly current?: VerificationState })
                 }`}
               />
             ) : null}
-            <span
-              aria-hidden="true"
-              className={`relative flex size-10 shrink-0 items-center justify-center rounded-full font-display text-small font-extrabold ${
-                isLit
-                  ? "bg-primary text-on-primary"
-                  : "bg-raised text-muted ring-1 ring-control ring-inset"
-              } ${step === current ? "af-pulse" : ""}`}
-            >
-              {symbol}
-            </span>
+            <StatusMark
+              state={step}
+              className={`relative size-10 ${isLit ? "" : "opacity-45 grayscale"} ${
+                step === current ? "af-pulse" : ""
+              }`}
+            />
             <span className={`text-small font-semibold ${isLit ? "text-ink" : "text-muted"}`}>
               {label}
             </span>

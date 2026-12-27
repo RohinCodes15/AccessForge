@@ -63,6 +63,11 @@ export function placeType(
   return CLASS_TO_TYPE.get(placeClass);
 }
 
+/** The style layer of the buildings that hold a place. */
+export const PLACE_BUILDINGS_LAYER = "af-place-buildings";
+/** They are only tinted, so that no building outshines a barrier. */
+export const PLACE_TINT = 0.5;
+
 /** Feature-state key set on the place under the pointer. */
 export const HOVER_STATE = "hover";
 const FALLBACK_COLOR = "#6b8f89";

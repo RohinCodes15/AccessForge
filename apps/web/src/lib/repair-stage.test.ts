@@ -18,6 +18,17 @@ describe("repairStage", () => {
     expect(completed.caption).toMatch(/Nobody has checked/);
   });
 
+  it("tells who is at work, and calls a barrier repaired only once that is stored", () => {
+    const of = (state: Parameters<typeof repairStage>[0]["state"]) => {
+      const { crew, isRepaired } = repairStage({ type: "steep_slope", state })!;
+      return [crew, isRepaired];
+    };
+    expect(of("confirmed")).toEqual([null, false]);
+    expect(of("repair_planned")).toEqual(["coming", false]);
+    expect(of("repair_completed")).toEqual(["leaving", true]);
+    expect(of("resolved")).toEqual([null, true]);
+  });
+
   it("shows nothing for a rejected report or an unknown status", () => {
     expect(repairStage({ type: "obstruction", state: "rejected" })).toBeNull();
     expect(repairStage({ type: "obstruction", state: "unknown" })).toBeNull();

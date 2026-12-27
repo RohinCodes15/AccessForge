@@ -115,8 +115,8 @@ body {
   box-shadow: 0 0 0 11px var(--color-well);
 }
 .af-beacon {
-  width: 2.625rem;
-  height: 2.625rem;
+  width: 3.25rem;
+  height: 3.25rem;
 }
 .af-beacon:is(:hover, :focus-visible, [aria-pressed="true"]),
 .af-cluster:is(:hover, :focus-visible) {
@@ -188,25 +188,36 @@ body {
   height: 100%;
   border-radius: 9999px;
   border: 2.5px solid var(--beacon);
-  background: color-mix(in srgb, var(--color-well) 92%, var(--beacon));
-  color: var(--beacon);
+  background: color-mix(in srgb, var(--color-well) 90%, var(--beacon));
+  /* A thick token, not a flat disc. */
   box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--color-well) 80%, transparent),
-    0 0 22px 2px color-mix(in srgb, var(--beacon) 42%, transparent);
+    0 3px 0 color-mix(in srgb, var(--beacon) 58%, var(--color-well)),
+    0 3px 0 2px color-mix(in srgb, var(--color-well) 80%, transparent),
+    0 8px 16px rgb(5 14 13 / 0.6);
   transition: scale 420ms var(--ease-spring);
 }
-/* Checked by a person, or a repair under way: the beacon is lit all through. */
+/* Checked by a person, or a repair under way: a heavier ring. The face stays dark, so the picture on
+   it can always be told. */
 .af-beacon:is([data-state="confirmed"], [data-state="repair_planned"], [data-state="resolved"])
   .af-beacon-pin {
-  background: var(--beacon);
-  color: var(--beacon-ink);
+  border-width: 5px;
+}
+/* The thing itself, standing a little out of its ring. */
+.af-beacon-symbol {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2.75rem;
+  height: 2.75rem;
+  translate: -50% -55%;
+  filter: drop-shadow(0 2px 2px rgb(5 14 13 / 0.55));
 }
 /* The stem, and the pool of light where it stands. */
 .af-beacon-pin::before,
 .af-beacon-pin::after {
   content: "";
   position: absolute;
-  top: calc(100% + 1px);
+  top: calc(100% + 5px);
   left: 50%;
   pointer-events: none;
 }
@@ -234,48 +245,24 @@ body {
 .af-beacon[aria-pressed="true"] .af-beacon-pin {
   scale: 1.22;
 }
-.af-beacon-status,
-.af-beacon-source::before {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 1.0625rem;
-  min-width: 1.0625rem;
-  border-radius: 9999px;
-  font-size: 0.625rem;
-  font-weight: 800;
-  line-height: 1;
-}
 .af-beacon-status {
   position: absolute;
   top: -7px;
-  right: -7px;
-  background: var(--color-ink);
-  color: var(--color-well);
+  right: -8px;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+/* Often the same for a whole city, so it shows only on the marker someone is looking at. */
+.af-beacon:not(:hover, :focus-visible, [aria-pressed="true"]) .af-beacon-source {
+  display: none;
 }
 .af-beacon-source {
   position: absolute;
-  bottom: -6px;
-  right: -10px;
-  color: var(--color-source-community);
-}
-.af-beacon-source[data-source="city_record"] {
-  color: var(--color-source-city);
-}
-.af-beacon-source[data-source="field_verification"] {
-  color: var(--color-source-field);
-}
-.af-beacon-source[data-source="open_map_data"] {
-  color: var(--color-source-osm);
-}
-.af-beacon-source[data-source="project_sidewalk"] {
-  color: var(--color-source-sidewalk);
-}
-.af-beacon-source::before {
-  content: attr(data-code);
-  padding: 0 0.25rem;
-  border: 1px solid currentColor;
-  background: var(--color-well);
+  right: -11px;
+  bottom: -7px;
+  width: 1.5rem;
+  height: 1.5rem;
+  filter: drop-shadow(0 0 1.5px var(--color-well)) drop-shadow(0 1px 1px var(--color-well));
 }
 
 /* Close up, a model on the map takes the place of the flat picture (barriers/map-models.ts). The
@@ -291,7 +278,7 @@ body {
   box-shadow: none;
   border-radius: 1rem;
 }
-.af-beacon[data-model] .af-beacon-pin > svg,
+.af-beacon[data-model] .af-beacon-symbol,
 .af-beacon[data-model] .af-beacon-pin::before {
   display: none;
 }
@@ -314,19 +301,20 @@ body {
 .af-beacon[data-model][aria-pressed="true"] .af-beacon-pin::after {
   border: 4px solid var(--color-lamp);
 }
+/* On the corner of the ring, clear of the model. */
+.af-beacon[data-model] .af-beacon-source {
+  right: -2.5rem;
+  bottom: -2rem;
+}
 /* The light of a chosen marker would cover its model. */
 .af-beacon[data-model]::before {
   content: none;
 }
-.af-beacon[data-model] .af-beacon-status {
-  background: var(--beacon);
-  color: var(--color-well);
-}
-
-/* Barriers too close together to tell apart: one bigger light with their number. */
+/* Barriers too close together to tell apart: a stack of tokens with their number. */
+/* --size grows with the number (barriers/marker-layout.ts). */
 .af-cluster {
-  width: 3.25rem;
-  height: 3.25rem;
+  width: var(--size);
+  height: var(--size);
 }
 .af-cluster-face {
   display: flex;
@@ -340,15 +328,24 @@ body {
   background: color-mix(in srgb, var(--color-well) 90%, var(--beacon));
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: calc(var(--size) * 0.385);
   font-weight: 800;
   box-shadow:
-    0 0 0 7px color-mix(in srgb, var(--beacon) 26%, transparent),
-    0 0 34px 8px color-mix(in srgb, var(--beacon) 45%, transparent);
+    0 3px 0 -0.5px var(--color-well),
+    0 5.5px 0 -0.5px var(--beacon),
+    0 8.5px 0 -1px var(--color-well),
+    0 11px 0 -1px color-mix(in srgb, var(--beacon) 70%, var(--color-well)),
+    0 18px 22px rgb(5 14 13 / 0.6);
   transition: scale 420ms var(--ease-spring);
 }
 .af-cluster:hover .af-cluster-face {
   scale: 1.1;
+}
+/* The count makes room for the score below it. */
+[data-color-by="equity"] .af-cluster[data-equity] .af-cluster-face {
+  gap: 3px;
+  font-size: calc(var(--size) * 0.31);
+  line-height: 1;
 }
 
 /* ---- The repair planner's map ---- */
@@ -409,14 +406,12 @@ body {
 .af-reached {
   display: grid;
   place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 2.125rem;
+  height: 2.125rem;
   border-radius: 9999px;
-  background: var(--color-route);
-  color: var(--color-canvas);
-  box-shadow:
-    0 0 0 2px var(--color-well),
-    0 0 16px 3px color-mix(in srgb, var(--color-route) 45%, transparent);
+  border: 2.5px solid var(--color-route);
+  background: var(--color-well);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--color-route) 58%, var(--color-well));
 }
 /* The two ends of a trip. */
 .af-stop {

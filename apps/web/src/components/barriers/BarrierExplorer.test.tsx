@@ -53,7 +53,7 @@ describe("Barriers page", () => {
 
     const map = fakeMapControl.instances.at(-1)!;
     expect(map.options).toEqual(expect.objectContaining({ pitch: 0, zoom: 11.5 }));
-    expect(map.flyTo).toHaveBeenCalledWith(expect.objectContaining({ pitch: 70 }));
+    expect(map.flyTo).toHaveBeenCalledWith(expect.objectContaining({ pitch: 58 }));
   });
 
   it("lists every sample barrier with its status and source in text", async () => {

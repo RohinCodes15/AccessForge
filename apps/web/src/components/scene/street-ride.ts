@@ -45,6 +45,8 @@ const WALK = { left: -24, right: 20, middle: -2, wide: 44 } as const;
 const BEHIND = 170;
 const BEYOND = 150;
 const CORNER = 44;
+/** The lamp of a repair stands this far behind the barrier. */
+const PAST_REPAIR = 44;
 
 type Span = readonly [from: number, to: number];
 type Station = {
@@ -315,6 +317,15 @@ function homes(length: number, roads: readonly Span[]): readonly Block[] {
   ];
 }
 
+function streetLamp(finishes: Finishes, spot: CanvasTexture, ground?: number) {
+  const lamp = buildLamp(finishes, spot, ground);
+  // Dozens of real lights would be slow. Their pools on the ground say enough.
+  lamp.group.children
+    .filter((part) => part instanceof PointLight)
+    .forEach((light) => light.removeFromParent());
+  return lamp;
+}
+
 /** The letter of the destination, as on the map, on the sign over its door. */
 function pin(length: number): Mesh {
   const letter = drawnTexture(128, 128, (pen) => {
@@ -349,7 +360,20 @@ export async function buildRideStreet(
   buildings.light((building, pane) => ((building * 7 + pane * 5) % 11 < 5 ? 0.9 : 0), []);
   group.add(...buildings.groups);
   await breathe();
-  const stations = stops.map(({ look, along }) => STATIONS[look](finishes, along));
+  const stations = stops.map(({ look, along }): Station => {
+    const { parts, mend } = STATIONS[look](finishes, along);
+    if (look === "aside") return { parts, mend };
+    // Dark until the repair opens the way.
+    // A hill that is left after its repair would hide light that falls on flat ground.
+    const lamp = streetLamp(finishes, spot, look === "slope" ? SLOPE.gentle + 1 : undefined);
+    return {
+      parts: [...parts, place(lamp.group, WALK.left - 3, along + PAST_REPAIR)],
+      mend(share) {
+        mend(share);
+        lamp.shine(share);
+      },
+    };
+  });
   stations.forEach(({ parts, mend }) => {
     mend(0);
     group.add(...parts);
@@ -359,12 +383,8 @@ export async function buildRideStreet(
   Array.from({ length: Math.ceil(length / 95) }, (_, index) => 40 + index * 95)
     .filter(free)
     .forEach((along, index) => {
-      const lamp = buildLamp(finishes, spot);
+      const lamp = streetLamp(finishes, spot);
       lamp.shine(0.75);
-      // Dozens of real lights would be slow. Their pools on the ground say enough.
-      lamp.group.children
-        .filter((part) => part instanceof PointLight)
-        .forEach((light) => light.removeFromParent());
       const tree = buildTree(finishes, index + 3, 0.9).group;
       group.add(
         place(lamp.group, WALK.left - 3, along),

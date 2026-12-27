@@ -2,7 +2,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SOURCE_CODES, SOURCE_LABELS, type Barrier } from "@/lib/barriers";
+import { SOURCE_LABELS, type Barrier } from "@/lib/barriers";
+import { SOURCE_DRAWINGS } from "@/lib/drawings";
 import { CITY_BARRIERS } from "@/test/city-barriers";
 import { findCity } from "@/lib/cities";
 import { loadCityRows } from "@/lib/city-rows";
@@ -233,18 +234,16 @@ describe("Barrier sources", () => {
       "OSM inferred",
       "Community",
     ]);
-    expect(new Set(Object.values(SOURCE_CODES)).size).toBe(Object.keys(SOURCE_LABELS).length);
     SOURCES.forEach((source, index) => {
       expect(markers()[index]).toHaveAccessibleName(
-        expect.stringContaining(`Source: ${SOURCE_CODES[source]}, ${SOURCE_LABELS[source]}.`),
+        expect.stringContaining(`Source: ${SOURCE_LABELS[source]}.`),
       );
-      // Visible on the pin itself, beside the status symbol.
-      expect(markers()[index].querySelector("[data-code]")).toHaveAttribute(
-        "data-code",
-        SOURCE_CODES[source],
-      );
+      // The same picture on the pin itself and in its row.
+      const { picture } = SOURCE_DRAWINGS[source];
+      expect(markers()[index].querySelector("[data-source]")).toHaveAttribute("src", picture);
       const row = rows()[index].closest("li")!;
-      expect(row).toHaveTextContent(`${SOURCE_CODES[source]}${SOURCE_LABELS[source]}`);
+      expect(row).toHaveTextContent(SOURCE_LABELS[source]);
+      expect(row.querySelector(`img[src="${picture}"]`)).toBeInTheDocument();
     });
   });
 });
