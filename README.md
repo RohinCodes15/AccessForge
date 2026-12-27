@@ -17,9 +17,9 @@ A sidewalk route is usable only if every block and corner along it is passable. 
 
 For real-world context on why cities like Chicago, St. Louis, and Columbus face urgent sidewalk and curb-ramp trade-offs, see [docs/CITY_STORIES.md](docs/CITY_STORIES.md).
 
-## Status (2026-12-22)
+## Status (2026-12-26)
 
-The table below reflects the `main` and `r3/` branches (`r3/data`, `r3/codex`, `r3/docs`). The live site can lag behind; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) and [docs/PATCH_NOTES.md](docs/PATCH_NOTES.md).
+The table below reflects `main` as of the end of the Checkpoint week (starting point `6eeb2f6`; see [docs/SUBMISSION.md](docs/SUBMISSION.md)). The live site can lag behind; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) and [docs/PATCH_NOTES.md](docs/PATCH_NOTES.md).
 
 | Capability | Status |
 |---|---|
@@ -30,7 +30,7 @@ The table below reflects the `main` and `r3/` branches (`r3/data`, `r3/codex`, `
 | Barrier reporting, reviewer sign-in, verify/reject, repair tracking | Working. Stored in PostgreSQL/PostGIS with append-only audit log; photo EXIF stripped on browser and server; statuses are reviewer records, not City records; experimental on-device photo suggestion ([measured results](apps/web/public/models/README.md)) |
 | Pilot dashboard: counts by status and type, CSV export, anonymous feedback | Working |
 | Multi-city network ingestion (OSM, Census, CDC PLACES) | Automatic UTM zone selection from longitude across supported cities |
-| Arbitrary any-city picker | Not built |
+| Any US city | Working as an estimate: the home search builds a rough map from OpenStreetMap tags on a page marked Estimate |
 | City partnerships and measured real-world outcomes | **None yet.** See [docs/DISCOVERY.md](docs/DISCOVERY.md) |
 
 ## Quick start
