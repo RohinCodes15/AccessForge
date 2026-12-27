@@ -54,10 +54,7 @@ describe("AskRouteBox", () => {
     render(<AskRouteBox />);
 
     const input = screen.getByRole("searchbox", { name: "Ask a route question" });
-    await user.type(
-      input,
-      "Can I get from Union Station to Northwestern hospital in a wheelchair?",
-    );
+    await user.type(input, "Can I get from Damen & Jackson to the CORE Center in a wheelchair?");
     await user.click(screen.getByRole("button", { name: "Ask" }));
 
     expect(await screen.findByTestId("ask-route-answer")).toBeVisible();
@@ -94,13 +91,13 @@ describe("AskRouteBox", () => {
 
     await user.click(
       screen.getByRole("button", {
-        name: "Can I get from Union Station to Northwestern hospital in a wheelchair?",
+        name: "Can I get from Damen & Jackson to the CORE Center in a wheelchair?",
       }),
     );
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Chicago Union Station");
-    expect(alert).toHaveTextContent("Northwestern Memorial Hospital");
+    expect(alert).toHaveTextContent("Damen & Jackson");
+    expect(alert).toHaveTextContent("Ruth M. Rothstein CORE Center");
     expect(alert).toHaveTextContent("No mapped street is close enough");
     expect(alert).toHaveTextContent(/focused street box/i);
   });

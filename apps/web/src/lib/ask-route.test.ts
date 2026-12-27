@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { StreetRouteAnalysis } from "./routing-api";
-import { buildAskRouteAnswer, parseRouteQuestion, resolveRouteQuestion } from "./ask-route";
+import {
+  EXAMPLE_QUESTIONS,
+  askServiceMessage,
+  buildAskRouteAnswer,
+  parseRouteQuestion,
+  resolveRouteQuestion,
+} from "./ask-route";
 
 const SAMPLE_ANALYSIS: StreetRouteAnalysis = {
   snapshot_id: "snap-1234567890",
@@ -94,16 +100,22 @@ describe("parseRouteQuestion", () => {
 });
 
 describe("resolveRouteQuestion", () => {
-  it("disambiguates Union Station to Chicago when paired with Northwestern hospital", () => {
+  it("resolves a Chicago question to places inside the city's street network", () => {
     const resolved = resolveRouteQuestion(
-      "Can I get from Union Station to Northwestern hospital in a wheelchair?",
+      "Can I get from Damen & Jackson to the CORE Center in a wheelchair?",
     );
     expect(resolved.ok).toBe(true);
     if (!resolved.ok) return;
     expect(resolved.citySlug).toBe("chicago");
     expect(resolved.dataset).toBe("city:chicago");
-    expect(resolved.origin.name).toBe("Chicago Union Station");
-    expect(resolved.destination.name).toBe("Northwestern Memorial Hospital");
+    expect(resolved.origin.name).toBe("Damen & Jackson");
+    expect(resolved.destination.name).toBe("Ruth M. Rothstein CORE Center");
+  });
+
+  it("resolves every example question to one city", () => {
+    for (const example of EXAMPLE_QUESTIONS) {
+      expect(resolveRouteQuestion(example), example).toMatchObject({ ok: true });
+    }
   });
 
   it("disambiguates Union Station to Washington, DC when paired with GW Hospital", () => {
@@ -139,7 +151,7 @@ describe("resolveRouteQuestion", () => {
 describe("buildAskRouteAnswer", () => {
   it("formats status, barriers, after-repairs summary, and mandatory caveats", () => {
     const resolved = resolveRouteQuestion(
-      "Can I get from Union Station to Northwestern hospital in a wheelchair?",
+      "Can I get from Damen & Jackson to the CORE Center in a wheelchair?",
     );
     expect(resolved.ok).toBe(true);
     if (!resolved.ok) return;
@@ -154,5 +166,22 @@ describe("buildAskRouteAnswer", () => {
     expect(answer.caveats.some((c) => c.includes("Modeled estimate only"))).toBe(true);
     expect(answer.caveats.some((c) => c.includes("not been verified on site"))).toBe(true);
     expect(answer.caveats.some((c) => c.includes("snapped 74 m"))).toBe(true);
+  });
+});
+
+describe("askServiceMessage", () => {
+  const outage = "The route service could not complete this check. Please try again.";
+
+  it("explains that a city without a live network cannot answer yet", () => {
+    expect(askServiceMessage("seattle", "Seattle, WA", outage)).toMatch(
+      /not available for Seattle, WA yet.*Chicago/,
+    );
+  });
+
+  it("keeps the service's own message for other cities and other errors", () => {
+    expect(askServiceMessage("chicago", "Chicago, IL", outage)).toBe(outage);
+    expect(askServiceMessage("seattle", "Seattle, WA", "Too many route checks.")).toBe(
+      "Too many route checks.",
+    );
   });
 });

@@ -76,10 +76,25 @@ export type AskRouteAnswer = {
 
 export const SNAP_CAVEAT_THRESHOLD_M = 50;
 
+/**
+ * Cities whose street network is not in the live database yet, so the route service answers 503
+ * for them (docs/DEPLOYMENT.md). Their listed trips still work in the form below.
+ */
+const SAVED_TRIPS_ONLY: ReadonlySet<string> = new Set(["dc", "seattle", "fremont"]);
+
+/** Says why a route check failed, naming the cities that can answer when this one cannot. */
+export function askServiceMessage(citySlug: string, cityName: string, message: string): string {
+  const isOutage = /^(The route service could not|Cannot reach the route service)/.test(message);
+  if (!isOutage || !SAVED_TRIPS_ONLY.has(citySlug)) return message;
+  return `Live route questions are not available for ${cityName} yet, because its street network is not loaded. Pick one of its listed trips in the form below, or ask about Chicago, St. Louis, Columbus, Pittsburgh, Paterson or Teaneck.`;
+}
+
+// Each example is checked against the live API: both places sit inside a city's bundled street
+// network, and the first two change once the plan's repairs are made.
 export const EXAMPLE_QUESTIONS: readonly string[] = [
-  "Can I get from Union Station to Northwestern hospital in a wheelchair?",
-  "Can I get from Fremont BART to Washington Health in a wheelchair?",
-  "Can I get from King Street Station to Harborview Medical Center in a wheelchair?",
+  "Can I get from Damen & Jackson to the CORE Center in a wheelchair?",
+  "Can I get from Damen Blue Line Station to Jesse Brown VA Medical Center in a wheelchair?",
+  "Can I get from Lindell at Euclid Eastbound to Schlafly Library in a wheelchair?",
 ];
 
 const EXTRA_ALIASES: Readonly<Record<string, readonly string[]>> = {
@@ -94,25 +109,47 @@ const EXTRA_ALIASES: Readonly<Record<string, readonly string[]>> = {
   "Fremont Main Library": ["fremont library", "main library"],
 };
 
-/** Well-known public landmarks in covered cities so natural questions resolve cleanly. */
+/**
+ * Public places inside Chicago's 2 km street network (Illinois Medical District), at the
+ * coordinates OpenStreetMap gives them in data/networks/chicago.json, so questions resolve
+ * to points the route service can reach.
+ */
 const LANDMARK_PLACES: readonly AskPlace[] = [
   {
-    id: "chicago:union-station",
-    name: "Chicago Union Station",
-    aliases: ["union station", "chicago union station"],
+    id: "chicago:damen-jackson",
+    name: "Damen & Jackson",
+    aliases: ["damen and jackson", "damen jackson"],
     citySlug: "chicago",
     cityName: "Chicago, IL",
     category: "transit_station",
-    location: { lat: 41.8787, lng: -87.6403 },
+    location: { lat: 41.8771923, lng: -87.6766493 },
   },
   {
-    id: "chicago:northwestern-memorial-hospital",
-    name: "Northwestern Memorial Hospital",
-    aliases: ["northwestern hospital", "northwestern memorial", "northwestern"],
+    id: "chicago:core-center",
+    name: "Ruth M. Rothstein CORE Center",
+    aliases: ["core center", "the core center", "rothstein core center"],
     citySlug: "chicago",
     cityName: "Chicago, IL",
-    category: "hospital",
-    location: { lat: 41.8946, lng: -87.6213 },
+    category: "healthcare",
+    location: { lat: 41.8745177, lng: -87.6771066 },
+  },
+  {
+    id: "chicago:damen-blue-line",
+    name: "Damen Blue Line Station",
+    aliases: ["damen blue line", "damen station"],
+    citySlug: "chicago",
+    cityName: "Chicago, IL",
+    category: "transit_station",
+    location: { lat: 41.8756801, lng: -87.6763589 },
+  },
+  {
+    id: "chicago:jesse-brown-va",
+    name: "Jesse Brown VA Medical Center",
+    aliases: ["jesse brown va", "jesse brown", "va medical center", "va hospital"],
+    citySlug: "chicago",
+    cityName: "Chicago, IL",
+    category: "healthcare",
+    location: { lat: 41.8700084, lng: -87.6780296 },
   },
 ];
 
@@ -265,7 +302,7 @@ export function resolveRouteQuestion(
       ok: false,
       reason: "empty",
       message:
-        'Type a question such as "Can I get from Union Station to Northwestern hospital in a wheelchair?"',
+        'Type a question such as "Can I get from Damen & Jackson to the CORE Center in a wheelchair?"',
     };
   }
 

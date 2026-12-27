@@ -6,6 +6,7 @@ import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import {
   buildAskRouteAnswer,
   EXAMPLE_QUESTIONS,
+  askServiceMessage,
   resolveRouteQuestion,
   type AskRouteAnswer,
   type ResolvedQuestion,
@@ -41,7 +42,7 @@ type AskState =
 
 /**
  * Natural-language route question search box. Parses questions like
- * "Can I get from Union Station to Northwestern hospital in a wheelchair?",
+ * "Can I get from Damen & Jackson to the CORE Center in a wheelchair?",
  * queries the street routing API, and displays modeled status, barriers, and caveats.
  */
 export function AskRouteBox() {
@@ -78,10 +79,13 @@ export function AskRouteBox() {
       setState({ kind: "answer", answer: buildAskRouteAnswer(resolved, analysis) });
     } catch (error: unknown) {
       if (controller.signal.aborted) return;
-      const message =
+      const message = askServiceMessage(
+        resolved.citySlug,
+        resolved.cityName,
         error instanceof Error
           ? error.message
-          : "Could not check that route right now. Try again or pick places in the form below.";
+          : "Could not check that route right now. Try again or pick places in the form below.",
+      );
       setState({ kind: "service_error", resolved, message });
     }
   }
@@ -128,7 +132,7 @@ export function AskRouteBox() {
             type="search"
             value={question}
             onChange={(event) => setQuestion(event.target.value)}
-            placeholder='e.g. "Can I get from Union Station to Northwestern hospital in a wheelchair?"'
+            placeholder='e.g. "Can I get from Damen & Jackson to the CORE Center in a wheelchair?"'
             className="w-full rounded-card border border-line bg-canvas py-3 pr-4 pl-10 text-small text-ink placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lamp"
           />
         </div>
